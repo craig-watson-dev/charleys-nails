@@ -251,45 +251,6 @@ namespace BeautyBooking.Data.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("BeautyBooking.Data.Models.Comment", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<string>("AuthorId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("BlogPostId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DeletedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Text")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AuthorId");
-
-                    b.HasIndex("BlogPostId");
-
-                    b.HasIndex("IsDeleted");
-
-                    b.ToTable("Comments");
-                });
-
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
                 {
                     b.Property<int>("Id")
@@ -550,19 +511,6 @@ namespace BeautyBooking.Data.Migrations
                     b.HasOne("BeautyBooking.Data.Models.Salon", "Salon")
                         .WithMany("Appointments")
                         .HasForeignKey("SalonId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("BeautyBooking.Data.Models.Comment", b =>
-                {
-                    b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Author")
-                        .WithMany("Comments")
-                        .HasForeignKey("AuthorId");
-
-                    b.HasOne("BeautyBooking.Data.Models.BlogPost", "BlogPost")
-                        .WithMany("Comments")
-                        .HasForeignKey("BlogPostId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
