@@ -164,9 +164,6 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<int>("SalonId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ServiceId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("Time")
                         .HasColumnType("datetime2");
 
@@ -177,8 +174,6 @@ namespace BeautyBooking.Data.Migrations
                     b.HasIndex("IsDeleted");
 
                     b.HasIndex("SalonId");
-
-                    b.HasIndex("ServiceId");
 
                     b.ToTable("Appointments");
                 });
@@ -326,18 +321,51 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("OwnerId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("IsDeleted");
 
-                    b.HasIndex("OwnerId");
-
                     b.ToTable("Salons");
+                });
+
+            modelBuilder.Entity("BeautyBooking.Data.Models.SalonService", b =>
+                {
+                    b.Property<int>("SalonId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Available")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double?>("Price")
+                        .HasColumnType("float");
+
+                    b.HasKey("SalonId", "ServiceId");
+
+                    b.HasIndex("IsDeleted");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("SalonServices");
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Service", b =>
@@ -346,6 +374,9 @@ namespace BeautyBooking.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
@@ -365,17 +396,11 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("Price")
-                        .HasColumnType("float");
-
-                    b.Property<int>("SalonId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("IsDeleted");
+                    b.HasIndex("CategoryId");
 
-                    b.HasIndex("SalonId");
+                    b.HasIndex("IsDeleted");
 
                     b.ToTable("Services");
                 });
@@ -527,12 +552,6 @@ namespace BeautyBooking.Data.Migrations
                         .HasForeignKey("SalonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("BeautyBooking.Data.Models.Service", "Service")
-                        .WithMany("Appointments")
-                        .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Comment", b =>
@@ -555,19 +574,28 @@ namespace BeautyBooking.Data.Migrations
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Owner")
-                        .WithMany("Salons")
-                        .HasForeignKey("OwnerId");
                 });
 
-            modelBuilder.Entity("BeautyBooking.Data.Models.Service", b =>
+            modelBuilder.Entity("BeautyBooking.Data.Models.SalonService", b =>
                 {
                     b.HasOne("BeautyBooking.Data.Models.Salon", "Salon")
                         .WithMany("Services")
                         .HasForeignKey("SalonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BeautyBooking.Data.Models.Service", "Service")
+                        .WithMany("Salons")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BeautyBooking.Data.Models.Service", b =>
+                {
+                    b.HasOne("BeautyBooking.Data.Models.Category", null)
+                        .WithMany("Services")
+                        .HasForeignKey("CategoryId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
