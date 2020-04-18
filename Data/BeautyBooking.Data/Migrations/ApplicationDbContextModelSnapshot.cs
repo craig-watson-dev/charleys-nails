@@ -164,6 +164,15 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<int>("SalonId")
                         .HasColumnType("int");
 
+                    b.Property<int>("SalonServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceSalonId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Time")
                         .HasColumnType("datetime2");
 
@@ -174,6 +183,8 @@ namespace BeautyBooking.Data.Migrations
                     b.HasIndex("IsDeleted");
 
                     b.HasIndex("SalonId");
+
+                    b.HasIndex("ServiceSalonId", "ServiceId");
 
                     b.ToTable("Appointments");
                 });
@@ -513,6 +524,12 @@ namespace BeautyBooking.Data.Migrations
                     b.HasOne("BeautyBooking.Data.Models.Salon", "Salon")
                         .WithMany("Appointments")
                         .HasForeignKey("SalonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BeautyBooking.Data.Models.SalonService", "Service")
+                        .WithMany("Appointments")
+                        .HasForeignKey("ServiceSalonId", "ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
