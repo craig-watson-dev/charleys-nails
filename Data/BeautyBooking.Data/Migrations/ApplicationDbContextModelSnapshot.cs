@@ -146,9 +146,6 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("ClientId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
@@ -164,27 +161,24 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<int>("SalonId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SalonServiceId")
-                        .HasColumnType("int");
-
                     b.Property<int>("ServiceId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ServiceSalonId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("Time")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("Id");
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
 
-                    b.HasIndex("ClientId");
+                    b.HasKey("Id");
 
                     b.HasIndex("IsDeleted");
 
-                    b.HasIndex("SalonId");
+                    b.HasIndex("ServiceId");
 
-                    b.HasIndex("ServiceSalonId", "ServiceId");
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SalonId", "ServiceId");
 
                     b.ToTable("Appointments");
                 });
@@ -517,19 +511,25 @@ namespace BeautyBooking.Data.Migrations
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Appointment", b =>
                 {
-                    b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Client")
-                        .WithMany("Appointments")
-                        .HasForeignKey("ClientId");
-
                     b.HasOne("BeautyBooking.Data.Models.Salon", "Salon")
                         .WithMany("Appointments")
                         .HasForeignKey("SalonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("BeautyBooking.Data.Models.SalonService", "Service")
+                    b.HasOne("BeautyBooking.Data.Models.Service", "Service")
                         .WithMany("Appointments")
-                        .HasForeignKey("ServiceSalonId", "ServiceId")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "User")
+                        .WithMany("Appointments")
+                        .HasForeignKey("UserId");
+
+                    b.HasOne("BeautyBooking.Data.Models.SalonService", "SalonService")
+                        .WithMany("Appointments")
+                        .HasForeignKey("SalonId", "ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
