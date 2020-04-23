@@ -342,6 +342,9 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("nvarchar(40)")
                         .HasMaxLength(40);
 
+                    b.Property<string>("OwnerId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<double>("Rating")
                         .HasColumnType("float");
 
@@ -352,6 +355,8 @@ namespace BeautyBooking.Data.Migrations
                     b.HasIndex("CityId");
 
                     b.HasIndex("IsDeleted");
+
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Salons");
                 });
@@ -608,6 +613,10 @@ namespace BeautyBooking.Data.Migrations
                         .HasForeignKey("CityId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Owner")
+                        .WithMany("Salons")
+                        .HasForeignKey("OwnerId");
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.SalonService", b =>
