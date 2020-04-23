@@ -26,5 +26,7 @@
         public string ServiceName { get; set; }
 
         public bool? Confirmed { get; set; }
+
+        public bool? IsSalonRatedByTheUser { get; set; }
     }
 }
