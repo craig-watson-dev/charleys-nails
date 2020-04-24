@@ -3,8 +3,11 @@
     this.ViewData["Title"] = "Beauty Salons";
 }
 
+    <div>
+        @await Component.InvokeAsync("CategoriesSimpleList")
+    </div>
 
-<div class="row doctors_row row-eq-height">
+<div class="row row-eq-height">
 
     @foreach (var salon in Model.Salons)
     {

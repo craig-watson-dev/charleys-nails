@@ -19,8 +19,7 @@
         {
             var viewModel = new AppointmentsListViewModel
             {
-                UpcomingAppointments = await this.appointmentsService.GetAllUpcomingAsync<AppointmentViewModel>(),
-                PastAppointments = await this.appointmentsService.GetAllPastAsync<AppointmentViewModel>(),
+                Appointments = await this.appointmentsService.GetAllAsync<AppointmentViewModel>(),
             };
             return this.View(viewModel);
         }
