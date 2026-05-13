@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Seeding
+namespace BeautyBooking.Data.Seeding
 {
     using System;
     using System.Collections.Generic;
@@ -16,23 +16,33 @@
                 return;
             }
 
+            var priceByCategory = new Dictionary<int, decimal>
+            {
+                { 1, 35m },  // Classic Manicure
+                { 2, 50m },  // Gel Polish Manicure
+                { 3, 65m },  // Signature Nail Art
+                { 4, 40m },  // Pedicure
+                { 5, 25m },  // Gel Removal
+                { 6, 75m },  // Nail Extensions
+            };
+
             var salonServices = new List<SalonService>();
 
-            // For each Salon add all Services from its Category
+            // Assign all nail services to each salon
             foreach (var salon in dbContext.Salons)
             {
                 var salonId = salon.Id;
-                var categoryId = salon.CategoryId;
 
-                foreach (var service in dbContext.Services.Where(x => x.CategoryId == categoryId))
+                foreach (var service in dbContext.Services)
                 {
-                    var serviceId = service.Id;
+                    priceByCategory.TryGetValue(service.CategoryId, out var price);
 
                     salonServices.Add(new SalonService
                     {
                         SalonId = salonId,
-                        ServiceId = serviceId,
+                        ServiceId = service.Id,
                         Available = true,
+                        Price = price,
                     });
                 }
             }

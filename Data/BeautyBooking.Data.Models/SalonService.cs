@@ -24,6 +24,8 @@
         // Each Salon gets all Services from its Category, but may not provide them all
         public bool Available { get; set; }
 
+        public decimal Price { get; set; }
+
         public virtual ICollection<Appointment> Appointments { get; set; }
     }
 }
