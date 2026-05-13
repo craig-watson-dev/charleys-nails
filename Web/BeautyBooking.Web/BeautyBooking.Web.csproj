@@ -47,4 +47,8 @@
     <ProjectReference Include="..\BeautyBooking.Web.Infrastructure\BeautyBooking.Web.Infrastructure.csproj" />
     <ProjectReference Include="..\BeautyBooking.Web.ViewModels\BeautyBooking.Web.ViewModels.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\Images\" />
+  </ItemGroup>
 </Project>

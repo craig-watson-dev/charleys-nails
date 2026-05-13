@@ -76,33 +76,37 @@ namespace BeautyBooking.Common
 
         public static class Images
         {
-            public const string Index = "https://res.cloudinary.com/beauty-booking/image/upload/v1587257302/Salons/nails-1_twjz2q.jpg";
+            public const string Index = "~/Images/index_iyfzwc.jpg";
 
-            public const string CoverBackground = "https://res.cloudinary.com/beauty-booking/image/upload/v1587257302/Salons/nails-2_chlj7f.jpg";
+            public const string CoverBackground = "~/Images/cover-bg_nnwh6d.jpg";
 
-            public const string Footer = "https://res.cloudinary.com/beauty-booking/image/upload/v1587257302/Salons/nails-3_ysgryj.jpg";
+            public const string Footer = "~/Images/footer_rvuuls.jpg";
 
-            public const string Error404 = "https://res.cloudinary.com/beauty-booking/image/upload/v1587754604/404_mcjscs.jpg";
-
-            public const string CloudinaryMissing = "https://res.cloudinary.com/beauty-booking/image/upload/v1587708556/cloudinary_veibtu.png";
+            public const string Error404 = "~/Images/404_mcjscs.jpg";
 
             // BlogPosts
-            public const string SummerHealthyHair = "https://res.cloudinary.com/beauty-booking/image/upload/v1587152733/Blog/Summer_Essentials_for_Healthy_Hair_lztxwm.jpg";
+            public const string SummerHealthyHair = "~/Images/Summer_Essentials_for_Healthy_Hair_lztxwm.jpg";
 
-            public const string MakeUp = "https://res.cloudinary.com/beauty-booking/image/upload/v1587152732/Blog/How_Often_Should_I_Change_My_Make-Up_n4a2mt.jpg";
+            public const string MakeUp = "~/Images/How_Often_Should_I_Change_My_Make-Up_n4a2mt.jpg";
 
-            public const string SummerBeautyTips = "https://res.cloudinary.com/beauty-booking/image/upload/v1587152732/Blog/Summer_Beauty_Tips_ebdgqa.jpg";
+            public const string SummerBeautyTips = "~/Images/Summer_Beauty_Tips_ebdgqa.jpg";
 
-            public const string StressedSkin = "https://res.cloudinary.com/beauty-booking/image/upload/v1587152732/Blog/Saving_Stressed_Skin_xdcjam.jpg";
+            public const string StressedSkin = "~/Images/Saving_Stressed_Skin_xdcjam.jpg";
 
             // Nail Categories
-            public const string Nails = "https://res.cloudinary.com/beauty-booking/image/upload/v1587149548/Categories/nails_dyy9ik.jpg";
+            public const string Nails = "~/Images/Hero/hero1600-gel.jpg";
 
-            public const string Nails1 = "https://res.cloudinary.com/beauty-booking/image/upload/v1587257302/Salons/nails-1_twjz2q.jpg";
+            public const string Nails1 = "~/Images/Hero/hero1600-gelRemoval.jpg";
 
-            public const string Nails2 = "https://res.cloudinary.com/beauty-booking/image/upload/v1587257302/Salons/nails-2_chlj7f.jpg";
+            public const string Nails2 = "~/Images/Hero/hero1600-manicure.jpg";
 
-            public const string Nails3 = "https://res.cloudinary.com/beauty-booking/image/upload/v1587257302/Salons/nails-3_ysgryj.jpg";
+            public const string Nails3 = "~/Images/Hero/hero1600-nailArtSignature.jpg";
+
+            public const string Nails4 = "~/Images/Hero/hero1600-nailArtSignature3.jpg";
+
+            public const string Nails5 = "~/Images/Hero/hero1600-pedicure.jpg";
+
+
         }
 
         public static class SeededDataCounts

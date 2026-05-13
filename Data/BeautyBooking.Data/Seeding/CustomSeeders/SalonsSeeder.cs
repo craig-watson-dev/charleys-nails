@@ -25,7 +25,7 @@ namespace BeautyBooking.Data.Seeding
                         CategoryId = 1,
                         CityId = 1,
                         Address = "123 Main Street",
-                        ImageUrl = GlobalConstants.Images.Nails1,
+                        ImageUrl = "~/Images/Hero/hero1600-nailArtSignature3.jpg",
                         Rating = 0.0,
                         RatersCount = 0,
                     },

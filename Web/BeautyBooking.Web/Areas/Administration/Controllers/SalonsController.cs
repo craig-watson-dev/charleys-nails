@@ -1,9 +1,10 @@
-﻿namespace BeautyBooking.Web.Areas.Administration.Controllers
+namespace BeautyBooking.Web.Areas.Administration.Controllers
 {
+    using System;
+    using System.IO;
     using System.Threading.Tasks;
 
     using BeautyBooking.Common;
-    using BeautyBooking.Services.Cloudinary;
     using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
@@ -11,6 +12,7 @@
     using BeautyBooking.Services.Data.Services;
     using BeautyBooking.Web.ViewModels.Common.SelectLists;
     using BeautyBooking.Web.ViewModels.Salons;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -21,7 +23,7 @@
         private readonly ICitiesService citiesService;
         private readonly IServicesService servicesService;
         private readonly ISalonServicesService salonServicesService;
-        private readonly ICloudinaryService cloudinaryService;
+        private readonly IWebHostEnvironment webHostEnvironment;
 
         public SalonsController(
             ISalonsService salonsService,
@@ -29,14 +31,14 @@
             ICitiesService citiesService,
             IServicesService servicesService,
             ISalonServicesService salonServicesService,
-            ICloudinaryService cloudinaryService)
+            IWebHostEnvironment webHostEnvironment)
         {
             this.salonsService = salonsService;
             this.categoriesService = categoriesService;
             this.citiesService = citiesService;
             this.servicesService = servicesService;
             this.salonServicesService = salonServicesService;
-            this.cloudinaryService = cloudinaryService;
+            this.webHostEnvironment = webHostEnvironment;
         }
 
         public async Task<IActionResult> Index()
@@ -67,15 +69,20 @@
                 return this.View(input);
             }
 
-            string imageUrl;
-            try
+            string imageUrl = GlobalConstants.Images.Nails4;
+            if (input.Image != null && input.Image.Length > 0)
             {
-                imageUrl = await this.cloudinaryService.UploadPictureAsync(input.Image, input.Name);
-            }
-            catch (System.Exception)
-            {
-                // In case of missing Cloudinary configuration from appsettings.json
-                imageUrl = GlobalConstants.Images.CloudinaryMissing;
+                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images");
+                Directory.CreateDirectory(uploadsFolder);
+                var extension = Path.GetExtension(input.Image.FileName);
+                var fileName = Guid.NewGuid().ToString("N") + extension;
+                var filePath = Path.Combine(uploadsFolder, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await input.Image.CopyToAsync(stream);
+                }
+
+                imageUrl = "~/Images/" + fileName;
             }
 
             // Add Salon

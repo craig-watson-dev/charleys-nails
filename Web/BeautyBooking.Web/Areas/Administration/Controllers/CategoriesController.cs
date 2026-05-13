@@ -1,24 +1,26 @@
-﻿namespace BeautyBooking.Web.Areas.Administration.Controllers
+namespace BeautyBooking.Web.Areas.Administration.Controllers
 {
+    using System;
+    using System.IO;
     using System.Threading.Tasks;
 
     using BeautyBooking.Common;
-    using BeautyBooking.Services.Cloudinary;
     using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Web.ViewModels.Categories;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
 
     public class CategoriesController : AdministrationController
     {
         private readonly ICategoriesService categoriesService;
-        private readonly ICloudinaryService cloudinaryService;
+        private readonly IWebHostEnvironment webHostEnvironment;
 
         public CategoriesController(
             ICategoriesService categoriesService,
-            ICloudinaryService cloudinaryService)
+            IWebHostEnvironment webHostEnvironment)
         {
             this.categoriesService = categoriesService;
-            this.cloudinaryService = cloudinaryService;
+            this.webHostEnvironment = webHostEnvironment;
         }
 
         public async Task<IActionResult> Index()
@@ -43,15 +45,20 @@
                 return this.View(input);
             }
 
-            string imageUrl;
-            try
+            string imageUrl = GlobalConstants.Images.Nails;
+            if (input.Image != null && input.Image.Length > 0)
             {
-                imageUrl = await this.cloudinaryService.UploadPictureAsync(input.Image, input.Name);
-            }
-            catch (System.Exception)
-            {
-                // In case of missing Cloudinary configuration from appsettings.json
-                imageUrl = GlobalConstants.Images.CloudinaryMissing;
+                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images");
+                Directory.CreateDirectory(uploadsFolder);
+                var extension = Path.GetExtension(input.Image.FileName);
+                var fileName = Guid.NewGuid().ToString("N") + extension;
+                var filePath = Path.Combine(uploadsFolder, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await input.Image.CopyToAsync(stream);
+                }
+
+                imageUrl = "~/Images/" + fileName;
             }
 
             await this.categoriesService.AddAsync(input.Name, input.Description, imageUrl);

@@ -13,6 +13,8 @@
 
         public string CategoryName { get; set; }
 
+        public string ImageUrl { get; set; }
+
         public int SalonsCount { get; set; }
 
         public int AppointmentsCount { get; set; }

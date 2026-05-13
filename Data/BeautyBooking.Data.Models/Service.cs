@@ -26,6 +26,8 @@
         [MaxLength(GlobalConstants.DataValidations.DescriptionMaxLength)]
         public string Description { get; set; }
 
+        public string ImageUrl { get; set; }
+
         public virtual ICollection<SalonService> Salons { get; set; }
 
         public virtual ICollection<Appointment> Appointments { get; set; }
