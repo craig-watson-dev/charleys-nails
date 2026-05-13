@@ -76,37 +76,35 @@ namespace BeautyBooking.Common
 
         public static class Images
         {
-            public const string Index = "~/Images/index_iyfzwc.jpg";
+            public const string Index = "/Images/index_iyfzwc.jpg";
 
-            public const string CoverBackground = "~/Images/cover-bg_nnwh6d.jpg";
+            public const string CoverBackground = "/Images/cover-bg_nnwh6d.jpg";
 
-            public const string Footer = "~/Images/footer_rvuuls.jpg";
+            public const string Footer = "/Images/footer_rvuuls.jpg";
 
-            public const string Error404 = "~/Images/404_mcjscs.jpg";
+            public const string Error404 = "/Images/404_mcjscs.jpg";
 
             // BlogPosts
-            public const string SummerHealthyHair = "~/Images/Summer_Essentials_for_Healthy_Hair_lztxwm.jpg";
+            public const string SummerHealthyHair = "/Images/Summer_Essentials_for_Healthy_Hair_lztxwm.jpg";
 
-            public const string MakeUp = "~/Images/How_Often_Should_I_Change_My_Make-Up_n4a2mt.jpg";
+            public const string MakeUp = "/Images/How_Often_Should_I_Change_My_Make-Up_n4a2mt.jpg";
 
-            public const string SummerBeautyTips = "~/Images/Summer_Beauty_Tips_ebdgqa.jpg";
+            public const string SummerBeautyTips = "/Images/Summer_Beauty_Tips_ebdgqa.jpg";
 
-            public const string StressedSkin = "~/Images/Saving_Stressed_Skin_xdcjam.jpg";
+            public const string StressedSkin = "/Images/Saving_Stressed_Skin_xdcjam.jpg";
 
             // Nail Categories
-            public const string Nails = "~/Images/Hero/hero1600-gel.jpg";
+            public const string Nails = "/Images/Hero/hero1600-gel.jpg";
 
-            public const string Nails1 = "~/Images/Hero/hero1600-gelRemoval.jpg";
+            public const string Nails1 = "/Images/Hero/hero1600-gelRemoval.jpg";
 
-            public const string Nails2 = "~/Images/Hero/hero1600-manicure.jpg";
+            public const string Nails2 = "/Images/Hero/hero1600-manicure.jpg";
 
-            public const string Nails3 = "~/Images/Hero/hero1600-nailArtSignature.jpg";
+            public const string Nails3 = "/Images/Hero/hero1600-nailArtSignature.jpg";
 
-            public const string Nails4 = "~/Images/Hero/hero1600-nailArtSignature3.jpg";
+            public const string Nails4 = "/Images/Hero/hero1600-nailArtSignature3.jpg";
 
-            public const string Nails5 = "~/Images/Hero/hero1600-pedicure.jpg";
-
-
+            public const string Nails5 = "/Images/Hero/hero1600-pedicure.jpg";
         }
 
         public static class SeededDataCounts

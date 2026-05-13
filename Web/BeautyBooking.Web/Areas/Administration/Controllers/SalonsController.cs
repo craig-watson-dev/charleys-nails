@@ -82,7 +82,7 @@ namespace BeautyBooking.Web.Areas.Administration.Controllers
                     await input.Image.CopyToAsync(stream);
                 }
 
-                imageUrl = "~/Images/" + fileName;
+                imageUrl = "/Images/" + fileName;
             }
 
             // Add Salon

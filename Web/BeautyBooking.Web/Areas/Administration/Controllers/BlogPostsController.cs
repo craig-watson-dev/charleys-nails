@@ -58,7 +58,7 @@ namespace BeautyBooking.Web.Areas.Administration.Controllers
                     await input.Image.CopyToAsync(stream);
                 }
 
-                imageUrl = "~/Images/" + fileName;
+                imageUrl = "/Images/" + fileName;
             }
 
             await this.blogPostsService.AddAsync(input.Title, input.Content, input.Author, imageUrl);
