@@ -409,7 +409,8 @@ section
 }
 .header_top_content
 {
-	height: 58px;
+	padding-top: 7px;
+	padding-bottom: 7px;
 	display: flex;
 	align-items: center;
 	-webkit-transition: all 200ms ease;
