@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Seeding
+namespace BeautyBooking.Data.Seeding
 {
     using System;
     using System.Linq;
@@ -20,39 +20,39 @@
                 {
                     new Category // Id = 1
                     {
-                        Name = "Hair Salons",
-                        Description = "Hair salons come in a variety of shapes and sizes. Whether you prefer to splurge on regular hair appointments or like to chop and change to suit your location and your budget, one thing is for certain - we all need a good trim every so often and a hair salon is the place to do it.",
-                        ImageUrl = GlobalConstants.Images.Hair,
+                        Name = "Classic Manicure",
+                        Description = "A timeless treatment that keeps your nails perfectly shaped, buffed, and polished. Our classic manicure includes cuticle care, nail shaping, a relaxing hand massage, and your choice of regular polish for a clean, elegant finish.",
+                        ImageUrl = GlobalConstants.Images.Nails,
                     },
                     new Category // Id = 2
                     {
-                        Name = "Hair Removal Salons",
-                        Description = "Do you know your Brazilian from your Hollywood wax? Or the best way to rid your body of unwanted hair for good? Whether you're looking for long-term results or are content with your monthly wax sessions, a hair removal salon will cater to all your body hair needs under one roof.",
-                        ImageUrl = GlobalConstants.Images.HairRemoval,
+                        Name = "Gel Polish Manicure",
+                        Description = "Long-lasting colour that stays chip-free for up to three weeks. Our gel manicure uses professional-grade gel polish cured under UV light, giving you a high-gloss, durable finish that looks freshly done day after day.",
+                        ImageUrl = GlobalConstants.Images.Nails1,
                     },
                     new Category // Id = 3
                     {
-                        Name = "Massage and Spa Salons",
-                        Description = "Tense, tight, muscles call for a massage. In the right hands your aches and pains can be massaged away within minutes. If you can’t seem to kick sore shoulders and aching joints, you need to get yourself to a massage salon, asap.",
-                        ImageUrl = GlobalConstants.Images.Massage,
+                        Name = "Signature Charley Nail Art",
+                        Description = "Express yourself with Charley's signature nail art designs. From delicate florals and geometric patterns to custom freehand artwork, our talented artists create one-of-a-kind looks tailored to your style.",
+                        ImageUrl = GlobalConstants.Images.Nails2,
                     },
                     new Category // Id = 4
                     {
-                        Name = "Nail Salons",
-                        Description = "Go in feeling drab and un-groomed and come out looking like a million dollars. Yes, whether it's a quick shape and tidy, a full on set of gel nails or a bold, acrylic mani, nail salons have the power to transform your nails, and lift your mood!",
-                        ImageUrl = GlobalConstants.Images.Nails,
+                        Name = "Pedicure",
+                        Description = "Treat your feet to the care they deserve. Our pedicure service includes a relaxing soak, exfoliation, nail shaping, cuticle care, callus removal, a revitalising foot massage, and a polish of your choice.",
+                        ImageUrl = GlobalConstants.Images.Nails3,
                     },
                     new Category // Id = 5
                     {
-                        Name = "Face Treatments",
-                        Description = "If you're searching for the perfect facial, many beauty salons offer a range of treatments that cater to your complexion. Filled with expertly trained staff to get to the bottom of any skin issue, booking in for a facial is an important first step to getting your skin back on track.",
-                        ImageUrl = GlobalConstants.Images.Face,
+                        Name = "Gel Removal & Refresh",
+                        Description = "Safe, damage-free removal of existing gel or acrylic product followed by a conditioning treatment to restore nail health. Finish with a fresh coat of your favourite colour or keep it natural.",
+                        ImageUrl = GlobalConstants.Images.Nails,
                     },
                     new Category // Id = 6
                     {
-                        Name = "Body Treatments",
-                        Description = "From tanning to exfoliation treatments, mud wraps to massages, if you're looking to treat your body to some serious pampering, booking into a beauty salon is the first step in your journey to utter relaxation.",
-                        ImageUrl = GlobalConstants.Images.Body,
+                        Name = "Nail Extensions",
+                        Description = "Add length and strength with our professional nail extension service. Choose from acrylic, hard gel, or BIAB (builder in a bottle) extensions, sculpted and shaped to your preferred length and style.",
+                        ImageUrl = GlobalConstants.Images.Nails1,
                     },
                 };
 
