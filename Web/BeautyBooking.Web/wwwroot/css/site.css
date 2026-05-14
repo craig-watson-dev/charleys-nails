@@ -3362,3 +3362,26 @@ Footer social / book now / contact
     font-size: 14px;
     line-height: 2.2;
 }
+
+.footer-logo-wrapper {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.footer-logo-link {
+    display: inline-flex;
+    align-items: flex-start;
+    white-space: nowrap;
+}
+.footer-logo-nails {
+    color: #ffffff;
+    font-size: .7em;
+    display: inline-block;
+    margin-top: 10px;
+}
+.footer-tagline {
+    color: #a0a0a0;
+    font-size: 1.28em;
+    margin-top: 0;
+    width: 338px;
+}
