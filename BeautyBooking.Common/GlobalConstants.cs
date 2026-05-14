@@ -106,7 +106,7 @@ namespace BeautyBooking.Common
 
             public const string Nails5 = "/Images/Hero/hero1600-pedicure.jpg";
         }
-        public static class ImagesExtensions {
+
         public static class SeededDataCounts
         {
             public const int BlogPosts = 4;
@@ -120,7 +120,6 @@ namespace BeautyBooking.Common
             public const int Salons = 1;
 
             public const int Appointments = 0;
-        }
         }
     }
 }
