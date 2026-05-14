@@ -3360,7 +3360,11 @@ Footer social / book now / contact
 .footer-contact-details {
     color: #d3d3d3;
     font-size: 14px;
-    line-height: 2.2;
+    line-height: 1.5;
+}
+.footer-contact-details .footer-social-icon {
+    font-size: 1.26rem;
+    margin-right: 10px;
 }
 
 .footer-logo-wrapper {
@@ -3381,7 +3385,7 @@ Footer social / book now / contact
 }
 .footer-tagline {
     color: #a0a0a0;
-    font-size: 1.28em;
+    font-size: 1.26em;
     margin-top: 0;
     width: 338px;
 }
