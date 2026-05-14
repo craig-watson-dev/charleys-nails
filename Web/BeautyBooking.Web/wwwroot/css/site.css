@@ -3317,3 +3317,48 @@ STAR RATING
 	}
 
 hr.bg-dark { display: none !important; }
+
+/*********************************
+Footer social / book now / contact
+*********************************/
+
+.footer-social-icon {
+    color: #ffffff;
+    font-size: 1.8rem;
+    margin-right: 20px;
+    display: inline-block;
+    text-decoration: none;
+    -webkit-transition: color 200ms ease, transform 200ms ease;
+    -moz-transition: color 200ms ease, transform 200ms ease;
+    transition: color 200ms ease, transform 200ms ease;
+}
+.footer-social-icon:hover {
+    color: #BA55D3;
+    transform: translateY(-3px);
+    text-decoration: none;
+}
+.footer-book-btn {
+    display: inline-block;
+    padding: 12px 36px;
+    background: #BA55D3;
+    color: #ffffff;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    -webkit-transition: background 200ms ease;
+    -moz-transition: background 200ms ease;
+    transition: background 200ms ease;
+}
+.footer-book-btn:hover {
+    background: #a040b8;
+    color: #ffffff;
+    text-decoration: none;
+}
+.footer-contact-details {
+    color: #d3d3d3;
+    font-size: 14px;
+    line-height: 2.2;
+}
