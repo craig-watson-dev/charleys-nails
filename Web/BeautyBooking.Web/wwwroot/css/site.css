@@ -3373,7 +3373,7 @@ Footer social / book now / contact
     align-items: flex-start;
     white-space: nowrap;
 }
-.footer-logo-nails {
+.logo .footer-logo-nails {
     color: #ffffff;
     font-size: .7em;
     display: inline-block;
