@@ -1,4 +1,8 @@
 ﻿@using BeautyBooking.Common
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -52,9 +56,24 @@
                             <div class="col-4">
                                 <div class="home_title-home">CHARLEY'S NAILS</div>
                                 <div class="home_text">Your nails. Your style. Just a click away.</div>
-                                <div class="button home_button">
-                                    <a asp-area="" asp-controller="Salons" asp-action="Index"><span>Book Now</span><span>Book Now</span></a>
-                                </div>
+                                @if (SignInManager.IsSignedIn(User))
+                                {
+                                    <div class="button home_button">
+                                        <a asp-area="" asp-controller="Salons" asp-action="Index">
+                                            <span>Book Now</span>
+                                            <span>Book Now</span>
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="button button-large button_1 elements_button mt-4">
+                                        <a asp-area="Identity" asp-page="/Account/Login">
+                                            <span>Book Now</span>
+                                            <span>Login First</span>
+                                        </a>
+                                    </div>
+                                }
                             </div>
                         </div>
                     </div>

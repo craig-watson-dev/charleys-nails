@@ -1,4 +1,7 @@
 ﻿@model BeautyBooking.Web.ViewModels.Categories.CategoriesListViewModel
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
 
 @{
     this.ViewData["Title"] = "Categories of Beauty Services";
@@ -23,25 +26,37 @@
                     <div class="row">
                         <div class="col">
                             <div class="about_text_highlight">
-                                Book an appointment in 3 easy steps:
+                                Book your appointment in 3 easy steps:
                             </div>
                             <div class="about_text_2">
                                 <ul>
-                                    <li>1. Find a salon.</li>
-                                    <li>2. Choose a beauty service.</li>
-                                    <li>3. Pick date and time.</li>
+                                    <li>1. Choose a nail service.</li>
+                                    <li>2. Pick a date and time.</li>
+                                    <li>3. Confirm your booking.</li>
                                 </ul>
                             </div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col">
-                            <div class="button button-large button_1 elements_button mt-4">
-                                <a asp-area="" asp-controller="Salons" asp-action="Index" asp-route-sortId="@category.Id">
-                                    <span>Find Salons</span>
-                                    <span>Find Salons</span>
-                                </a>
-                            </div>
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <div class="button button-large button_1 elements_button mt-4">
+                                    <a asp-area="" asp-controller="Salons" asp-action="Index" asp-route-sortId="@category.Id">
+                                        <span>Book Now</span>
+                                        <span>Book Now</span>
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="button button-large button_1 elements_button mt-4">
+                                    <a asp-area="Identity" asp-page="/Account/Login">
+                                        <span>Book Now</span>
+                                        <span>Login First</span>
+                                    </a>
+                                </div>
+                            }
                         </div>
                     </div>
                 </div>

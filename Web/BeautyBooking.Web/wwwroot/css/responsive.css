@@ -319,10 +319,10 @@
 	{
 		font-size: 10px;
 	}
-	.section_title
-	{
+	.section_title {
 		font-size: 28px;
 		max-width: 100%;
+		color: #330033;
 	}
 	.home 
 	{
@@ -341,8 +341,8 @@
 		font-size: 14px;
 		max-width: 100%;
 	}
-	.about_text_highlight 
-	{
+	.about_text_highlight {
+		color: #330033;
 		font-size: 14px;
 	}
 	.info_text

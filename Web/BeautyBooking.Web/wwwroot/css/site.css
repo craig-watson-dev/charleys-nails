@@ -365,11 +365,10 @@ section
 	.button_3 a span {
 		color: #404040;
 	}
-.section_title
-{
+.section_title {
 	font-size: 36px;
 	font-weight: 600;
-	color: #404040;
+	color: #330033;
 	line-height: normal;
 }
 .section_subtitle
@@ -869,17 +868,14 @@ section
 .home {
 	width: 100%;
 	min-height: 242px;
-	padding-top: 0;
-	padding-bottom: 0;
+	padding-top: 170px;
+	padding-bottom: 20px;
 	display: flex;
 	align-items: center;
 }
-.home_container 
-{
-	position: absolute;
-	bottom: 9px;
-	left: 0;
+.home_container {
 	width: 100%;
+	text-align: center;
 }
 .home_content
 {
@@ -1411,7 +1407,7 @@ section
 {
 	font-size: 14px;
 	font-weight: 500;
-	padding-top: 35px;
+	padding-top: 17px;
 	color: #838383;
 	line-height: 2.14;
 }
@@ -1573,7 +1569,7 @@ section
 }
 .footer_contact
 {
-	padding-top: 35px;
+	padding-top: 17px;
 }
 .footer_contact_title
 {
@@ -1660,7 +1656,7 @@ section
 {
 	background: rgba(22,22,23,0.61);
 	padding-left: 27px;
-	padding-top: 35px;
+	padding-top: 17px;
 	padding-bottom: 60px;
 	padding-right: 30px;
 }
@@ -1773,7 +1769,7 @@ section
 .about_text_highlight {
 	font-size: 16px;
 	font-weight: 700;
-	color: #404040;
+	color: #330033;
 	margin-top: 28px;
 }
 
@@ -3030,7 +3026,7 @@ section
 	.accordion_panel p {
 		font-size: 14px;
 		font-weight: 500;
-		padding-top: 35px;
+		padding-top: 17px;
 		color: #838383;
 		line-height: 2.14;
 	}
@@ -3356,6 +3352,45 @@ Footer social / book now / contact
     background: #a040b8;
     color: #ffffff;
     text-decoration: none;
+}
+.footer-book-btn-animate {
+    position: relative;
+    overflow: hidden;
+}
+.footer-book-btn-animate span {
+    display: block;
+    white-space: nowrap;
+    -webkit-transition: all 300ms ease;
+    -moz-transition: all 300ms ease;
+    transition: all 300ms ease;
+}
+.footer-book-btn-animate span:first-child {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    -moz-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+}
+.footer-book-btn-animate span:last-child {
+    position: absolute;
+    left: 50%;
+    -webkit-transform: translateX(-50%);
+    -moz-transform: translateX(-50%);
+    transform: translateX(-50%);
+    top: 100%;
+    opacity: 0;
+}
+.footer-book-btn-animate:hover span:first-child {
+    top: -50%;
+    opacity: 0;
+}
+.footer-book-btn-animate:hover span:last-child {
+    top: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    -moz-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    opacity: 1;
 }
 .footer-contact-details {
     color: #d3d3d3;
