@@ -9,7 +9,7 @@
         <div class="news_posts">
             @foreach (var blogPost in Model.BlogPosts)
             {
-                <hr class="bg-dark mx-4" style="height: 6px;" />
+                <hr class="bg-dark mx-4 hr-divider" />
 
                 <!-- News Post -->
                 <div class="news_post">
@@ -64,14 +64,14 @@
         <div class="m-5">
             <a asp-action="Index"
                asp-route-pageNumber="@(Model.BlogPosts.PageIndex - 1)"
-               style="color: #BA55D3" class="btn btn-outline-secondary btn-lg @prevDisabled">
+               class="btn btn-outline-secondary btn-lg text-brand @prevDisabled">
                 <i class="fa fa-arrow-left"></i>
             </a>
         </div>
         <div class="m-5">
             <a asp-action="Index"
                asp-route-pageNumber="@(Model.BlogPosts.PageIndex + 1)"
-               style="color: #BA55D3" class="btn btn-outline-secondary btn-lg @nextDisabled">
+               class="btn btn-outline-secondary btn-lg text-brand @nextDisabled">
                 <i class="fa fa-arrow-right"></i>
             </a>
         </div>
