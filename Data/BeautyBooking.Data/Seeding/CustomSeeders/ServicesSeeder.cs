@@ -33,10 +33,10 @@ namespace BeautyBooking.Data.Seeding
                     },
                     new Service
                     {
-                        Name = "Signature Charley Nail Art",
+                        Name = "Charley's Nail Art",
                         Description = "Express yourself with Charley's signature nail art. From delicate florals and geometric patterns to custom freehand artwork, our artists create one-of-a-kind looks tailored to your style.",
                         CategoryId = 3,
-                        ImageUrl = "/Images/Hero/hero1600-nailArtSignature3.jpg",
+                        ImageUrl = "/Images/Hero/hero1600-CharleysSignature.jpg",
                     },
                     new Service
                     {

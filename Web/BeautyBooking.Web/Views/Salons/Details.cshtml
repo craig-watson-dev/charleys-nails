@@ -1,4 +1,8 @@
 ﻿@model BeautyBooking.Web.ViewModels.Salons.SalonWithServicesViewModel
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
 @{
     this.ViewData["Title"] = "Salon: " + Model.Name;
 }
@@ -41,10 +45,21 @@
                                 <div class="tab_list_title">@service.ServiceName</div>
                                 <div class="tab_list_text"><p>@service.ServiceDescription</p></div>
                                 <div class="button info_button">
-                                    <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment" 
-                                       asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId">
-                                        <span>book now</span><span>book now</span>
-                                    </a>
+                                    @if (SignInManager.IsSignedIn(User))
+                                    {
+                                        <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment"
+                                           asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId">
+                                            <span>book now</span>
+                                            <span>book now</span>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-area="Identity" asp-page="/Account/Login">
+                                            <span>book now</span>
+                                            <span>Login First</span>
+                                        </a>
+                                    }
                                 </div>
                             </li>
                         }

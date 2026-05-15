@@ -1,4 +1,7 @@
 ﻿@using BeautyBooking.Common
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
 
 <footer class="footer">
     <div class="background_image" style="background-image:url(@GlobalConstants.Images.Footer)"></div>
@@ -28,7 +31,19 @@
 
                         <!-- Book Now Button -->
                         <div class="mt-4">
-                            <a asp-area="" asp-controller="Appointments" asp-action="Index" class="footer-book-btn">Book Now</a>
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <a asp-area="" asp-controller="Appointments" asp-action="Index" class="footer-book-btn">Book Now</a>
+                            }
+                            else
+                            {
+                                <div class="button">
+                                    <a asp-area="Identity" asp-page="/Account/Login">
+                                        <span>Book Now</span>
+                                        <span>Login First</span>
+                                    </a>
+                                </div>
+                            }
                         </div>
 
                         <!-- Contact Info -->
@@ -61,7 +76,7 @@
                         </nav>
                         <div class="footer_links">
                             <ul class="d-flex flex-lg-row flex-column align-items-lg-center align-items-start justify-content-start">
-                                <li><a class="text-secondary" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                                <li class="menu_item"><a asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-shield-alt"></i> PRIVACY POLICY</a></li>
                             </ul>
                         </div>
                     </div>
