@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Seeding
+namespace BeautyBooking.Data.Seeding
 {
     using System;
     using System.Collections.Generic;
@@ -7,8 +7,16 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
 
+    /// <summary>
+    /// Orchestrates the full application seed pipeline by running all registered <see cref="ISeeder"/> implementations in order.
+    /// </summary>
     public class ApplicationDbContextSeeder : ISeeder
     {
+        /// <summary>
+        /// Runs every seeder in sequence, saves changes after each one, and logs progress.
+        /// </summary>
+        /// <param name="dbContext">The application database context.</param>
+        /// <param name="serviceProvider">The DI service provider.</param>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             if (dbContext == null)

@@ -1,4 +1,4 @@
-﻿// ReSharper disable VirtualMemberCallInConstructor
+// ReSharper disable VirtualMemberCallInConstructor
 namespace BeautyBooking.Data.Models
 {
     using System;
@@ -8,8 +8,14 @@ namespace BeautyBooking.Data.Models
 
     using Microsoft.AspNetCore.Identity;
 
+    /// <summary>
+    /// Represents an application user, extending <see cref="IdentityUser"/> with audit info, soft deletion, and domain navigation properties.
+    /// </summary>
     public class ApplicationUser : IdentityUser, IAuditInfo, IDeletableEntity
     {
+        /// <summary>
+        /// Initializes a new instance of <see cref="ApplicationUser"/> with a generated GUID id and empty navigation collections.
+        /// </summary>
         public ApplicationUser()
         {
             this.Id = Guid.NewGuid().ToString();
@@ -20,24 +26,31 @@ namespace BeautyBooking.Data.Models
             this.Salons = new HashSet<Salon>();
         }
 
-        // Audit info
+        /// <summary>Gets or sets the UTC date and time when the user was created.</summary>
         public DateTime CreatedOn { get; set; }
 
+        /// <summary>Gets or sets the UTC date and time when the user was last modified, or null if never modified.</summary>
         public DateTime? ModifiedOn { get; set; }
 
-        // Deletable entity
+        /// <summary>Gets or sets a value indicating whether the user has been soft-deleted.</summary>
         public bool IsDeleted { get; set; }
 
+        /// <summary>Gets or sets the UTC date and time when the user was soft-deleted, or null if not deleted.</summary>
         public DateTime? DeletedOn { get; set; }
 
+        /// <summary>Gets or sets the roles assigned to this user.</summary>
         public virtual ICollection<IdentityUserRole<string>> Roles { get; set; }
 
+        /// <summary>Gets or sets the claims associated with this user.</summary>
         public virtual ICollection<IdentityUserClaim<string>> Claims { get; set; }
 
+        /// <summary>Gets or sets the external logins associated with this user.</summary>
         public virtual ICollection<IdentityUserLogin<string>> Logins { get; set; }
 
+        /// <summary>Gets or sets the appointments booked by this user.</summary>
         public virtual ICollection<Appointment> Appointments { get; set; }
 
+        /// <summary>Gets or sets the salons owned by this user.</summary>
         public virtual ICollection<Salon> Salons { get; set; }
     }
 }

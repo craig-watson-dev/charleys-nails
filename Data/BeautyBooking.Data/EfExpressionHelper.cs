@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data
+namespace BeautyBooking.Data
 {
     using System;
     using System.Collections.Generic;
@@ -11,6 +11,10 @@
     using Microsoft.EntityFrameworkCore.Metadata.Internal;
     using Microsoft.EntityFrameworkCore.Storage;
 
+    /// <summary>
+    /// Builds LINQ predicate expressions for looking up entities by primary key,
+    /// used by <see cref="Repositories.EfDeletableEntityRepository{TEntity}"/> to support composite keys.
+    /// </summary>
     internal static class EfExpressionHelper
     {
         private static readonly Type StringType = typeof(string);
@@ -20,6 +24,13 @@
         private static readonly MethodInfo EfPropertyMethod =
             typeof(EF).GetTypeInfo().GetDeclaredMethod(nameof(Property));
 
+        /// <summary>
+        /// Builds a lambda predicate <c>e => e.Key1 == id[0] &amp;&amp; e.Key2 == id[1] ...</c>
+        /// matching the primary key of <typeparamref name="TEntity"/>.
+        /// </summary>
+        /// <typeparam name="TEntity">The entity type whose primary key is used.</typeparam>
+        /// <param name="dbContext">The context used to look up key metadata.</param>
+        /// <param name="id">The key values in primary-key property order.</param>
         public static Expression<Func<TEntity, bool>> BuildByIdPredicate<TEntity>(
             DbContext dbContext,
             object[] id)

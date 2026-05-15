@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data
+namespace BeautyBooking.Data
 {
     using System.IO;
 
@@ -6,8 +6,13 @@
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
 
+    /// <summary>
+    /// Creates an <see cref="ApplicationDbContext"/> at design time (e.g., for EF Core migrations)
+    /// by reading the connection string from <c>appsettings.json</c> in the current directory.
+    /// </summary>
     public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
     {
+        /// <inheritdoc/>
         public ApplicationDbContext CreateDbContext(string[] args)
         {
             var configuration = new ConfigurationBuilder()

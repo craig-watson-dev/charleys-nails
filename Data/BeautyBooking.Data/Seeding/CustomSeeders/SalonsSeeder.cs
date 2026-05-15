@@ -7,8 +7,12 @@ namespace BeautyBooking.Data.Seeding
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
 
+    /// <summary>
+    /// Seeds the initial salon records if none exist in the database.
+    /// </summary>
     public class SalonsSeeder : ISeeder
     {
+        /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             if (dbContext.Salons.Any())

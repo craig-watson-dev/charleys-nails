@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Seeding
+namespace BeautyBooking.Data.Seeding
 {
     using System;
     using System.Collections.Generic;
@@ -9,8 +9,13 @@
     using BeautyBooking.Data.Models;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// Seeds sample appointment records for the default user against each seeded salon,
+    /// including upcoming and past (confirmed) appointments to support UI testing.
+    /// </summary>
     public class AppointmentsSeeder : ISeeder
     {
+        /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             if (dbContext.Appointments.Any())

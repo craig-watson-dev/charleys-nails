@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data
+namespace BeautyBooking.Data
 {
     using System;
     using System.Linq;
@@ -12,6 +12,10 @@
     using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// The application's primary EF Core database context, extending ASP.NET Core Identity with domain entities.
+    /// Applies soft-delete query filters and automatic audit timestamps on save.
+    /// </summary>
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
     {
         private static readonly MethodInfo SetIsDeletedQueryFilterMethod =
@@ -19,36 +23,51 @@
                 nameof(SetIsDeletedQueryFilter),
                 BindingFlags.NonPublic | BindingFlags.Static);
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="ApplicationDbContext"/> with the given options.
+        /// </summary>
+        /// <param name="options">EF Core context configuration options.</param>
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
 
+        /// <summary>Gets or sets the blog posts table.</summary>
         public DbSet<BlogPost> BlogPosts { get; set; }
 
+        /// <summary>Gets or sets the service categories table.</summary>
         public DbSet<Category> Categories { get; set; }
 
+        /// <summary>Gets or sets the nail services table.</summary>
         public DbSet<Service> Services { get; set; }
 
+        /// <summary>Gets or sets the cities table.</summary>
         public DbSet<City> Cities { get; set; }
 
+        /// <summary>Gets or sets the salons table.</summary>
         public DbSet<Salon> Salons { get; set; }
 
+        /// <summary>Gets or sets the salon-service join table.</summary>
         public DbSet<SalonService> SalonServices { get; set; }
 
+        /// <summary>Gets or sets the appointments table.</summary>
         public DbSet<Appointment> Appointments { get; set; }
 
+        /// <inheritdoc/>
         public override int SaveChanges() => this.SaveChanges(true);
 
+        /// <inheritdoc/>
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             this.ApplyAuditInfoRules();
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
+        /// <inheritdoc/>
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
             this.SaveChangesAsync(true, cancellationToken);
 
+        /// <inheritdoc/>
         public override Task<int> SaveChangesAsync(
             bool acceptAllChangesOnSuccess,
             CancellationToken cancellationToken = default)
@@ -57,6 +76,7 @@
             return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
+        /// <inheritdoc/>
         protected override void OnModelCreating(ModelBuilder builder)
         {
             // Needed for Identity models configuration

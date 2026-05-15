@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
+namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
 {
     using System;
     using System.ComponentModel.DataAnnotations;
@@ -6,8 +6,12 @@
 
     using BeautyBooking.Common;
 
+    /// <summary>
+    /// Validates that a string value is a non-empty time in the expected format.
+    /// </summary>
     public class ValidateTimeStringAttribute : RequiredAttribute
     {
+        /// <inheritdoc/>
         public override bool IsValid(object value)
         {
             var timeString = value as string;

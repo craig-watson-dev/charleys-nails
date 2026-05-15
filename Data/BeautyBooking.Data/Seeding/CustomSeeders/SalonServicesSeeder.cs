@@ -7,8 +7,13 @@ namespace BeautyBooking.Data.Seeding
 
     using BeautyBooking.Data.Models;
 
+    /// <summary>
+    /// Seeds the salon-service join records, assigning all available nail services to each seeded salon
+    /// with a default price per service category.
+    /// </summary>
     public class SalonServicesSeeder : ISeeder
     {
+        /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             if (dbContext.SalonServices.Any())

@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Services.Data.Salons
+namespace BeautyBooking.Services.Data.Salons
 {
     using System;
     using System.Collections.Generic;
@@ -10,15 +10,23 @@
     using BeautyBooking.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// Provides data access operations for salons.
+    /// </summary>
     public class SalonsService : ISalonsService
     {
         private readonly IDeletableEntityRepository<Salon> salonsRepository;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="SalonsService"/>.
+        /// </summary>
+        /// <param name="salonsRepository">The repository used to access salon data.</param>
         public SalonsService(IDeletableEntityRepository<Salon> salonsRepository)
         {
             this.salonsRepository = salonsRepository;
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<T>> GetAllAsync<T>()
         {
             var salons =
@@ -29,6 +37,7 @@
             return salons;
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<T>> GetAllWithSortingFilteringAndPagingAsync<T>(
             string searchString,
             int? sortId,
@@ -59,6 +68,7 @@
                 .To<T>().ToListAsync();
         }
 
+        /// <inheritdoc/>
         public async Task<int> GetCountForPaginationAsync(string searchString, int? sortId)
         {
             IQueryable<Salon> query =
@@ -82,6 +92,7 @@
             return await query.CountAsync();
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<string>> GetAllIdsByCategoryAsync(int categoryId)
         {
             var salonsIds =
@@ -93,6 +104,7 @@
             return salonsIds;
         }
 
+        /// <inheritdoc/>
         public async Task<T> GetByIdAsync<T>(string id)
         {
             var salon =
@@ -103,6 +115,7 @@
             return salon;
         }
 
+        /// <inheritdoc/>
         public async Task<string> AddAsync(string name, int categoryId, int cityId, string address, string imageUrl)
         {
             var salon = new Salon
@@ -122,6 +135,7 @@
             return salon.Id;
         }
 
+        /// <inheritdoc/>
         public async Task DeleteAsync(string id)
         {
             var salon =
@@ -133,6 +147,7 @@
             await this.salonsRepository.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public async Task RateSalonAsync(string id, int rateValue)
         {
             var salon =

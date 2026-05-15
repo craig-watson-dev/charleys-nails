@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Services.Data.BlogPosts
+namespace BeautyBooking.Services.Data.BlogPosts
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -10,15 +10,23 @@
     using BeautyBooking.Web.ViewModels.BlogPosts;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// Provides data access operations for blog posts.
+    /// </summary>
     public class BlogPostsService : IBlogPostsService
     {
         private readonly IDeletableEntityRepository<BlogPost> blogPostsRepository;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="BlogPostsService"/>.
+        /// </summary>
+        /// <param name="blogPostsRepository">The repository used to access blog post data.</param>
         public BlogPostsService(IDeletableEntityRepository<BlogPost> blogPostsRepository)
         {
             this.blogPostsRepository = blogPostsRepository;
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<T>> GetAllAsync<T>(int? count = null)
         {
             IQueryable<BlogPost> query =
@@ -33,6 +41,7 @@
             return await query.To<T>().ToListAsync();
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<T>> GetAllWithPagingAsync<T>(
             int? sortId,
             int pageSize,
@@ -54,6 +63,7 @@
                 .Take(pageSize).To<T>().ToListAsync();
         }
 
+        /// <inheritdoc/>
         public async Task<int> GetCountForPaginationAsync()
         {
             return await this.blogPostsRepository
@@ -63,6 +73,7 @@
             // return await query.CountAsync();
         }
 
+        /// <inheritdoc/>
         public async Task<T> GetByIdAsync<T>(int id)
         {
             var blogPost =
@@ -73,6 +84,7 @@
             return blogPost;
         }
 
+        /// <inheritdoc/>
         public async Task AddAsync(string title, string content, string author, string imageUrl)
         {
             await this.blogPostsRepository.AddAsync(new BlogPost
@@ -85,6 +97,7 @@
             await this.blogPostsRepository.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public async Task DeleteAsync(int id)
         {
             var blogPost =

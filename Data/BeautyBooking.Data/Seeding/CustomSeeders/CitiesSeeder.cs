@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Seeding
+namespace BeautyBooking.Data.Seeding
 {
     using System;
     using System.Linq;
@@ -6,8 +6,12 @@
 
     using BeautyBooking.Data.Models;
 
+    /// <summary>
+    /// Seeds the initial city records if none exist in the database.
+    /// </summary>
     public class CitiesSeeder : ISeeder
     {
+        /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             if (dbContext.Cities.Any())

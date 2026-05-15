@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Services.Data.Services
+namespace BeautyBooking.Services.Data.Services
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -9,15 +9,23 @@
     using BeautyBooking.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// Provides data access operations for nail services.
+    /// </summary>
     public class ServicesService : IServicesService
     {
         private readonly IDeletableEntityRepository<Service> servicesRepository;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="ServicesService"/>.
+        /// </summary>
+        /// <param name="servicesRepository">The repository used to access service data.</param>
         public ServicesService(IDeletableEntityRepository<Service> servicesRepository)
         {
             this.servicesRepository = servicesRepository;
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<T>> GetAllAsync<T>()
         {
             var services =
@@ -29,6 +37,7 @@
             return services;
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<int>> GetAllIdsByCategoryAsync(int categoryId)
         {
             ICollection<int> servicesIds =
@@ -41,6 +50,7 @@
             return servicesIds;
         }
 
+        /// <inheritdoc/>
         public async Task<int> AddAsync(string name, int categoryId, string description)
         {
             var service = new Service
@@ -54,6 +64,7 @@
             return service.Id;
         }
 
+        /// <inheritdoc/>
         public async Task DeleteAsync(int id)
         {
             var service =

@@ -1,13 +1,17 @@
-﻿namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
+namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
 {
     using System.ComponentModel.DataAnnotations;
 
     using Microsoft.AspNetCore.Http;
 
+    /// <summary>
+    /// Validates that an uploaded file is a non-null image (JPG or PNG) no larger than 1 MB.
+    /// </summary>
     public class ValidateImageFileAttribute : RequiredAttribute
     {
         private const int MaxFileLengthInBytes = 1048576; // = (1 * 1024 * 1024) = 1 MB;
 
+        /// <inheritdoc/>
         public override bool IsValid(object value)
         {
             // Represents the file sent with the HttpRequest
