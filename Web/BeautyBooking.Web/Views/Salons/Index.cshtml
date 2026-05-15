@@ -55,7 +55,7 @@
            asp-route-sortId="@ViewData["CurrentSort"]"
            asp-route-pageNumber="@(Model.Salons.PageIndex - 1)"
            asp-route-currentFilter="@ViewData["CurrentFilter"]"
-           style="color: #BA55D3" class="btn btn-outline-secondary btn-lg @prevDisabled">
+           class="btn btn-outline-secondary btn-lg text-brand @prevDisabled">
             &#x2190; Previous Page
         </a>
     </div>
@@ -64,7 +64,7 @@
            asp-route-sortId="@ViewData["CurrentSort"]"
            asp-route-pageNumber="@(Model.Salons.PageIndex + 1)"
            asp-route-currentFilter="@ViewData["CurrentFilter"]"
-           style="color: #BA55D3" class="btn btn-outline-secondary btn-lg @nextDisabled">
+           class="btn btn-outline-secondary btn-lg text-brand @nextDisabled">
             Next Page &#x2192;
         </a>
     </div>

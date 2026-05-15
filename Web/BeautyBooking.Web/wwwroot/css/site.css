@@ -3424,3 +3424,23 @@ Footer social / book now / contact
     margin-top: 0;
     width: 338px;
 }
+
+/* Utility classes extracted from inline styles */
+.hr-divider {
+    height: 6px;
+}
+.text-brand {
+    color: #BA55D3;
+}
+.logo-link {
+    display: flex;
+    align-items: flex-start;
+}
+.logo-nails-sub {
+    color: #330033;
+    font-size: 0.6em;
+    margin-top: 8px;
+}
+.datepicker {
+    font-family: Arial, FontAwesome;
+}
