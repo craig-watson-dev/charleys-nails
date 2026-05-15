@@ -1,26 +1,31 @@
-﻿namespace BeautyBooking.Data.Models
+namespace BeautyBooking.Data.Models
 {
     using System.ComponentModel.DataAnnotations;
 
     using BeautyBooking.Common;
     using BeautyBooking.Data.Common.Models;
 
+    /// <summary>
+    /// Represents a blog post created via the admin dashboard.
+    /// </summary>
     public class BlogPost : BaseDeletableModel<int>
     {
+        /// <summary>Gets or sets the blog post title (max 60 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.TitleMaxLength)]
         public string Title { get; set; }
 
+        /// <summary>Gets or sets the full body content of the blog post (max 3500 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.ContentMaxLength)]
         public string Content { get; set; }
 
-        // BlogPost can be created only in the Admin Dashboard
-        // so the Author is not a User, just a string for name
+        /// <summary>Gets or sets the author's display name (not a registered user — admin-entered string).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.NameMaxLength)]
         public string Author { get; set; }
 
+        /// <summary>Gets or sets the URL of the blog post's header image.</summary>
         [Required]
         public string ImageUrl { get; set; }
     }

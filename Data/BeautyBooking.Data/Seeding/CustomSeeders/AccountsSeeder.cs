@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Seeding
+namespace BeautyBooking.Data.Seeding
 {
     using System;
     using System.Linq;
@@ -9,8 +9,12 @@
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.DependencyInjection;
 
+    /// <summary>
+    /// Seeds the default administrator, salon manager, and regular user accounts if they do not already exist.
+    /// </summary>
     public class AccountsSeeder : ISeeder
     {
+        /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();

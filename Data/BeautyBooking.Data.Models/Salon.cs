@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Data.Models
+namespace BeautyBooking.Data.Models
 {
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
@@ -6,46 +6,62 @@
     using BeautyBooking.Common;
     using BeautyBooking.Data.Common.Models;
 
+    /// <summary>
+    /// Represents a nail salon that offers services and accepts appointment bookings.
+    /// </summary>
     public class Salon : BaseDeletableModel<string>
     {
+        /// <summary>
+        /// Initializes a new instance of <see cref="Salon"/> with empty navigation collections.
+        /// </summary>
         public Salon()
         {
             this.Appointments = new HashSet<Appointment>();
             this.Services = new HashSet<SalonService>();
         }
 
+        /// <summary>Gets or sets the salon name (max 40 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.NameMaxLength)]
         public string Name { get; set; }
 
+        /// <summary>Gets or sets the URL of the salon's image.</summary>
         [Required]
         public string ImageUrl { get; set; }
 
-        // Not Required! Allows testing/showing functionality with seeded data in Admin/Manager Area
-        // For now Salons can be created only in the AdminDashboard and all of them are managed by one seeded ManagerAccount
-        // This will be used when Registering a Salon becomes an option for every user
+        /// <summary>Gets or sets the id of the user who owns this salon, or null if unassigned.</summary>
         public string OwnerId { get; set; }
 
+        /// <summary>Gets or sets the user who owns this salon.</summary>
         public virtual ApplicationUser Owner { get; set; }
 
+        /// <summary>Gets or sets the id of the category this salon specialises in.</summary>
         public int CategoryId { get; set; }
 
+        /// <summary>Gets or sets the category this salon specialises in.</summary>
         public virtual Category Category { get; set; }
 
+        /// <summary>Gets or sets the id of the city where this salon is located.</summary>
         public int CityId { get; set; }
 
+        /// <summary>Gets or sets the city where this salon is located.</summary>
         public virtual City City { get; set; }
 
+        /// <summary>Gets or sets the street address of this salon (max 100 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.AddressMaxLength)]
         public string Address { get; set; }
 
+        /// <summary>Gets or sets the cumulative average rating of this salon.</summary>
         public double Rating { get; set; }
 
+        /// <summary>Gets or sets the total number of users who have submitted a rating.</summary>
         public int RatersCount { get; set; }
 
+        /// <summary>Gets or sets the services offered by this salon.</summary>
         public virtual ICollection<SalonService> Services { get; set; }
 
+        /// <summary>Gets or sets the appointments booked at this salon.</summary>
         public virtual ICollection<Appointment> Appointments { get; set; }
     }
 }

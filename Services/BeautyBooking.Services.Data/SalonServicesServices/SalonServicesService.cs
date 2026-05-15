@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Services.Data.SalonServicesServices
+namespace BeautyBooking.Services.Data.SalonServicesServices
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -9,15 +9,23 @@
     using BeautyBooking.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// Provides data access operations for the many-to-many relationship between salons and services.
+    /// </summary>
     public class SalonServicesService : ISalonServicesService
     {
         private readonly IDeletableEntityRepository<SalonService> salonServicesRepository;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="SalonServicesService"/>.
+        /// </summary>
+        /// <param name="salonServicesRepository">The repository used to access salon-service join data.</param>
         public SalonServicesService(IDeletableEntityRepository<SalonService> salonServicesRepository)
         {
             this.salonServicesRepository = salonServicesRepository;
         }
 
+        /// <inheritdoc/>
         public async Task<T> GetByIdAsync<T>(string salonId, int serviceId)
         {
             var salonService =
@@ -28,6 +36,7 @@
             return salonService;
         }
 
+        /// <inheritdoc/>
         public async Task AddAsync(string salonId, IEnumerable<int> servicesIds)
         {
             foreach (var serviceId in servicesIds)
@@ -43,6 +52,7 @@
             await this.salonServicesRepository.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public async Task AddAsync(IEnumerable<string> salonsIds, int serviceId)
         {
             foreach (var salonId in salonsIds)
@@ -58,6 +68,7 @@
             await this.salonServicesRepository.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public async Task ChangeAvailableStatusAsync(string salonId, int serviceId)
         {
             var salonService =

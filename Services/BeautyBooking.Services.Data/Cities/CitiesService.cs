@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Services.Data.Cities
+namespace BeautyBooking.Services.Data.Cities
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -9,15 +9,23 @@
     using BeautyBooking.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
 
+    /// <summary>
+    /// Provides data access operations for cities.
+    /// </summary>
     public class CitiesService : ICitiesService
     {
         private readonly IDeletableEntityRepository<City> citiesRepository;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="CitiesService"/>.
+        /// </summary>
+        /// <param name="citiesRepository">The repository used to access city data.</param>
         public CitiesService(IDeletableEntityRepository<City> citiesRepository)
         {
             this.citiesRepository = citiesRepository;
         }
 
+        /// <inheritdoc/>
         public async Task<IEnumerable<T>> GetAllAsync<T>()
         {
             var cities =
@@ -28,6 +36,7 @@
             return cities;
         }
 
+        /// <inheritdoc/>
         public async Task AddAsync(string name)
         {
             await this.citiesRepository.AddAsync(new City
@@ -37,6 +46,7 @@
             await this.citiesRepository.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public async Task DeleteAsync(int id)
         {
             var city =

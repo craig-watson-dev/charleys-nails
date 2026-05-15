@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Services.Cloudinary
+namespace BeautyBooking.Services.Cloudinary
 {
     using System.IO;
     using System.Threading.Tasks;
@@ -7,15 +7,23 @@
     using CloudinaryDotNet.Actions;
     using Microsoft.AspNetCore.Http;
 
+    /// <summary>
+    /// Uploads images to Cloudinary using the Cloudinary .NET SDK.
+    /// </summary>
     public class CloudinaryService : ICloudinaryService
     {
         private readonly Cloudinary cloudinary;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="CloudinaryService"/>.
+        /// </summary>
+        /// <param name="cloudinary">The configured Cloudinary client.</param>
         public CloudinaryService(Cloudinary cloudinary)
         {
             this.cloudinary = cloudinary;
         }
 
+        /// <inheritdoc/>
         public async Task<string> UploadPictureAsync(IFormFile pictureFile, string fileName)
         {
             byte[] destinationData;

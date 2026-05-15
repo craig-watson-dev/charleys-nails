@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Web.ViewModels.Appointments
+namespace BeautyBooking.Web.ViewModels.Appointments
 {
     using System;
     using System.ComponentModel.DataAnnotations;
@@ -6,28 +6,42 @@
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Mapping;
 
+    /// <summary>
+    /// View model representing a single upcoming appointment for display in the appointments list.
+    /// </summary>
     public class AppointmentViewModel : IMapFrom<Appointment>
     {
+        /// <summary>Gets or sets the unique appointment id.</summary>
         public string Id { get; set; }
 
+        /// <summary>Gets or sets the scheduled date and time of the appointment.</summary>
         public DateTime DateTime { get; set; }
 
+        /// <summary>Gets or sets the email address of the user who booked the appointment.</summary>
         public string UserEmail { get; set; }
 
+        /// <summary>Gets or sets the id of the salon.</summary>
         public string SalonId { get; set; }
 
+        /// <summary>Gets or sets the name of the salon.</summary>
         public string SalonName { get; set; }
 
+        /// <summary>Gets or sets the city where the salon is located.</summary>
         public string SalonCityName { get; set; }
 
+        /// <summary>Gets or sets the street address of the salon.</summary>
         public string SalonAddress { get; set; }
 
+        /// <summary>Gets or sets the id of the service booked.</summary>
         public int ServiceId { get; set; }
 
+        /// <summary>Gets or sets the name of the service booked.</summary>
         public string ServiceName { get; set; }
 
+        /// <summary>Gets or sets whether the appointment has been confirmed by the salon.</summary>
         public bool? Confirmed { get; set; }
 
+        /// <summary>Gets or sets whether the user has already submitted a rating for this salon.</summary>
         public bool? IsSalonRatedByTheUser { get; set; }
     }
 }
