@@ -6,7 +6,6 @@
     using System.Reflection;
 
     using AutoMapper;
-    using AutoMapper.Configuration;
 
     public static class AutoMapperConfig
     {
@@ -25,30 +24,34 @@
 
             var types = assemblies.SelectMany(a => a.GetExportedTypes()).ToList();
 
-            var config = new MapperConfigurationExpression();
-            config.CreateProfile(
-                "ReflectionProfile",
-                configuration =>
+            var mapperConfig = new MapperConfiguration(
+                config =>
                 {
-                    // IMapFrom<>
-                    foreach (var map in GetFromMaps(types))
-                    {
-                        configuration.CreateMap(map.Source, map.Destination);
-                    }
+                    config.CreateProfile(
+                        "ReflectionProfile",
+                        configuration =>
+                        {
+                            // IMapFrom<>
+                            foreach (var map in GetFromMaps(types))
+                            {
+                                configuration.CreateMap(map.Source, map.Destination);
+                            }
 
-                    // IMapTo<>
-                    foreach (var map in GetToMaps(types))
-                    {
-                        configuration.CreateMap(map.Source, map.Destination);
-                    }
+                            // IMapTo<>
+                            foreach (var map in GetToMaps(types))
+                            {
+                                configuration.CreateMap(map.Source, map.Destination);
+                            }
 
-                    // IHaveCustomMappings
-                    foreach (var map in GetCustomMappings(types))
-                    {
-                        map.CreateMappings(configuration);
-                    }
-                });
-            MapperInstance = new Mapper(new MapperConfiguration(config));
+                            // IHaveCustomMappings
+                            foreach (var map in GetCustomMappings(types))
+                            {
+                                map.CreateMappings(configuration);
+                            }
+                        });
+                },
+                loggerFactory: null);
+            MapperInstance = mapperConfig.CreateMapper();
         }
 
         private static IEnumerable<TypesMap> GetFromMaps(IEnumerable<Type> types)
