@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Controllers
+﻿namespace BeautyBooking.Web.Controllers
 {
     using System.Diagnostics;
     using System.Threading.Tasks;
@@ -39,7 +39,7 @@ namespace BeautyBooking.Web.Controllers
             var viewModel = new IndexViewModel
             {
                 Categories =
-                    await this.categoriesService.GetAllAsync<IndexCategoryViewModel>(
+                    await this.categoriesService.GetAllForIndexAsync(
                         GlobalConstants.SeededDataCounts.Categories),
             };
             return this.View(viewModel);

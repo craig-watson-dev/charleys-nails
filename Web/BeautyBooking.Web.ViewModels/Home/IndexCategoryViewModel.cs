@@ -1,12 +1,10 @@
-namespace BeautyBooking.Web.ViewModels.Home
+﻿namespace BeautyBooking.Web.ViewModels.Home
 {
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// Lightweight category view model used on the home page category showcase.
     /// </summary>
-    public class IndexCategoryViewModel : IMapFrom<Category>
+    public class IndexCategoryViewModel
     {
         /// <summary>Gets or sets the display name of the category.</summary>
         public string Name { get; set; }

@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Areas.Administration.Controllers
+﻿namespace BeautyBooking.Web.Areas.Administration.Controllers
 {
     using System;
     using System.IO;
@@ -10,7 +10,6 @@ namespace BeautyBooking.Web.Areas.Administration.Controllers
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
-    using BeautyBooking.Web.ViewModels.Common.SelectLists;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
@@ -45,15 +44,15 @@ namespace BeautyBooking.Web.Areas.Administration.Controllers
         {
             var viewModel = new SalonsListViewModel
             {
-                Salons = await this.salonsService.GetAllAsync<SalonViewModel>(),
+                Salons = await this.salonsService.GetAllAsync(),
             };
             return this.View(viewModel);
         }
 
         public async Task<IActionResult> AddSalon()
         {
-            var categories = await this.categoriesService.GetAllAsync<CategorySelectListViewModel>();
-            var cities = await this.citiesService.GetAllAsync<CitySelectListViewModel>();
+            var categories = await this.categoriesService.GetAllForSelectAsync();
+            var cities = await this.citiesService.GetAllForSelectAsync();
 
             this.ViewData["Categories"] = new SelectList(categories, "Id", "Name");
             this.ViewData["Cities"] = new SelectList(cities, "Id", "Name");

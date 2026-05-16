@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.Cities
+﻿namespace BeautyBooking.Services.Data.Cities
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -6,7 +6,9 @@ namespace BeautyBooking.Services.Data.Cities
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Cities;
+    using BeautyBooking.Web.ViewModels.Common.SelectLists;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -26,15 +28,14 @@ namespace BeautyBooking.Services.Data.Cities
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllAsync<T>()
-        {
-            var cities =
-                await this.citiesRepository
-                .All()
-                .OrderBy(x => x.Id)
-                .To<T>().ToListAsync();
-            return cities;
-        }
+        public async Task<IEnumerable<CityViewModel>> GetAllAsync() =>
+            await CityMapper.ProjectToViewModels(
+                this.citiesRepository.All().OrderBy(x => x.Id)).ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<CitySelectListViewModel>> GetAllForSelectAsync() =>
+            await CityMapper.ProjectToSelectViewModels(
+                this.citiesRepository.All().OrderBy(x => x.Id)).ToListAsync();
 
         /// <inheritdoc/>
         public async Task AddAsync(string name)

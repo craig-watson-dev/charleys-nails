@@ -22,7 +22,7 @@
             // When Registering a Salon becomes an option for every user, UserId (OwnerId for Salons) would be checked here
             var viewModel = new SalonsSimpleListViewModel
             {
-                Salons = await this.salonsService.GetAllAsync<SalonSimpleViewModel>(),
+                Salons = await this.salonsService.GetAllSimpleAsync(),
             };
 
             return this.View(viewModel);

@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.Salons
+﻿namespace BeautyBooking.Services.Data.Salons
 {
     using System;
     using System.Collections.Generic;
@@ -7,7 +7,8 @@ namespace BeautyBooking.Services.Data.Salons
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -27,18 +28,17 @@ namespace BeautyBooking.Services.Data.Salons
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllAsync<T>()
-        {
-            var salons =
-                await this.salonsRepository
-                .All()
-                .OrderBy(x => x.Name)
-                .To<T>().ToListAsync();
-            return salons;
-        }
+        public async Task<IEnumerable<SalonViewModel>> GetAllAsync() =>
+            await SalonMapper.ProjectToViewModels(
+                this.salonsRepository.All().OrderBy(x => x.Name)).ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllWithSortingFilteringAndPagingAsync<T>(
+        public async Task<IEnumerable<SalonSimpleViewModel>> GetAllSimpleAsync() =>
+            await SalonMapper.ProjectToSimpleViewModels(
+                this.salonsRepository.All().OrderBy(x => x.Name)).ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<SalonViewModel>> GetAllWithSortingFilteringAndPagingAsync(
             string searchString,
             int? sortId,
             int pageSize,
@@ -62,10 +62,8 @@ namespace BeautyBooking.Services.Data.Salons
                     .Where(x => x.CategoryId == sortId);
             }
 
-            return await query
-                .Skip((pageIndex - 1) * pageSize)
-                .Take(pageSize)
-                .To<T>().ToListAsync();
+            return await SalonMapper.ProjectToViewModels(
+                query.Skip((pageIndex - 1) * pageSize).Take(pageSize)).ToListAsync();
         }
 
         /// <inheritdoc/>
@@ -105,15 +103,9 @@ namespace BeautyBooking.Services.Data.Salons
         }
 
         /// <inheritdoc/>
-        public async Task<T> GetByIdAsync<T>(string id)
-        {
-            var salon =
-                await this.salonsRepository
-                .All()
-                .Where(x => x.Id == id)
-                .To<T>().FirstOrDefaultAsync();
-            return salon;
-        }
+        public async Task<SalonWithServicesViewModel> GetByIdAsync(string id) =>
+            await SalonMapper.ProjectToWithServicesViewModels(
+                this.salonsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
         public async Task<string> AddAsync(string name, int categoryId, int cityId, string address, string imageUrl)

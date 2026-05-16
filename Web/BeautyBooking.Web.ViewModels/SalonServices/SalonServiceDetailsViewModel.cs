@@ -1,12 +1,10 @@
-namespace BeautyBooking.Web.ViewModels.SalonServices
+﻿namespace BeautyBooking.Web.ViewModels.SalonServices
 {
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model for displaying full details of a specific service at a specific salon.
     /// </summary>
-    public class SalonServiceDetailsViewModel : IMapFrom<SalonService>
+    public class SalonServiceDetailsViewModel
     {
         /// <summary>Gets or sets the id of the salon.</summary>
         public string SalonId { get; set; }

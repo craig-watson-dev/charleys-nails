@@ -1,14 +1,12 @@
-namespace BeautyBooking.Web.ViewModels.BlogPosts
+﻿namespace BeautyBooking.Web.ViewModels.BlogPosts
 {
     using System;
 
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model representing a single blog post for display on the blog listing page.
     /// </summary>
-    public class BlogPostViewModel : IMapFrom<BlogPost>
+    public class BlogPostViewModel
     {
         /// <summary>Gets or sets the unique blog post id.</summary>
         public int Id { get; set; }

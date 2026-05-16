@@ -7,7 +7,6 @@
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
-    using BeautyBooking.Web.ViewModels.Common.SelectLists;
     using BeautyBooking.Web.ViewModels.Services;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
@@ -35,14 +34,14 @@
         {
             var viewModel = new ServicesListViewModel
             {
-                Services = await this.servicesService.GetAllAsync<ServiceViewModel>(),
+                Services = await this.servicesService.GetAllAsync(),
             };
             return this.View(viewModel);
         }
 
         public async Task<IActionResult> AddService()
         {
-            var categories = await this.categoriesService.GetAllAsync<CategorySelectListViewModel>();
+            var categories = await this.categoriesService.GetAllForSelectAsync();
             this.ViewData["Categories"] = new SelectList(categories, "Id", "Name");
 
             return this.View();

@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Controllers
+﻿namespace BeautyBooking.Web.Controllers
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -6,7 +6,6 @@ namespace BeautyBooking.Web.Controllers
 
     using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Services.Data.Salons;
-    using BeautyBooking.Web.ViewModels.Categories;
     using BeautyBooking.Web.ViewModels.Common.Pagination;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Mvc;
@@ -48,7 +47,7 @@ namespace BeautyBooking.Web.Controllers
             if (sortId != null)
             {
                 var category = await this.categoriesService
-                    .GetByIdAsync<CategorySimpleViewModel>(sortId.Value);
+                    .GetByIdAsync(sortId.Value);
                 if (category == null)
                 {
                     return new StatusCodeResult(404);
@@ -74,7 +73,7 @@ namespace BeautyBooking.Web.Controllers
             var pageIndex = pageNumber ?? 1;
 
             var salons = await this.salonsService
-                .GetAllWithSortingFilteringAndPagingAsync<SalonViewModel>(
+                .GetAllWithSortingFilteringAndPagingAsync(
                     searchString, sortId, pageSize, pageIndex);
             var salonsList = salons.ToList();
 
@@ -95,7 +94,7 @@ namespace BeautyBooking.Web.Controllers
         /// <param name="id">The salon id.</param>
         public async Task<IActionResult> Details(string id)
         {
-            var viewModel = await this.salonsService.GetByIdAsync<SalonWithServicesViewModel>(id);
+            var viewModel = await this.salonsService.GetByIdAsync(id);
 
             if (viewModel == null)
             {

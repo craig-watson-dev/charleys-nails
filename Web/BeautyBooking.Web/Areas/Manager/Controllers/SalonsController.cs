@@ -5,7 +5,6 @@
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
-    using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Mvc;
 
     public class SalonsController : ManagerBaseController
@@ -26,7 +25,7 @@
 
         public async Task<IActionResult> Details(string id)
         {
-            var viewModel = await this.salonsService.GetByIdAsync<SalonWithServicesViewModel>(id);
+            var viewModel = await this.salonsService.GetByIdAsync(id);
 
             if (viewModel == null)
             {

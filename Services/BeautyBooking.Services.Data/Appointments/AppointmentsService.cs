@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.Appointments
+﻿namespace BeautyBooking.Services.Data.Appointments
 {
     using System;
     using System.Collections.Generic;
@@ -7,7 +7,8 @@ namespace BeautyBooking.Services.Data.Appointments
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Appointments;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -27,65 +28,44 @@ namespace BeautyBooking.Services.Data.Appointments
         }
 
         /// <inheritdoc/>
-        public async Task<T> GetByIdAsync<T>(string id)
-        {
-            var appointment =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.Id == id)
-                .To<T>().FirstOrDefaultAsync();
-            return appointment;
-        }
+        public async Task<AppointmentViewModel> GetByIdAsync(string id) =>
+            await AppointmentMapper.ProjectToViewModels(
+                this.appointmentsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllAsync<T>()
-        {
-            var appointments =
-                await this.appointmentsRepository
-                .All()
-                .OrderByDescending(x => x.DateTime)
-                .To<T>().ToListAsync();
-            return appointments;
-        }
+        public async Task<AppointmentRatingViewModel> GetByIdAsRatingAsync(string id) =>
+            await AppointmentMapper.ProjectToRatingViewModels(
+                this.appointmentsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllBySalonAsync<T>(string salonId)
-        {
-            var appointments =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.SalonId == salonId)
-                .OrderByDescending(x => x.DateTime)
-                .To<T>().ToListAsync();
-            return appointments;
-        }
+        public async Task<IEnumerable<AppointmentViewModel>> GetAllAsync() =>
+            await AppointmentMapper.ProjectToViewModels(
+                this.appointmentsRepository.All()
+                    .OrderByDescending(x => x.DateTime)).ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetUpcomingByUserAsync<T>(string userId)
-        {
-            var appointments =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.UserId == userId
-                        && x.DateTime.Date > DateTime.UtcNow.Date)
-                .OrderBy(x => x.DateTime)
-                .To<T>().ToListAsync();
-            return appointments;
-        }
+        public async Task<IEnumerable<AppointmentViewModel>> GetAllBySalonAsync(string salonId) =>
+            await AppointmentMapper.ProjectToViewModels(
+                this.appointmentsRepository.All()
+                    .Where(x => x.SalonId == salonId)
+                    .OrderByDescending(x => x.DateTime)).ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetPastByUserAsync<T>(string userId)
-        {
-            var appointments =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.UserId == userId
-                        && x.DateTime.Date < DateTime.UtcNow.Date
-                        && x.Confirmed == true)
-                .OrderBy(x => x.DateTime)
-                .To<T>().ToListAsync();
-            return appointments;
-        }
+        public async Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId) =>
+            await AppointmentMapper.ProjectToViewModels(
+                this.appointmentsRepository.All()
+                    .Where(x => x.UserId == userId
+                            && x.DateTime.Date > DateTime.UtcNow.Date)
+                    .OrderBy(x => x.DateTime)).ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId) =>
+            await AppointmentMapper.ProjectToViewModels(
+                this.appointmentsRepository.All()
+                    .Where(x => x.UserId == userId
+                            && x.DateTime.Date < DateTime.UtcNow.Date
+                            && x.Confirmed == true)
+                    .OrderBy(x => x.DateTime)).ToListAsync();
 
         /// <inheritdoc/>
         public async Task AddAsync(string userId, string salonId, int serviceId, DateTime dateTime)

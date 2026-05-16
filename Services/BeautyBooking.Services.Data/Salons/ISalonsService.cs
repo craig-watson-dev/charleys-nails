@@ -1,7 +1,9 @@
-namespace BeautyBooking.Services.Data.Salons
+﻿namespace BeautyBooking.Services.Data.Salons
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+
+    using BeautyBooking.Web.ViewModels.Salons;
 
     /// <summary>
     /// Defines operations for retrieving, adding, deleting, and rating salons.
@@ -9,22 +11,26 @@ namespace BeautyBooking.Services.Data.Salons
     public interface ISalonsService
     {
         /// <summary>
-        /// Returns all salons ordered alphabetically by name.
+        /// Returns all salons as <see cref="SalonViewModel"/> ordered alphabetically by name.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <returns>A collection of projected salons.</returns>
-        Task<IEnumerable<T>> GetAllAsync<T>();
+        Task<IEnumerable<SalonViewModel>> GetAllAsync();
 
         /// <summary>
-        /// Returns a filtered, sorted, and paged list of salons.
+        /// Returns all salons as <see cref="SalonSimpleViewModel"/> for dropdown lists.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
+        /// <returns>A collection of simple salon projections.</returns>
+        Task<IEnumerable<SalonSimpleViewModel>> GetAllSimpleAsync();
+
+        /// <summary>
+        /// Returns a filtered, sorted, and paged list of salons as <see cref="SalonViewModel"/>.
+        /// </summary>
         /// <param name="searchString">Optional name search filter.</param>
         /// <param name="sortId">Optional category id to filter by.</param>
         /// <param name="pageSize">Number of salons per page.</param>
         /// <param name="pageIndex">One-based page number.</param>
         /// <returns>A paged, filtered collection of projected salons.</returns>
-        Task<IEnumerable<T>> GetAllWithSortingFilteringAndPagingAsync<T>(
+        Task<IEnumerable<SalonViewModel>> GetAllWithSortingFilteringAndPagingAsync(
             string searchString,
             int? sortId,
             int pageSize,
@@ -46,12 +52,11 @@ namespace BeautyBooking.Services.Data.Salons
         Task<IEnumerable<string>> GetAllIdsByCategoryAsync(int categoryId);
 
         /// <summary>
-        /// Returns a single salon projected into the specified type.
+        /// Returns a single salon projected as <see cref="SalonWithServicesViewModel"/>.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="id">The salon id.</param>
         /// <returns>The projected salon, or null if not found.</returns>
-        Task<T> GetByIdAsync<T>(string id);
+        Task<SalonWithServicesViewModel> GetByIdAsync(string id);
 
         /// <summary>
         /// Creates and persists a new salon with a generated GUID id, returning that id.

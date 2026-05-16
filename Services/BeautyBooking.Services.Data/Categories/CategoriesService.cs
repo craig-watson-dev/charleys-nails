@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.Categories
+﻿namespace BeautyBooking.Services.Data.Categories
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -6,7 +6,10 @@ namespace BeautyBooking.Services.Data.Categories
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Categories;
+    using BeautyBooking.Web.ViewModels.Common.SelectLists;
+    using BeautyBooking.Web.ViewModels.Home;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -26,7 +29,7 @@ namespace BeautyBooking.Services.Data.Categories
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllAsync<T>(int? count = null)
+        public async Task<IEnumerable<CategoryViewModel>> GetAllAsync(int? count = null)
         {
             IQueryable<Category> query =
                 this.categoriesRepository
@@ -37,19 +40,38 @@ namespace BeautyBooking.Services.Data.Categories
                 query = query.Take(count.Value);
             }
 
-            return await query.To<T>().ToListAsync();
+            return await CategoryMapper.ProjectToViewModels(query).ToListAsync();
         }
 
         /// <inheritdoc/>
-        public async Task<T> GetByIdAsync<T>(int id)
+        public async Task<IEnumerable<CategorySimpleViewModel>> GetAllSimpleAsync() =>
+            await CategoryMapper.ProjectToSimpleViewModels(
+                this.categoriesRepository.All().OrderBy(x => x.Id)).ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<IndexCategoryViewModel>> GetAllForIndexAsync(int? count = null)
         {
-            var category =
-                await this.categoriesRepository
+            IQueryable<Category> query =
+                this.categoriesRepository
                 .All()
-                .Where(x => x.Id == id)
-                .To<T>().FirstOrDefaultAsync();
-            return category;
+                .OrderBy(x => x.Id);
+            if (count.HasValue)
+            {
+                query = query.Take(count.Value);
+            }
+
+            return await CategoryMapper.ProjectToIndexViewModels(query).ToListAsync();
         }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<CategorySelectListViewModel>> GetAllForSelectAsync() =>
+            await CategoryMapper.ProjectToSelectViewModels(
+                this.categoriesRepository.All().OrderBy(x => x.Id)).ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<CategorySimpleViewModel> GetByIdAsync(int id) =>
+            await CategoryMapper.ProjectToSimpleViewModels(
+                this.categoriesRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
         public async Task AddAsync(string name, string description, string imageUrl)

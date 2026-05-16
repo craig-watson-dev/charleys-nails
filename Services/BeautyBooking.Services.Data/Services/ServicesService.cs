@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.Services
+﻿namespace BeautyBooking.Services.Data.Services
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -6,7 +6,8 @@ namespace BeautyBooking.Services.Data.Services
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Services;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -26,16 +27,11 @@ namespace BeautyBooking.Services.Data.Services
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllAsync<T>()
-        {
-            var services =
-                await this.servicesRepository
-                .All()
-                .OrderBy(x => x.CategoryId)
-                .ThenBy(x => x.Id)
-                .To<T>().ToListAsync();
-            return services;
-        }
+        public async Task<IEnumerable<ServiceViewModel>> GetAllAsync() =>
+            await ServiceMapper.ProjectToViewModels(
+                this.servicesRepository.All()
+                    .OrderBy(x => x.CategoryId)
+                    .ThenBy(x => x.Id)).ToListAsync();
 
         /// <inheritdoc/>
         public async Task<IEnumerable<int>> GetAllIdsByCategoryAsync(int categoryId)

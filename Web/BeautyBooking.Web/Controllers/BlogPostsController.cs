@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Controllers
+﻿namespace BeautyBooking.Web.Controllers
 {
     using System.Linq;
     using System.Threading.Tasks;
@@ -36,7 +36,7 @@ namespace BeautyBooking.Web.Controllers
             if (sortId != null)
             {
                 var blogPost = await this.blogPostsService
-                    .GetByIdAsync<BlogPostViewModel>(sortId.Value);
+                    .GetByIdAsync(sortId.Value);
                 if (blogPost == null)
                 {
                     return new StatusCodeResult(404);
@@ -49,7 +49,7 @@ namespace BeautyBooking.Web.Controllers
             var pageIndex = pageNumber ?? 1;
 
             var blogPosts = await this.blogPostsService
-                .GetAllWithPagingAsync<BlogPostViewModel>(sortId, pageSize, pageIndex);
+                .GetAllWithPagingAsync(sortId, pageSize, pageIndex);
             var blogPostsList = blogPosts.ToList();
 
             var count = await this.blogPostsService.GetCountForPaginationAsync();

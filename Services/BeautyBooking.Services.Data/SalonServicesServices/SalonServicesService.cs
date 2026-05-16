@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.SalonServicesServices
+﻿namespace BeautyBooking.Services.Data.SalonServicesServices
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -6,7 +6,8 @@ namespace BeautyBooking.Services.Data.SalonServicesServices
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -26,14 +27,23 @@ namespace BeautyBooking.Services.Data.SalonServicesServices
         }
 
         /// <inheritdoc/>
-        public async Task<T> GetByIdAsync<T>(string salonId, int serviceId)
+        public async Task<SalonServiceSimpleViewModel> GetByIdAsync(string salonId, int serviceId)
         {
-            var salonService =
-                await this.salonServicesRepository
-                .All()
-                .Where(x => x.SalonId == salonId && x.ServiceId == serviceId)
-                .To<T>().FirstOrDefaultAsync();
-            return salonService;
+            return await SalonServiceMapper.ProjectToSimpleViewModels(
+                this.salonServicesRepository
+                    .All()
+                    .Where(x => x.SalonId == salonId && x.ServiceId == serviceId))
+                .FirstOrDefaultAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<SalonServiceDetailsViewModel> GetByIdAsDetailsAsync(string salonId, int serviceId)
+        {
+            return await SalonServiceMapper.ProjectToDetailsViewModels(
+                this.salonServicesRepository
+                    .All()
+                    .Where(x => x.SalonId == salonId && x.ServiceId == serviceId))
+                .FirstOrDefaultAsync();
         }
 
         /// <inheritdoc/>
