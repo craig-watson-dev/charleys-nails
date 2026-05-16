@@ -12,7 +12,6 @@
     using BeautyBooking.Data.Repositories;
     using BeautyBooking.Data.Seeding;
     using BeautyBooking.Services.Data;
-    using BeautyBooking.Services.Messaging;
 
     using CommandLine;
 
@@ -81,8 +80,6 @@
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
             services.AddScoped<IDbQueryRunner, DbQueryRunner>();
 
-            // Application services
-            services.AddTransient<IEmailSender, NullMessageSender>();
         }
     }
 }

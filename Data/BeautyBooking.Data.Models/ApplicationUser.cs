@@ -38,6 +38,9 @@ namespace BeautyBooking.Data.Models
         /// <summary>Gets or sets the UTC date and time when the user was soft-deleted, or null if not deleted.</summary>
         public DateTime? DeletedOn { get; set; }
 
+        /// <summary>Gets or sets the user's first name, or null for accounts created before this field was added.</summary>
+        public string FirstName { get; set; }
+
         /// <summary>Gets or sets the roles assigned to this user.</summary>
         public virtual ICollection<IdentityUserRole<string>> Roles { get; set; }
 

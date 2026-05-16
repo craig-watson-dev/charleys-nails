@@ -1,5 +1,7 @@
 ﻿namespace BeautyBooking.Web
 {
+    using System;
+
     using BeautyBooking.Common;
     using BeautyBooking.Data;
     using BeautyBooking.Data.Common;
@@ -17,6 +19,7 @@
     using BeautyBooking.Services.Data.Services;
     using BeautyBooking.Services.DateTimeParser;
     using BeautyBooking.Services.Messaging;
+    using BeautyBooking.Services.Messaging.Brevo;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -28,10 +31,12 @@
     public class Startup
     {
         private readonly IConfiguration configuration;
+        private readonly IWebHostEnvironment environment;
 
-        public Startup(IConfiguration configuration)
+        public Startup(IConfiguration configuration, IWebHostEnvironment environment)
         {
             this.configuration = configuration;
+            this.environment = environment;
         }
 
         // This method gets called by the runtime. Use this method to add services to the container.
@@ -67,8 +72,32 @@
             //     facebookOptions.AppSecret = this.configuration["Authentication:Facebook:AppSecret"];
             // });
 
+            // Email services
+            var brevoApiKey = this.configuration["Brevo:ApiKey"];
+            if (string.IsNullOrWhiteSpace(brevoApiKey))
+            {
+                if (this.environment.IsProduction())
+                {
+                    throw new InvalidOperationException(
+                        "Brevo:ApiKey is required in production. Set it via the Brevo__ApiKey environment variable.");
+                }
+
+                Console.Error.WriteLine(
+                    "WARNING: Email sending disabled — no Brevo:ApiKey configured. " +
+                    "Run: dotnet user-secrets set \"Brevo:ApiKey\" \"xkeysib-...\"");
+                services.AddTransient<IEmailService, NullEmailService>();
+                services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, NullEmailService>();
+            }
+            else
+            {
+                services.Configure<BrevoSettings>(this.configuration.GetSection("Brevo"));
+                services.AddHttpClient<BrevoEmailSender>();
+                services.AddTransient<IEmailService>(sp => sp.GetRequiredService<BrevoEmailSender>());
+                services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender>(
+                    sp => sp.GetRequiredService<BrevoEmailSender>());
+            }
+
             // Application services
-            services.AddTransient<IEmailSender, NullMessageSender>();
             services.AddTransient<IBlogPostsService, BlogPostsService>();
             services.AddTransient<ICategoriesService, CategoriesService>();
             services.AddTransient<IServicesService, ServicesService>();
