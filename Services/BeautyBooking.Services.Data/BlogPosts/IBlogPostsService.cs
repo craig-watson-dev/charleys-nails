@@ -1,7 +1,9 @@
-namespace BeautyBooking.Services.Data.BlogPosts
+﻿namespace BeautyBooking.Services.Data.BlogPosts
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+
+    using BeautyBooking.Web.ViewModels.BlogPosts;
 
     /// <summary>
     /// Defines operations for retrieving, adding, and deleting blog posts.
@@ -11,20 +13,18 @@ namespace BeautyBooking.Services.Data.BlogPosts
         /// <summary>
         /// Returns all blog posts, optionally limited to a given count, ordered by most recent.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="count">Optional maximum number of posts to return.</param>
         /// <returns>A collection of projected blog posts.</returns>
-        Task<IEnumerable<T>> GetAllAsync<T>(int? count = null);
+        Task<IEnumerable<BlogPostViewModel>> GetAllAsync(int? count = null);
 
         /// <summary>
         /// Returns a paged list of blog posts, optionally filtered by id.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="sortId">Optional id to filter to a single post.</param>
         /// <param name="pageSize">Number of posts per page.</param>
         /// <param name="pageIndex">One-based page number.</param>
         /// <returns>A paged collection of projected blog posts.</returns>
-        Task<IEnumerable<T>> GetAllWithPagingAsync<T>(
+        Task<IEnumerable<BlogPostViewModel>> GetAllWithPagingAsync(
             int? sortId,
             int pageSize,
             int pageIndex);
@@ -36,12 +36,11 @@ namespace BeautyBooking.Services.Data.BlogPosts
         Task<int> GetCountForPaginationAsync();
 
         /// <summary>
-        /// Returns a single blog post projected into the specified type.
+        /// Returns a single blog post projected as <see cref="BlogPostViewModel"/>.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="id">The blog post id.</param>
         /// <returns>The projected blog post, or null if not found.</returns>
-        Task<T> GetByIdAsync<T>(int id);
+        Task<BlogPostViewModel> GetByIdAsync(int id);
 
         /// <summary>
         /// Creates and persists a new blog post.

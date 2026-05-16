@@ -1,7 +1,9 @@
-namespace BeautyBooking.Services.Data.SalonServicesServices
+﻿namespace BeautyBooking.Services.Data.SalonServicesServices
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+
+    using BeautyBooking.Web.ViewModels.SalonServices;
 
     /// <summary>
     /// Defines operations for managing the many-to-many relationship between salons and services.
@@ -9,13 +11,20 @@ namespace BeautyBooking.Services.Data.SalonServicesServices
     public interface ISalonServicesService
     {
         /// <summary>
-        /// Returns the salon-service join record for a specific salon and service.
+        /// Returns the salon-service join record projected as a simple view model.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="salonId">The salon id.</param>
         /// <param name="serviceId">The service id.</param>
         /// <returns>The projected salon-service record, or null if not found.</returns>
-        Task<T> GetByIdAsync<T>(string salonId, int serviceId);
+        Task<SalonServiceSimpleViewModel> GetByIdAsync(string salonId, int serviceId);
+
+        /// <summary>
+        /// Returns the salon-service join record projected as a details view model.
+        /// </summary>
+        /// <param name="salonId">The salon id.</param>
+        /// <param name="serviceId">The service id.</param>
+        /// <returns>The projected salon-service details record, or null if not found.</returns>
+        Task<SalonServiceDetailsViewModel> GetByIdAsDetailsAsync(string salonId, int serviceId);
 
         /// <summary>
         /// Links a set of services to a given salon, marking each as available.

@@ -19,7 +19,7 @@
         {
             var viewModel = new BlogPostsListViewModel
             {
-                BlogPosts = await this.blogPostsService.GetAllAsync<BlogPostViewModel>(count),
+                BlogPosts = await this.blogPostsService.GetAllAsync(count),
             };
 
             return this.View(viewModel);

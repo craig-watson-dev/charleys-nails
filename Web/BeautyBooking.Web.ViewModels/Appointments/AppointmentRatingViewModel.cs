@@ -1,15 +1,13 @@
-namespace BeautyBooking.Web.ViewModels.Appointments
+﻿namespace BeautyBooking.Web.ViewModels.Appointments
 {
     using System.ComponentModel.DataAnnotations;
 
     using BeautyBooking.Common;
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model used for rating a salon after a past appointment.
     /// </summary>
-    public class AppointmentRatingViewModel : IMapFrom<Appointment>
+    public class AppointmentRatingViewModel
     {
         /// <summary>Gets or sets the unique appointment id.</summary>
         public string Id { get; set; }

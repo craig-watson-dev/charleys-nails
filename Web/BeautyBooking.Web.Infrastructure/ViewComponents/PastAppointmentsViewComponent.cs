@@ -29,7 +29,7 @@
             var viewModel = new AppointmentsListViewModel
             {
                 Appointments =
-                    await this.appointmentsService.GetPastByUserAsync<AppointmentViewModel>(userId),
+                    await this.appointmentsService.GetPastByUserAsync(userId),
             };
 
             return this.View(viewModel);

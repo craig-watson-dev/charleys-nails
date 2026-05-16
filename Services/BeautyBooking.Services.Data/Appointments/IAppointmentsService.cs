@@ -1,8 +1,10 @@
-namespace BeautyBooking.Services.Data.Appointments
+﻿namespace BeautyBooking.Services.Data.Appointments
 {
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+
+    using BeautyBooking.Web.ViewModels.Appointments;
 
     /// <summary>
     /// Defines operations for managing appointments including creation, retrieval, confirmation, and rating.
@@ -10,43 +12,45 @@ namespace BeautyBooking.Services.Data.Appointments
     public interface IAppointmentsService
     {
         /// <summary>
-        /// Returns a single appointment projected into the specified type.
+        /// Returns a single appointment projected as <see cref="AppointmentViewModel"/>.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="id">The appointment id.</param>
         /// <returns>The projected appointment, or null if not found.</returns>
-        Task<T> GetByIdAsync<T>(string id);
+        Task<AppointmentViewModel> GetByIdAsync(string id);
+
+        /// <summary>
+        /// Returns a single appointment projected as <see cref="AppointmentRatingViewModel"/>.
+        /// </summary>
+        /// <param name="id">The appointment id.</param>
+        /// <returns>The projected appointment, or null if not found.</returns>
+        Task<AppointmentRatingViewModel> GetByIdAsRatingAsync(string id);
 
         /// <summary>
         /// Returns all appointments ordered by most recent date.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <returns>A collection of projected appointments.</returns>
-        Task<IEnumerable<T>> GetAllAsync<T>();
+        Task<IEnumerable<AppointmentViewModel>> GetAllAsync();
 
         /// <summary>
         /// Returns all appointments for a specific salon ordered by most recent date.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="salonId">The salon id to filter by.</param>
         /// <returns>A collection of projected appointments for that salon.</returns>
-        Task<IEnumerable<T>> GetAllBySalonAsync<T>(string salonId);
+        Task<IEnumerable<AppointmentViewModel>> GetAllBySalonAsync(string salonId);
 
         /// <summary>
         /// Returns upcoming confirmed appointments for a user, ordered by soonest first.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="userId">The user id to filter by.</param>
         /// <returns>A collection of future projected appointments.</returns>
-        Task<IEnumerable<T>> GetUpcomingByUserAsync<T>(string userId);
+        Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId);
 
         /// <summary>
         /// Returns past confirmed appointments for a user, ordered by soonest first.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="userId">The user id to filter by.</param>
         /// <returns>A collection of past projected appointments.</returns>
-        Task<IEnumerable<T>> GetPastByUserAsync<T>(string userId);
+        Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId);
 
         /// <summary>
         /// Creates and persists a new appointment with a generated GUID id.

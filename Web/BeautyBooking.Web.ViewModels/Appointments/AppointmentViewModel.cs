@@ -1,15 +1,13 @@
-namespace BeautyBooking.Web.ViewModels.Appointments
+﻿namespace BeautyBooking.Web.ViewModels.Appointments
 {
     using System;
     using System.ComponentModel.DataAnnotations;
 
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model representing a single upcoming appointment for display in the appointments list.
     /// </summary>
-    public class AppointmentViewModel : IMapFrom<Appointment>
+    public class AppointmentViewModel
     {
         /// <summary>Gets or sets the unique appointment id.</summary>
         public string Id { get; set; }

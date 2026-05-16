@@ -1,4 +1,4 @@
-namespace BeautyBooking.Services.Data.BlogPosts
+﻿namespace BeautyBooking.Services.Data.BlogPosts
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -6,7 +6,7 @@ namespace BeautyBooking.Services.Data.BlogPosts
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
+    using BeautyBooking.Services.Mapping.Mappers;
     using BeautyBooking.Web.ViewModels.BlogPosts;
     using Microsoft.EntityFrameworkCore;
 
@@ -27,7 +27,7 @@ namespace BeautyBooking.Services.Data.BlogPosts
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllAsync<T>(int? count = null)
+        public async Task<IEnumerable<BlogPostViewModel>> GetAllAsync(int? count = null)
         {
             IQueryable<BlogPost> query =
                 this.blogPostsRepository
@@ -38,11 +38,11 @@ namespace BeautyBooking.Services.Data.BlogPosts
                 query = query.Take(count.Value);
             }
 
-            return await query.To<T>().ToListAsync();
+            return await BlogPostMapper.ProjectToViewModels(query).ToListAsync();
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<T>> GetAllWithPagingAsync<T>(
+        public async Task<IEnumerable<BlogPostViewModel>> GetAllWithPagingAsync(
             int? sortId,
             int pageSize,
             int pageIndex)
@@ -54,13 +54,11 @@ namespace BeautyBooking.Services.Data.BlogPosts
 
             if (sortId != null)
             {
-                query = query
-                    .Where(x => x.Id == sortId);
+                query = query.Where(x => x.Id == sortId);
             }
 
-            return await query
-                .Skip((pageIndex - 1) * pageSize)
-                .Take(pageSize).To<T>().ToListAsync();
+            return await BlogPostMapper.ProjectToViewModels(
+                query.Skip((pageIndex - 1) * pageSize).Take(pageSize)).ToListAsync();
         }
 
         /// <inheritdoc/>
@@ -69,20 +67,12 @@ namespace BeautyBooking.Services.Data.BlogPosts
             return await this.blogPostsRepository
                 .AllAsNoTracking()
                 .CountAsync();
-
-            // return await query.CountAsync();
         }
 
         /// <inheritdoc/>
-        public async Task<T> GetByIdAsync<T>(int id)
-        {
-            var blogPost =
-                await this.blogPostsRepository
-                .All()
-                .Where(x => x.Id == id)
-                .To<T>().FirstOrDefaultAsync();
-            return blogPost;
-        }
+        public async Task<BlogPostViewModel> GetByIdAsync(int id) =>
+            await BlogPostMapper.ProjectToViewModels(
+                this.blogPostsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
         public async Task AddAsync(string title, string content, string author, string imageUrl)

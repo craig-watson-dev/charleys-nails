@@ -1,7 +1,9 @@
-namespace BeautyBooking.Services.Data.Services
+﻿namespace BeautyBooking.Services.Data.Services
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+
+    using BeautyBooking.Web.ViewModels.Services;
 
     /// <summary>
     /// Defines operations for retrieving, adding, and deleting nail services.
@@ -9,11 +11,10 @@ namespace BeautyBooking.Services.Data.Services
     public interface IServicesService
     {
         /// <summary>
-        /// Returns all services ordered by category then id.
+        /// Returns all services as <see cref="ServiceViewModel"/> ordered by category then id.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <returns>A collection of projected services.</returns>
-        Task<IEnumerable<T>> GetAllAsync<T>();
+        Task<IEnumerable<ServiceViewModel>> GetAllAsync();
 
         /// <summary>
         /// Returns the ids of all services belonging to the given category.

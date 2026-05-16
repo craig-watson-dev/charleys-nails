@@ -1,12 +1,10 @@
-namespace BeautyBooking.Web.ViewModels.Services
+﻿namespace BeautyBooking.Web.ViewModels.Services
 {
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model representing a nail service with full details for admin management views.
     /// </summary>
-    public class ServiceViewModel : IMapFrom<Service>
+    public class ServiceViewModel
     {
         /// <summary>Gets or sets the unique service id.</summary>
         public int Id { get; set; }

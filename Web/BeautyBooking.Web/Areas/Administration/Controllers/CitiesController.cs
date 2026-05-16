@@ -20,7 +20,7 @@
         {
             var viewModel = new CitiesListViewModel
             {
-                Cities = await this.citiesService.GetAllAsync<CityViewModel>(),
+                Cities = await this.citiesService.GetAllAsync(),
             };
             return this.View(viewModel);
         }

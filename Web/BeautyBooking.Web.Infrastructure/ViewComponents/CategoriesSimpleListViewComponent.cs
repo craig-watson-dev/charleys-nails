@@ -19,7 +19,7 @@
         {
             var viewModel = new CategoriesSimpleListViewModel
             {
-                Categories = await this.categoriesService.GetAllAsync<CategorySimpleViewModel>(),
+                Categories = await this.categoriesService.GetAllSimpleAsync(),
             };
 
             return this.View(viewModel);

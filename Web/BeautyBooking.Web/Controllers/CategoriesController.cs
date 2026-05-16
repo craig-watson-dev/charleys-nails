@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Controllers
+﻿namespace BeautyBooking.Web.Controllers
 {
     using System.Threading.Tasks;
 
@@ -29,7 +29,7 @@ namespace BeautyBooking.Web.Controllers
         {
             var viewModel = new CategoriesListViewModel
             {
-                Categories = await this.categoriesService.GetAllAsync<CategoryViewModel>(),
+                Categories = await this.categoriesService.GetAllAsync(),
             };
             return this.View(viewModel);
         }

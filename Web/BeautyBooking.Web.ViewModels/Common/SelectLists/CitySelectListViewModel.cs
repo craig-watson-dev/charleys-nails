@@ -1,12 +1,10 @@
-namespace BeautyBooking.Web.ViewModels.Common.SelectLists
+﻿namespace BeautyBooking.Web.ViewModels.Common.SelectLists
 {
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model for a city entry in an HTML select list, providing id and name only.
     /// </summary>
-    public class CitySelectListViewModel : IMapFrom<City>
+    public class CitySelectListViewModel
     {
         /// <summary>Gets or sets the city id used as the option value.</summary>
         public int Id { get; set; }

@@ -3,7 +3,6 @@
     using System.Threading.Tasks;
 
     using BeautyBooking.Services.Data.SalonServicesServices;
-    using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.AspNetCore.Mvc;
 
     public class SalonServiceDetailsViewComponent : ViewComponent
@@ -18,7 +17,7 @@
         public async Task<IViewComponentResult> InvokeAsync(string salonId, int serviceId)
         {
             var viewModel =
-                await this.salonServicesService.GetByIdAsync<SalonServiceDetailsViewModel>(salonId, serviceId);
+                await this.salonServicesService.GetByIdAsDetailsAsync(salonId, serviceId);
 
             return this.View(viewModel);
         }

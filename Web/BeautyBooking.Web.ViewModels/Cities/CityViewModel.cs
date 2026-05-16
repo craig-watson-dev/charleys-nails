@@ -1,12 +1,10 @@
-namespace BeautyBooking.Web.ViewModels.Cities
+﻿namespace BeautyBooking.Web.ViewModels.Cities
 {
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model representing a city for display on the cities listing page.
     /// </summary>
-    public class CityViewModel : IMapFrom<City>
+    public class CityViewModel
     {
         /// <summary>Gets or sets the unique city id.</summary>
         public int Id { get; set; }

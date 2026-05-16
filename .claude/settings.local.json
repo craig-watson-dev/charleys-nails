@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"F:\\\\Charley\\\\Charleys Nails\\\\BB\" -Recurse -File | Where-Object {$_.Extension -in @\\('.cs', '.cshtml', '.json', '.csproj', '.sln'\\)} | Select-Object FullName | Sort-Object FullName)",
+      "Bash(dotnet build *)",
+      "Bash(git checkout *)",
+      "Bash(git cherry-pick *)",
+      "Bash(git push *)",
+      "Bash(git reset *)",
+      "WebFetch(domain:api.nuget.org)",
+      "WebSearch",
+      "PowerShell(Test-Path *)",
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(dotnet nuget locals *)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.nuget.org)",
+      "WebFetch(domain:mapperly.riok.app)",
+      "Bash(dotnet package *)",
+      "Bash(git add *)"
+    ]
+  }
+}

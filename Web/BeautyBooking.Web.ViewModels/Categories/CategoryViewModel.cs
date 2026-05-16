@@ -1,12 +1,10 @@
-namespace BeautyBooking.Web.ViewModels.Categories
+﻿namespace BeautyBooking.Web.ViewModels.Categories
 {
-    using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping;
 
     /// <summary>
     /// View model representing a service category with full details for the categories listing page.
     /// </summary>
-    public class CategoryViewModel : IMapFrom<Category>
+    public class CategoryViewModel
     {
         /// <summary>Gets or sets the unique category id.</summary>
         public int Id { get; set; }

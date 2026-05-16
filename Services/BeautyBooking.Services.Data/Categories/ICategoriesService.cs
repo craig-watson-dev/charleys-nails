@@ -1,7 +1,11 @@
-namespace BeautyBooking.Services.Data.Categories
+﻿namespace BeautyBooking.Services.Data.Categories
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+
+    using BeautyBooking.Web.ViewModels.Categories;
+    using BeautyBooking.Web.ViewModels.Common.SelectLists;
+    using BeautyBooking.Web.ViewModels.Home;
 
     /// <summary>
     /// Defines operations for retrieving, adding, and deleting nail service categories.
@@ -9,20 +13,37 @@ namespace BeautyBooking.Services.Data.Categories
     public interface ICategoriesService
     {
         /// <summary>
-        /// Returns all categories, optionally limited to a given count.
+        /// Returns all categories as <see cref="CategoryViewModel"/>, optionally limited to a given count.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
         /// <param name="count">Optional maximum number of categories to return.</param>
         /// <returns>A collection of projected categories.</returns>
-        Task<IEnumerable<T>> GetAllAsync<T>(int? count = null);
+        Task<IEnumerable<CategoryViewModel>> GetAllAsync(int? count = null);
 
         /// <summary>
-        /// Returns a single category projected into the specified type.
+        /// Returns all categories as <see cref="CategorySimpleViewModel"/> for filter lists.
         /// </summary>
-        /// <typeparam name="T">The view model type to project into.</typeparam>
+        /// <returns>A collection of simple category projections.</returns>
+        Task<IEnumerable<CategorySimpleViewModel>> GetAllSimpleAsync();
+
+        /// <summary>
+        /// Returns all categories as <see cref="IndexCategoryViewModel"/> for the home page showcase.
+        /// </summary>
+        /// <param name="count">Optional maximum number of categories to return.</param>
+        /// <returns>A collection of index category projections.</returns>
+        Task<IEnumerable<IndexCategoryViewModel>> GetAllForIndexAsync(int? count = null);
+
+        /// <summary>
+        /// Returns all categories as <see cref="CategorySelectListViewModel"/> for HTML select lists.
+        /// </summary>
+        /// <returns>A collection of select list category projections.</returns>
+        Task<IEnumerable<CategorySelectListViewModel>> GetAllForSelectAsync();
+
+        /// <summary>
+        /// Returns a single category projected as <see cref="CategorySimpleViewModel"/>.
+        /// </summary>
         /// <param name="id">The category id.</param>
         /// <returns>The projected category, or null if not found.</returns>
-        Task<T> GetByIdAsync<T>(int id);
+        Task<CategorySimpleViewModel> GetByIdAsync(int id);
 
         /// <summary>
         /// Creates and persists a new category.

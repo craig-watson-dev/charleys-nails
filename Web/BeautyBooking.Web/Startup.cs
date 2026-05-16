@@ -1,7 +1,5 @@
 ﻿namespace BeautyBooking.Web
 {
-    using System.Reflection;
-
     using BeautyBooking.Common;
     using BeautyBooking.Data;
     using BeautyBooking.Data.Common;
@@ -18,9 +16,7 @@
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
     using BeautyBooking.Services.DateTimeParser;
-    using BeautyBooking.Services.Mapping;
     using BeautyBooking.Services.Messaging;
-    using BeautyBooking.Web.ViewModels;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -86,8 +82,6 @@
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            AutoMapperConfig.RegisterMappings(typeof(ErrorViewModel).GetTypeInfo().Assembly);
-
             // Seed data on application startup
             using (var serviceScope = app.ApplicationServices.CreateScope())
             {

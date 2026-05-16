@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Areas.Administration.Controllers
+﻿namespace BeautyBooking.Web.Areas.Administration.Controllers
 {
     using System;
     using System.IO;
@@ -27,7 +27,7 @@ namespace BeautyBooking.Web.Areas.Administration.Controllers
         {
             var viewModel = new CategoriesListViewModel
             {
-                Categories = await this.categoriesService.GetAllAsync<CategoryViewModel>(),
+                Categories = await this.categoriesService.GetAllAsync(),
             };
             return this.View(viewModel);
         }

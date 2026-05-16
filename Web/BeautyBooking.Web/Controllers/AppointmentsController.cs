@@ -1,4 +1,4 @@
-namespace BeautyBooking.Web.Controllers
+﻿namespace BeautyBooking.Web.Controllers
 {
     using System;
     using System.Threading.Tasks;
@@ -9,7 +9,6 @@ namespace BeautyBooking.Web.Controllers
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.DateTimeParser;
     using BeautyBooking.Web.ViewModels.Appointments;
-    using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
@@ -59,7 +58,7 @@ namespace BeautyBooking.Web.Controllers
             var viewModel = new AppointmentsListViewModel
             {
                 Appointments =
-                    await this.appointmentsService.GetUpcomingByUserAsync<AppointmentViewModel>(userId),
+                    await this.appointmentsService.GetUpcomingByUserAsync(userId),
             };
             return this.View(viewModel);
         }
@@ -72,7 +71,7 @@ namespace BeautyBooking.Web.Controllers
         /// <param name="serviceId">The id of the service.</param>
         public async Task<IActionResult> MakeAnAppointment(string salonId, int serviceId)
         {
-            var salonService = await this.salonServicesService.GetByIdAsync<SalonServiceSimpleViewModel>(salonId, serviceId);
+            var salonService = await this.salonServicesService.GetByIdAsync(salonId, serviceId);
             if (salonService == null || !salonService.Available)
             {
                 return this.View("UnavailableService");
@@ -123,7 +122,7 @@ namespace BeautyBooking.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> CancelAppointment(string id)
         {
-            var viewModel = await this.appointmentsService.GetByIdAsync<AppointmentViewModel>(id);
+            var viewModel = await this.appointmentsService.GetByIdAsync(id);
 
             if (viewModel == null)
             {
@@ -151,7 +150,7 @@ namespace BeautyBooking.Web.Controllers
         /// <param name="id">The appointment id.</param>
         public async Task<IActionResult> RatePastAppointment(string id)
         {
-            var viewModel = await this.appointmentsService.GetByIdAsync<AppointmentRatingViewModel>(id);
+            var viewModel = await this.appointmentsService.GetByIdAsRatingAsync(id);
 
             return this.View(viewModel);
         }

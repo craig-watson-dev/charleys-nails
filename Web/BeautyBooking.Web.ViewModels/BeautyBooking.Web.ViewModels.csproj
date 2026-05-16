@@ -24,7 +24,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Data\BeautyBooking.Data.Models\BeautyBooking.Data.Models.csproj" />
-    <ProjectReference Include="..\..\Services\BeautyBooking.Services.Mapping\BeautyBooking.Services.Mapping.csproj" />
   </ItemGroup>
 
 </Project>

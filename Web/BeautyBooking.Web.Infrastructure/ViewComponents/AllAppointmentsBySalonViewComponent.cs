@@ -20,7 +20,7 @@
             var viewModel = new AppointmentsListViewModel
             {
                 Appointments =
-                    await this.appointmentsService.GetAllBySalonAsync<AppointmentViewModel>(salonId),
+                    await this.appointmentsService.GetAllBySalonAsync(salonId),
             };
 
             return this.View(viewModel);

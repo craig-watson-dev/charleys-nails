@@ -358,3 +358,8 @@ appsettings.Production.json
 appsettings.Development.json
 *.min.css
 *.min.js
+# BuildBundlerMinifier outputs — must be tracked so VS design-time builds can validate static assets
+!Web/BeautyBooking.Web/wwwroot/css/site.min.css
+!Web/BeautyBooking.Web/wwwroot/css/responsive.min.css
+!Web/BeautyBooking.Web/wwwroot/js/site.min.js
+!Web/BeautyBooking.Web/wwwroot/js/popper.min.js
