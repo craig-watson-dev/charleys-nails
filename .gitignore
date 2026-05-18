@@ -363,3 +363,6 @@ appsettings.Development.json
 !Web/BeautyBooking.Web/wwwroot/css/responsive.min.css
 !Web/BeautyBooking.Web/wwwroot/js/site.min.js
 !Web/BeautyBooking.Web/wwwroot/js/popper.min.js
+
+# Claude Code per-machine settings
+.claude/settings.local.json
