@@ -6,8 +6,10 @@
 
 @if (this.SignInManager.IsSignedIn(this.User))
 {
+    var greetingUser = await this.UserManager.GetUserAsync(this.User);
+    var greetingName = greetingUser?.GetGreetingName() ?? this.User.Identity.Name;
     <li>
-        <a asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @(this.User.Identity.Name)!</a>
+        <a asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @greetingName!</a>
     </li>
     if (this.User.IsInRole(GlobalConstants.AdministratorRoleName))
     {
