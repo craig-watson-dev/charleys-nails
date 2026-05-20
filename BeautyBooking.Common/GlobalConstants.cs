@@ -176,10 +176,10 @@ namespace BeautyBooking.Common
             public const int BlogPosts = 4;
 
             /// <summary>Number of categories seeded.</summary>
-            public const int Categories = 6;
+            public const int Categories = 4;
 
             /// <summary>Number of services seeded.</summary>
-            public const int Services = 6;
+            public const int Services = 4;
 
             /// <summary>Number of cities seeded.</summary>
             public const int Cities = 2;

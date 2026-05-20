@@ -97,7 +97,7 @@
                 return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });
             }
 
-            DateTime dateTime;
+            DateTimeOffset dateTime;
             try
             {
                 dateTime = this.dateTimeParserService.ConvertStrings(input.Date, input.Time);

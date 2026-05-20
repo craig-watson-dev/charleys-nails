@@ -11,7 +11,7 @@ namespace BeautyBooking.Data.Models
     public class Appointment : BaseDeletableModel<string>
     {
         /// <summary>Gets or sets the scheduled date and time of the appointment.</summary>
-        public DateTime DateTime { get; set; }
+        public DateTimeOffset DateTime { get; set; }
 
         /// <summary>Gets or sets the id of the user who booked the appointment.</summary>
         [Required]
@@ -38,6 +38,9 @@ namespace BeautyBooking.Data.Models
 
         /// <summary>Gets or sets whether the salon has confirmed or declined the appointment, or null if pending.</summary>
         public bool? Confirmed { get; set; }
+
+        /// <summary>Gets or sets whether nail art was added to this appointment (+30 min to service duration).</summary>
+        public bool HasNailArt { get; set; }
 
         /// <summary>Gets or sets whether the user has already submitted a rating for this appointment's salon.</summary>
         public bool? IsSalonRatedByTheUser { get; set; }

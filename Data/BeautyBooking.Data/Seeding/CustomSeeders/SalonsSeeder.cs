@@ -25,7 +25,7 @@ namespace BeautyBooking.Data.Seeding
                     new Salon
                     {
                         Id = "seeded" + Guid.NewGuid().ToString(),
-                        Name = "Charley's Nails Studio",
+                        Name = "Charley's Nails",
                         CategoryId = 1,
                         CityId = 1,
                         Address = "123 Main Street",

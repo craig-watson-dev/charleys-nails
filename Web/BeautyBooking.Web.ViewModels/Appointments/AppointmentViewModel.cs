@@ -13,7 +13,7 @@
         public string Id { get; set; }
 
         /// <summary>Gets or sets the scheduled date and time of the appointment.</summary>
-        public DateTime DateTime { get; set; }
+        public DateTimeOffset DateTime { get; set; }
 
         /// <summary>Gets or sets the email address of the user who booked the appointment.</summary>
         public string UserEmail { get; set; }
