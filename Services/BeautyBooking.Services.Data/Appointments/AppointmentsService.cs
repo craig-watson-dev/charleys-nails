@@ -51,24 +51,29 @@
                     .OrderByDescending(x => x.DateTime)).ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId) =>
-            await AppointmentMapper.ProjectToViewModels(
+        public async Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId)
+        {
+            var tomorrowUtc = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(1), TimeSpan.Zero);
+            return await AppointmentMapper.ProjectToViewModels(
                 this.appointmentsRepository.All()
-                    .Where(x => x.UserId == userId
-                            && x.DateTime.Date > DateTime.UtcNow.Date)
+                    .Where(x => x.UserId == userId && x.DateTime >= tomorrowUtc)
                     .OrderBy(x => x.DateTime)).ToListAsync();
+        }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId) =>
-            await AppointmentMapper.ProjectToViewModels(
+        public async Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId)
+        {
+            var todayUtc = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
+            return await AppointmentMapper.ProjectToViewModels(
                 this.appointmentsRepository.All()
                     .Where(x => x.UserId == userId
-                            && x.DateTime.Date < DateTime.UtcNow.Date
+                            && x.DateTime < todayUtc
                             && x.Confirmed == true)
                     .OrderBy(x => x.DateTime)).ToListAsync();
+        }
 
         /// <inheritdoc/>
-        public async Task AddAsync(string userId, string salonId, int serviceId, DateTime dateTime)
+        public async Task AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime)
         {
             await this.appointmentsRepository.AddAsync(new Appointment
             {
@@ -77,6 +82,8 @@
                 UserId = userId,
                 SalonId = salonId,
                 ServiceId = serviceId,
+                Confirmed = true,
+                HasNailArt = false,
             });
             await this.appointmentsRepository.SaveChangesAsync();
         }

@@ -39,6 +39,9 @@ namespace BeautyBooking.Data.Models
         /// <summary>Gets or sets the URL of the service's image.</summary>
         public string ImageUrl { get; set; }
 
+        /// <summary>Gets or sets the duration of this service in minutes.</summary>
+        public int DurationMinutes { get; set; }
+
         /// <summary>Gets or sets the salons that offer this service.</summary>
         public virtual ICollection<SalonService> Salons { get; set; }
 

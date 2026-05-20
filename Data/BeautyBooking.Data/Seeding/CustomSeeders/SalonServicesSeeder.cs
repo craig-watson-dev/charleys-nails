@@ -23,12 +23,10 @@ namespace BeautyBooking.Data.Seeding
 
             var priceByCategory = new Dictionary<int, decimal>
             {
-                { 1, 35m },  // Classic Manicure
-                { 2, 50m },  // Gel Polish Manicure
-                { 3, 65m },  // Signature Nail Art
-                { 4, 40m },  // Pedicure
-                { 5, 25m },  // Gel Removal
-                { 6, 75m },  // Nail Extensions
+                { 1, 35m },  // Manicure
+                { 2, 50m },  // Gel Manicure
+                { 3, 45m },  // Pedicure
+                { 4, 65m },  // Gel Pedicure
             };
 
             var salonServices = new List<SalonService>();
