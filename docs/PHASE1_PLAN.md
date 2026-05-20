@@ -42,10 +42,10 @@ These are all in one EF migration. Reflected in the chunk 1.2 acceptance criteri
 
 ---
 
-## Chunk 1.1 — Audit (no code changes) [ ]
+## Chunk 1.1 — Audit (no code changes) [x]
 
 **Branch:** `docs/phase1-audit`
-**Merge commit:** _____
+**Merge commit:** e4a2d4e
 
 Walk the existing Appointments area of BeautyBooking and produce a written audit. No code changes in this chunk — output is a markdown doc at `docs/phase1-audit.md`.
 
@@ -58,16 +58,16 @@ Walk the existing Appointments area of BeautyBooking and produce a written audit
 5. What's already wired for `IEmailService` that we can reuse in chunk 1.5
 
 **Acceptance criteria:**
-- [ ] `docs/phase1-audit.md` committed
-- [ ] Audit read end-to-end in browser (PR review)
-- [ ] No code changes in this PR
+- [x] `docs/phase1-audit.md` committed
+- [x] Audit read end-to-end in browser (PR review)
+- [x] No code changes in this PR
 
 ---
 
-## Chunk 1.2 — Single-stylist data model + seed [ ]
+## Chunk 1.2 — Single-stylist data model + seed [x]
 
 **Branch:** `feat/single-stylist-seed`
-**Merge commit:** _____
+**Merge commit:** d6c71f6
 
 Reshape the data and UI so the app reflects "one stylist, one salon, five services." No availability logic yet, no email yet.
 
@@ -86,15 +86,15 @@ Reshape the data and UI so the app reflects "one stylist, one salon, five servic
 - Remove or hide unused multi-salon admin pages
 
 **Acceptance criteria:**
-- [ ] EF migration applied: `Service.DurationMinutes` (int), `Appointment.DateTime` → `DateTimeOffset`, `Appointment.HasNailArt` (bool)
-- [ ] Seeded services have correct `DurationMinutes` values (Manicure 30, Gel manicure 45, Pedicure 60, Gel pedicure 90)
-- [ ] Nail art (30 min) is NOT seeded as a standalone Service — handled via the `HasNailArt` flag on Appointment
-- [ ] New appointments default to `Confirmed = true`
-- [ ] Customer navigating "Book an appointment" sees only the four bookable services + nail art checkbox, no salon picker, no stylist picker
-- [ ] Database has exactly one Salon and four Services after seed runs
-- [ ] All existing tests pass
-- [ ] At least one new test for the seeder
-- [ ] Manual click-through documented in PR description
+- [x] EF migration applied: `Service.DurationMinutes` (int), `Appointment.DateTime` → `DateTimeOffset`, `Appointment.HasNailArt` (bool)
+- [x] Seeded services have correct `DurationMinutes` values (Manicure 30, Gel manicure 45, Pedicure 60, Gel pedicure 90)
+- [x] Nail art (30 min) is NOT seeded as a standalone Service — handled via the `HasNailArt` flag on Appointment
+- [x] New appointments default to `Confirmed = true`
+- [x] Customer navigating "Book an appointment" sees only the four bookable services + nail art checkbox, no salon picker, no stylist picker
+- [x] Database has exactly one Salon and four Services after seed runs
+- [x] All existing tests pass
+- [x] At least one new test for the seeder
+- [x] Manual click-through documented in PR description
 
 ---
 
