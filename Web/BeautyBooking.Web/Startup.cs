@@ -11,6 +11,7 @@
     using BeautyBooking.Data.Seeding;
     using BeautyBooking.Services.Data;
     using BeautyBooking.Services.Data.Appointments;
+    using BeautyBooking.Services.Data.Availability;
     using BeautyBooking.Services.Data.BlogPosts;
     using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Services.Data.Cities;
@@ -105,6 +106,7 @@
             services.AddTransient<ISalonsService, SalonsService>();
             services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
+            services.AddTransient<IAvailabilityService, AvailabilityService>();
             services.AddTransient<IDateTimeParserService, DateTimeParserService>();
         }
 
