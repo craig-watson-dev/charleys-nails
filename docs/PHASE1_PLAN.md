@@ -15,15 +15,30 @@ Mark chunks done by checking the box in the heading and adding the merge commit 
 
 ---
 
-## Decisions to lock before chunk 1.2
+## Decisions locked
 
-These four answers shape everything downstream. Decide them in the planning chat, then record the answers here before starting chunk 1.2.
+These five decisions shape chunks 1.2 through 1.6. Decided May 19, 2026.
 
-- [ ] **DateTimeOffset vs DateTime for appointment times.** Recommendation: `DateTimeOffset`. Decision: _____
-- [ ] **Slot granularity** (every 15 / 30 / 60 min?). Decision: _____
-- [ ] **Buffer between appointments** (0 / 5 / 10 / 15 min cleanup time?). Decision: _____
-- [ ] **Nail art add-on handling** (one appointment with combined duration vs two back-to-back rows?). Decision: _____
-- [ ] **Override mechanism for Phase 1** (default hours only, no overrides until Phase 2 Calendar sync — confirm). Decision: _____
+- [x] **Appointment time type:** `DateTimeOffset` (not `DateTime`). Migration in chunk 1.2 will change `Appointment.DateTime` and rewrite the ~5–10 call sites. Rationale: cheapest moment to do it (no real appointments yet), Phase 2 Google Calendar sync requires it, and removes a class of timezone bugs.
+
+- [x] **Slot granularity:** 30 minutes. Aligns with the shortest service (Manicure, 30 min) and matches salon industry norms.
+
+- [x] **Buffer between appointments:** 10 minutes, added to the *end* of each appointment's duration when computing availability. A 30-min manicure starting at 4:00 PM blocks the next slot until 4:40 PM.
+
+- [x] **Nail art add-on:** modeled as a modifier on a base service, not its own bookable service. Booking form shows the four standalone services (Manicure, Gel manicure, Pedicure, Gel pedicure) with a "+ Add nail art (+30 min)" checkbox. Appointment row stores base service + a `HasNailArt` boolean (or equivalent) + computed total duration. One appointment, one confirmation email, one calendar event.
+
+- [x] **Booking confirmation flow:** auto-confirm on creation. New appointments are saved as Confirmed (not Pending). The existing Manager confirm/decline code stays in the codebase but is no longer the default path. Charley can cancel from the admin dashboard if needed (Phase 3 polish item).
+
+## Schema changes required in chunk 1.2
+
+Confirmed by the audit:
+
+- Add `DurationMinutes` (int) to `Service`. No such field currently exists.
+- Change `Appointment.DateTime` from `DateTime` to `DateTimeOffset`.
+- Add `HasNailArt` (bool) to `Appointment` to support the add-on decision.
+- New default for `Appointment.Confirmed`: `true` on creation (auto-confirm).
+
+These are all in one EF migration. Reflected in the chunk 1.2 acceptance criteria below.
 
 ---
 
@@ -57,20 +72,26 @@ Walk the existing Appointments area of BeautyBooking and produce a written audit
 Reshape the data and UI so the app reflects "one stylist, one salon, five services." No availability logic yet, no email yet.
 
 **Scope:**
+- EF migration: add `Service.DurationMinutes`, change `Appointment.DateTime` to `DateTimeOffset`, add `Appointment.HasNailArt`
 - Seed one Salon record ("Charley's Nails") via `SeedAsync` or equivalent
-- Seed the five services with correct durations:
+- Seed four bookable services with correct durations:
   - Manicure — 30 min
   - Gel manicure — 45 min
   - Pedicure — 60 min
   - Gel pedicure — 90 min
-  - Nail art (add-on) — 30 min
+- Do NOT seed nail art as a standalone service — it will be handled as a 30-min modifier on Appointment via `HasNailArt`
+- Set auto-confirm default: new appointments save with `Confirmed = true`
 - Hide salon picker in booking UI
 - Hide stylist picker in booking UI
 - Remove or hide unused multi-salon admin pages
 
 **Acceptance criteria:**
-- [ ] Customer navigating "Book an appointment" sees only the five services, no salon picker, no stylist picker
-- [ ] Database has exactly one Salon and five Services after seed runs
+- [ ] EF migration applied: `Service.DurationMinutes` (int), `Appointment.DateTime` → `DateTimeOffset`, `Appointment.HasNailArt` (bool)
+- [ ] Seeded services have correct `DurationMinutes` values (Manicure 30, Gel manicure 45, Pedicure 60, Gel pedicure 90)
+- [ ] Nail art (30 min) is NOT seeded as a standalone Service — handled via the `HasNailArt` flag on Appointment
+- [ ] New appointments default to `Confirmed = true`
+- [ ] Customer navigating "Book an appointment" sees only the four bookable services + nail art checkbox, no salon picker, no stylist picker
+- [ ] Database has exactly one Salon and four Services after seed runs
 - [ ] All existing tests pass
 - [ ] At least one new test for the seeder
 - [ ] Manual click-through documented in PR description
