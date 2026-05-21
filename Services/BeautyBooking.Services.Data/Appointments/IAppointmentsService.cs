@@ -59,7 +59,8 @@
         /// <param name="salonId">The id of the salon.</param>
         /// <param name="serviceId">The id of the nail service.</param>
         /// <param name="dateTime">The scheduled date and time.</param>
-        Task AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime);
+        /// <returns>The id of the newly created appointment.</returns>
+        Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime);
 
         /// <summary>
         /// Soft-deletes the appointment with the given id.

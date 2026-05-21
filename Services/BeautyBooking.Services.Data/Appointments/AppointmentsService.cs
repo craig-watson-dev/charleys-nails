@@ -73,11 +73,12 @@
         }
 
         /// <inheritdoc/>
-        public async Task AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime)
+        public async Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime)
         {
+            var id = Guid.NewGuid().ToString();
             await this.appointmentsRepository.AddAsync(new Appointment
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = id,
                 DateTime = dateTime,
                 UserId = userId,
                 SalonId = salonId,
@@ -86,6 +87,7 @@
                 HasNailArt = false,
             });
             await this.appointmentsRepository.SaveChangesAsync();
+            return id;
         }
 
         /// <inheritdoc/>
