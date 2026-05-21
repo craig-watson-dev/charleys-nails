@@ -3,6 +3,7 @@ namespace BeautyBooking.Services.Messaging
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Web.ViewModels.Appointments;
 
     public interface IEmailService
     {
@@ -12,6 +13,6 @@ namespace BeautyBooking.Services.Messaging
 
         Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl);
 
-        Task SendBookingConfirmationAsync(Appointment appointment);
+        Task SendBookingConfirmationAsync(AppointmentViewModel appointment, string? userFirstName);
     }
 }

@@ -3,6 +3,7 @@ namespace BeautyBooking.Services.Messaging
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Web.ViewModels.Appointments;
 
     using Microsoft.AspNetCore.Identity.UI.Services;
 
@@ -20,7 +21,7 @@ namespace BeautyBooking.Services.Messaging
         public Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl)
             => Task.CompletedTask;
 
-        public Task SendBookingConfirmationAsync(Appointment appointment)
+        public Task SendBookingConfirmationAsync(AppointmentViewModel appointment, string? userFirstName)
             => Task.CompletedTask;
     }
 }

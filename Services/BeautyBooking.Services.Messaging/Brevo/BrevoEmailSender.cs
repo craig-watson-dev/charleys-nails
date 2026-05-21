@@ -10,6 +10,7 @@ namespace BeautyBooking.Services.Messaging.Brevo
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Web.ViewModels.Appointments;
 
     using Microsoft.AspNetCore.Identity.UI.Services;
     using Microsoft.Extensions.Options;
@@ -57,18 +58,22 @@ namespace BeautyBooking.Services.Messaging.Brevo
                 "Confirm your new email — Charley's Nails",
                 BuildEmailChangeBody(user, newEmail, callbackUrl));
 
-        // Wired in when the booking feature is built — intentional no-op stub.
-        public Task SendBookingConfirmationAsync(Appointment appointment)
-            => Task.CompletedTask;
+        public Task SendBookingConfirmationAsync(AppointmentViewModel appointment, string? userFirstName)
+            => this.SendCoreAsync(
+                appointment.UserEmail!,
+                "Your appointment is confirmed — Charley's Nails",
+                BuildBookingConfirmationBody(appointment, userFirstName));
 
         private static string GetGreetingName(ApplicationUser user)
+            => GetGreetingNameFromParts(user.FirstName, user.Email!);
+
+        private static string GetGreetingNameFromParts(string? firstName, string email)
         {
-            if (!string.IsNullOrWhiteSpace(user.FirstName))
+            if (!string.IsNullOrWhiteSpace(firstName))
             {
-                return user.FirstName;
+                return firstName;
             }
 
-            var email = user.Email!;
             var atIndex = email.IndexOf('@');
             return atIndex > 0 ? email[..atIndex] : email;
         }
@@ -115,6 +120,44 @@ namespace BeautyBooking.Services.Messaging.Brevo
                   </p>
                   <p style="color:#666666;font-size:13px;">If you did not request a password reset, you can safely ignore this email. Your password will not change.</p>
                   <p style="color:#666666;font-size:13px;">This link expires in 24 hours.</p>
+                </body>
+                </html>
+                """;
+        }
+
+        private static string BuildBookingConfirmationBody(AppointmentViewModel appointment, string? userFirstName)
+        {
+            var name = WebUtility.HtmlEncode(GetGreetingNameFromParts(userFirstName, appointment.UserEmail!));
+            var serviceName = WebUtility.HtmlEncode(appointment.ServiceName ?? "your service");
+            var date = appointment.DateTime.ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
+            var time = appointment.DateTime.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+            var totalMinutes = appointment.ServiceDurationMinutes + (appointment.HasNailArt ? 30 : 0);
+            var salonName = WebUtility.HtmlEncode(appointment.SalonName ?? "Charley's Nails");
+            var salonAddress = string.IsNullOrWhiteSpace(appointment.SalonAddress)
+                ? string.Empty
+                : $"<p style=\"margin:4px 0;\">{WebUtility.HtmlEncode(appointment.SalonAddress)}</p>";
+            var nailArtLine = appointment.HasNailArt
+                ? "<p style=\"margin:4px 0;\"><em>Includes nail art add-on (+30 min)</em></p>"
+                : string.Empty;
+
+            return $"""
+                <!DOCTYPE html>
+                <html lang="en">
+                <body style="font-family:Arial,sans-serif;color:#333333;max-width:600px;margin:0 auto;padding:24px;">
+                  <h2 style="color:#d946a8;">Charley's Nails</h2>
+                  <p>Hi {name},</p>
+                  <p>Your appointment is confirmed. Here are the details:</p>
+                  <div style="background-color:#fdf2f8;border-left:4px solid #d946a8;padding:16px 20px;margin:16px 0;border-radius:4px;">
+                    <p style="margin:4px 0;"><strong>Service:</strong> {serviceName}</p>
+                    <p style="margin:4px 0;"><strong>Date:</strong> {date}</p>
+                    <p style="margin:4px 0;"><strong>Time:</strong> {time}</p>
+                    <p style="margin:4px 0;"><strong>Duration:</strong> {totalMinutes} minutes</p>
+                    {nailArtLine}
+                    <p style="margin:12px 0 4px;"><strong>Location:</strong> {salonName}</p>
+                    {salonAddress}
+                  </div>
+                  <p style="color:#666666;font-size:13px;">Need to reschedule or cancel? Reply to this email and we'll sort it out. (Self-service booking management coming soon.)</p>
+                  <p style="color:#666666;font-size:13px;">We look forward to seeing you!</p>
                 </body>
                 </html>
                 """;

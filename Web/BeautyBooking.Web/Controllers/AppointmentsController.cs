@@ -11,10 +11,12 @@
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.DateTimeParser;
+    using BeautyBooking.Services.Messaging;
     using BeautyBooking.Web.ViewModels.Appointments;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Handles appointment booking, cancellation, and rating for authenticated users.
@@ -28,6 +30,8 @@
         private readonly IAppointmentsService appointmentsService;
         private readonly ISalonServicesService salonServicesService;
         private readonly IAvailabilityService availabilityService;
+        private readonly IEmailService emailService;
+        private readonly ILogger<AppointmentsController> logger;
 
         /// <summary>
         /// Initializes a new instance of <see cref="AppointmentsController"/>.
@@ -38,13 +42,17 @@
         /// <param name="dateTimeParserService">Service for parsing date and time strings.</param>
         /// <param name="salonsService">Service for rating salons.</param>
         /// <param name="availabilityService">Service for computing available appointment slots.</param>
+        /// <param name="emailService">Service for sending transactional emails.</param>
+        /// <param name="logger">Logger for this controller.</param>
         public AppointmentsController(
             UserManager<ApplicationUser> userManager,
             IAppointmentsService appointmentsService,
             ISalonServicesService salonServicesService,
             IDateTimeParserService dateTimeParserService,
             ISalonsService salonsService,
-            IAvailabilityService availabilityService)
+            IAvailabilityService availabilityService,
+            IEmailService emailService,
+            ILogger<AppointmentsController> logger)
         {
             this.userManager = userManager;
             this.appointmentsService = appointmentsService;
@@ -52,6 +60,8 @@
             this.dateTimeParserService = dateTimeParserService;
             this.salonsService = salonsService;
             this.availabilityService = availabilityService;
+            this.emailService = emailService;
+            this.logger = logger;
         }
 
         /// <summary>
@@ -154,6 +164,16 @@
             var userId = await this.userManager.GetUserIdAsync(user);
 
             var id = await this.appointmentsService.AddAsync(userId, input.SalonId, input.ServiceId, dateTime, input.HasNailArt);
+
+            var confirmation = await this.appointmentsService.GetByIdAsync(id);
+            try
+            {
+                await this.emailService.SendBookingConfirmationAsync(confirmation, user.FirstName);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "Booking confirmation email failed for appointment {Id}", id);
+            }
 
             return this.RedirectToAction("BookingConfirmed", new { id });
         }
