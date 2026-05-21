@@ -1,0 +1,14 @@
+# Normalize all text files to LF in the repo; let git handle checkout eol per-platform
+* text=auto
+
+# Force LF for source files we care about, regardless of OS
+*.cs     text eol=lf
+*.cshtml text eol=lf
+*.js     text eol=lf
+*.css    text eol=lf
+*.json   text eol=lf
+*.html   text eol=lf
+
+# Treat minified bundles as binary — no eol conversion, no diff noise
+*.min.css binary
+*.min.js  binary
