@@ -3,7 +3,7 @@
 **Project:** Charley's Nails
 **Phase:** 1 of 4 (see `Charley's Nails — Project Status and Booking Roadmap.docx` for full roadmap)
 **Goal:** A customer can register, book a real appointment, and receive a branded confirmation email. Charley can see today's appointments in an admin view.
-**Status:** Not started
+**Status:** Chunks 1.1–1.4 complete
 
 ---
 
@@ -98,10 +98,10 @@ Reshape the data and UI so the app reflects "one stylist, one salon, five servic
 
 ---
 
-## Chunk 1.3 — Availability logic (pure, no UI) [ ]
+## Chunk 1.3 — Availability logic (pure, no UI) [x]
 
 **Branch:** `feat/availability-service`
-**Merge commit:** _____
+**Merge commit:** 15b6e01
 
 A standalone service class that computes available start times. This is pure logic — no UI, no HTTP, easy to unit-test exhaustively.
 
@@ -114,18 +114,19 @@ A standalone service class that computes available start times. This is pure log
 - No UI wiring yet — call sites come in chunk 1.4
 
 **Acceptance criteria:**
-- [ ] `IAvailabilityService` implemented
-- [ ] Unit tests cover: empty day, fully booked day, partial day, edge case at start/end of working hours, weekday vs weekend, service durations that overflow end of day
-- [ ] All tests pass
+- [x] `IAvailabilityService` implemented
+- [x] Unit tests cover: empty day, fully booked day, partial day, edge case at start/end of working hours, weekday vs weekend, service durations that overflow end of day
+- [x] All tests pass
 
 **Split-if-needed:** If this turns into a two-session job, split as 1.3a (default hours only, ignore existing bookings) and 1.3b (subtract existing bookings).
 
 ---
 
-## Chunk 1.4 — Customer booking UI [ ]
+## Chunk 1.4 — Customer booking UI [x]
 
 **Branch:** `feat/booking-ui`
-**Merge commit:** _____
+**Shipped via:** PRs #15, #17, #18, #19 (+ #16 gitattributes chore)
+**Merge commits:** sub-piece A = ecc1e26 / 3458077, B1 = ceba2ad, B2 = e21a21b, C = 8eb1f25
 
 Wire the UI to the availability service from 1.3. End-to-end booking creates an appointment row in the DB. Still no email — that's chunk 1.5.
 
@@ -135,11 +136,11 @@ Wire the UI to the availability service from 1.3. End-to-end booking creates an 
 - Validation: can't book in the past, can't book outside hours, can't double-book a slot
 
 **Acceptance criteria:**
-- [ ] Logged-in customer can complete a booking
-- [ ] New row appears in `Appointments` table with correct customer, service, start time, duration
-- [ ] Attempting to book an already-taken slot fails gracefully
-- [ ] At least one integration test covering the happy path
-- [ ] Manual click-through documented in PR description
+- [x] Logged-in customer can complete a booking
+- [x] New row appears in `Appointments` table with correct customer, service, start time, duration
+- [x] Attempting to book an already-taken slot fails gracefully
+- [x] At least one integration test covering the happy path
+- [x] Manual click-through documented in PR description
 
 ---
 
@@ -204,6 +205,17 @@ Final manual verification and a short retrospective doc to inform Phase 2.
 - [ ] End-to-end run completed in a clean environment (consider resetting the local DB)
 - [ ] `docs/phase1-retro.md` committed
 - [ ] All Phase 1 chunks merged before this PR
+
+---
+
+## Known shortcuts / follow-ups
+
+Items deferred during Phase 1 that need attention before or during Phase 2:
+
+- **Timezone / UTC handling (Phase 2):** `IAvailabilityService` and slot rendering use the server's local time. Phase 2 Google Calendar sync requires proper UTC storage and IANA timezone conversion. Revisit when implementing calendar sync.
+- **BookingConfirmed ownership check:** The confirmation page (`BookingConfirmed`) does not currently verify that the logged-in user owns the appointment being displayed. A user who guesses another appointment's ID can view it. Add an ownership guard before Phase 2 or when the page is hardened.
+- **Date-validator `AddDays(-1)` buffer:** The past-date guard in the booking validator subtracts one day from today as a buffer (allows same-day booking). Review and tighten once the real booking lead-time rules are confirmed with Charley.
+- **Leftover "Sofia" seed city / salon+address columns on appointments list:** The appointments admin list still renders a city column seeded as "Sofia" and shows salon name/address. Strip these display columns and fix the seed city when the admin view is polished in chunk 1.6 or Phase 3.
 
 ---
 
