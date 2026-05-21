@@ -9,6 +9,7 @@ namespace BeautyBooking.Services.Messaging.Tests
 
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Messaging.Brevo;
+    using BeautyBooking.Web.ViewModels.Appointments;
 
     using Microsoft.Extensions.Options;
 
@@ -151,6 +152,122 @@ namespace BeautyBooking.Services.Messaging.Tests
 
             Assert.Contains("Hi charlie,", calls[0].Body);
         }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldPostToBrevoEndpointWithCorrectMethod()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(BookingWith(email: TestUserEmail), null);
+
+            var req = calls[0].Request;
+            Assert.Equal("POST", req.Method.Method);
+            Assert.Equal("https://api.brevo.com/v3/smtp/email", req.RequestUri!.ToString());
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldSendCorrectRecipientSubjectAndServiceName()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(
+                BookingWith(email: TestUserEmail, serviceName: "Gel manicure"), null);
+
+            var root = ParseBody(calls[0].Body);
+            Assert.Equal(TestUserEmail, root.GetProperty("to")[0].GetProperty("email").GetString());
+            Assert.Equal("Your appointment is confirmed — Charley's Nails", root.GetProperty("subject").GetString());
+            Assert.Contains("Gel manicure", root.GetProperty("htmlContent").GetString());
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldUseFirstNameInGreetingWhenFirstNameIsSet()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(BookingWith(email: TestUserEmail), "Charlie");
+
+            Assert.Contains("Hi Charlie,", calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldUseEmailPrefixInGreetingWhenFirstNameIsNull()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(BookingWith(email: "charlie@example.com"), null);
+
+            Assert.Contains("Hi charlie,", calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldUseEmailPrefixInGreetingWhenFirstNameIsWhitespace()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(BookingWith(email: "charlie@example.com"), "   ");
+
+            Assert.Contains("Hi charlie,", calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldIncludeNailArtNoteWhenHasNailArtIsTrue()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(
+                BookingWith(email: TestUserEmail, hasNailArt: true), null);
+
+            Assert.Contains("nail art add-on", calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldNotIncludeNailArtNoteWhenHasNailArtIsFalse()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(
+                BookingWith(email: TestUserEmail, hasNailArt: false), null);
+
+            Assert.DoesNotContain("nail art add-on", calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldShowTotalDurationIncludingNailArt()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(
+                BookingWith(email: TestUserEmail, serviceDurationMinutes: 45, hasNailArt: true), null);
+
+            Assert.Contains("75 minutes", calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SendBookingConfirmationAsyncShouldShowBaseDurationWhenNoNailArt()
+        {
+            var (sender, calls) = CreateSender();
+
+            await sender.SendBookingConfirmationAsync(
+                BookingWith(email: TestUserEmail, serviceDurationMinutes: 60, hasNailArt: false), null);
+
+            Assert.Contains("60 minutes", calls[0].Body);
+        }
+
+        private static AppointmentViewModel BookingWith(
+            string email = TestUserEmail,
+            string serviceName = "Manicure",
+            int serviceDurationMinutes = 30,
+            bool hasNailArt = false,
+            string salonName = "Charley's Nails")
+            => new AppointmentViewModel
+            {
+                UserEmail = email,
+                ServiceName = serviceName,
+                ServiceDurationMinutes = serviceDurationMinutes,
+                HasNailArt = hasNailArt,
+                SalonName = salonName,
+                DateTime = new System.DateTimeOffset(2026, 6, 6, 16, 0, 0, System.TimeSpan.Zero),
+            };
 
         private static (BrevoEmailSender Sender, List<(HttpRequestMessage Request, string Body)> Calls) CreateSender(
             HttpStatusCode responseStatus = HttpStatusCode.Created,

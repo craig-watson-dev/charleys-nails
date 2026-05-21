@@ -42,6 +42,9 @@
         /// <summary>Gets or sets whether the nail art add-on (+30 min) was booked.</summary>
         public bool HasNailArt { get; set; }
 
+        /// <summary>Gets or sets the base service duration in minutes (excluding nail art add-on).</summary>
+        public int ServiceDurationMinutes { get; set; }
+
         /// <summary>Gets or sets whether the user has already submitted a rating for this salon.</summary>
         public bool? IsSalonRatedByTheUser { get; set; }
     }
