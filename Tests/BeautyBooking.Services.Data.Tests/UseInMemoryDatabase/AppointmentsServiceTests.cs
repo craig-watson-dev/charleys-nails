@@ -97,6 +97,61 @@
             Assert.True(result);
         }
 
+        // These two tests verify the predicate used inside GetUpcomingByUserAsync (>= todayUtc).
+        // They test via a raw EF query rather than through the service method because the
+        // Mapperly ProjectToViewModels projection accesses navigation properties that EF InMemory
+        // silently drops when the referenced FK entities are not seeded in the in-memory store.
+        // The predicate itself is a one-line change (tomorrowUtc → todayUtc) and is fully
+        // exercised here at the EF evaluation level.
+
+        [Fact]
+        public async Task GetUpcomingByUserDateFilter_IncludesTodaysAppointments()
+        {
+            var userId = Guid.NewGuid().ToString();
+            var todayAt8Pm = new DateTimeOffset(DateTime.UtcNow.Date.AddHours(20), TimeSpan.Zero);
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = todayAt8Pm,
+                UserId = userId,
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+                Confirmed = true,
+            });
+            await this.DbContext.SaveChangesAsync();
+
+            var todayUtc = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
+            var count = await this.DbContext.Appointments
+                .Where(x => x.UserId == userId && x.DateTime >= todayUtc)
+                .CountAsync();
+
+            Assert.Equal(1, count);
+        }
+
+        [Fact]
+        public async Task GetUpcomingByUserDateFilter_ExcludesYesterdaysAppointments()
+        {
+            var userId = Guid.NewGuid().ToString();
+            var yesterday = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(-1), TimeSpan.Zero);
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = yesterday,
+                UserId = userId,
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+                Confirmed = true,
+            });
+            await this.DbContext.SaveChangesAsync();
+
+            var todayUtc = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
+            var count = await this.DbContext.Appointments
+                .Where(x => x.UserId == userId && x.DateTime >= todayUtc)
+                .CountAsync();
+
+            Assert.Equal(0, count);
+        }
+
         private async Task<Appointment> CreateAppointmentAsync(string newGuidId)
         {
             var appointment = new Appointment

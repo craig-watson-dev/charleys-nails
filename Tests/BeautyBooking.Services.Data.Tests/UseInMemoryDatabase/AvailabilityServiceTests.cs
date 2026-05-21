@@ -282,6 +282,52 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(8, slots.Count);
         }
 
+        // ── Group J: Double-booking guard foundation ──────────────────────────
+
+        [Fact]
+        public async Task AfterBooking_SlotIsRemovedFromAvailableSlots()
+        {
+            // Verifies the foundation the POST guard relies on: once an appointment exists,
+            // GetAvailableSlotsAsync no longer includes that slot.
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var before = (await this.Service.GetAvailableSlotsAsync(Saturday, serviceId)).ToList();
+            Assert.Equal(16, before.Count);
+
+            // Book the first slot (10:00 AM Saturday) — blocks 10:00–10:40 (30 min + 10 min buffer).
+            var bookedSlot = before[0];
+            await this.SeedAppointmentAsync(bookedSlot, serviceId);
+
+            var after = (await this.Service.GetAvailableSlotsAsync(Saturday, serviceId)).ToList();
+
+            Assert.DoesNotContain(bookedSlot, after);
+            Assert.Equal(14, after.Count); // 10:00 and 10:30 both blocked by the buffer window
+        }
+
+        // ── Group K: Past-date and today filtering ────────────────────────────
+
+        [Fact]
+        public async Task PastDate_ReturnsNoSlots()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+
+            var slots = await this.Service.GetAvailableSlotsAsync(yesterday, serviceId);
+
+            Assert.Empty(slots);
+        }
+
+        [Fact]
+        public async Task Today_ReturnsOnlyFutureSlots()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            var slots = (await this.Service.GetAvailableSlotsAsync(today, serviceId)).ToList();
+
+            Assert.All(slots, s => Assert.True(s > DateTimeOffset.UtcNow));
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         private async Task<int> SeedServiceAsync(int durationMinutes)

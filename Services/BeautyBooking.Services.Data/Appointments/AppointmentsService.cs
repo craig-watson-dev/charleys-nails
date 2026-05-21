@@ -53,10 +53,10 @@
         /// <inheritdoc/>
         public async Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId)
         {
-            var tomorrowUtc = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(1), TimeSpan.Zero);
+            var todayUtc = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
             return await AppointmentMapper.ProjectToViewModels(
                 this.appointmentsRepository.All()
-                    .Where(x => x.UserId == userId && x.DateTime >= tomorrowUtc)
+                    .Where(x => x.UserId == userId && x.DateTime >= todayUtc)
                     .OrderBy(x => x.DateTime)).ToListAsync();
         }
 

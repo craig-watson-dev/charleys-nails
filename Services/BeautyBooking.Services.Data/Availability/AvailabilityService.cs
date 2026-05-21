@@ -41,6 +41,12 @@ namespace BeautyBooking.Services.Data.Availability
             int serviceId,
             bool hasNailArt = false)
         {
+            var todayUtc = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (date < todayUtc)
+            {
+                return Enumerable.Empty<DateTimeOffset>();
+            }
+
             var service = await this.servicesRepository
                 .All()
                 .Where(s => s.Id == serviceId)
@@ -94,6 +100,12 @@ namespace BeautyBooking.Services.Data.Availability
                 {
                     results.Add(slotStart);
                 }
+            }
+
+            if (date == todayUtc)
+            {
+                var nowUtc = DateTimeOffset.UtcNow;
+                return results.Where(s => s > nowUtc).ToList();
             }
 
             return results;

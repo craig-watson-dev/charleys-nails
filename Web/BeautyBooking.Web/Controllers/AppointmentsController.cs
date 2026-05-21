@@ -1,10 +1,13 @@
 ﻿namespace BeautyBooking.Web.Controllers
 {
     using System;
+    using System.Globalization;
+    using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Data.Appointments;
+    using BeautyBooking.Services.Data.Availability;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.DateTimeParser;
@@ -24,6 +27,7 @@
         private readonly ISalonsService salonsService;
         private readonly IAppointmentsService appointmentsService;
         private readonly ISalonServicesService salonServicesService;
+        private readonly IAvailabilityService availabilityService;
 
         /// <summary>
         /// Initializes a new instance of <see cref="AppointmentsController"/>.
@@ -33,18 +37,21 @@
         /// <param name="salonServicesService">Service for salon-service availability checks.</param>
         /// <param name="dateTimeParserService">Service for parsing date and time strings.</param>
         /// <param name="salonsService">Service for rating salons.</param>
+        /// <param name="availabilityService">Service for computing available appointment slots.</param>
         public AppointmentsController(
             UserManager<ApplicationUser> userManager,
             IAppointmentsService appointmentsService,
             ISalonServicesService salonServicesService,
             IDateTimeParserService dateTimeParserService,
-            ISalonsService salonsService)
+            ISalonsService salonsService,
+            IAvailabilityService availabilityService)
         {
             this.userManager = userManager;
             this.appointmentsService = appointmentsService;
             this.salonServicesService = salonServicesService;
             this.dateTimeParserService = dateTimeParserService;
             this.salonsService = salonsService;
+            this.availabilityService = availabilityService;
         }
 
         /// <summary>
@@ -86,7 +93,29 @@
         }
 
         /// <summary>
-        /// Processes the appointment booking form submission. Redirects back on invalid input or date parse failure.
+        /// Returns available appointment start times for a given date and service as JSON.
+        /// Each element has a <c>display</c> label ("4:00 PM") and a <c>value</c> string ("4:00PM")
+        /// that round-trips through <see cref="ValidateTimeStringAttribute"/> and
+        /// <see cref="IDateTimeParserService.ConvertStrings"/> without loss.
+        /// </summary>
+        /// <param name="date">The calendar date in yyyy-MM-dd format.</param>
+        /// <param name="serviceId">The id of the requested service.</param>
+        /// <param name="hasNailArt">When true, includes the 30-minute nail art add-on in duration.</param>
+        [HttpGet]
+        public async Task<IActionResult> AvailableSlots(DateOnly date, int serviceId, bool hasNailArt = false)
+        {
+            var slots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
+            var result = slots.Select(s => new
+            {
+                display = s.ToString("h:mm tt", CultureInfo.InvariantCulture),
+                value = s.ToString("h:mmtt", CultureInfo.InvariantCulture),
+            });
+            return this.Json(result);
+        }
+
+        /// <summary>
+        /// Processes the appointment booking form submission. Redirects back on invalid input,
+        /// date parse failure, a past slot, or a slot that is no longer available.
         /// </summary>
         /// <param name="input">The submitted appointment booking data.</param>
         [HttpPost]
@@ -104,6 +133,20 @@
             }
             catch (System.Exception)
             {
+                return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });
+            }
+
+            if (dateTime < DateTimeOffset.UtcNow)
+            {
+                this.TempData["BookingError"] = "That time has already passed. Please pick a future slot.";
+                return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });
+            }
+
+            var requestDate = DateOnly.FromDateTime(dateTime.UtcDateTime);
+            var available = await this.availabilityService.GetAvailableSlotsAsync(requestDate, input.ServiceId);
+            if (!available.Any(s => s == dateTime))
+            {
+                this.TempData["BookingError"] = "That time is no longer available. Please choose a different slot.";
                 return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });
             }
 
