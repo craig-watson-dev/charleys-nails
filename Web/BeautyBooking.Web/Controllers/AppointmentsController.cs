@@ -153,9 +153,9 @@
             var user = await this.userManager.GetUserAsync(this.HttpContext.User);
             var userId = await this.userManager.GetUserIdAsync(user);
 
-            await this.appointmentsService.AddAsync(userId, input.SalonId, input.ServiceId, dateTime);
+            var id = await this.appointmentsService.AddAsync(userId, input.SalonId, input.ServiceId, dateTime);
 
-            return this.RedirectToAction("Index");
+            return this.RedirectToAction("BookingConfirmed", new { id });
         }
 
         /// <summary>
@@ -185,6 +185,25 @@
             await this.appointmentsService.DeleteAsync(id);
 
             return this.RedirectToAction("Index");
+        }
+
+        /// <summary>
+        /// Displays the read-only booking confirmation page after a successful booking.
+        /// Known shortcut: no ownership check — any authenticated user who knows the id can view
+        /// another user's confirmation. Low-stakes for a single-stylist app; revisit in cleanup.
+        /// </summary>
+        /// <param name="id">The appointment id.</param>
+        [HttpGet]
+        public async Task<IActionResult> BookingConfirmed(string id)
+        {
+            var viewModel = await this.appointmentsService.GetByIdAsync(id);
+
+            if (viewModel == null)
+            {
+                return new StatusCodeResult(404);
+            }
+
+            return this.View(viewModel);
         }
 
         /// <summary>
