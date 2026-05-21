@@ -59,8 +59,9 @@
         /// <param name="salonId">The id of the salon.</param>
         /// <param name="serviceId">The id of the nail service.</param>
         /// <param name="dateTime">The scheduled date and time.</param>
+        /// <param name="hasNailArt">Whether the nail art add-on (+30 min) was requested.</param>
         /// <returns>The id of the newly created appointment.</returns>
-        Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime);
+        Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime, bool hasNailArt = false);
 
         /// <summary>
         /// Soft-deletes the appointment with the given id.

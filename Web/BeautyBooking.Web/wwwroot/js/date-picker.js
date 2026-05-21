@@ -6,15 +6,21 @@ $(document).ready(function () {
         startDate: '0d'
     });
 
-    // Tracks the most-recently-requested date to discard stale fetch responses.
-    let currentFetchDate = null;
+    // Monotonically increasing counter — each fetchSlots call captures its own seq value
+    // and discards the response if a newer fetch has started (works across both date-change
+    // and nail-art-checkbox-change triggers without the date-string ambiguity).
+    let fetchSeq = 0;
 
     function toApiDate(ddmmyyyy) {
         const parts = ddmmyyyy.split('-');
         return parts[2] + '-' + parts[1] + '-' + parts[0];
     }
 
-    function renderSlots(slots) {
+    // prevTime: value string of the previously-selected slot (e.g. "4:30PM"), or null.
+    // If it appears in the new slot list, re-apply .select and re-populate #Time so the
+    // user's pick survives a nail-art toggle. If it's gone, #Time stays empty (already
+    // cleared by the caller before fetchSlots was invoked).
+    function renderSlots(slots, prevTime) {
         const container = $('#slots-container');
         container.empty();
 
@@ -29,10 +35,33 @@ $(document).ready(function () {
             const cell = $('<div class="cell py-1"></div>')
                 .text(slot.display)
                 .data('value', slot.value);
+            if (prevTime && slot.value === prevTime) {
+                cell.addClass('select');
+                $('#Time').val(prevTime);
+            }
             col.append(cell);
             row.append(col);
         });
         container.append(row);
+    }
+
+    function fetchSlots(apiDate, serviceId, hasNailArt, prevTime) {
+        const seq = ++fetchSeq;
+        $('#slots-container').html('<p class="text-muted text-center py-3">Loading...</p>');
+
+        fetch('/Appointments/AvailableSlots?date=' + apiDate + '&serviceId=' + serviceId + '&hasNailArt=' + hasNailArt)
+            .then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then(function (slots) {
+                if (fetchSeq !== seq) return;
+                renderSlots(slots, prevTime);
+            })
+            .catch(function () {
+                if (fetchSeq !== seq) return;
+                $('#slots-container').html('<p class="text-danger text-center py-3">Couldn\'t load available times - please try again.</p>');
+            });
     }
 
     // Delegated: works for dynamically rendered .cell elements.
@@ -49,24 +78,23 @@ $(document).ready(function () {
 
         const apiDate = toApiDate(ddmmyyyy);
         const serviceId = $('#ServiceId').val();
+        const hasNailArt = $('#HasNailArt').prop('checked');
 
-        currentFetchDate = apiDate;
-        const fetchDate = apiDate;
+        fetchSlots(apiDate, serviceId, hasNailArt, null);
+    });
 
-        $('#slots-container').html('<p class="text-muted text-center py-3">Loading...</p>');
+    $('#HasNailArt').on('change', function () {
+        const ddmmyyyy = $('#dp1').val();
+        if (!ddmmyyyy) return;
 
-        fetch('/Appointments/AvailableSlots?date=' + apiDate + '&serviceId=' + serviceId)
-            .then(function (response) {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json();
-            })
-            .then(function (slots) {
-                if (currentFetchDate !== fetchDate) return;
-                renderSlots(slots);
-            })
-            .catch(function () {
-                if (currentFetchDate !== fetchDate) return;
-                $('#slots-container').html('<p class="text-danger text-center py-3">Couldn\'t load available times - please try again.</p>');
-            });
+        // Capture before clearing: renderSlots will re-select it if still available.
+        const prevTime = $('#Time').val();
+        $('#Time').val('');
+
+        const apiDate = toApiDate(ddmmyyyy);
+        const serviceId = $('#ServiceId').val();
+        const hasNailArt = $(this).prop('checked');
+
+        fetchSlots(apiDate, serviceId, hasNailArt, prevTime);
     });
 });
