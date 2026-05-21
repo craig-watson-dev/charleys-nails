@@ -19,6 +19,15 @@
             <div class="form-control">@Model.DateTime.ToString("f")</div>
         </div>
     </div>
+    @if (Model.HasNailArt)
+    {
+        <div class="form-group row">
+            <label class="col-sm-3 col-form-label">Add-ons</label>
+            <div class="col-sm-7">
+                <div class="form-control">Nail art (+30 min)</div>
+            </div>
+        </div>
+    }
     <div class="form-group row">
         <label class="col-sm-3 col-form-label">Salon</label>
         <div class="col-sm-7">

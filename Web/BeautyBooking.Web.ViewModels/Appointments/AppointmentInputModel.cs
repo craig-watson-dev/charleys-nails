@@ -27,5 +27,8 @@ namespace BeautyBooking.Web.ViewModels.Appointments
         [Required]
         [ValidateTimeString(ErrorMessage = GlobalConstants.ErrorMessages.DateTime)]
         public string Time { get; set; }
+
+        /// <summary>Gets or sets whether the nail art add-on (+30 min) was requested.</summary>
+        public bool HasNailArt { get; set; }
     }
 }

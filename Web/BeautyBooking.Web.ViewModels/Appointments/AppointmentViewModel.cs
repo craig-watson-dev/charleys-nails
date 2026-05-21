@@ -39,6 +39,9 @@
         /// <summary>Gets or sets whether the appointment has been confirmed by the salon.</summary>
         public bool? Confirmed { get; set; }
 
+        /// <summary>Gets or sets whether the nail art add-on (+30 min) was booked.</summary>
+        public bool HasNailArt { get; set; }
+
         /// <summary>Gets or sets whether the user has already submitted a rating for this salon.</summary>
         public bool? IsSalonRatedByTheUser { get; set; }
     }

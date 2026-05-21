@@ -33,7 +33,11 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
                 return false;
             }
 
-            if (dt < DateTime.UtcNow.Date)
+            // Phase 1 shortcut: UTC-arithmetic floor with a 1-day buffer so a same-day local date
+            // is never falsely rejected by UTC rollover (e.g. Pacific evening = UTC tomorrow).
+            // Works on both a Pacific dev machine and a UTC Azure server.
+            // Proper client-local date validation belongs in Phase 2 with timezone support.
+            if (dt < DateTime.UtcNow.Date.AddDays(-1))
             {
                 return false;
             }

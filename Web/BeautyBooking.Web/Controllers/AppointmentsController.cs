@@ -143,8 +143,8 @@
             }
 
             var requestDate = DateOnly.FromDateTime(dateTime.UtcDateTime);
-            var available = await this.availabilityService.GetAvailableSlotsAsync(requestDate, input.ServiceId);
-            if (!available.Any(s => s == dateTime))
+            var availableList = await this.availabilityService.GetAvailableSlotsAsync(requestDate, input.ServiceId, input.HasNailArt);
+            if (!availableList.Any(s => s == dateTime))
             {
                 this.TempData["BookingError"] = "That time is no longer available. Please choose a different slot.";
                 return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });
@@ -153,7 +153,7 @@
             var user = await this.userManager.GetUserAsync(this.HttpContext.User);
             var userId = await this.userManager.GetUserIdAsync(user);
 
-            var id = await this.appointmentsService.AddAsync(userId, input.SalonId, input.ServiceId, dateTime);
+            var id = await this.appointmentsService.AddAsync(userId, input.SalonId, input.ServiceId, dateTime, input.HasNailArt);
 
             return this.RedirectToAction("BookingConfirmed", new { id });
         }
