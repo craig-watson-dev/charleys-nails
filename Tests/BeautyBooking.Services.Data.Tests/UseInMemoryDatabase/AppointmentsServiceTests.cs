@@ -152,6 +152,116 @@
             Assert.Equal(0, count);
         }
 
+        // GetForDateAsync predicate tests — tested via raw EF query for the same reason as
+        // GetUpcomingByUserDateFilter_*: Mapperly projection drops nav props on EF InMemory.
+
+        [Fact]
+        public async Task GetForDateAsync_ReturnsAppointmentsOnThatDate()
+        {
+            var date = new DateOnly(2026, 6, 15);
+            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = start.AddHours(16),
+                UserId = Guid.NewGuid().ToString(),
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+            });
+            await this.DbContext.SaveChangesAsync();
+
+            var end = start.AddDays(1);
+            var count = await this.DbContext.Appointments
+                .Where(x => x.DateTime >= start && x.DateTime < end)
+                .CountAsync();
+
+            Assert.Equal(1, count);
+        }
+
+        [Fact]
+        public async Task GetForDateAsync_ExcludesAppointmentsOnOtherDates()
+        {
+            var date = new DateOnly(2026, 6, 15);
+            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            // Appointment on the day before
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = start.AddDays(-1).AddHours(16),
+                UserId = Guid.NewGuid().ToString(),
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+            });
+            // Appointment on the day after
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = start.AddDays(1).AddHours(10),
+                UserId = Guid.NewGuid().ToString(),
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+            });
+            await this.DbContext.SaveChangesAsync();
+
+            var end = start.AddDays(1);
+            var count = await this.DbContext.Appointments
+                .Where(x => x.DateTime >= start && x.DateTime < end)
+                .CountAsync();
+
+            Assert.Equal(0, count);
+        }
+
+        [Fact]
+        public async Task GetForDateAsync_ReturnsEmptyForDayWithNoAppointments()
+        {
+            var date = new DateOnly(2026, 6, 15);
+            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = start.AddDays(1);
+
+            var count = await this.DbContext.Appointments
+                .Where(x => x.DateTime >= start && x.DateTime < end)
+                .CountAsync();
+
+            Assert.Equal(0, count);
+        }
+
+        [Fact]
+        public async Task GetForDateAsync_OrdersAscendingByDateTime()
+        {
+            var date = new DateOnly(2026, 6, 15);
+            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var laterSlot = start.AddHours(18);
+            var earlierSlot = start.AddHours(16);
+
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = laterSlot,
+                UserId = Guid.NewGuid().ToString(),
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+            });
+            await this.DbContext.Appointments.AddAsync(new Appointment
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateTime = earlierSlot,
+                UserId = Guid.NewGuid().ToString(),
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = 1,
+            });
+            await this.DbContext.SaveChangesAsync();
+
+            var end = start.AddDays(1);
+            var results = await this.DbContext.Appointments
+                .Where(x => x.DateTime >= start && x.DateTime < end)
+                .OrderBy(x => x.DateTime)
+                .Select(x => x.DateTime)
+                .ToListAsync();
+
+            Assert.Equal(2, results.Count);
+            Assert.True(results[0] < results[1]);
+        }
+
         private async Task<Appointment> CreateAppointmentAsync(string newGuidId)
         {
             var appointment = new Appointment

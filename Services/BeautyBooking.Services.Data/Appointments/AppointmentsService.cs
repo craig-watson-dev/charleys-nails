@@ -73,6 +73,17 @@
         }
 
         /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentViewModel>> GetForDateAsync(DateOnly date)
+        {
+            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = start.AddDays(1);
+            return await AppointmentMapper.ProjectToViewModels(
+                this.appointmentsRepository.All()
+                    .Where(x => x.DateTime >= start && x.DateTime < end)
+                    .OrderBy(x => x.DateTime)).ToListAsync();
+        }
+
+        /// <inheritdoc/>
         public async Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime, bool hasNailArt = false)
         {
             var id = Guid.NewGuid().ToString();

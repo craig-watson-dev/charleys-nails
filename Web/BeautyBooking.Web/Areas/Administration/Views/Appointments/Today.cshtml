@@ -1,0 +1,70 @@
+@model BeautyBooking.Web.ViewModels.Appointments.TodaysAppointmentsViewModel
+@{
+    this.ViewData["Title"] = "Today's Appointments";
+}
+
+<h2>Appointments for @Model.SelectedDate.ToString("dddd, MMMM d, yyyy")</h2>
+
+<form method="get" class="form-inline mb-3">
+    <label for="date" class="mr-2">View date:</label>
+    <input type="date"
+           id="date"
+           name="date"
+           class="form-control mr-2"
+           value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+    <button type="submit" class="btn btn-outline-secondary">Go</button>
+</form>
+
+@if (!Model.Appointments.Any())
+{
+    <p class="text-muted">No appointments for this day.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="thead-light">
+            <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Service</th>
+                <th scope="col">Nail Art</th>
+                <th scope="col">Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model.Appointments)
+            {
+                <tr>
+                    <td>@appointment.DateTime.ToString("h:mm tt")</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(appointment.UserFirstName))
+                        {
+                            @appointment.UserFirstName
+                        }
+                        else
+                        {
+                            @appointment.UserEmail
+                        }
+                    </td>
+                    <td>@appointment.ServiceName</td>
+                    <td>
+                        @if (appointment.HasNailArt)
+                        {
+                            <span class="badge badge-info">Yes</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                    <td>
+                        @{
+                            var total = appointment.ServiceDurationMinutes + (appointment.HasNailArt ? 30 : 0);
+                        }
+                        @total min
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

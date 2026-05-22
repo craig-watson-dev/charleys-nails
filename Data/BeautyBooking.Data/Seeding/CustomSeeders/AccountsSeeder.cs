@@ -11,6 +11,7 @@ namespace BeautyBooking.Data.Seeding
 
     /// <summary>
     /// Seeds the default administrator, salon manager, and regular user accounts if they do not already exist.
+    /// Idempotent: safe to run on every startup. Patches any existing unconfirmed account rather than skipping it.
     /// </summary>
     public class AccountsSeeder : ISeeder
     {
@@ -20,58 +21,39 @@ namespace BeautyBooking.Data.Seeding
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
-            // Create Admin
-            await CreateUser(
-                userManager,
-                roleManager,
-                GlobalConstants.AccountsSeeding.AdminEmail,
-                GlobalConstants.AdministratorRoleName);
-
-            // Create SalonManager
-            await CreateUser(
-                userManager,
-                roleManager,
-                GlobalConstants.AccountsSeeding.SalonManagerEmail,
-                GlobalConstants.SalonManagerRoleName);
-
-            // Create User
-            await CreateUser(
-                userManager,
-                roleManager,
-                GlobalConstants.AccountsSeeding.UserEmail);
+            await CreateUser(userManager, GlobalConstants.AccountsSeeding.AdminEmail, GlobalConstants.AdministratorRoleName);
+            await CreateUser(userManager, GlobalConstants.AccountsSeeding.SalonManagerEmail, GlobalConstants.SalonManagerRoleName);
+            await CreateUser(userManager, GlobalConstants.AccountsSeeding.UserEmail);
         }
 
         private static async Task CreateUser(
-            UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager, string email, string roleName = null)
+            UserManager<ApplicationUser> userManager, string email, string roleName = null)
         {
+            var existing = await userManager.FindByEmailAsync(email);
+
+            if (existing != null)
+            {
+                if (!existing.EmailConfirmed)
+                {
+                    existing.EmailConfirmed = true;
+                    await userManager.UpdateAsync(existing);
+                }
+
+                return;
+            }
+
             var user = new ApplicationUser
             {
                 UserName = email,
                 Email = email,
+                EmailConfirmed = true,
             };
 
-            var password = GlobalConstants.AccountsSeeding.Password;
+            var result = await userManager.CreateAsync(user, GlobalConstants.AccountsSeeding.Password);
 
-            if (roleName != null)
+            if (result.Succeeded && roleName != null)
             {
-                var role = await roleManager.FindByNameAsync(roleName);
-
-                if (!userManager.Users.Any(x => x.Roles.Any(x => x.RoleId == role.Id)))
-                {
-                    var result = await userManager.CreateAsync(user, password);
-
-                    if (result.Succeeded)
-                    {
-                        await userManager.AddToRoleAsync(user, roleName);
-                    }
-                }
-            }
-            else
-            {
-                if (!userManager.Users.Any(x => x.Roles.Count() == 0))
-                {
-                    var result = await userManager.CreateAsync(user, password);
-                }
+                await userManager.AddToRoleAsync(user, roleName);
             }
         }
     }

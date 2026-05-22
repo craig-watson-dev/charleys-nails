@@ -18,6 +18,9 @@
         /// <summary>Gets or sets the email address of the user who booked the appointment.</summary>
         public string UserEmail { get; set; }
 
+        /// <summary>Gets or sets the first name of the user who booked the appointment, or null if not set.</summary>
+        public string UserFirstName { get; set; }
+
         /// <summary>Gets or sets the id of the salon.</summary>
         public string SalonId { get; set; }
 
