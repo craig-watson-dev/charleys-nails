@@ -10,6 +10,7 @@
     using BeautyBooking.Services.Data.Availability;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
+    using BeautyBooking.Services.Data.Time;
     using BeautyBooking.Services.DateTimeParser;
     using BeautyBooking.Services.Messaging;
     using BeautyBooking.Web.ViewModels.Appointments;
@@ -146,7 +147,7 @@
                 return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });
             }
 
-            if (dateTime < DateTimeOffset.UtcNow)
+            if (dateTime < PacificClock.NowFakeUtc())
             {
                 this.TempData["BookingError"] = "That time has already passed. Please pick a future slot.";
                 return this.RedirectToAction("MakeAnAppointment", new { input.SalonId, input.ServiceId });

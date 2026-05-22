@@ -7,6 +7,7 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
 
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Data.Availability;
+    using BeautyBooking.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
     using Xunit;
@@ -325,7 +326,7 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
 
             var slots = (await this.Service.GetAvailableSlotsAsync(today, serviceId)).ToList();
 
-            Assert.All(slots, s => Assert.True(s > DateTimeOffset.UtcNow));
+            Assert.All(slots, s => Assert.True(s > PacificClock.NowFakeUtc()));
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────
