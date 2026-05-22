@@ -7,6 +7,7 @@ namespace BeautyBooking.Services.Data.Availability
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -41,8 +42,8 @@ namespace BeautyBooking.Services.Data.Availability
             int serviceId,
             bool hasNailArt = false)
         {
-            var todayUtc = DateOnly.FromDateTime(DateTime.UtcNow);
-            if (date < todayUtc)
+            var todayLocal = DateOnly.FromDateTime(PacificClock.NowFakeUtc().DateTime);
+            if (date < todayLocal)
             {
                 return Enumerable.Empty<DateTimeOffset>();
             }
@@ -102,10 +103,10 @@ namespace BeautyBooking.Services.Data.Availability
                 }
             }
 
-            if (date == todayUtc)
+            if (date == todayLocal)
             {
-                var nowUtc = DateTimeOffset.UtcNow;
-                return results.Where(s => s > nowUtc).ToList();
+                var nowFakeUtc = PacificClock.NowFakeUtc();
+                return results.Where(s => s > nowFakeUtc).ToList();
             }
 
             return results;
