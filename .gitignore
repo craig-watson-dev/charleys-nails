@@ -358,10 +358,8 @@ appsettings.Production.json
 appsettings.Development.json
 *.min.css
 *.min.js
-# BuildBundlerMinifier outputs — must be tracked so VS design-time builds can validate static assets
-!Web/BeautyBooking.Web/wwwroot/css/site.min.css
-!Web/BeautyBooking.Web/wwwroot/css/responsive.min.css
-!Web/BeautyBooking.Web/wwwroot/js/site.min.js
+# BuildBundlerMinifier outputs — regenerated on every dotnet build, do not track
+# popper.min.js is a vendor file not produced by the build, keep it tracked
 !Web/BeautyBooking.Web/wwwroot/js/popper.min.js
 
 # Claude Code per-machine settings
