@@ -16,16 +16,6 @@
             this.appointmentsService = appointmentsService;
         }
 
-        public async Task<IActionResult> Index()
-        {
-            var viewModel = new AppointmentsListViewModel
-            {
-                Appointments =
-                    await this.appointmentsService.GetAllAsync(),
-            };
-            return this.View(viewModel);
-        }
-
         public async Task<IActionResult> Today(DateOnly? date = null)
         {
             var selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today);
