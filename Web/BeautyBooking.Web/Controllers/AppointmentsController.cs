@@ -180,6 +180,7 @@
 
         /// <summary>
         /// Displays the cancellation confirmation page for an appointment.
+        /// Only the appointment's owner may access this page.
         /// </summary>
         /// <param name="id">The appointment id.</param>
         [HttpGet]
@@ -192,16 +193,33 @@
                 return new StatusCodeResult(404);
             }
 
+            var user = await this.userManager.GetUserAsync(this.HttpContext.User);
+            var userId = await this.userManager.GetUserIdAsync(user);
+
+            if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
+            {
+                return new StatusCodeResult(404);
+            }
+
             return this.View(viewModel);
         }
 
         /// <summary>
         /// Soft-deletes the given appointment and redirects to the appointments list.
+        /// Only the appointment's owner may delete it.
         /// </summary>
         /// <param name="id">The appointment id.</param>
         [HttpPost]
         public async Task<IActionResult> DeleteAppointment(string id)
         {
+            var user = await this.userManager.GetUserAsync(this.HttpContext.User);
+            var userId = await this.userManager.GetUserIdAsync(user);
+
+            if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
+            {
+                return new StatusCodeResult(404);
+            }
+
             await this.appointmentsService.DeleteAsync(id);
 
             return this.RedirectToAction("Index");
@@ -209,8 +227,7 @@
 
         /// <summary>
         /// Displays the read-only booking confirmation page after a successful booking.
-        /// Known shortcut: no ownership check — any authenticated user who knows the id can view
-        /// another user's confirmation. Low-stakes for a single-stylist app; revisit in cleanup.
+        /// Only the appointment's owner may access this page.
         /// </summary>
         /// <param name="id">The appointment id.</param>
         [HttpGet]
@@ -223,16 +240,38 @@
                 return new StatusCodeResult(404);
             }
 
+            var user = await this.userManager.GetUserAsync(this.HttpContext.User);
+            var userId = await this.userManager.GetUserIdAsync(user);
+
+            if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
+            {
+                return new StatusCodeResult(404);
+            }
+
             return this.View(viewModel);
         }
 
         /// <summary>
         /// Displays the rating page for a past appointment.
+        /// Only the appointment's owner may access this page.
         /// </summary>
         /// <param name="id">The appointment id.</param>
         public async Task<IActionResult> RatePastAppointment(string id)
         {
             var viewModel = await this.appointmentsService.GetByIdAsRatingAsync(id);
+
+            if (viewModel == null)
+            {
+                return new StatusCodeResult(404);
+            }
+
+            var user = await this.userManager.GetUserAsync(this.HttpContext.User);
+            var userId = await this.userManager.GetUserIdAsync(user);
+
+            if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
+            {
+                return new StatusCodeResult(404);
+            }
 
             return this.View(viewModel);
         }

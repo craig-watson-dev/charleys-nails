@@ -33,6 +33,12 @@
                 this.appointmentsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
+        public async Task<bool> IsOwnedByAsync(string id, string userId) =>
+            await this.appointmentsRepository.AllAsNoTracking()
+                .Where(x => x.Id == id && x.UserId == userId)
+                .AnyAsync();
+
+        /// <inheritdoc/>
         public async Task<AppointmentRatingViewModel> GetByIdAsRatingAsync(string id) =>
             await AppointmentMapper.ProjectToRatingViewModels(
                 this.appointmentsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();

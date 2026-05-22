@@ -19,6 +19,14 @@
         Task<AppointmentViewModel> GetByIdAsync(string id);
 
         /// <summary>
+        /// Returns true if the appointment with <paramref name="id"/> is owned by <paramref name="userId"/>.
+        /// Uses a single scalar query; does not fetch the full entity.
+        /// </summary>
+        /// <param name="id">The appointment id.</param>
+        /// <param name="userId">The id of the user to check ownership against.</param>
+        Task<bool> IsOwnedByAsync(string id, string userId);
+
+        /// <summary>
         /// Returns a single appointment projected as <see cref="AppointmentRatingViewModel"/>.
         /// </summary>
         /// <param name="id">The appointment id.</param>
