@@ -10,5 +10,5 @@
 *.html   text eol=lf
 
 # Treat minified bundles as binary — no eol conversion, no diff noise
-*.min.css binary
-*.min.js  binary
+*.min.css binary !eol
+*.min.js  binary !eol
