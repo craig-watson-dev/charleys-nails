@@ -10,6 +10,7 @@
     public static partial class AppointmentMapper
     {
         [MapProperty("User.Email", "UserEmail")]
+        [MapProperty("User.FirstName", "UserFirstName")]
         [MapProperty("Salon.Name", "SalonName")]
         [MapProperty("Salon.City.Name", "SalonCityName")]
         [MapProperty("Salon.Address", "SalonAddress")]

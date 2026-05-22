@@ -53,6 +53,13 @@
         Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId);
 
         /// <summary>
+        /// Returns all appointments for a given calendar date, ordered by start time ascending.
+        /// </summary>
+        /// <param name="date">The local date to query.</param>
+        /// <returns>A collection of projected appointments that start on <paramref name="date"/>.</returns>
+        Task<IEnumerable<AppointmentViewModel>> GetForDateAsync(DateOnly date);
+
+        /// <summary>
         /// Creates and persists a new appointment with a generated GUID id.
         /// </summary>
         /// <param name="userId">The id of the user booking the appointment.</param>
