@@ -23,11 +23,7 @@ namespace BeautyBooking.Data.Seeding
                 {
                     new City // Id = 1
                     {
-                        Name = "Sofia",
-                    },
-                    new City // Id = 2
-                    {
-                        Name = "Varna",
+                        Name = "North Vancouver",
                     },
                 };
 
