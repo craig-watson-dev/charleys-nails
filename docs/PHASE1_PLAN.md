@@ -3,7 +3,7 @@
 **Project:** Charley's Nails
 **Phase:** 1 of 4 (see `Charley's Nails — Project Status and Booking Roadmap.docx` for full roadmap)
 **Goal:** A customer can register, book a real appointment, and receive a branded confirmation email. Charley can see today's appointments in an admin view.
-**Status:** Chunks 1.1–1.4 complete
+**Status:** Chunks 1.1–1.6 complete + Phase 1 cleanup (see "Phase 1 cleanup" section). Remaining: reply-to inbox, then 1.7 end-to-end + retro.
 
 ---
 
@@ -144,10 +144,10 @@ Wire the UI to the availability service from 1.3. End-to-end booking creates an 
 
 ---
 
-## Chunk 1.5 — Booking confirmation email [ ]
+## Chunk 1.5 — Booking confirmation email [x]
 
 **Branch:** `feat/booking-confirmation-email`
-**Merge commit:** _____
+**Merge commit:** a6ae7ad (PR #21)
 
 Wire `IEmailService.SendBookingConfirmationAsync(appointment)` with a branded HTML template matching the registration email's style. Triggered when an appointment is created in chunk 1.4's flow.
 
@@ -159,18 +159,18 @@ Wire `IEmailService.SendBookingConfirmationAsync(appointment)` with a branded HT
 - Sent from `Charley's Nails <noreply@example.com>`
 
 **Acceptance criteria:**
-- [ ] Real Brevo email arrives in inbox after a test booking
-- [ ] Email renders correctly in Gmail web and Gmail mobile
-- [ ] Tests for the HTTP payload (mirroring `BrevoEmailSenderTests` pattern)
-- [ ] Tests for the greeting-fallback logic (FirstName missing → email prefix)
-- [ ] All tests pass
+- [x] Real Brevo email arrives in inbox after a test booking
+- [x] Email renders correctly in Gmail web and Gmail mobile
+- [x] Tests for the HTTP payload (mirroring `BrevoEmailSenderTests` pattern)
+- [x] Tests for the greeting-fallback logic (FirstName missing → email prefix)
+- [x] All tests pass
 
 ---
 
-## Chunk 1.6 — Admin "today's appointments" view [ ]
+## Chunk 1.6 — Admin "today's appointments" view [x]
 
 **Branch:** `feat/admin-today-view`
-**Merge commit:** _____
+**Merge commit:** 5282920 (PR #22)
 
 Charley logs in as admin, sees today's bookings in chronological order. Read-only — no cancel or reschedule yet (Phase 3).
 
@@ -182,11 +182,23 @@ Charley logs in as admin, sees today's bookings in chronological order. Read-onl
 - Restricted to Admin role
 
 **Acceptance criteria:**
-- [ ] Admin user sees today's appointments after login
-- [ ] Non-admin user cannot reach the page (returns 403 or redirects)
-- [ ] Empty state renders correctly
-- [ ] Sort order verified manually with multiple test bookings
-- [ ] Integration test for the controller/page
+- [x] Admin user sees today's appointments after login
+- [x] Non-admin user cannot reach the page (returns 403 or redirects)
+- [x] Empty state renders correctly
+- [x] Sort order verified manually with multiple test bookings
+- [x] Integration test for the controller/page
+
+---
+
+## Phase 1 cleanup (post-1.6, unplanned hardening) [x]
+
+Issues surfaced during verification after 1.6, each fixed as its own PR. Not part of the original seven-chunk plan — recorded here for history.
+
+- **Line-ending normalization** — PR #23 (f2d7182): stopped `eol` leaking onto binary minified bundles via `.gitattributes`.
+- **Untrack build artifacts** — PR #24 (c83924e): stopped tracking build-generated `.min.css`/`.min.js`; regenerated on build, no longer churn the repo.
+- **Seed + dead-view cleanup** — PR #25 (f898c70, 2c73092): replaced placeholder cities (Sofia/Varna) with North Vancouver in `CitiesSeeder`; removed the superseded admin appointments `Index` action + view and rewired the dashboard tile/sidebar to the Today view.
+- **Appointment-ownership security fix** — PR #26 (91051aa): added `IAppointmentsService.IsOwnedByAsync`; all four public appointment actions (BookingConfirmed, CancelAppointment, DeleteAppointment, RatePastAppointment) now 404 for non-owners. Verified live with a second customer + admin.
+- **Same-day booking timezone fix** — PR #27 (e427c99): availability/submit guards compared real UTC against fake-UTC (Pacific-local) slot times, so today never showed availability. Added `PacificClock.NowFakeUtc()` and used it at the three comparison sites. Verified live.
 
 ---
 
@@ -210,12 +222,18 @@ Final manual verification and a short retrospective doc to inform Phase 2.
 
 ## Known shortcuts / follow-ups
 
-Items deferred during Phase 1 that need attention before or during Phase 2:
+Resolved during Phase 1 cleanup:
+- ~~BookingConfirmed ownership check~~ — fixed, all four actions guarded (PR #26).
+- ~~Leftover "Sofia" seed city~~ — replaced with North Vancouver (PR #25).
+- ~~Old appointments Index view / salon+address columns~~ — superseded view removed (PR #25).
+- ~~"Cannot book today" availability bug~~ — fixed via PacificClock (PR #27).
 
-- **Timezone / UTC handling (Phase 2):** `IAvailabilityService` and slot rendering use the server's local time. Phase 2 Google Calendar sync requires proper UTC storage and IANA timezone conversion. Revisit when implementing calendar sync.
-- **BookingConfirmed ownership check:** The confirmation page (`BookingConfirmed`) does not currently verify that the logged-in user owns the appointment being displayed. A user who guesses another appointment's ID can view it. Add an ownership guard before Phase 2 or when the page is hardened.
-- **Date-validator `AddDays(-1)` buffer:** The past-date guard in the booking validator subtracts one day from today as a buffer (allows same-day booking). Review and tighten once the real booking lead-time rules are confirmed with Charley.
-- **Leftover "Sofia" seed city / salon+address columns on appointments list:** The appointments admin list still renders a city column seeded as "Sofia" and shows salon name/address. Strip these display columns and fix the seed city when the admin view is polished in chunk 1.6 or Phase 3.
+Still deferred to Phase 2:
+- **Real UTC storage + IANA timezone (Phase 2):** The app uses a "fake-UTC" convention (Pacific wall-clock labeled +00:00). `PacificClock` is a Phase 1 stopgap that makes "now" comparisons consistent with that convention; it should be deleted when Phase 2 introduces proper UTC storage and timezone conversion for Google Calendar sync.
+- **Date-validator `AddDays(-1)` buffer:** Intentional 1-day buffer absorbing the UTC/Pacific date skew so same-day bookings aren't falsely rejected. Downstream guards prevent actually booking the past. Proper fix needs the Phase 2 timezone work — leave as-is until then.
+
+Still pending in Phase 1 (pre-launch):
+- **Reply-to monitored inbox:** Booking/confirmation emails send from `noreply@example.com`. Before launch, set reply-to to an inbox Charley actually monitors. (Config change, same area as Brevo settings.)
 
 ---
 
