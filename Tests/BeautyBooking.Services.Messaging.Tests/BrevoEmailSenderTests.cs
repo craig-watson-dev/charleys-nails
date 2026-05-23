@@ -253,6 +253,28 @@ namespace BeautyBooking.Services.Messaging.Tests
             Assert.Contains("60 minutes", calls[0].Body);
         }
 
+        [Fact]
+        public async Task SendEmailAsyncWhenReplyToEmailIsConfiguredShouldIncludeReplyToInPayload()
+        {
+            var (sender, calls) = CreateSender(replyToEmail: "charley@example.com");
+
+            await sender.SendEmailAsync(TestUserEmail, "Subject", "<p>Html</p>");
+
+            var root = ParseBody(calls[0].Body);
+            Assert.Equal("charley@example.com", root.GetProperty("replyTo").GetProperty("email").GetString());
+        }
+
+        [Fact]
+        public async Task SendEmailAsyncWhenReplyToEmailIsEmptyShouldNotIncludeReplyToInPayload()
+        {
+            var (sender, calls) = CreateSender(replyToEmail: string.Empty);
+
+            await sender.SendEmailAsync(TestUserEmail, "Subject", "<p>Html</p>");
+
+            var root = ParseBody(calls[0].Body);
+            Assert.False(root.TryGetProperty("replyTo", out _));
+        }
+
         private static AppointmentViewModel BookingWith(
             string email = TestUserEmail,
             string serviceName = "Manicure",
@@ -271,7 +293,8 @@ namespace BeautyBooking.Services.Messaging.Tests
 
         private static (BrevoEmailSender Sender, List<(HttpRequestMessage Request, string Body)> Calls) CreateSender(
             HttpStatusCode responseStatus = HttpStatusCode.Created,
-            string responseBody = "")
+            string responseBody = "",
+            string replyToEmail = "")
         {
             var calls = new List<(HttpRequestMessage, string)>();
             var handlerMock = new Mock<HttpMessageHandler>();
@@ -300,6 +323,7 @@ namespace BeautyBooking.Services.Messaging.Tests
                 ApiKey = TestApiKey,
                 SenderEmail = TestSenderEmail,
                 SenderName = TestSenderName,
+                ReplyToEmail = replyToEmail,
             });
 
             return (new BrevoEmailSender(client, settings), calls);

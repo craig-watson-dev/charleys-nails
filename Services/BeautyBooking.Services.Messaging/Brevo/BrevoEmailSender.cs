@@ -7,6 +7,7 @@ namespace BeautyBooking.Services.Messaging.Brevo
     using System.Text;
     using System.Text.Encodings.Web;
     using System.Text.Json;
+    using System.Text.Json.Nodes;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
@@ -190,15 +191,24 @@ namespace BeautyBooking.Services.Messaging.Brevo
 
         private async Task SendCoreAsync(string toEmail, string subject, string htmlBody)
         {
-            var payload = new
+            var payload = new JsonObject
             {
-                sender = new { email = this.settings.SenderEmail, name = this.settings.SenderName },
-                to = new[] { new { email = toEmail } },
-                subject,
-                htmlContent = htmlBody,
+                ["sender"] = new JsonObject
+                {
+                    ["email"] = this.settings.SenderEmail,
+                    ["name"] = this.settings.SenderName,
+                },
+                ["to"] = new JsonArray(new JsonObject { ["email"] = toEmail }),
+                ["subject"] = subject,
+                ["htmlContent"] = htmlBody,
             };
 
-            var json = JsonSerializer.Serialize(payload);
+            if (!string.IsNullOrWhiteSpace(this.settings.ReplyToEmail))
+            {
+                payload["replyTo"] = new JsonObject { ["email"] = this.settings.ReplyToEmail };
+            }
+
+            var json = payload.ToJsonString();
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             var response = await this.httpClient.PostAsync(BrevoSmtpUrl, content);
