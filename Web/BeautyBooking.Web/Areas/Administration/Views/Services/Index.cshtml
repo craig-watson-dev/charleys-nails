@@ -15,9 +15,7 @@
     <thead class="thead-light">
         <tr>
             <th scope="col">Name</th>
-            <th scope="col">Category</th>
             <th scope="col">Description</th>
-            <th scope="col">Salons</th>
             <th scope="col">Appointments</th>
             <th scope="col">Delete Button</th>
         </tr>
@@ -27,9 +25,7 @@
         {
             <tr>
                 <th scope="row">@service.Name</th>
-                <td>@service.CategoryName</td>
                 <td>@service.Description</td>
-                <td>@service.SalonsCount</td>
                 <td>@service.AppointmentsCount</td>
                 <td>
                     @if (service.Id <= GlobalConstants.SeededDataCounts.Services)
