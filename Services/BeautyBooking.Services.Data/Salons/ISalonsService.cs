@@ -59,15 +59,20 @@
         Task<SalonWithServicesViewModel> GetByIdAsync(string id);
 
         /// <summary>
+        /// Returns the id of the single salon, or null if no salons exist.
+        /// </summary>
+        /// <returns>The salon id, or null.</returns>
+        Task<string?> GetSingleIdAsync();
+
+        /// <summary>
         /// Creates and persists a new salon with a generated GUID id, returning that id.
         /// </summary>
         /// <param name="name">The salon name.</param>
-        /// <param name="categoryId">The category the salon specialises in.</param>
         /// <param name="cityId">The id of the city the salon is located in.</param>
         /// <param name="address">The street address.</param>
         /// <param name="imageUrl">URL of the salon image.</param>
         /// <returns>The id of the newly created salon.</returns>
-        Task<string> AddAsync(string name, int categoryId, int cityId, string address, string imageUrl);
+        Task<string> AddAsync(string name, int cityId, string address, string imageUrl);
 
         /// <summary>
         /// Soft-deletes the salon with the given id.

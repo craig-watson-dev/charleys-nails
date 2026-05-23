@@ -55,10 +55,9 @@
             await this.CreateServiceAsync();
 
             var name = new NLipsum.Core.Sentence().ToString();
-            var categoryId = 1;
             var description = new NLipsum.Core.Paragraph().ToString();
 
-            await this.Service.AddAsync(name, categoryId, description);
+            await this.Service.AddAsync(name, description);
 
             var servicesCount = await this.DbContext.Services.CountAsync();
             Assert.Equal(2, servicesCount);

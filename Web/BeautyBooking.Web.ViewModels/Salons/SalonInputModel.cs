@@ -19,10 +19,6 @@ namespace BeautyBooking.Web.ViewModels.Salons
             MinimumLength = GlobalConstants.DataValidations.NameMinLength)]
         public string Name { get; set; }
 
-        /// <summary>Gets or sets the id of the category this salon specialises in.</summary>
-        [Required]
-        public int CategoryId { get; set; }
-
         /// <summary>Gets or sets the id of the city where the salon is located.</summary>
         [Required]
         public int CityId { get; set; }

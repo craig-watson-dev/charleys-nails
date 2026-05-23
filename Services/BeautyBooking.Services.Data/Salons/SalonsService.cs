@@ -108,13 +108,16 @@
                 this.salonsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
-        public async Task<string> AddAsync(string name, int categoryId, int cityId, string address, string imageUrl)
+        public Task<string?> GetSingleIdAsync() =>
+            this.salonsRepository.All().Select(x => x.Id).FirstOrDefaultAsync();
+
+        /// <inheritdoc/>
+        public async Task<string> AddAsync(string name, int cityId, string address, string imageUrl)
         {
             var salon = new Salon
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = name,
-                CategoryId = categoryId,
                 CityId = cityId,
                 Address = address,
                 ImageUrl = imageUrl,

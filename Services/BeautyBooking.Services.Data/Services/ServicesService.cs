@@ -47,12 +47,18 @@
         }
 
         /// <inheritdoc/>
-        public async Task<int> AddAsync(string name, int categoryId, string description)
+        public async Task<IEnumerable<int>> GetAllIdsAsync() =>
+            await this.servicesRepository.All()
+                .OrderBy(x => x.Id)
+                .Select(x => x.Id)
+                .ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<int> AddAsync(string name, string description)
         {
             var service = new Service
             {
                 Name = name,
-                CategoryId = categoryId,
                 Description = description,
             };
             await this.servicesRepository.AddAsync(service);

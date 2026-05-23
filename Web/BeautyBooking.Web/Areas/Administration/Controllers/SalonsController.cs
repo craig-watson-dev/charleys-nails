@@ -5,7 +5,6 @@
     using System.Threading.Tasks;
 
     using BeautyBooking.Common;
-    using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
@@ -18,7 +17,6 @@
     public class SalonsController : AdministrationController
     {
         private readonly ISalonsService salonsService;
-        private readonly ICategoriesService categoriesService;
         private readonly ICitiesService citiesService;
         private readonly IServicesService servicesService;
         private readonly ISalonServicesService salonServicesService;
@@ -26,14 +24,12 @@
 
         public SalonsController(
             ISalonsService salonsService,
-            ICategoriesService categoriesService,
             ICitiesService citiesService,
             IServicesService servicesService,
             ISalonServicesService salonServicesService,
             IWebHostEnvironment webHostEnvironment)
         {
             this.salonsService = salonsService;
-            this.categoriesService = categoriesService;
             this.citiesService = citiesService;
             this.servicesService = servicesService;
             this.salonServicesService = salonServicesService;
@@ -51,12 +47,8 @@
 
         public async Task<IActionResult> AddSalon()
         {
-            var categories = await this.categoriesService.GetAllForSelectAsync();
             var cities = await this.citiesService.GetAllForSelectAsync();
-
-            this.ViewData["Categories"] = new SelectList(categories, "Id", "Name");
             this.ViewData["Cities"] = new SelectList(cities, "Id", "Name");
-
             return this.View();
         }
 
@@ -84,11 +76,10 @@
                 imageUrl = "/Images/" + fileName;
             }
 
-            // Add Salon
-            var salonId = await this.salonsService.AddAsync(input.Name, input.CategoryId, input.CityId, input.Address, imageUrl);
+            var salonId = await this.salonsService.AddAsync(input.Name, input.CityId, input.Address, imageUrl);
 
-            // Add to the Salon all Services from its Category
-            var servicesIds = await this.servicesService.GetAllIdsByCategoryAsync(input.CategoryId);
+            // No category — link the new salon to all existing services.
+            var servicesIds = await this.servicesService.GetAllIdsAsync();
             await this.salonServicesService.AddAsync(salonId, servicesIds);
 
             return this.RedirectToAction("Index");

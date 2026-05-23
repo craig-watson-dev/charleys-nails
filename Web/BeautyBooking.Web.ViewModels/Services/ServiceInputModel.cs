@@ -17,10 +17,6 @@ namespace BeautyBooking.Web.ViewModels.Services
             MinimumLength = GlobalConstants.DataValidations.NameMinLength)]
         public string Name { get; set; }
 
-        /// <summary>Gets or sets the id of the category this service belongs to.</summary>
-        [Required]
-        public int CategoryId { get; set; }
-
         /// <summary>Gets or sets the service description.</summary>
         [Required]
         [StringLength(

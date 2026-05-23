@@ -95,12 +95,11 @@
             await this.CreateSalonAsync(newGuidId);
 
             var name = new NLipsum.Core.Sentence().ToString();
-            var categoryId = 1;
             var cityId = 1;
             var address = new NLipsum.Core.Sentence().ToString();
             var imageUrl = new NLipsum.Core.Word().ToString();
 
-            await this.Service.AddAsync(name, categoryId, cityId, address, imageUrl);
+            await this.Service.AddAsync(name, cityId, address, imageUrl);
 
             var salonsCount = await this.DbContext.Salons.CountAsync();
             Assert.Equal(2, salonsCount);
