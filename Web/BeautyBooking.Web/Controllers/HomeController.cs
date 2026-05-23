@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
 
     using BeautyBooking.Services.Data.BlogPosts;
+    using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Web.ViewModels;
     using BeautyBooking.Web.ViewModels.Home;
     using Microsoft.AspNetCore.Mvc;
@@ -14,22 +15,31 @@
     public class HomeController : BaseController
     {
         private readonly IBlogPostsService blogPostsService;
+        private readonly ISalonServicesService salonServicesService;
 
         /// <summary>
         /// Initializes a new instance of <see cref="HomeController"/>.
         /// </summary>
         /// <param name="blogPostsService">Service for retrieving blog post data.</param>
-        public HomeController(IBlogPostsService blogPostsService)
+        /// <param name="salonServicesService">Service for retrieving salon-service data.</param>
+        public HomeController(
+            IBlogPostsService blogPostsService,
+            ISalonServicesService salonServicesService)
         {
             this.blogPostsService = blogPostsService;
+            this.salonServicesService = salonServicesService;
         }
 
         /// <summary>
-        /// Displays the home page.
+        /// Displays the home page with available services carousel.
         /// </summary>
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return this.View(new IndexViewModel());
+            var viewModel = new IndexViewModel
+            {
+                AvailableServices = await this.salonServicesService.GetAvailableServicesAsync(),
+            };
+            return this.View(viewModel);
         }
 
         /// <summary>

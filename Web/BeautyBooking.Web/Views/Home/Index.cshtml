@@ -5,6 +5,53 @@
 
 <hr class="bg-dark mx-4 hr-divider" />
 
+<div class="departments">
+    <div class="container">
+        <div class="row">
+            <div class="col text-center">
+                <div class="section_title">Our Services</div>
+                <div class="section_subtitle">book directly online</div>
+            </div>
+        </div>
+        <div class="row dept_row">
+            <div class="col">
+                <div class="dept_slider_container_outer">
+                    <div class="dept_slider_container">
+
+                        <!-- Slider -->
+                        <div class="owl-carousel owl-theme dept_slider">
+
+                            @foreach (var service in Model.AvailableServices)
+                            {
+                                <!-- Slide -->
+                                <div class="owl-item dept_item">
+                                    <div class="dept_image"><img src="@service.ImageUrl" alt=""></div>
+                                    <div class="dept_content">
+                                        <div class="dept_title">@service.Name</div>
+                                        <div class="dept_link">
+                                            <a asp-area="" asp-controller="Appointments"
+                                               asp-action="MakeAnAppointment"
+                                               asp-route-salonId="@service.SalonId"
+                                               asp-route-serviceId="@service.ServiceId">
+                                                @service.Description
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                    <!-- Dept Slider Nav -->
+                    <div class="dept_slider_nav"><i class="fa fa-chevron-right" aria-hidden="true"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="bg-dark mx-4 hr-divider" />
+
 <!-- FAQ & News -->
 
 <div class="stuff">

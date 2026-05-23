@@ -7,6 +7,7 @@
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Home;
     using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.EntityFrameworkCore;
 
@@ -77,6 +78,21 @@
 
             await this.salonServicesRepository.SaveChangesAsync();
         }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync() =>
+            await this.salonServicesRepository.All()
+                .Where(x => x.Available)
+                .OrderBy(x => x.ServiceId)
+                .Select(x => new IndexServiceViewModel
+                {
+                    SalonId = x.SalonId,
+                    ServiceId = x.ServiceId,
+                    Name = x.Service.Name,
+                    Description = x.Service.Description,
+                    ImageUrl = x.Service.ImageUrl,
+                })
+                .ToListAsync();
 
         /// <inheritdoc/>
         public async Task ChangeAvailableStatusAsync(string salonId, int serviceId)
