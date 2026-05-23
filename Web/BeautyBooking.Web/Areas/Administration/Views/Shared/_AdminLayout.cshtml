@@ -14,7 +14,6 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/css/sidebar.css" rel="stylesheet" asp-append-version="true" />
     </environment>
     <environment names="Staging,Production">
         <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
@@ -24,8 +23,9 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.min.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.min.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/css/sidebar.css" rel="stylesheet" asp-append-version="true" />
     </environment>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     @this.RenderSection("Styles", required: false)
 </head>
@@ -39,32 +39,14 @@
         <!-- Home -->
         <partial name="_AdminHeaderPartial" />
 
-        <div style="padding-top: 90px;">
-
-            <div class="text-center">
-                <a style="color: #BA55D3" asp-area="" asp-controller="Home" asp-action="Index"><strong>BACK TO HOME PAGE</strong></a>
-            </div>
-            <hr class="bg-dark mx-4" style="height: 6px;" />
-            <div class="d-flex" id="wrapper">
-
-                <!-- Sidebar -->
-                <partial name="_AdminSidebarPartial" />
-
-                <!-- Page Content -->
-                <div id="page-content-wrapper">
-                    <div class="container-fluid">
-                        <div class="col-12">
-                            <main role="main">
-                                @this.RenderBody()
-                            </main>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+        <div class="mx-5 mb-5" style="padding-top: 170px;">
+            <main role="main">
+                @this.RenderBody()
+            </main>
         </div>
-        <hr class="bg-dark mx-4" style="height: 6px;" />
-        
+        <!-- Footer -->
+        <partial name="_AdminFooterPartial" />
+
     </div>
 
     <environment names="Development">
