@@ -45,13 +45,6 @@
         Task<int> GetCountForPaginationAsync(string searchString, int? sortId);
 
         /// <summary>
-        /// Returns the ids of all salons belonging to the given category.
-        /// </summary>
-        /// <param name="categoryId">The category id to filter by.</param>
-        /// <returns>A collection of salon ids in that category.</returns>
-        Task<IEnumerable<string>> GetAllIdsByCategoryAsync(int categoryId);
-
-        /// <summary>
         /// Returns a single salon projected as <see cref="SalonWithServicesViewModel"/>.
         /// </summary>
         /// <param name="id">The salon id.</param>

@@ -38,57 +38,6 @@
         }
 
         [Fact]
-        public async Task GetAllIdsByCategoryAsyncShouldReturnCorrectCount()
-        {
-            var salon1 = new Salon
-            {
-                Id = Guid.NewGuid().ToString(),
-                Name = new NLipsum.Core.Sentence().ToString(),
-                CategoryId = 5,
-                CityId = 1,
-                Address = new NLipsum.Core.Sentence().ToString(),
-                ImageUrl = new NLipsum.Core.Word().ToString(),
-                Rating = 4,
-                RatersCount = 1,
-            };
-            var salon2 = new Salon
-            {
-                Id = Guid.NewGuid().ToString(),
-                Name = new NLipsum.Core.Sentence().ToString(),
-                CategoryId = 5,
-                CityId = 1,
-                Address = new NLipsum.Core.Sentence().ToString(),
-                ImageUrl = new NLipsum.Core.Word().ToString(),
-                Rating = 4,
-                RatersCount = 1,
-            };
-            var salon3 = new Salon
-            {
-                Id = Guid.NewGuid().ToString(),
-                Name = new NLipsum.Core.Sentence().ToString(),
-                CategoryId = 5,
-                CityId = 1,
-                Address = new NLipsum.Core.Sentence().ToString(),
-                ImageUrl = new NLipsum.Core.Word().ToString(),
-                Rating = 4,
-                RatersCount = 1,
-            };
-
-            await this.DbContext.Salons.AddRangeAsync(salon1, salon2, salon3);
-            await this.DbContext.SaveChangesAsync();
-
-            var expected = this.DbContext.Salons.Where(x => x.CategoryId == 5).Count();
-            var actual = await this.Service.GetAllIdsByCategoryAsync(5);
-            var actualCount = 0;
-            foreach (var result in actual)
-            {
-                actualCount++;
-            }
-
-            Assert.Equal(expected, actualCount);
-        }
-
-        [Fact]
         public async Task AddAsyncShouldAddCorrectly()
         {
             var newGuidId = Guid.NewGuid().ToString();

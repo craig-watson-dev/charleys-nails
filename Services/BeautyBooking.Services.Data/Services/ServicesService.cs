@@ -34,19 +34,6 @@
                     .ThenBy(x => x.Id)).ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<int>> GetAllIdsByCategoryAsync(int categoryId)
-        {
-            ICollection<int> servicesIds =
-                await this.servicesRepository
-                .All()
-                .Where(x => x.CategoryId == categoryId)
-                .OrderBy(x => x.Id)
-                .Select(x => x.Id)
-                .ToListAsync();
-            return servicesIds;
-        }
-
-        /// <inheritdoc/>
         public async Task<IEnumerable<int>> GetAllIdsAsync() =>
             await this.servicesRepository.All()
                 .OrderBy(x => x.Id)

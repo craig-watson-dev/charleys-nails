@@ -17,13 +17,6 @@
         Task<IEnumerable<ServiceViewModel>> GetAllAsync();
 
         /// <summary>
-        /// Returns the ids of all services belonging to the given category.
-        /// </summary>
-        /// <param name="categoryId">The category id to filter by.</param>
-        /// <returns>A collection of service ids in that category.</returns>
-        Task<IEnumerable<int>> GetAllIdsByCategoryAsync(int categoryId);
-
-        /// <summary>
         /// Returns the ids of all active services.
         /// </summary>
         /// <returns>A collection of all service ids.</returns>

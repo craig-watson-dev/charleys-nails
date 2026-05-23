@@ -91,18 +91,6 @@
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<string>> GetAllIdsByCategoryAsync(int categoryId)
-        {
-            var salonsIds =
-                await this.salonsRepository
-                .All()
-                .Where(x => x.CategoryId == categoryId)
-                .Select(x => x.Id)
-                .ToListAsync();
-            return salonsIds;
-        }
-
-        /// <inheritdoc/>
         public async Task<SalonWithServicesViewModel> GetByIdAsync(string id) =>
             await SalonMapper.ProjectToWithServicesViewModels(
                 this.salonsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();

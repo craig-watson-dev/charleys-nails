@@ -3,9 +3,7 @@
     using System.Diagnostics;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Common;
     using BeautyBooking.Services.Data.BlogPosts;
-    using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Web.ViewModels;
     using BeautyBooking.Web.ViewModels.Home;
     using Microsoft.AspNetCore.Mvc;
@@ -15,34 +13,23 @@
     /// </summary>
     public class HomeController : BaseController
     {
-        private readonly ICategoriesService categoriesService;
         private readonly IBlogPostsService blogPostsService;
 
         /// <summary>
         /// Initializes a new instance of <see cref="HomeController"/>.
         /// </summary>
-        /// <param name="categoriesService">Service for retrieving category data.</param>
         /// <param name="blogPostsService">Service for retrieving blog post data.</param>
-        public HomeController(
-            ICategoriesService categoriesService,
-            IBlogPostsService blogPostsService)
+        public HomeController(IBlogPostsService blogPostsService)
         {
-            this.categoriesService = categoriesService;
             this.blogPostsService = blogPostsService;
         }
 
         /// <summary>
-        /// Displays the home page with a list of categories.
+        /// Displays the home page.
         /// </summary>
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
-            var viewModel = new IndexViewModel
-            {
-                Categories =
-                    await this.categoriesService.GetAllForIndexAsync(
-                        GlobalConstants.SeededDataCounts.Categories),
-            };
-            return this.View(viewModel);
+            return this.View(new IndexViewModel());
         }
 
         /// <summary>

@@ -4,7 +4,6 @@
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Web.ViewModels.Common.Pagination;
     using BeautyBooking.Web.ViewModels.Salons;
@@ -16,48 +15,27 @@
     public class SalonsController : BaseController
     {
         private readonly ISalonsService salonsService;
-        private readonly ICategoriesService categoriesService;
 
         /// <summary>
         /// Initializes a new instance of <see cref="SalonsController"/>.
         /// </summary>
         /// <param name="salonsService">Service for retrieving salon data.</param>
-        /// <param name="categoriesService">Service for retrieving category data.</param>
-        public SalonsController(
-            ISalonsService salonsService,
-            ICategoriesService categoriesService)
+        public SalonsController(ISalonsService salonsService)
         {
             this.salonsService = salonsService;
-            this.categoriesService = categoriesService;
         }
 
         /// <summary>
-        /// Displays a filtered, sorted, and paged list of salons.
+        /// Displays a filtered and paged list of salons.
         /// </summary>
-        /// <param name="sortId">Optional category id to filter salons by category.</param>
         /// <param name="currentFilter">The search string carried over from the previous page request.</param>
         /// <param name="searchString">A new search string entered by the user; resets to page 1 when provided.</param>
         /// <param name="pageNumber">The one-based page number to display.</param>
         public async Task<IActionResult> Index(
-            int? sortId, // categoryId
             string currentFilter,
             string searchString,
             int? pageNumber)
         {
-            if (sortId != null)
-            {
-                var category = await this.categoriesService
-                    .GetByIdAsync(sortId.Value);
-                if (category == null)
-                {
-                    return new StatusCodeResult(404);
-                }
-
-                this.ViewData["CategoryName"] = category.Name;
-            }
-
-            this.ViewData["CurrentSort"] = sortId;
-
             if (searchString != null)
             {
                 pageNumber = 1;
@@ -74,11 +52,11 @@
 
             var salons = await this.salonsService
                 .GetAllWithSortingFilteringAndPagingAsync(
-                    searchString, sortId, pageSize, pageIndex);
+                    searchString, null, pageSize, pageIndex);
             var salonsList = salons.ToList();
 
             var count = await this.salonsService
-                .GetCountForPaginationAsync(searchString, sortId);
+                .GetCountForPaginationAsync(searchString, null);
 
             var viewModel = new SalonsPaginatedListViewModel
             {
