@@ -202,10 +202,10 @@ Issues surfaced during verification after 1.6, each fixed as its own PR. Not par
 
 ---
 
-## Chunk 1.7 — End-to-end verification + Phase 1 retro [ ]
+## Chunk 1.7 — End-to-end verification + Phase 1 retro [x]
 
 **Branch:** `docs/phase1-retro`
-**Merge commit:** _____
+**Merge commit:** _____  (this PR)
 
 Final manual verification and a short retrospective doc to inform Phase 2.
 
@@ -214,9 +214,9 @@ Final manual verification and a short retrospective doc to inform Phase 2.
 - Write `docs/phase1-retro.md` covering: what went well, what was harder than expected, what assumptions from this plan turned out wrong, recommendations for Phase 2
 
 **Acceptance criteria:**
-- [ ] End-to-end run completed in a clean environment (consider resetting the local DB)
-- [ ] `docs/phase1-retro.md` committed
-- [ ] All Phase 1 chunks merged before this PR
+- [x] End-to-end run completed in a clean environment (consider resetting the local DB)
+- [x] `docs/phase1-retro.md` committed
+- [x] All Phase 1 chunks merged before this PR
 
 ---
 
@@ -232,8 +232,10 @@ Still deferred to Phase 2:
 - **Real UTC storage + IANA timezone (Phase 2):** The app uses a "fake-UTC" convention (Pacific wall-clock labeled +00:00). `PacificClock` is a Phase 1 stopgap that makes "now" comparisons consistent with that convention; it should be deleted when Phase 2 introduces proper UTC storage and timezone conversion for Google Calendar sync.
 - **Date-validator `AddDays(-1)` buffer:** Intentional 1-day buffer absorbing the UTC/Pacific date skew so same-day bookings aren't falsely rejected. Downstream guards prevent actually booking the past. Proper fix needs the Phase 2 timezone work — leave as-is until then.
 
-Still pending in Phase 1 (pre-launch):
-- **Reply-to monitored inbox:** Booking/confirmation emails send from `noreply@example.com`. Before launch, set reply-to to an inbox Charley actually monitors. (Config change, same area as Brevo settings.)
+Still pending (pre-launch, mostly infrastructure not code):
+- **Reply-to monitored inbox:** Code done (PR #29) — `Brevo:ReplyToEmail` is wired and inert until configured. Still needed: provision/forward `charley@example.com`, grant access to whoever monitors it, set the value in user-secrets/deploy config, then a live reply-test.
+- **Email deliverability / domain auth (Phase 4):** Emails currently land in Junk — Brevo sends from a `brevosend.com` shared subdomain. Authenticate `example.com` (SPF/DKIM/DMARC), send from a branded address, and drop the "(dev)" sender-name marker in production.
+- **Fresh-clone seeding:** Verify a clean-DB seed (North Vancouver + four services) before Phase 4 deploy.
 
 ---
 
