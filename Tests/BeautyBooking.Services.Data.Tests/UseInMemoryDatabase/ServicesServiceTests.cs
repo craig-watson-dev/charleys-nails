@@ -46,7 +46,6 @@
             {
                 Name = new NLipsum.Core.Sentence().ToString(),
                 Description = new NLipsum.Core.Paragraph().ToString(),
-                CategoryId = 1,
             };
 
             await this.DbContext.Services.AddAsync(service);

@@ -90,7 +90,6 @@
             {
                 Id = newGuidId,
                 Name = new NLipsum.Core.Sentence().ToString(),
-                CategoryId = 1,
                 CityId = 1,
                 Address = new NLipsum.Core.Sentence().ToString(),
                 ImageUrl = new NLipsum.Core.Word().ToString(),

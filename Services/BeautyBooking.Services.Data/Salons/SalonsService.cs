@@ -56,12 +56,6 @@
                                 .Contains(searchString.ToLower()));
             }
 
-            if (sortId != null)
-            {
-                query = query
-                    .Where(x => x.CategoryId == sortId);
-            }
-
             return await SalonMapper.ProjectToViewModels(
                 query.Skip((pageIndex - 1) * pageSize).Take(pageSize)).ToListAsync();
         }
@@ -79,12 +73,6 @@
                 query = query
                     .Where(x => x.Name.ToLower()
                                 .Contains(searchString.ToLower()));
-            }
-
-            if (sortId != null)
-            {
-                query = query
-                    .Where(x => x.CategoryId == sortId);
             }
 
             return await query.CountAsync();

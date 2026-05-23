@@ -19,7 +19,6 @@
         public static partial AppointmentViewModel ToViewModel(Appointment source);
 
         [MapProperty("Salon.Name", "SalonName")]
-        [MapProperty("Salon.Category.Name", "SalonCategoryName")]
         [MapProperty("Salon.City.Name", "SalonCityName")]
         [MapProperty("Salon.Address", "SalonAddress")]
         [MapProperty("Salon.ImageUrl", "SalonImageUrl")]

@@ -35,12 +35,6 @@ namespace BeautyBooking.Data.Models
         /// <summary>Gets or sets the user who owns this salon.</summary>
         public virtual ApplicationUser Owner { get; set; }
 
-        /// <summary>Gets or sets the id of the category this salon specialises in.</summary>
-        public int CategoryId { get; set; }
-
-        /// <summary>Gets or sets the category this salon specialises in.</summary>
-        public virtual Category Category { get; set; }
-
         /// <summary>Gets or sets the id of the city where this salon is located.</summary>
         public int CityId { get; set; }
 

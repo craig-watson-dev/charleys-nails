@@ -30,8 +30,7 @@
         public async Task<IEnumerable<ServiceViewModel>> GetAllAsync() =>
             await ServiceMapper.ProjectToViewModels(
                 this.servicesRepository.All()
-                    .OrderBy(x => x.CategoryId)
-                    .ThenBy(x => x.Id)).ToListAsync();
+                    .OrderBy(x => x.Id)).ToListAsync();
 
         /// <inheritdoc/>
         public async Task<IEnumerable<int>> GetAllIdsAsync() =>

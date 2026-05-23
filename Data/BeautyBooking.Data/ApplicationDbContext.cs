@@ -35,9 +35,6 @@ namespace BeautyBooking.Data
         /// <summary>Gets or sets the blog posts table.</summary>
         public DbSet<BlogPost> BlogPosts { get; set; }
 
-        /// <summary>Gets or sets the service categories table.</summary>
-        public DbSet<Category> Categories { get; set; }
-
         /// <summary>Gets or sets the nail services table.</summary>
         public DbSet<Service> Services { get; set; }
 
