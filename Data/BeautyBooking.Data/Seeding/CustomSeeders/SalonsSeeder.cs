@@ -27,7 +27,7 @@ namespace BeautyBooking.Data.Seeding
                         Id = "seeded" + Guid.NewGuid().ToString(),
                         Name = "Charley's Nails",
                         CityId = 1,
-                        Address = "123 Main Street",
+                        Address = "123 Example Street, V7L 0A1",
                         ImageUrl = "/Images/Hero/hero1600-nailArtSignature3.jpg",
                         Rating = 0.0,
                         RatersCount = 0,
