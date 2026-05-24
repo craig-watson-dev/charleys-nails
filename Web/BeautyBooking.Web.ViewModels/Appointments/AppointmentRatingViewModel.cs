@@ -18,9 +18,6 @@
         /// <summary>Gets or sets the name of the salon.</summary>
         public string SalonName { get; set; }
 
-        /// <summary>Gets or sets the service category name associated with the salon.</summary>
-        public string SalonCategoryName { get; set; }
-
         /// <summary>Gets or sets the city where the salon is located.</summary>
         public string SalonCityName { get; set; }
 

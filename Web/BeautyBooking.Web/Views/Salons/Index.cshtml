@@ -3,13 +3,6 @@
     this.ViewData["Title"] = "Beauty Salons";
 }
 
-<div>
-    @await Component.InvokeAsync("CategoriesSimpleList")
-</div>
-<div class="text-center text-dark pb-5">
-    <h2><strong>@this.ViewData["CategoryName"]?.ToString()</strong></h2>
-</div>
-
 @if (!Model.Salons.Any())
 {
     <h2 class="ml-5">No results!</h2>
@@ -25,7 +18,6 @@
                     <div class="doctor_name">
                         <a asp-area="" asp-controller="Salons" asp-action="Details" asp-route-id="@salon.Id">@salon.Name</a>
                     </div>
-                    <div class="doctor_title"><strong>@salon.CategoryName</strong></div>
                     <div class="doctor_title">@salon.CityName, @salon.Address</div>
                     <div class="doctor_title ml-2">
                         <div class="button button_1 elements_button mt-2">

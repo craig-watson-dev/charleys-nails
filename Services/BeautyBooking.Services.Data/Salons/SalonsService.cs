@@ -56,12 +56,6 @@
                                 .Contains(searchString.ToLower()));
             }
 
-            if (sortId != null)
-            {
-                query = query
-                    .Where(x => x.CategoryId == sortId);
-            }
-
             return await SalonMapper.ProjectToViewModels(
                 query.Skip((pageIndex - 1) * pageSize).Take(pageSize)).ToListAsync();
         }
@@ -81,25 +75,7 @@
                                 .Contains(searchString.ToLower()));
             }
 
-            if (sortId != null)
-            {
-                query = query
-                    .Where(x => x.CategoryId == sortId);
-            }
-
             return await query.CountAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<string>> GetAllIdsByCategoryAsync(int categoryId)
-        {
-            var salonsIds =
-                await this.salonsRepository
-                .All()
-                .Where(x => x.CategoryId == categoryId)
-                .Select(x => x.Id)
-                .ToListAsync();
-            return salonsIds;
         }
 
         /// <inheritdoc/>
@@ -108,13 +84,16 @@
                 this.salonsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
-        public async Task<string> AddAsync(string name, int categoryId, int cityId, string address, string imageUrl)
+        public Task<string?> GetSingleIdAsync() =>
+            this.salonsRepository.All().Select(x => x.Id).FirstOrDefaultAsync();
+
+        /// <inheritdoc/>
+        public async Task<string> AddAsync(string name, int cityId, string address, string imageUrl)
         {
             var salon = new Salon
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = name,
-                CategoryId = categoryId,
                 CityId = cityId,
                 Address = address,
                 ImageUrl = imageUrl,

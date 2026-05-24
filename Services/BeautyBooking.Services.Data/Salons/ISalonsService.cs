@@ -45,13 +45,6 @@
         Task<int> GetCountForPaginationAsync(string searchString, int? sortId);
 
         /// <summary>
-        /// Returns the ids of all salons belonging to the given category.
-        /// </summary>
-        /// <param name="categoryId">The category id to filter by.</param>
-        /// <returns>A collection of salon ids in that category.</returns>
-        Task<IEnumerable<string>> GetAllIdsByCategoryAsync(int categoryId);
-
-        /// <summary>
         /// Returns a single salon projected as <see cref="SalonWithServicesViewModel"/>.
         /// </summary>
         /// <param name="id">The salon id.</param>
@@ -59,15 +52,20 @@
         Task<SalonWithServicesViewModel> GetByIdAsync(string id);
 
         /// <summary>
+        /// Returns the id of the single salon, or null if no salons exist.
+        /// </summary>
+        /// <returns>The salon id, or null.</returns>
+        Task<string?> GetSingleIdAsync();
+
+        /// <summary>
         /// Creates and persists a new salon with a generated GUID id, returning that id.
         /// </summary>
         /// <param name="name">The salon name.</param>
-        /// <param name="categoryId">The category the salon specialises in.</param>
         /// <param name="cityId">The id of the city the salon is located in.</param>
         /// <param name="address">The street address.</param>
         /// <param name="imageUrl">URL of the salon image.</param>
         /// <returns>The id of the newly created salon.</returns>
-        Task<string> AddAsync(string name, int categoryId, int cityId, string address, string imageUrl);
+        Task<string> AddAsync(string name, int cityId, string address, string imageUrl);
 
         /// <summary>
         /// Soft-deletes the salon with the given id.

@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
+    using BeautyBooking.Web.ViewModels.Home;
     using BeautyBooking.Web.ViewModels.SalonServices;
 
     /// <summary>
@@ -46,5 +47,10 @@
         /// <param name="salonId">The salon id.</param>
         /// <param name="serviceId">The service id.</param>
         Task ChangeAvailableStatusAsync(string salonId, int serviceId);
+
+        /// <summary>
+        /// Returns all available services projected for the home page booking carousel.
+        /// </summary>
+        Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync();
     }
 }

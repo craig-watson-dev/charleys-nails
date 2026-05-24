@@ -14,51 +14,14 @@
         private IServicesService Service => this.ServiceProvider.GetRequiredService<IServicesService>();
 
         [Fact]
-        public async Task GetAllIdsByCategoryAsyncShouldReturnCorrectCount()
-        {
-            var service1 = new Service
-            {
-                Name = new NLipsum.Core.Sentence().ToString(),
-                Description = new NLipsum.Core.Paragraph().ToString(),
-                CategoryId = 10,
-            };
-            var service2 = new Service
-            {
-                Name = new NLipsum.Core.Sentence().ToString(),
-                Description = new NLipsum.Core.Paragraph().ToString(),
-                CategoryId = 10,
-            };
-            var service3 = new Service
-            {
-                Name = new NLipsum.Core.Sentence().ToString(),
-                Description = new NLipsum.Core.Paragraph().ToString(),
-                CategoryId = 10,
-            };
-
-            await this.DbContext.Services.AddRangeAsync(service1, service2, service3);
-            await this.DbContext.SaveChangesAsync();
-
-            var expected = this.DbContext.Services.Where(x => x.CategoryId == 10).Count();
-            var actual = await this.Service.GetAllIdsByCategoryAsync(10);
-            var actualCount = 0;
-            foreach (var result in actual)
-            {
-                actualCount++;
-            }
-
-            Assert.Equal(expected, actualCount);
-        }
-
-        [Fact]
         public async Task AddAsyncShouldAddCorrectly()
         {
             await this.CreateServiceAsync();
 
             var name = new NLipsum.Core.Sentence().ToString();
-            var categoryId = 1;
             var description = new NLipsum.Core.Paragraph().ToString();
 
-            await this.Service.AddAsync(name, categoryId, description);
+            await this.Service.AddAsync(name, description);
 
             var servicesCount = await this.DbContext.Services.CountAsync();
             Assert.Equal(2, servicesCount);
@@ -83,7 +46,6 @@
             {
                 Name = new NLipsum.Core.Sentence().ToString(),
                 Description = new NLipsum.Core.Paragraph().ToString(),
-                CategoryId = 1,
             };
 
             await this.DbContext.Services.AddAsync(service);

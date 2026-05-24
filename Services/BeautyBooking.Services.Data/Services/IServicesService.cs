@@ -17,20 +17,18 @@
         Task<IEnumerable<ServiceViewModel>> GetAllAsync();
 
         /// <summary>
-        /// Returns the ids of all services belonging to the given category.
+        /// Returns the ids of all active services.
         /// </summary>
-        /// <param name="categoryId">The category id to filter by.</param>
-        /// <returns>A collection of service ids in that category.</returns>
-        Task<IEnumerable<int>> GetAllIdsByCategoryAsync(int categoryId);
+        /// <returns>A collection of all service ids.</returns>
+        Task<IEnumerable<int>> GetAllIdsAsync();
 
         /// <summary>
         /// Creates and persists a new service, returning its generated id.
         /// </summary>
         /// <param name="name">The service name.</param>
-        /// <param name="categoryId">The id of the category this service belongs to.</param>
         /// <param name="description">A description of the service.</param>
         /// <returns>The id of the newly created service.</returns>
-        Task<int> AddAsync(string name, int categoryId, string description);
+        Task<int> AddAsync(string name, string description);
 
         /// <summary>
         /// Soft-deletes the service with the given id.

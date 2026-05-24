@@ -13,7 +13,6 @@
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;
     using BeautyBooking.Services.Data.BlogPosts;
-    using BeautyBooking.Services.Data.Categories;
     using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
@@ -100,7 +99,6 @@
 
             // Application services
             services.AddTransient<IBlogPostsService, BlogPostsService>();
-            services.AddTransient<ICategoriesService, CategoriesService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<ICitiesService, CitiesService>();
             services.AddTransient<ISalonsService, SalonsService>();

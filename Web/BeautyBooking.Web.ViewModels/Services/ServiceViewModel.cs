@@ -15,9 +15,6 @@
         /// <summary>Gets or sets the description of the service.</summary>
         public string Description { get; set; }
 
-        /// <summary>Gets or sets the name of the category this service belongs to.</summary>
-        public string CategoryName { get; set; }
-
         /// <summary>Gets or sets the URL of the service's representative image.</summary>
         public string ImageUrl { get; set; }
 

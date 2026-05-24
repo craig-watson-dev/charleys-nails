@@ -338,7 +338,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
                 Name = "Test Service",
                 Description = "Test description",
                 DurationMinutes = durationMinutes,
-                CategoryId = 1,
             };
 
             await this.DbContext.Services.AddAsync(service);

@@ -21,7 +21,7 @@ namespace BeautyBooking.Data.Seeding
                 return;
             }
 
-            var priceByCategory = new Dictionary<int, decimal>
+            var priceByServiceId = new Dictionary<int, decimal>
             {
                 { 1, 35m },  // Manicure
                 { 2, 50m },  // Gel Manicure
@@ -38,7 +38,7 @@ namespace BeautyBooking.Data.Seeding
 
                 foreach (var service in dbContext.Services)
                 {
-                    priceByCategory.TryGetValue(service.CategoryId, out var price);
+                    priceByServiceId.TryGetValue(service.Id, out var price);
 
                     salonServices.Add(new SalonService
                     {

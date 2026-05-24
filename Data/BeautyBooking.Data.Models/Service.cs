@@ -25,12 +25,6 @@ namespace BeautyBooking.Data.Models
         [MaxLength(GlobalConstants.DataValidations.NameMaxLength)]
         public string Name { get; set; }
 
-        /// <summary>Gets or sets the id of the category this service belongs to.</summary>
-        public int CategoryId { get; set; }
-
-        /// <summary>Gets or sets the category this service belongs to.</summary>
-        public virtual Category Category { get; set; }
-
         /// <summary>Gets or sets the description of this service (max 700 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.DescriptionMaxLength)]

@@ -26,7 +26,6 @@ namespace BeautyBooking.Data.Seeding
                     {
                         Id = "seeded" + Guid.NewGuid().ToString(),
                         Name = "Charley's Nails",
-                        CategoryId = 1,
                         CityId = 1,
                         Address = "123 Main Street",
                         ImageUrl = "/Images/Hero/hero1600-nailArtSignature3.jpg",

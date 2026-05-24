@@ -30,29 +30,21 @@
         public async Task<IEnumerable<ServiceViewModel>> GetAllAsync() =>
             await ServiceMapper.ProjectToViewModels(
                 this.servicesRepository.All()
-                    .OrderBy(x => x.CategoryId)
-                    .ThenBy(x => x.Id)).ToListAsync();
+                    .OrderBy(x => x.Id)).ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<int>> GetAllIdsByCategoryAsync(int categoryId)
-        {
-            ICollection<int> servicesIds =
-                await this.servicesRepository
-                .All()
-                .Where(x => x.CategoryId == categoryId)
+        public async Task<IEnumerable<int>> GetAllIdsAsync() =>
+            await this.servicesRepository.All()
                 .OrderBy(x => x.Id)
                 .Select(x => x.Id)
                 .ToListAsync();
-            return servicesIds;
-        }
 
         /// <inheritdoc/>
-        public async Task<int> AddAsync(string name, int categoryId, string description)
+        public async Task<int> AddAsync(string name, string description)
         {
             var service = new Service
             {
                 Name = name,
-                CategoryId = categoryId,
                 Description = description,
             };
             await this.servicesRepository.AddAsync(service);

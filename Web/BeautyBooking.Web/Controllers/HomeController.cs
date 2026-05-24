@@ -3,9 +3,8 @@
     using System.Diagnostics;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Common;
     using BeautyBooking.Services.Data.BlogPosts;
-    using BeautyBooking.Services.Data.Categories;
+    using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Web.ViewModels;
     using BeautyBooking.Web.ViewModels.Home;
     using Microsoft.AspNetCore.Mvc;
@@ -15,32 +14,30 @@
     /// </summary>
     public class HomeController : BaseController
     {
-        private readonly ICategoriesService categoriesService;
         private readonly IBlogPostsService blogPostsService;
+        private readonly ISalonServicesService salonServicesService;
 
         /// <summary>
         /// Initializes a new instance of <see cref="HomeController"/>.
         /// </summary>
-        /// <param name="categoriesService">Service for retrieving category data.</param>
         /// <param name="blogPostsService">Service for retrieving blog post data.</param>
+        /// <param name="salonServicesService">Service for retrieving salon-service data.</param>
         public HomeController(
-            ICategoriesService categoriesService,
-            IBlogPostsService blogPostsService)
+            IBlogPostsService blogPostsService,
+            ISalonServicesService salonServicesService)
         {
-            this.categoriesService = categoriesService;
             this.blogPostsService = blogPostsService;
+            this.salonServicesService = salonServicesService;
         }
 
         /// <summary>
-        /// Displays the home page with a list of categories.
+        /// Displays the home page with available services carousel.
         /// </summary>
         public async Task<IActionResult> Index()
         {
             var viewModel = new IndexViewModel
             {
-                Categories =
-                    await this.categoriesService.GetAllForIndexAsync(
-                        GlobalConstants.SeededDataCounts.Categories),
+                AvailableServices = await this.salonServicesService.GetAvailableServicesAsync(),
             };
             return this.View(viewModel);
         }
