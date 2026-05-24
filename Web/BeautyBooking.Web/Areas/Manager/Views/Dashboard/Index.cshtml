@@ -1,10 +1,38 @@
-﻿@model BeautyBooking.Web.ViewModels.Salons.SalonsListViewModel
+@inject BeautyBooking.Services.Data.Salons.ISalonsService SalonsService
 @{
     this.ViewData["Title"] = "Salon Manager";
+    var salons = await SalonsService.GetAllAsync();
 }
 
 <p>Here are the salons you manage:</p>
 
-<div>
-    @await Component.InvokeAsync("SalonsSimpleList")
+<div class="row row-eq-height">
+    @foreach (var salon in salons)
+    {
+        <div class="col-xl-4 col-md-6">
+            <div class="doctor">
+                <div class="doctor_image"><img src="@salon.ImageUrl" alt=""></div>
+                <div class="doctor_content">
+                    <div class="doctor_name">
+                        <a asp-area="Manager" asp-controller="Salons" asp-action="Details"
+                           asp-route-id="@salon.Id">@salon.Name</a>
+                    </div>
+                    <div class="doctor_title">@salon.CityName, @salon.Address</div>
+                    <div class="doctor_title ml-2">
+                        <div class="button button_1 elements_button mt-2">
+                            <a asp-area="Manager" asp-controller="Salons" asp-action="Details"
+                               asp-route-id="@salon.Id">
+                                <span>Manage Salon</span>
+                                <span>Manage Salon</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="doctor_link">
+                        <a asp-area="Manager" asp-controller="Salons" asp-action="Details"
+                           asp-route-id="@salon.Id">+</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>

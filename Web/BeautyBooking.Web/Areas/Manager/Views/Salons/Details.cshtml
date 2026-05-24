@@ -5,7 +5,7 @@
 
 <div class="row row-eq-height">
     <!-- Info Box -->
-    <div class="col-lg-5 info_box_col">
+    <div class="col-lg-4 info_box_col">
         <div class="info_box">
             <div class="info_image"><img src="@Model.ImageUrl" alt=""></div>
             <div class="info_content">
@@ -28,7 +28,7 @@
         </div>
     </div>
     <!-- Panel -->
-    <div class="col-lg-7">
+    <div class="col-lg-8">
         <h2>Services:</h2>
         <table class="table table-bordered table-striped">
             <thead class="thead-light">
@@ -56,7 +56,7 @@
                         <td>
                             <form method="post">
                                 <button type="submit" class="btn btn-info btn-sm"
-                                        asp-area="Manager" asp-controller="Salons" asp-action="ChangeServiceAvailableStatus" 
+                                        asp-area="Manager" asp-controller="Salons" asp-action="ChangeServiceAvailableStatus"
                                         asp-route-salonId="@Model.Id" asp-route-serviceId="@service.ServiceId">
                                     Change
                                 </button>
@@ -66,12 +66,9 @@
                 }
             </tbody>
         </table>
+        <hr class="bg-dark mx-4" style="height: 6px;" />
+        @await Component.InvokeAsync("AllAppointmentsBySalon", Model.Id)
     </div>
-</div>
-<hr class="bg-dark mx-4" style="height: 6px;" />
-
-<div>
-    @await Component.InvokeAsync("AllAppointmentsBySalon", Model.Id)
 </div>
 
 @section Scripts {
