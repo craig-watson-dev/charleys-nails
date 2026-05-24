@@ -1,0 +1,133 @@
+# Security Audit & Cleanup Backlog
+
+Source: read-only investigation of the parked branch `fix/security-and-nullref`
+(commit `fdc5ad2`, authored 2026-05-14). That branch forked from **before** the
+Phase 1 refactor and is **not mergeable** — merging it would revert Category
+removal, Mapperly, migrations, etc.
+
+**How to action these:** do NOT merge or cherry-pick from `fix/security-and-nullref`.
+Use it only as a *reference* (`git show fdc5ad2 -- <path>`) and **re-implement each
+fix by hand on current `main`**, adapted to the current refactored code. Each fix =
+its own branch + PR + browser verification.
+
+Keep the `fix/security-and-nullref` branch until every applicable finding below is
+ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
+
+---
+
+## Status
+
+| ID | Finding | Severity | Status |
+|----|---------|----------|--------|
+| H-2 | Global anti-forgery (CSRF) filter | High | ✅ DONE — PR #36 (`775c9bd`) |
+| C-1 | IDOR: appointment actions lack ownership check | Critical | TODO |
+| C-2 | Rating guard trusts POST body, not DB | High | TODO |
+| H-1 | Manager actions lack salon-ownership check | High | TODO |
+| C-3 | Rating average formula is wrong | Medium | TODO |
+| H-3 | Hardcoded seed credentials in source | High (prod) | TODO |
+| H-4 | File upload only checks content-type header | Medium | TODO |
+| H-5 | Weak password policy | Medium | TODO |
+| M-1 | Missing null guards in 5 service methods | Medium | TODO |
+| M-2 | `AsNoTracking` on read-only queries | Low | Partially done in Phase 1 |
+| M-3 | Pagination count ignores active filter | Low | TODO |
+| M-4 | `SeededSalonIdPrefix` magic-string constant | Low | TODO |
+
+---
+
+## Serious cluster (do first)
+
+### C-1 — IDOR on appointment actions (Critical)
+`AppointmentsController` actions act on appointments without verifying the logged-in
+user owns them. Re-fetch the appointment from the DB and compare its `UserId` to the
+current user (`GetUserId(User)`); return `Forbid()` on mismatch. Applies to:
+- `RatePastAppointment` (GET) — check `viewModel.UserId` vs current user.
+- `DeleteAppointment` (POST) — fetch + ownership check before delete.
+- `RateSalon` (POST) — re-fetch appointment from DB; ownership check.
+Requires: `UserId` on `AppointmentViewModel` / `AppointmentRatingViewModel`.
+
+### C-2 — Rating guard from DB, not form (High)
+`RateSalon` reads `IsSalonRatedByTheUser` from the **submitted form** — user-controlled,
+so a user can post `false` and rate repeatedly. Fix: re-fetch from DB and check
+`appointment.IsSalonRatedByTheUser`; source `SalonId` from DB too, not the form body.
+(Pairs naturally with C-1 — same controller, same re-fetch.)
+
+### H-1 — Manager salon-ownership check (High)
+`Areas/Manager/SalonsController` POST actions — `ChangeServiceAvailableStatus`,
+`ConfirmAppointment`, `DeclineAppointment` — don't verify the manager owns the salon.
+Any Manager-role user could act on a salon they don't own. Fix: inject `userManager`,
+fetch salon by id, check `salon.OwnerId == GetUserId(User)` → `Forbid()` otherwise.
+Requires: `OwnerId` on `SalonSimpleViewModel`. (Low real-world risk today — single
+salon, single manager — but a latent hole.)
+
+---
+
+## Medium / lower tier
+
+### C-3 — Rating average formula (Medium)
+`SalonsService.RateSalonAsync` uses `(oldRating + rateValue) / newRatersCount` — wrong
+after the first rating. Correct weighted average:
+`(oldRating * oldRatersCount + rateValue) / newRatersCount`. One-line fix, quick win.
+
+### H-3 — Move seed credentials out of source (High for prod)
+`GlobalConstants.AccountsSeeding` holds `Password = "123456"` and the admin/manager/user
+emails in source. Move to `IConfiguration["SeedAccounts:*"]`; `AccountsSeeder` reads
+from config. Also fix the seeder's identity check to `FindByEmailAsync(email) != null`.
+**Coupled with H-5** — see note.
+
+### H-4 — File upload magic-byte validation (Medium)
+Image uploads only check the (spoofable) content-type header. Add an `ImageFileValidator`
+that checks extension allowlist AND the first ~12 bytes for real JPEG/PNG/GIF/WebP magic
+bytes. Apply in `BlogPostsController.AddBlogPost` and `SalonsController.AddSalon`.
+(The old branch also applied it to `CategoriesController` — moot, Categories gone.)
+
+### H-5 — Strengthen password policy (Medium)
+`IdentityOptionsProvider`: require digit/lowercase/uppercase/non-alphanumeric, length 10,
+unique chars 4. **Must land WITH H-3** — otherwise the seeded `"123456"` password fails
+the new policy and seeding breaks on a fresh DB.
+
+### M-1 — Null guards (Medium)
+Add null checks after fetch (throw `InvalidOperationException`, not NRE) in:
+`AppointmentsService.ConfirmAsync` / `DeclineAsync` / `RateAppointmentAsync`,
+`SalonsService.RateSalonAsync`, `SalonServicesService.ChangeAvailableStatusAsync`.
+
+### M-3 — Pagination count respects filter (Low)
+`BlogPostsService.GetCountForPaginationAsync` should take an optional filter param and
+apply it, so paging counts match the filtered list.
+
+### M-4 — Seeded-salon-id constant (Low)
+Replace the magic string `"seeded"` in `Admin/SalonsController.DeleteSalon` with a
+`GlobalConstants` constant (`SeededSalonIdPrefix`).
+
+---
+
+## Suggested priority order
+
+1. **C-3** — rating formula (one-liner, quick win, currently miscomputing ratings)
+2. **C-1 + C-2** — appointment IDOR + rating guard (same controller, do together)
+3. **H-1** — manager ownership
+4. **H-3 + H-5** — credentials to config + password policy (coupled, do together)
+5. **H-4 + M-1** — magic bytes + null guards
+6. **M-3, M-4** — minor cleanups
+7. Delete `fix/security-and-nullref` once all the above are merged.
+
+---
+
+## Non-security: Manager area styling parity
+
+The Manager area pages (`Areas/Manager/Views/...`) have styling inconsistencies vs the
+Admin area. Goal: make the Manager experience visually match the Admin experience
+(layout, nav, tables, buttons, spacing). Needs its own investigation comparing the
+Manager layout/partials against the Admin equivalents to find the specific gaps.
+Separate chunk from the security work — its own branch/PR.
+
+---
+
+## Other queued work (from session kickoff, for reference)
+
+- Cities → real address (123 Example Street, North Vancouver, V7L 0A1) replacing the
+  "123 Main Street" placeholder + Google Map after booking confirmation.
+- Pre-launch email gates: Brevo SPF/DKIM/DMARC, branded sender, drop "(dev)" marker,
+  monitored reply-to mailbox (charley@example.com), set `Brevo:ReplyToEmail`.
+- Gel Pedicure carousel image (currently shares the plain Pedicure image).
+- Phase 2: Google Calendar sync, real UTC storage (retire PacificClock), revisit the
+  `AddDays(-1)` validator buffer.
