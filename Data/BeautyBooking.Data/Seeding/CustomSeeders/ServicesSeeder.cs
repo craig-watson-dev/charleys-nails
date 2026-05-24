@@ -43,7 +43,7 @@ namespace BeautyBooking.Data.Seeding
                         Name = "Gel Pedicure",
                         Description = "All the benefits of our classic pedicure paired with professional-grade gel polish cured under UV light. Enjoy a chip-free, high-gloss finish that lasts up to three weeks.",
                         DurationMinutes = 90,
-                        ImageUrl = "/Images/Hero/hero1600-pedicure.jpg",
+                        ImageUrl = "/Images/Hero/hero1600-gelPedicure.jpeg",
                     },
                 };
 
