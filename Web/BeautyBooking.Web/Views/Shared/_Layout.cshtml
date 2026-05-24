@@ -91,8 +91,9 @@
                     <div class="container">
                         <div class="row">
                             <div class="col">
-                                <div class="home_content">
+                                <div class="home_content@(this.IsSectionDefined("PageHeadingExtra") ? " home_content_flex" : "")">
                                     <div class="home_title">@this.ViewData["Title"]</div>
+                                    @this.RenderSection("PageHeadingExtra", required: false)
                                 </div>
                             </div>
                         </div>

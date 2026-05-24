@@ -14,7 +14,6 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/css/sidebar.css" rel="stylesheet" asp-append-version="true" />
     </environment>
     <environment names="Staging,Production">
         <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
@@ -24,8 +23,9 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.min.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.min.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/css/sidebar.css" rel="stylesheet" asp-append-version="true" />
     </environment>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     @this.RenderSection("Styles", required: false)
 </head>
@@ -34,39 +34,32 @@
     <div class="super_container">
 
         <!-- Menu -->
-        <partial name="_ManagerMenuPartial" />
+        <partial name="_MenuPartial" />
 
-        <!-- Home -->
-        <partial name="_ManagerHeaderPartial" />
-
-        <div style="padding-top: 90px;">
-            
-            <div class="text-center">
-                <a style="color: #BA55D3" asp-area="" asp-controller="Home" asp-action="Index"><strong>BACK TO HOME PAGE</strong></a>
-            </div>
-            <hr class="bg-dark mx-4" style="height: 6px;" />
-            <div class="d-flex" id="wrapper">
-
-                <!-- Sidebar -->
-                <partial name="_ManagerSidebarPartial" />
-
-                <!-- Page Content -->
-                <div id="page-content-wrapper">
-                    <div class="container-fluid">
-                        <div class="col-12">
-                            <main role="main">
-                                @this.RenderBody()
-                            </main>
+        <!-- Header + Banner -->
+        <div class="home">
+            <div class="background_image" style="background-image:url(@GlobalConstants.Images.CoverBackground)"></div>
+            <partial name="_HeaderPartial" />
+            <div class="home_container">
+                <div class="container">
+                    <div class="row">
+                        <div class="col">
+                            <div class="home_content">
+                                <div class="home_title">@this.ViewData["Title"]</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-        <hr class="bg-dark mx-4" style="height: 6px;" />
 
+        <div class="mx-5 mb-5">
+            <main role="main">
+                @this.RenderBody()
+            </main>
+        </div>
         <!-- Footer -->
-        <partial name="_FooterPartial" />
+        <partial name="_AdminFooterPartial" />
 
     </div>
 

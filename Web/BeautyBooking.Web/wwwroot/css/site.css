@@ -916,7 +916,21 @@ section
 {
 
 }
-.home_title 
+.home_content_flex
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 0 17px;
+}
+.home_content_flex .home_title
+{
+	text-align: left;
+	display: block;
+}
+.home_title
 {
 	display: inline-block;
 	height: 54px;

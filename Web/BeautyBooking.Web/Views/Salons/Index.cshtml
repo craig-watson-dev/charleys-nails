@@ -3,6 +3,10 @@
     this.ViewData["Title"] = "Beauty Salons";
 }
 
+@section PageHeadingExtra {
+    <partial name="_SearchBarPartial" />
+}
+
 @if (!Model.Salons.Any())
 {
     <h2 class="ml-5">No results!</h2>
