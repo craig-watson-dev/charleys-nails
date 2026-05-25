@@ -79,5 +79,12 @@
         /// <param name="id">The salon id.</param>
         /// <param name="rateValue">The rating value submitted by the user.</param>
         Task RateSalonAsync(string id, int rateValue);
+
+        /// <summary>
+        /// Returns true if the salon with the given id is owned by the specified user.
+        /// </summary>
+        /// <param name="id">The salon id.</param>
+        /// <param name="ownerId">The user id to check against the salon's OwnerId.</param>
+        Task<bool> IsOwnedByAsync(string id, string ownerId);
     }
 }

@@ -119,6 +119,12 @@
         }
 
         /// <inheritdoc/>
+        public async Task<bool> IsOwnedByAsync(string id, string ownerId) =>
+            await this.salonsRepository.AllAsNoTracking()
+                .Where(x => x.Id == id && x.OwnerId == ownerId)
+                .AnyAsync();
+
+        /// <inheritdoc/>
         public async Task RateSalonAsync(string id, int rateValue)
         {
             var salon =
