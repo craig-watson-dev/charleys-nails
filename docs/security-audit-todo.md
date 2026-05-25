@@ -20,9 +20,9 @@ ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
 | ID | Finding | Severity | Status |
 |----|---------|----------|--------|
 | H-2 | Global anti-forgery (CSRF) filter | High | ✅ DONE — PR #36 (`775c9bd`) |
-| C-1 | IDOR: appointment actions lack ownership check | Critical | TODO |
-| C-2 | Rating guard trusts POST body, not DB | High | TODO |
-| H-1 | Manager actions lack salon-ownership check | High | TODO |
+| C-1 | IDOR: appointment actions lack ownership check | Critical | ✅ DONE — PR #44 (`fadac60`) |
+| C-2 | Rating guard trusts POST body, not DB | High | ✅ DONE — PR #44 (`fadac60`) |
+| H-1 | Manager actions lack salon-ownership check | High | ✅ DONE — PR #44 (`808dbe4`, `d389426`) |
 | C-3 | Rating average formula is wrong | Medium | TODO |
 | H-3 | Hardcoded seed credentials in source | High (prod) | TODO |
 | H-4 | File upload only checks content-type header | Medium | TODO |
@@ -59,6 +59,15 @@ fetch salon by id, check `salon.OwnerId == GetUserId(User)` → `Forbid()` other
 Requires: `OwnerId` on `SalonSimpleViewModel`. (Low real-world risk today — single
 salon, single manager — but a latent hole.)
 
+**Resolution (PR #44):** `IsOwnedByAsync` added to `ISalonsService`/`SalonsService`;
+`UserManager` injected into Manager `SalonsController`; all three POST actions guarded.
+Commits: `808dbe4` (controller/service), `d389426` (seeder).
+
+**Seeder side-effect surfaced by this fix:** The seeded salon had `OwnerId = NULL` —
+`SalonsSeeder` never assigned an owner. `SalonsSeeder` now looks up the manager account
+by `SalonManagerEmail` and assigns `OwnerId` on creation. Existing dev DB patched via
+`sqlcmd`.
+
 ---
 
 ## Medium / lower tier
@@ -73,6 +82,11 @@ after the first rating. Correct weighted average:
 emails in source. Move to `IConfiguration["SeedAccounts:*"]`; `AccountsSeeder` reads
 from config. Also fix the seeder's identity check to `FindByEmailAsync(email) != null`.
 **Coupled with H-5** — see note.
+
+**Coordination note (H-1 seeder):** When H-3 moves seed credentials to `IConfiguration`,
+the `SalonsSeeder` owner lookup — currently reading
+`GlobalConstants.AccountsSeeding.SalonManagerEmail` — will also need to read the manager
+email from config.
 
 ### H-4 — File upload magic-byte validation (Medium)
 Image uploads only check the (spoofable) content-type header. Add an `ImageFileValidator`
