@@ -52,7 +52,7 @@
                 .GetAllWithPagingAsync(sortId, pageSize, pageIndex);
             var blogPostsList = blogPosts.ToList();
 
-            var count = await this.blogPostsService.GetCountForPaginationAsync();
+            var count = await this.blogPostsService.GetCountForPaginationAsync(sortId);
 
             var viewModel = new BlogPostsPaginatedListViewModel
             {

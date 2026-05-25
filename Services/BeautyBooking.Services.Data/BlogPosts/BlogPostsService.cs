@@ -62,11 +62,15 @@
         }
 
         /// <inheritdoc/>
-        public async Task<int> GetCountForPaginationAsync()
+        public async Task<int> GetCountForPaginationAsync(int? sortId)
         {
-            return await this.blogPostsRepository
-                .AllAsNoTracking()
-                .CountAsync();
+            IQueryable<BlogPost> query = this.blogPostsRepository.AllAsNoTracking();
+            if (sortId != null)
+            {
+                query = query.Where(x => x.Id == sortId);
+            }
+
+            return await query.CountAsync();
         }
 
         /// <inheritdoc/>
