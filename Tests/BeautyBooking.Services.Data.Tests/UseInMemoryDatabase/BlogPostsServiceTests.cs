@@ -32,7 +32,7 @@
             await this.CreateBlogPostAsync();
 
             var expected = this.DbContext.BlogPosts.Where(x => !x.IsDeleted).ToArray().Count();
-            var actual = await this.Service.GetCountForPaginationAsync();
+            var actual = await this.Service.GetCountForPaginationAsync(null);
             Assert.Equal(expected, actual);
         }
 

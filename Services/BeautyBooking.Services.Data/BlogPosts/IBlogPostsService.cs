@@ -30,10 +30,11 @@
             int pageIndex);
 
         /// <summary>
-        /// Returns the total number of blog posts for pagination calculations.
+        /// Returns the total number of blog posts for pagination, optionally filtered by id.
         /// </summary>
-        /// <returns>Total blog post count.</returns>
-        Task<int> GetCountForPaginationAsync();
+        /// <param name="sortId">Optional id to filter to a single post, matching the list filter.</param>
+        /// <returns>Total blog post count matching the filter.</returns>
+        Task<int> GetCountForPaginationAsync(int? sortId);
 
         /// <summary>
         /// Returns a single blog post projected as <see cref="BlogPostViewModel"/>.
