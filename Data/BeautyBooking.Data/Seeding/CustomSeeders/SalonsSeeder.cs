@@ -6,6 +6,8 @@ namespace BeautyBooking.Data.Seeding
 
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
     /// Seeds the initial salon records if none exist in the database.
@@ -20,6 +22,15 @@ namespace BeautyBooking.Data.Seeding
                 return;
             }
 
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var manager = await userManager.FindByEmailAsync(GlobalConstants.AccountsSeeding.SalonManagerEmail);
+
+            if (manager == null)
+            {
+                throw new InvalidOperationException(
+                    "SalonsSeeder: manager account not found — AccountsSeeder must run first.");
+            }
+
             var salons = new Salon[]
                 {
                     new Salon
@@ -31,6 +42,7 @@ namespace BeautyBooking.Data.Seeding
                         ImageUrl = "/Images/Hero/hero1600-nailArtSignature3.jpg",
                         Rating = 0.0,
                         RatersCount = 0,
+                        OwnerId = manager.Id,
                     },
                 };
 
