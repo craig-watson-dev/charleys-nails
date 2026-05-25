@@ -23,7 +23,7 @@ ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
 | C-1 | IDOR: appointment actions lack ownership check | Critical | ✅ DONE — PR #44 (`fadac60`) |
 | C-2 | Rating guard trusts POST body, not DB | High | ✅ DONE — PR #44 (`fadac60`) |
 | H-1 | Manager actions lack salon-ownership check | High | ✅ DONE — PR #44 (`808dbe4`, `d389426`) |
-| C-3 | Rating average formula is wrong | Medium | TODO |
+| C-3 | Rating average formula is wrong | Medium | ✅ DONE — PR #46 (`7cfd66d`) |
 | H-3 | Hardcoded seed credentials in source | High (prod) | TODO |
 | H-4 | File upload only checks content-type header | Medium | TODO |
 | H-5 | Weak password policy | Medium | TODO |
@@ -76,6 +76,10 @@ by `SalonManagerEmail` and assigns `OwnerId` on creation. Existing dev DB patche
 `SalonsService.RateSalonAsync` uses `(oldRating + rateValue) / newRatersCount` — wrong
 after the first rating. Correct weighted average:
 `(oldRating * oldRatersCount + rateValue) / newRatersCount`. One-line fix, quick win.
+
+**Resolution (PR #46):** Numerator corrected to `oldRating * oldRatersCount + rateValue`
+(`commit 7cfd66d`). Verified in browser: a 3rd rating now computes the correct weighted
+average (2.50 → 3.00 across 3 votes); the old formula would have produced 2.17.
 
 ### H-3 — Move seed credentials out of source (High for prod)
 `GlobalConstants.AccountsSeeding` holds `Password = "123456"` and the admin/manager/user
