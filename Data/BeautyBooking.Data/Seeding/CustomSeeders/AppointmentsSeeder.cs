@@ -8,6 +8,8 @@ namespace BeautyBooking.Data.Seeding
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
     /// Seeds sample appointment records for the default user against each seeded salon,
@@ -23,10 +25,13 @@ namespace BeautyBooking.Data.Seeding
                 return;
             }
 
+            var config = serviceProvider.GetRequiredService<IConfiguration>();
+            var userEmail = config["SeedAccounts:UserEmail"] ?? throw new InvalidOperationException("SeedAccounts:UserEmail is not configured.");
+
             var appointments = new List<Appointment>();
 
             // Get User Id
-            var userId = dbContext.Users.Where(x => x.Email == GlobalConstants.AccountsSeeding.UserEmail).FirstOrDefault().Id;
+            var userId = dbContext.Users.Where(x => x.Email == userEmail).FirstOrDefault().Id;
 
             // Get Salons Ids
             var salonsIds = await dbContext.Salons.Select(x => x.Id).Take(GlobalConstants.SeededDataCounts.Salons).ToListAsync();

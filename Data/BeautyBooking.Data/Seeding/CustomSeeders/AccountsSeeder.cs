@@ -7,6 +7,7 @@ namespace BeautyBooking.Data.Seeding
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
     using Microsoft.AspNetCore.Identity;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
@@ -20,14 +21,20 @@ namespace BeautyBooking.Data.Seeding
         {
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+            var config = serviceProvider.GetRequiredService<IConfiguration>();
 
-            await CreateUser(userManager, GlobalConstants.AccountsSeeding.AdminEmail, GlobalConstants.AdministratorRoleName);
-            await CreateUser(userManager, GlobalConstants.AccountsSeeding.SalonManagerEmail, GlobalConstants.SalonManagerRoleName);
-            await CreateUser(userManager, GlobalConstants.AccountsSeeding.UserEmail);
+            var adminEmail   = config["SeedAccounts:AdminEmail"]   ?? throw new InvalidOperationException("SeedAccounts:AdminEmail is not configured.");
+            var managerEmail = config["SeedAccounts:ManagerEmail"] ?? throw new InvalidOperationException("SeedAccounts:ManagerEmail is not configured.");
+            var userEmail    = config["SeedAccounts:UserEmail"]    ?? throw new InvalidOperationException("SeedAccounts:UserEmail is not configured.");
+            var password     = config["SeedAccounts:Password"]     ?? throw new InvalidOperationException("SeedAccounts:Password is not configured. Set it via: dotnet user-secrets set \"SeedAccounts:Password\" \"<password>\"");
+
+            await CreateUser(userManager, adminEmail, password, GlobalConstants.AdministratorRoleName);
+            await CreateUser(userManager, managerEmail, password, GlobalConstants.SalonManagerRoleName);
+            await CreateUser(userManager, userEmail, password);
         }
 
         private static async Task CreateUser(
-            UserManager<ApplicationUser> userManager, string email, string roleName = null)
+            UserManager<ApplicationUser> userManager, string email, string password, string roleName = null)
         {
             var existing = await userManager.FindByEmailAsync(email);
 
@@ -49,7 +56,7 @@ namespace BeautyBooking.Data.Seeding
                 EmailConfirmed = true,
             };
 
-            var result = await userManager.CreateAsync(user, GlobalConstants.AccountsSeeding.Password);
+            var result = await userManager.CreateAsync(user, password);
 
             if (result.Succeeded && roleName != null)
             {
