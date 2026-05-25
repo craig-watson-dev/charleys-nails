@@ -137,7 +137,7 @@
             var oldRatersCount = salon.RatersCount;
 
             var newRatersCount = oldRatersCount + 1;
-            var newRating = (oldRating + rateValue) / newRatersCount;
+            var newRating = (oldRating * oldRatersCount + rateValue) / newRatersCount;
 
             salon.Rating = newRating;
             salon.RatersCount = newRatersCount;
