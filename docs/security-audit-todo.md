@@ -27,10 +27,13 @@ ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
 | H-3 | Hardcoded seed credentials in source | High (prod) | ✅ DONE — PR #48 (`38fa50b`) |
 | H-4 | File upload only checks content-type header | Medium | TODO |
 | H-5 | Weak password policy | Medium | ✅ DONE — PR #48 (`8795afe`) |
-| M-1 | Missing null guards in 5 service methods | Medium | TODO |
+| M-1 | Missing null guards in 5 service methods | Medium | ✅ DONE — PR #51 (`cc87335`) |
 | M-2 | `AsNoTracking` on read-only queries | Low | Partially done in Phase 1 |
-| M-3 | Pagination count ignores active filter | Low | TODO |
-| M-4 | `SeededSalonIdPrefix` magic-string constant | Low | TODO |
+| M-3 | Pagination count ignores active filter | Low | ✅ DONE — PR #52 (`84df009`) |
+| M-4 | `SeededSalonIdPrefix` magic-string constant | Low | ✅ DONE — PR #50 (`0e991bd`) |
+| M-5 | Null guards missing in DeleteAsync (both services) | Low | TODO |
+| M-6 | Blog `sortId` param misnamed — filters, doesn't sort | Low | TODO |
+| T-1 | AvailabilityServiceTests date-dependent failures | Low (test debt) | TODO |
 
 ---
 
@@ -123,13 +126,44 @@ Add null checks after fetch (throw `InvalidOperationException`, not NRE) in:
 `AppointmentsService.ConfirmAsync` / `DeclineAsync` / `RateAppointmentAsync`,
 `SalonsService.RateSalonAsync`, `SalonServicesService.ChangeAvailableStatusAsync`.
 
+**Resolution (PR #51):** Added null guards after the `FirstOrDefaultAsync` fetch in all
+5 methods (`AppointmentsService.ConfirmAsync` / `DeclineAsync` / `RateAppointmentAsync`,
+`SalonsService.RateSalonAsync`, `SalonServicesService.ChangeAvailableStatusAsync`), each
+throwing `InvalidOperationException` when the entity is not found.
+
 ### M-3 — Pagination count respects filter (Low)
 `BlogPostsService.GetCountForPaginationAsync` should take an optional filter param and
 apply it, so paging counts match the filtered list.
 
+**Resolution (PR #52):** `GetCountForPaginationAsync` now takes `int? sortId` and applies
+the same `Where` filter as `GetAllWithPagingAsync`, so counts match the filtered list.
+Interface, controller call site, and test updated.
+
 ### M-4 — Seeded-salon-id constant (Low)
 Replace the magic string `"seeded"` in `Admin/SalonsController.DeleteSalon` with a
 `GlobalConstants` constant (`SeededSalonIdPrefix`).
+
+**Resolution (PR #50):** Extracted the `"seeded"` literal to
+`GlobalConstants.SeededDataCounts.SeededSalonIdPrefix`; `SalonsSeeder` and the admin
+`SalonsController` both reference the constant.
+
+### M-5 — Null guards in DeleteAsync (Low)
+`AppointmentsService.DeleteAsync` and `SalonsService.DeleteAsync` both call
+`FirstOrDefaultAsync` then pass the result directly to `Delete()` without a null check —
+the same pattern M-1 addressed in other methods. Add the same `InvalidOperationException`
+guard to both `DeleteAsync` methods.
+
+### M-6 — Blog `sortId` param misnamed (Low)
+`BlogPostsService.GetAllWithPagingAsync` and `GetCountForPaginationAsync` accept a
+parameter named `sortId` that actually filters to a single post by id rather than
+sorting. Clarify intended behavior: either rename to `filterPostId` to match what it
+does, or implement real sort-order logic. Surfaced during M-3.
+
+### T-1 — AvailabilityServiceTests date-dependent failures (Low / test debt)
+11 `AvailabilityServiceTests` fail on weekdays due to weekend/weekday slot math that appears tied to the
+current date (likely via `DateTime.Now` / `PacificClock`). Pre-existing, unrelated to recent fixes. Fix:
+inject a fixed clock or stub `PacificClock` in tests so slot expectations are
+deterministic regardless of when the suite runs.
 
 ---
 
