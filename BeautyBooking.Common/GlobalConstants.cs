@@ -168,6 +168,9 @@ namespace BeautyBooking.Common
 
             /// <summary>Number of appointments seeded.</summary>
             public const int Appointments = 0;
+
+            /// <summary>Id prefix applied to every seeder-created salon record.</summary>
+            public const string SeededSalonIdPrefix = "seeded";
         }
     }
 }

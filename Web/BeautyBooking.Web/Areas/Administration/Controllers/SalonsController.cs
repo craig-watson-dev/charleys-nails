@@ -88,7 +88,7 @@
         [HttpPost]
         public async Task<IActionResult> DeleteSalon(string id)
         {
-            if (id.StartsWith("seeded"))
+            if (id.StartsWith(GlobalConstants.SeededDataCounts.SeededSalonIdPrefix))
             {
                 return this.RedirectToAction("Index");
             }

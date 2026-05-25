@@ -4,6 +4,7 @@ namespace BeautyBooking.Data.Seeding
     using System.Linq;
     using System.Threading.Tasks;
 
+    using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.Configuration;
@@ -38,7 +39,7 @@ namespace BeautyBooking.Data.Seeding
                 {
                     new Salon
                     {
-                        Id = "seeded" + Guid.NewGuid().ToString(),
+                        Id = GlobalConstants.SeededDataCounts.SeededSalonIdPrefix + Guid.NewGuid().ToString(),
                         Name = "Charley's Nails",
                         CityId = 1,
                         Address = "123 Example Street, V7L 0A1",
