@@ -1,5 +1,6 @@
 ﻿namespace BeautyBooking.Services.Data.SalonServicesServices
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -103,6 +104,10 @@
                 .Where(x => x.SalonId == salonId
                             && x.ServiceId == serviceId)
                 .FirstOrDefaultAsync();
+            if (salonService is null)
+            {
+                throw new InvalidOperationException($"Salon service with salon id '{salonId}' and service id '{serviceId}' was not found.");
+            }
 
             salonService.Available = !salonService.Available;
 

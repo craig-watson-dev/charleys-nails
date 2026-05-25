@@ -132,6 +132,10 @@
                 .All()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+            if (salon is null)
+            {
+                throw new InvalidOperationException($"Salon with id '{id}' was not found.");
+            }
 
             var oldRating = salon.Rating;
             var oldRatersCount = salon.RatersCount;

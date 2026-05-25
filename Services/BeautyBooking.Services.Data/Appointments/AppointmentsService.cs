@@ -127,6 +127,11 @@
                 .All()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+            if (appointment is null)
+            {
+                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
+            }
+
             appointment.Confirmed = true;
             await this.appointmentsRepository.SaveChangesAsync();
         }
@@ -139,6 +144,11 @@
                 .All()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+            if (appointment is null)
+            {
+                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
+            }
+
             appointment.Confirmed = false;
             await this.appointmentsRepository.SaveChangesAsync();
         }
@@ -151,6 +161,11 @@
                 .All()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+            if (appointment is null)
+            {
+                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
+            }
+
             appointment.IsSalonRatedByTheUser = true;
             await this.appointmentsRepository.SaveChangesAsync();
         }
