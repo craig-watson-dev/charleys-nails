@@ -289,15 +289,22 @@
                 return this.RedirectToAction("RatePastAppointment", new { id = rating.Id });
             }
 
-            if (rating.IsSalonRatedByTheUser == true)
+            var appointment = await this.appointmentsService.GetByIdAsRatingAsync(rating.Id);
+
+            if (appointment == null || !await this.appointmentsService.IsOwnedByAsync(rating.Id, this.userManager.GetUserId(this.User)))
+            {
+                return this.Forbid();
+            }
+
+            if (appointment.IsSalonRatedByTheUser == true)
             {
                 return this.RedirectToAction("RatePastAppointment", new { id = rating.Id });
             }
 
-            await this.appointmentsService.RateAppointmentAsync(rating.Id);
-            await this.salonsService.RateSalonAsync(rating.SalonId, rating.RateValue);
+            await this.appointmentsService.RateAppointmentAsync(appointment.Id);
+            await this.salonsService.RateSalonAsync(appointment.SalonId, rating.RateValue);
 
-            return this.RedirectToAction("Details", "Salons", new { id = rating.SalonId });
+            return this.RedirectToAction("Details", "Salons", new { id = appointment.SalonId });
         }
     }
 }
