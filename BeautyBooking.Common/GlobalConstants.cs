@@ -18,24 +18,6 @@ namespace BeautyBooking.Common
         public const string CloudName = "beauty-booking";
 
         /// <summary>
-        /// Seed credentials used to create default accounts on first run.
-        /// </summary>
-        public static class AccountsSeeding
-        {
-            /// <summary>Default password for all seeded accounts.</summary>
-            public const string Password = "123456";
-
-            /// <summary>Email address for the seeded administrator account.</summary>
-            public const string AdminEmail = "admin@admin.com";
-
-            /// <summary>Email address for the seeded salon manager account.</summary>
-            public const string SalonManagerEmail = "manager@manager.com";
-
-            /// <summary>Email address for the seeded regular user account.</summary>
-            public const string UserEmail = "user@user.com";
-        }
-
-        /// <summary>
         /// Min/max length constraints used in model validation attributes.
         /// </summary>
         public static class DataValidations
