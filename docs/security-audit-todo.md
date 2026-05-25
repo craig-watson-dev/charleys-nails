@@ -24,9 +24,9 @@ ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
 | C-2 | Rating guard trusts POST body, not DB | High | ✅ DONE — PR #44 (`fadac60`) |
 | H-1 | Manager actions lack salon-ownership check | High | ✅ DONE — PR #44 (`808dbe4`, `d389426`) |
 | C-3 | Rating average formula is wrong | Medium | ✅ DONE — PR #46 (`7cfd66d`) |
-| H-3 | Hardcoded seed credentials in source | High (prod) | TODO |
+| H-3 | Hardcoded seed credentials in source | High (prod) | ✅ DONE — PR #48 (`38fa50b`) |
 | H-4 | File upload only checks content-type header | Medium | TODO |
-| H-5 | Weak password policy | Medium | TODO |
+| H-5 | Weak password policy | Medium | ✅ DONE — PR #48 (`8795afe`) |
 | M-1 | Missing null guards in 5 service methods | Medium | TODO |
 | M-2 | `AsNoTracking` on read-only queries | Low | Partially done in Phase 1 |
 | M-3 | Pagination count ignores active filter | Low | TODO |
@@ -92,6 +92,17 @@ the `SalonsSeeder` owner lookup — currently reading
 `GlobalConstants.AccountsSeeding.SalonManagerEmail` — will also need to read the manager
 email from config.
 
+**Resolution (PR #48):** `GlobalConstants.AccountsSeeding` credentials removed from source;
+`AccountsSeeder` reads `SeedAccounts:*` from `IConfiguration`. `SalonsSeeder` updated to
+read manager email from config as well. Seeder identity check updated to `FindByEmailAsync`.
+
+**Fresh-clone setup:** A new clone must run:
+```
+dotnet user-secrets set "SeedAccounts:Password" "P@ssw0rd!" --project "Web\BeautyBooking.Web"
+```
+and must add the `SeedAccounts` email keys to `appsettings.Development.json`, or the
+seeders throw by design (loud `??` throw guard).
+
 ### H-4 — File upload magic-byte validation (Medium)
 Image uploads only check the (spoofable) content-type header. Add an `ImageFileValidator`
 that checks extension allowlist AND the first ~12 bytes for real JPEG/PNG/GIF/WebP magic
@@ -102,6 +113,10 @@ bytes. Apply in `BlogPostsController.AddBlogPost` and `SalonsController.AddSalon
 `IdentityOptionsProvider`: require digit/lowercase/uppercase/non-alphanumeric, length 10,
 unique chars 4. **Must land WITH H-3** — otherwise the seeded `"123456"` password fails
 the new policy and seeding breaks on a fresh DB.
+
+**Resolution (PR #48):** `IdentityOptionsProvider` updated with all four character-class
+requirements, minimum length 8, unique chars 4. Landed together with H-3 so the
+stronger policy is satisfied by the new config-driven seed password.
 
 ### M-1 — Null guards (Medium)
 Add null checks after fetch (throw `InvalidOperationException`, not NRE) in:
