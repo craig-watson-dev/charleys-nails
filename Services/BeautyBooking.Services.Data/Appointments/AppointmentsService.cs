@@ -5,9 +5,12 @@
     using System.Linq;
     using System.Threading.Tasks;
 
+    using System.Globalization;
+
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Mapping.Mappers;
+    using BeautyBooking.Web.ViewModels.Administration;
     using BeautyBooking.Web.ViewModels.Appointments;
     using Microsoft.EntityFrameworkCore;
 
@@ -156,6 +159,59 @@
 
             appointment.Confirmed = false;
             await this.appointmentsRepository.SaveChangesAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<DashboardViewModel> GetDashboardDataAsync()
+        {
+            var now = DateTime.UtcNow;
+            var currentMonthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+            var rangeStart = currentMonthStart.AddMonths(-11);
+            var nextMonthStart = currentMonthStart.AddMonths(1);
+            var nowOffset = new DateTimeOffset(now, TimeSpan.Zero);
+
+            var confirmed = await this.appointmentsRepository.AllAsNoTracking()
+                .Where(x => x.DateTime >= rangeStart && x.DateTime < nextMonthStart && x.Confirmed == true)
+                .Select(x => new { x.DateTime, Price = x.SalonService.Price })
+                .ToListAsync();
+
+            var currentMonthServiceNames = await this.appointmentsRepository.AllAsNoTracking()
+                .Where(x => x.DateTime >= currentMonthStart && x.DateTime < nextMonthStart)
+                .Select(x => x.Service.Name)
+                .ToListAsync();
+
+            var pendingCount = await this.appointmentsRepository.AllAsNoTracking()
+                .CountAsync(x => x.Confirmed == null && x.DateTime > nowOffset);
+
+            var monthLabels = new List<string>();
+            var appointmentsByMonth = new List<int>();
+            var revenueByMonth = new List<decimal>();
+
+            for (int i = -11; i <= 0; i++)
+            {
+                var monthStart = currentMonthStart.AddMonths(i);
+                var monthEnd = monthStart.AddMonths(1);
+                monthLabels.Add(monthStart.ToString("MMM yyyy", CultureInfo.InvariantCulture));
+                appointmentsByMonth.Add(confirmed.Count(a => a.DateTime >= monthStart && a.DateTime < monthEnd));
+                revenueByMonth.Add(confirmed
+                    .Where(a => a.DateTime >= monthStart && a.DateTime < monthEnd)
+                    .Sum(a => a.Price));
+            }
+
+            var serviceGroups = currentMonthServiceNames
+                .GroupBy(name => name)
+                .OrderBy(g => g.Key)
+                .ToList();
+
+            return new DashboardViewModel
+            {
+                MonthLabels = monthLabels,
+                AppointmentsByMonth = appointmentsByMonth,
+                RevenueByMonth = revenueByMonth,
+                ServiceLabels = serviceGroups.Select(g => g.Key).ToList(),
+                ServiceCountsByMonth = serviceGroups.Select(g => g.Count()).ToList(),
+                PendingAppointmentsCount = pendingCount,
+            };
         }
 
         /// <inheritdoc/>
