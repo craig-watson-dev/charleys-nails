@@ -34,8 +34,8 @@ backlog. The branch may now be deleted.
 | M-3 | Pagination count ignores active filter | Low | ✅ DONE — PR #52 (`84df009`) |
 | M-4 | `SeededSalonIdPrefix` magic-string constant | Low | ✅ DONE — PR #50 (`0e991bd`) |
 | M-5 | Null guards missing in DeleteAsync (both services) | Low | ✅ DONE — PR #57 (`629e497`) |
-| M-6 | Blog `sortId` param misnamed — filters, doesn't sort | Low | TODO |
-| T-1 | AvailabilityServiceTests date-dependent failures | Low (test debt) | TODO |
+| M-6 | Blog `sortId` param misnamed — filters, doesn't sort | Low | ✅ DONE — PR #63 (`5cd1cbb`) |
+| T-1 | AvailabilityServiceTests date-dependent failures | Low (test debt) | ✅ DONE — PR #64 (`a5c3f96`) |
 | L-2 | Salon creation doesn't validate CityId/ServiceId FK exists | Low | ✅ DONE — PR #58 (`ee3eafa`) |
 | L-5 | ValidateImageFileAttribute conflates required with valid; allowlist narrower than H-4 | Low | ✅ DONE — PR #56 (`abad683`) |
 | L-1 | Misc argument/null guards (likely covered by M-1/M-5) | Low | ✅ DONE — covered by M-1/M-5 (verified, no port needed) |
@@ -173,6 +173,10 @@ parameter named `sortId` that actually filters to a single post by id rather tha
 sorting. Clarify intended behavior: either rename to `filterPostId` to match what it
 does, or implement real sort-order logic. Surfaced during M-3.
 
+**Resolution (PR #63):** Renamed `sortId` to `filterPostId` in `IBlogPostsService`,
+`BlogPostsService`, `BlogPostsController`, `LatestBlogPosts/Default.cshtml`,
+and the test TODO comment. Pure rename — no logic changed.
+
 ### T-1 — AvailabilityServiceTests date-dependent failures (Low / test debt)
 `AvailabilityServiceTests` fail due to weekend/weekday slot math tied to the current
 date (likely via `DateTime.Now` / `PacificClock`). Pre-existing, unrelated to recent
@@ -180,6 +184,12 @@ fixes. The failing count is **not stable** — observed 11 failures around midda
 late at night (late runs return empty slot collections for everything), which reinforces
 why this must be made deterministic. Fix: inject a fixed clock or stub `PacificClock`
 in tests so slot expectations are deterministic regardless of when the suite runs.
+
+**Resolution (PR #64):** Extracted `ISystemClock` interface; promoted `PacificClock`
+from static to instance class; injected clock into `AvailabilityService`. Added
+`FakeClock` pinned to 2026-05-22 in test project; registered in `BaseServiceTests`.
+Fixed `PastDate_ReturnsNoSlots` and `Today_ReturnsOnlyFutureSlots` to use injected
+clock. All 49 tests pass deterministically.
 
 ### L-1 — Misc guards (Low)
 The parked branch (`fdc5ad2`) bundled assorted argument/null guards under
