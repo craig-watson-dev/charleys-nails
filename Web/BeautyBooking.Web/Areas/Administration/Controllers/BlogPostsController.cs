@@ -6,6 +6,7 @@
 
     using BeautyBooking.Common;
     using BeautyBooking.Services.Data.BlogPosts;
+    using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.BlogPosts;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
@@ -42,6 +43,12 @@
         {
             if (!this.ModelState.IsValid)
             {
+                return this.View(input);
+            }
+
+            if (input.Image != null && input.Image.Length > 0 && !ImageFileValidator.IsValidImage(input.Image))
+            {
+                this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
                 return this.View(input);
             }
 
