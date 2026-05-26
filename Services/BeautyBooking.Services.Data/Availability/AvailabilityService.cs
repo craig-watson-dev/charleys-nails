@@ -22,18 +22,22 @@ namespace BeautyBooking.Services.Data.Availability
 
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
         private readonly IDeletableEntityRepository<Service> servicesRepository;
+        private readonly ISystemClock clock;
 
         /// <summary>
         /// Initializes a new instance of <see cref="AvailabilityService"/>.
         /// </summary>
         /// <param name="appointmentsRepository">Repository for reading existing appointments.</param>
         /// <param name="servicesRepository">Repository for looking up service durations.</param>
+        /// <param name="clock">Clock abstraction; injectable for deterministic testing.</param>
         public AvailabilityService(
             IDeletableEntityRepository<Appointment> appointmentsRepository,
-            IDeletableEntityRepository<Service> servicesRepository)
+            IDeletableEntityRepository<Service> servicesRepository,
+            ISystemClock clock)
         {
             this.appointmentsRepository = appointmentsRepository;
             this.servicesRepository = servicesRepository;
+            this.clock = clock;
         }
 
         /// <inheritdoc/>
@@ -42,7 +46,7 @@ namespace BeautyBooking.Services.Data.Availability
             int serviceId,
             bool hasNailArt = false)
         {
-            var todayLocal = DateOnly.FromDateTime(PacificClock.NowFakeUtc().DateTime);
+            var todayLocal = DateOnly.FromDateTime(this.clock.NowFakeUtc().DateTime);
             if (date < todayLocal)
             {
                 return Enumerable.Empty<DateTimeOffset>();
@@ -105,7 +109,7 @@ namespace BeautyBooking.Services.Data.Availability
 
             if (date == todayLocal)
             {
-                var nowFakeUtc = PacificClock.NowFakeUtc();
+                var nowFakeUtc = this.clock.NowFakeUtc();
                 return results.Where(s => s > nowFakeUtc).ToList();
             }
 

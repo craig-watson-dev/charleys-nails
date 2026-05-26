@@ -6,7 +6,7 @@ namespace BeautyBooking.Services.Data.Time
     /// Returns the current Pacific wall-clock time encoded as fake-UTC (offset +00:00),
     /// matching the Phase 1 convention used by slot construction and appointment storage.
     /// </summary>
-    public static class PacificClock
+    public class PacificClock : ISystemClock
     {
         // Try the IANA id first — works on Linux and on .NET 6+ Windows (bundled ICU).
         // Fall back to the Windows registry id for stripped-down containers without tzdata.
@@ -27,5 +27,7 @@ namespace BeautyBooking.Services.Data.Time
             var nowPacific = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, PacificZone);
             return new DateTimeOffset(nowPacific.DateTime, TimeSpan.Zero);
         }
+
+        DateTimeOffset ISystemClock.NowFakeUtc() => NowFakeUtc();
     }
 }

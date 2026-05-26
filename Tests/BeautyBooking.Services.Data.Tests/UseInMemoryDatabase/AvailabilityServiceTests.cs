@@ -311,9 +311,8 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         public async Task PastDate_ReturnsNoSlots()
         {
             var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
-            var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
 
-            var slots = await this.Service.GetAvailableSlotsAsync(yesterday, serviceId);
+            var slots = await this.Service.GetAvailableSlotsAsync(new DateOnly(2025, 1, 1), serviceId);
 
             Assert.Empty(slots);
         }
@@ -322,11 +321,12 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         public async Task Today_ReturnsOnlyFutureSlots()
         {
             var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var fakeClock = this.ServiceProvider.GetRequiredService<ISystemClock>();
+            var today = DateOnly.FromDateTime(fakeClock.NowFakeUtc().DateTime);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(today, serviceId)).ToList();
 
-            Assert.All(slots, s => Assert.True(s > PacificClock.NowFakeUtc()));
+            Assert.All(slots, s => Assert.True(s > fakeClock.NowFakeUtc()));
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────

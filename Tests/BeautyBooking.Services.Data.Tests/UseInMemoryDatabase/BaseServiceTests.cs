@@ -7,6 +7,8 @@
     using BeautyBooking.Data.Repositories;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;
+    using BeautyBooking.Services.Data.Tests.Fakes;
+    using BeautyBooking.Services.Data.Time;
     using BeautyBooking.Services.Data.BlogPosts;
     using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
@@ -53,6 +55,7 @@
             services.AddTransient<ISalonsService, SalonsService>();
             services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
+            services.AddSingleton<ISystemClock>(new FakeClock(new DateTimeOffset(2026, 5, 22, 0, 0, 0, TimeSpan.Zero)));
             services.AddTransient<IAvailabilityService, AvailabilityService>();
 
             return services;
