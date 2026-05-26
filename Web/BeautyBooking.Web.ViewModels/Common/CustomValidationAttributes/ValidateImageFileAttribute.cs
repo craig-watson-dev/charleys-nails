@@ -5,21 +5,22 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
     using Microsoft.AspNetCore.Http;
 
     /// <summary>
-    /// Validates that an uploaded file is a non-null image (JPG or PNG) no larger than 1 MB.
+    /// Validates an uploaded file WHEN PROVIDED: accepted types are JPG, PNG, GIF, or WebP,
+    /// and the file must be no larger than 1 MB. A null value is treated as valid — use a
+    /// separate <see cref="RequiredAttribute"/> when the image is mandatory.
     /// </summary>
-    public class ValidateImageFileAttribute : RequiredAttribute
+    public class ValidateImageFileAttribute : ValidationAttribute
     {
         private const int MaxFileLengthInBytes = 1048576; // = (1 * 1024 * 1024) = 1 MB;
 
         /// <inheritdoc/>
         public override bool IsValid(object value)
         {
-            // Represents the file sent with the HttpRequest
             IFormFile file = value as IFormFile;
 
             if (file == null)
             {
-                return false;
+                return true;
             }
 
             if (file.Length > MaxFileLengthInBytes)
@@ -27,10 +28,13 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
                 return false;
             }
 
-            // Check the image mime types
-            if (file.ContentType.ToLower() != "image/jpg"
-                && file.ContentType.ToLower() != "image/jpeg"
-                && file.ContentType.ToLower() != "image/png")
+            var contentType = file.ContentType.ToLower();
+
+            if (contentType != "image/jpg"
+                && contentType != "image/jpeg"
+                && contentType != "image/png"
+                && contentType != "image/gif"
+                && contentType != "image/webp")
             {
                 return false;
             }
