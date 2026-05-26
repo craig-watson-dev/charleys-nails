@@ -28,13 +28,20 @@ namespace BeautyBooking.Data.Seeding
             var userEmail    = config["SeedAccounts:UserEmail"]    ?? throw new InvalidOperationException("SeedAccounts:UserEmail is not configured.");
             var password     = config["SeedAccounts:Password"]     ?? throw new InvalidOperationException("SeedAccounts:Password is not configured. Set it via: dotnet user-secrets set \"SeedAccounts:Password\" \"<password>\"");
 
-            await CreateUser(userManager, adminEmail, password, GlobalConstants.AdministratorRoleName);
-            await CreateUser(userManager, managerEmail, password, GlobalConstants.SalonManagerRoleName);
-            await CreateUser(userManager, userEmail, password);
+            // TODO: Replace empty name/phone strings with real details once confirmed.
+            await CreateUser(userManager, adminEmail, password, GlobalConstants.AdministratorRoleName, firstName: "", lastName: "", phoneNumber: "");
+            await CreateUser(userManager, managerEmail, password, GlobalConstants.SalonManagerRoleName, firstName: "", lastName: "", phoneNumber: "");
+            await CreateUser(userManager, userEmail, password, firstName: "", lastName: "", phoneNumber: "");
         }
 
         private static async Task CreateUser(
-            UserManager<ApplicationUser> userManager, string email, string password, string roleName = null)
+            UserManager<ApplicationUser> userManager,
+            string email,
+            string password,
+            string roleName = null,
+            string firstName = "",
+            string lastName = "",
+            string phoneNumber = "")
         {
             var existing = await userManager.FindByEmailAsync(email);
 
@@ -54,6 +61,9 @@ namespace BeautyBooking.Data.Seeding
                 UserName = email,
                 Email = email,
                 EmailConfirmed = true,
+                FirstName = firstName,
+                LastName = lastName,
+                PhoneNumber = phoneNumber,
             };
 
             var result = await userManager.CreateAsync(user, password);
