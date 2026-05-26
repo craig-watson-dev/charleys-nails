@@ -32,6 +32,7 @@ namespace BeautyBooking.Web.ViewModels.Salons
         public string Address { get; set; }
 
         /// <summary>Gets or sets the uploaded salon image file (JPG or PNG, max 1 MB).</summary>
+        [Required(ErrorMessage = "Image is required.")]
         [DataType(DataType.Upload)]
         [ValidateImageFile(ErrorMessage = GlobalConstants.ErrorMessages.Image)]
         public IFormFile Image { get; set; }
