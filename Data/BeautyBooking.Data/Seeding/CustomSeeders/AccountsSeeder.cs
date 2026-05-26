@@ -25,15 +25,15 @@ namespace BeautyBooking.Data.Seeding
 
             // Demo accounts
             await CreateUser(userManager, "admin@example.com",           password, GlobalConstants.AdministratorRoleName, "Alex",   "Admin", "604 555 0100");
-            await CreateUser(userManager, "pat.morgan@example.com", password, firstName: "Pat", lastName: "Morgan",  phoneNumber: "604 555 0108");
+            await CreateUser(userManager, "jordan.lee@example.com",         password, firstName: "Jordan",  lastName: "Lee",  phoneNumber: "604 555 0104");
             await CreateUser(userManager, "manager@example.com",        password, GlobalConstants.SalonManagerRoleName,  "Morgan", "Manager", "604 555 0101");
             // Generic test accounts
             await CreateUser(userManager, "admin@example.com",         password, GlobalConstants.AdministratorRoleName, "Admin",   "One",    "604 111 2222");
             await CreateUser(userManager, "manager@example.com",       password, GlobalConstants.SalonManagerRoleName,  "Manager", "One",    "604 333 4444");
-            await CreateUser(userManager, "userone@user.com",                password, firstName: "User",    lastName: "One",   phoneNumber: "604 555 6666");
+            await CreateUser(userManager, "sam.patel@example.com",             password, firstName: "Sam",    lastName: "Patel", phoneNumber: "604 555 0105");
             await CreateUser(userManager, "admintwo@admin.com",              password, GlobalConstants.AdministratorRoleName, "Admin",   "Two",    "604 777 8888");
             await CreateUser(userManager, "managertwo@manager.com",          password, GlobalConstants.SalonManagerRoleName,  "Manager", "Two",    "604 999 0000");
-            await CreateUser(userManager, "usertwo@user.com",                password, firstName: "User",    lastName: "Two",   phoneNumber: "604 123 4567");
+            await CreateUser(userManager, "casey.customer@example.com",           password, firstName: "Casey",    lastName: "Customer", phoneNumber: "604 555 0103");
         }
 
         private static async Task CreateUser(
