@@ -43,7 +43,7 @@
 
         /// <inheritdoc/>
         public async Task<IEnumerable<BlogPostViewModel>> GetAllWithPagingAsync(
-            int? sortId,
+            int? filterPostId,
             int pageSize,
             int pageIndex)
         {
@@ -52,9 +52,9 @@
                 .AllAsNoTracking()
                 .OrderByDescending(x => x.CreatedOn);
 
-            if (sortId != null)
+            if (filterPostId != null)
             {
-                query = query.Where(x => x.Id == sortId);
+                query = query.Where(x => x.Id == filterPostId);
             }
 
             return await BlogPostMapper.ProjectToViewModels(
@@ -62,12 +62,12 @@
         }
 
         /// <inheritdoc/>
-        public async Task<int> GetCountForPaginationAsync(int? sortId)
+        public async Task<int> GetCountForPaginationAsync(int? filterPostId)
         {
             IQueryable<BlogPost> query = this.blogPostsRepository.AllAsNoTracking();
-            if (sortId != null)
+            if (filterPostId != null)
             {
-                query = query.Where(x => x.Id == sortId);
+                query = query.Where(x => x.Id == filterPostId);
             }
 
             return await query.CountAsync();

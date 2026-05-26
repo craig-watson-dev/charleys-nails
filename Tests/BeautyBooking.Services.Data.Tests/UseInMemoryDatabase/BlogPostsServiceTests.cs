@@ -17,7 +17,7 @@
         TODO: Task<IEnumerable<T>> GetAllAsync<T>(int? count = null);
 
         TODO: Task<IEnumerable<T>> GetAllWithPagingAsync<T>(
-            int? sortId,
+            int? filterPostId,
             int pageSize,
             int pageIndex);
 
