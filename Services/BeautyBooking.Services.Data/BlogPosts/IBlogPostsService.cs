@@ -20,21 +20,21 @@
         /// <summary>
         /// Returns a paged list of blog posts, optionally filtered by id.
         /// </summary>
-        /// <param name="sortId">Optional id to filter to a single post.</param>
+        /// <param name="filterPostId">Optional id to filter to a single post.</param>
         /// <param name="pageSize">Number of posts per page.</param>
         /// <param name="pageIndex">One-based page number.</param>
         /// <returns>A paged collection of projected blog posts.</returns>
         Task<IEnumerable<BlogPostViewModel>> GetAllWithPagingAsync(
-            int? sortId,
+            int? filterPostId,
             int pageSize,
             int pageIndex);
 
         /// <summary>
         /// Returns the total number of blog posts for pagination, optionally filtered by id.
         /// </summary>
-        /// <param name="sortId">Optional id to filter to a single post, matching the list filter.</param>
+        /// <param name="filterPostId">Optional id to filter to a single post, matching the list filter.</param>
         /// <returns>Total blog post count matching the filter.</returns>
-        Task<int> GetCountForPaginationAsync(int? sortId);
+        Task<int> GetCountForPaginationAsync(int? filterPostId);
 
         /// <summary>
         /// Returns a single blog post projected as <see cref="BlogPostViewModel"/>.
