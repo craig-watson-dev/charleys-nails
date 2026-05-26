@@ -38,7 +38,7 @@ backlog. The branch may now be deleted.
 | T-1 | AvailabilityServiceTests date-dependent failures | Low (test debt) | TODO |
 | L-2 | Salon creation doesn't validate CityId/ServiceId FK exists | Low | ✅ DONE — PR #58 (`ee3eafa`) |
 | L-5 | ValidateImageFileAttribute conflates required with valid; allowlist narrower than H-4 | Low | ✅ DONE — PR #56 (`abad683`) |
-| L-1 | Misc argument/null guards (likely covered by M-1/M-5) | Low | TODO |
+| L-1 | Misc argument/null guards (likely covered by M-1/M-5) | Low | ✅ DONE — covered by M-1/M-5 (verified, no port needed) |
 
 ---
 
@@ -186,6 +186,12 @@ The parked branch (`fdc5ad2`) bundled assorted argument/null guards under
 "L-1". Most likely already covered by the M-1 and M-5 null-guard work. Action:
 diff the parked branch's service changes against current main to confirm
 nothing distinct remains; close if covered.
+
+**Resolution:** Verified against parked branch fdc5ad2. Its guard changes were
+already shipped under M-1 (SalonServicesService.ChangeAvailableStatusAsync) and
+M-5 (the DeleteAsync methods). The remaining parked-branch service edits were
+AllAsNoTracking() conversions belonging to M-2, not null guards. No distinct
+L-1 work remained, so this is closed as covered.
 
 ### L-2 — FK validation on salon creation (Low)
 AddSalon trusts the submitted CityId (and the service link trusts ServiceIds)
