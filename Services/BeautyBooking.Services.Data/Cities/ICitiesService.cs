@@ -30,6 +30,12 @@
         Task AddAsync(string name);
 
         /// <summary>
+        /// Returns true if a city with the given id exists.
+        /// </summary>
+        /// <param name="id">The city id.</param>
+        Task<bool> ExistsAsync(int id);
+
+        /// <summary>
         /// Soft-deletes the city with the given id.
         /// </summary>
         /// <param name="id">The city id.</param>
