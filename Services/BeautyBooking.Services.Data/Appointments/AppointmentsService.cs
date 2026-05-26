@@ -115,6 +115,11 @@
                 .AllAsNoTracking()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+            if (appointment is null)
+            {
+                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
+            }
+
             this.appointmentsRepository.Delete(appointment);
             await this.appointmentsRepository.SaveChangesAsync();
         }

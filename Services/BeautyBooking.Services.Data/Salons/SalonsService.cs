@@ -114,6 +114,11 @@
                 .AllAsNoTracking()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+            if (salon is null)
+            {
+                throw new InvalidOperationException($"Salon with id '{id}' was not found.");
+            }
+
             this.salonsRepository.Delete(salon);
             await this.salonsRepository.SaveChangesAsync();
         }
