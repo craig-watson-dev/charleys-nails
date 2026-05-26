@@ -41,6 +41,9 @@ namespace BeautyBooking.Data.Models
         /// <summary>Gets or sets the user's first name, or null for accounts created before this field was added.</summary>
         public string FirstName { get; set; }
 
+        /// <summary>Gets or sets the user's last name, or null for accounts created before this field was added.</summary>
+        public string LastName { get; set; }
+
         /// <summary>Gets or sets the roles assigned to this user.</summary>
         public virtual ICollection<IdentityUserRole<string>> Roles { get; set; }
 
