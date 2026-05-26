@@ -8,7 +8,6 @@ namespace BeautyBooking.Data.Seeding
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
@@ -25,8 +24,7 @@ namespace BeautyBooking.Data.Seeding
                 return;
             }
 
-            var config = serviceProvider.GetRequiredService<IConfiguration>();
-            var userEmail = config["SeedAccounts:UserEmail"] ?? throw new InvalidOperationException("SeedAccounts:UserEmail is not configured.");
+            const string userEmail = "pat.morgan@example.com";
 
             var appointments = new List<Appointment>();
 
