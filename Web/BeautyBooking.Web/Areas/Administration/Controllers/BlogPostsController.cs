@@ -55,7 +55,7 @@
             string imageUrl = GlobalConstants.Images.SummerHealthyHair;
             if (input.Image != null && input.Image.Length > 0)
             {
-                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images");
+                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
                 Directory.CreateDirectory(uploadsFolder);
                 var extension = Path.GetExtension(input.Image.FileName);
                 var fileName = Guid.NewGuid().ToString("N") + extension;
@@ -65,7 +65,7 @@
                     await input.Image.CopyToAsync(stream);
                 }
 
-                imageUrl = "/Images/" + fileName;
+                imageUrl = "/Images/uploads/" + fileName;
             }
 
             await this.blogPostsService.AddAsync(input.Title, input.Content, input.Author, imageUrl);

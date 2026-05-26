@@ -1490,13 +1490,9 @@ section
 {
 	margin-top: 20px;
 }
-.latest:not(:last-child)
-{
-	margin-bottom: 0px;
-}
 .latest
 {
-	margin-bottom: 8px;
+	margin-bottom: 15px;
 	height: 91px;
 	align-items: flex-start;
 	overflow: hidden;
@@ -1504,11 +1500,13 @@ section
 .latest_image {
 	width: 146px;
 	height: 91px;
+	overflow: hidden;
 }
 .latest_image img
 {
 	display: block;
 	width: 100%;
+	height: 91px;
 	max-width: 100%;
 	object-fit: cover;
 }
@@ -1962,6 +1960,9 @@ section
 
 	.doctor_image img {
 		max-width: 100%;
+		width: 100%;
+		height: 220px;
+		object-fit: cover;
 	}
 
 .doctor_content {
@@ -2439,12 +2440,9 @@ section
 	margin-top: 37px;
 }
 
-.latest:not(:last-child) {
-	margin-bottom: 0px;
-}
 
 .latest {
-	margin-bottom: 8px;
+	margin-bottom: 15px;
 	height: 91px;
 	align-items: flex-start;
 	overflow: hidden;
@@ -2453,11 +2451,13 @@ section
 .latest_image {
 	width: 146px;
 	height: 91px;
+	overflow: hidden;
 }
 
 	.latest_image img {
 		display: block;
 		width: 100%;
+		height: 91px;
 		max-width: 100%;
 		object-fit: cover;
 	}
