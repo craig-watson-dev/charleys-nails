@@ -67,6 +67,14 @@
                 return this.View(input);
             }
 
+            if (!await this.citiesService.ExistsAsync(input.CityId))
+            {
+                var cities = await this.citiesService.GetAllForSelectAsync();
+                this.ViewData["Cities"] = new SelectList(cities, "Id", "Name");
+                this.ModelState.AddModelError(nameof(input.CityId), "Selected city does not exist.");
+                return this.View(input);
+            }
+
             string imageUrl = GlobalConstants.Images.Nails4;
             if (input.Image != null && input.Image.Length > 0)
             {

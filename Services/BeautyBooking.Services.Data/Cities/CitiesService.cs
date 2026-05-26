@@ -48,6 +48,10 @@
         }
 
         /// <inheritdoc/>
+        public async Task<bool> ExistsAsync(int id) =>
+            await this.citiesRepository.AllAsNoTracking().AnyAsync(x => x.Id == id);
+
+        /// <inheritdoc/>
         public async Task DeleteAsync(int id)
         {
             var city =
