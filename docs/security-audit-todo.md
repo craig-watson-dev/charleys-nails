@@ -270,3 +270,23 @@ Separate chunk from the security work — its own branch/PR.
 - Gel Pedicure carousel image (currently shares the plain Pedicure image).
 - Phase 2: Google Calendar sync, real UTC storage (retire PacificClock), revisit the
   `AddDays(-1)` validator buffer.
+
+### Manager/Salons/Details — paginated, searchable, sortable Appointments table
+
+Enhance the Appointments list on the Manager Salon Details page
+(`Areas/Manager/Views/Salons/Details.cshtml`):
+
+1. Pagination — 10 records per page.
+2. Filter by Status (enum: Pending / Confirmed / Past / Declined) — dropdown, not free text.
+3. Search by client email — partial match (Contains).
+4. Sort by DateTime column (asc/desc toggle; default DateTime desc).
+5. Sort by Client column.
+6. Sort by Service column.
+
+**Design notes:** Implement server-side (skip/take, WHERE, ORDER BY) so it
+scales past the 154 seeded rows and pagination reflects the filtered/sorted
+set. Behaviors must compose — a new search/filter resets to page 1; active
+sort persists across pages; filters persist across sort. Carry state via
+query string (?page=&status=&q=&sortBy=&sortDir=). Reuse the existing Admin
+pagination pattern (see git history: fix/m3-pagination-count-filter) for
+consistency. One chunk = one branch = one PR (suggested feat/manager-appointments-table).
