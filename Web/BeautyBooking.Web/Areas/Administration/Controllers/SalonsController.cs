@@ -5,6 +5,7 @@
     using System.Threading.Tasks;
 
     using BeautyBooking.Common;
+    using BeautyBooking.Web.Helpers;
     using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
@@ -57,6 +58,12 @@
         {
             if (!this.ModelState.IsValid)
             {
+                return this.View(input);
+            }
+
+            if (input.Image != null && input.Image.Length > 0 && !ImageFileValidator.IsValidImage(input.Image))
+            {
+                this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
                 return this.View(input);
             }
 
