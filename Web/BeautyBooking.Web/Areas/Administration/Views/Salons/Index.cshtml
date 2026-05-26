@@ -3,12 +3,9 @@
     this.ViewData["Title"] = "Salons";
 }
 
-<h2>
-    All Salons (@Model.Salons.Count())
-    <span>
-        <a class="btn btn-info" asp-area="Administration" asp-controller="Salons" asp-action="AddSalon">Add New Salon</a>
-    </span>
-</h2>
+<div class="mt-4 mb-4">
+    <a class="btn btn-info" asp-area="Administration" asp-controller="Salons" asp-action="AddSalon">Add New Salon</a>
+</div>
 
 <table class="table table-bordered table-striped">
     <thead class="thead-light">
