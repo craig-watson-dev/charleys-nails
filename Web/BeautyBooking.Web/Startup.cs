@@ -17,6 +17,7 @@
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
+    using BeautyBooking.Services.Data.Time;
     using BeautyBooking.Services.DateTimeParser;
     using BeautyBooking.Services.Messaging;
     using BeautyBooking.Services.Messaging.Brevo;
@@ -106,6 +107,7 @@
             services.AddTransient<ISalonsService, SalonsService>();
             services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
+            services.AddSingleton<ISystemClock, PacificClock>();
             services.AddTransient<IAvailabilityService, AvailabilityService>();
             services.AddTransient<IDateTimeParserService, DateTimeParserService>();
         }
