@@ -78,7 +78,7 @@
             string imageUrl = GlobalConstants.Images.Nails4;
             if (input.Image != null && input.Image.Length > 0)
             {
-                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images");
+                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
                 Directory.CreateDirectory(uploadsFolder);
                 var extension = Path.GetExtension(input.Image.FileName);
                 var fileName = Guid.NewGuid().ToString("N") + extension;
@@ -88,7 +88,7 @@
                     await input.Image.CopyToAsync(stream);
                 }
 
-                imageUrl = "/Images/" + fileName;
+                imageUrl = "/Images/uploads/" + fileName;
             }
 
             var salonId = await this.salonsService.AddAsync(input.Name, input.CityId, input.Address, imageUrl);
