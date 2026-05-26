@@ -33,11 +33,11 @@ backlog. The branch may now be deleted.
 | M-2 | `AsNoTracking` on read-only queries | Low | Partially done in Phase 1 |
 | M-3 | Pagination count ignores active filter | Low | ✅ DONE — PR #52 (`84df009`) |
 | M-4 | `SeededSalonIdPrefix` magic-string constant | Low | ✅ DONE — PR #50 (`0e991bd`) |
-| M-5 | Null guards missing in DeleteAsync (both services) | Low | TODO |
+| M-5 | Null guards missing in DeleteAsync (both services) | Low | ✅ DONE — PR #57 (`629e497`) |
 | M-6 | Blog `sortId` param misnamed — filters, doesn't sort | Low | TODO |
 | T-1 | AvailabilityServiceTests date-dependent failures | Low (test debt) | TODO |
-| L-2 | Salon creation doesn't validate CityId/ServiceId FK exists | Low | TODO |
-| L-5 | ValidateImageFileAttribute conflates required with valid; allowlist narrower than H-4 | Low | TODO |
+| L-2 | Salon creation doesn't validate CityId/ServiceId FK exists | Low | ✅ DONE — PR #58 (`ee3eafa`) |
+| L-5 | ValidateImageFileAttribute conflates required with valid; allowlist narrower than H-4 | Low | ✅ DONE — PR #56 (`abad683`) |
 | L-1 | Misc argument/null guards (likely covered by M-1/M-5) | Low | TODO |
 
 ---
@@ -163,6 +163,10 @@ Replace the magic string `"seeded"` in `Admin/SalonsController.DeleteSalon` with
 the same pattern M-1 addressed in other methods. Add the same `InvalidOperationException`
 guard to both `DeleteAsync` methods.
 
+**Resolution (PR #57):** Added the same InvalidOperationException null guard from
+M-1 to DeleteAsync in both AppointmentsService and SalonsService, before the
+Delete() call.
+
 ### M-6 — Blog `sortId` param misnamed (Low)
 `BlogPostsService.GetAllWithPagingAsync` and `GetCountForPaginationAsync` accept a
 parameter named `sortId` that actually filters to a single post by id rather than
@@ -170,10 +174,12 @@ sorting. Clarify intended behavior: either rename to `filterPostId` to match wha
 does, or implement real sort-order logic. Surfaced during M-3.
 
 ### T-1 — AvailabilityServiceTests date-dependent failures (Low / test debt)
-11 `AvailabilityServiceTests` fail on weekdays due to weekend/weekday slot math that appears tied to the
-current date (likely via `DateTime.Now` / `PacificClock`). Pre-existing, unrelated to recent fixes. Fix:
-inject a fixed clock or stub `PacificClock` in tests so slot expectations are
-deterministic regardless of when the suite runs.
+`AvailabilityServiceTests` fail due to weekend/weekday slot math tied to the current
+date (likely via `DateTime.Now` / `PacificClock`). Pre-existing, unrelated to recent
+fixes. The failing count is **not stable** — observed 11 failures around midday and 13
+late at night (late runs return empty slot collections for everything), which reinforces
+why this must be made deterministic. Fix: inject a fixed clock or stub `PacificClock`
+in tests so slot expectations are deterministic regardless of when the suite runs.
 
 ### L-1 — Misc guards (Low)
 The parked branch (`fdc5ad2`) bundled assorted argument/null guards under
@@ -189,6 +195,11 @@ non-existent city. The parked branch added CitiesService.GetByIdAsync<T> as
 the building block. Action: validate CityId exists before AddAsync; Forbid or
 model-error otherwise.
 
+**Resolution (PR #58):** Added CitiesService.ExistsAsync(int id); AddSalon now
+verifies the submitted CityId exists before creating the salon, adding a model
+error and repopulating the Cities dropdown on failure. ServiceId is not validated
+because services come from GetAllIdsAsync (not user-submitted) on this flow.
+
 ### L-5 — ValidateImageFileAttribute cleanup + allowlist parity (Low, pairs with H-4)
 The attribute currently extends RequiredAttribute and rejects null, so it
 doubles as a [Required] check — which makes the AddBlogPost/AddSalon default-
@@ -197,6 +208,13 @@ JPG/PNG, narrower than H-4's validator (JPG/PNG/GIF/WebP). The parked branch
 (fdc5ad2) fixed both: change base to ValidationAttribute, treat null as valid
 (add separate [Required] where mandatory), and widen content types to match
 H-4. Action: port that change so the two validation layers agree.
+
+**Resolution (PR #56):** ValidateImageFileAttribute changed from RequiredAttribute
+to ValidationAttribute; a null file is now treated as valid (requiredness handled
+by a separate [Required], added to SalonInputModel; BlogPostInputModel already had
+one). Content-type allowlist widened to JPG/PNG/GIF/WebP to match the H-4
+ImageFileValidator, so the two validation layers agree. Verified in browser: GIF
+and WebP now accepted; blank still rejected as required; evil.jpg still rejected.
 
 ### NOTE-1 — wwwroot/Images upload artifacts (housekeeping)
 Uploaded images are written to wwwroot/Images with GUID names; test uploads
