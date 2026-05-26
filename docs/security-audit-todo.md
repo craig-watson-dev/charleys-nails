@@ -12,6 +12,8 @@ its own branch + PR + browser verification.
 
 Keep the `fix/security-and-nullref` branch until every applicable finding below is
 ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
+As of PR #54, all original findings are ported; L-1/L-2/L-5 captured as
+backlog. The branch may now be deleted.
 
 ---
 
@@ -25,7 +27,7 @@ ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
 | H-1 | Manager actions lack salon-ownership check | High | ✅ DONE — PR #44 (`808dbe4`, `d389426`) |
 | C-3 | Rating average formula is wrong | Medium | ✅ DONE — PR #46 (`7cfd66d`) |
 | H-3 | Hardcoded seed credentials in source | High (prod) | ✅ DONE — PR #48 (`38fa50b`) |
-| H-4 | File upload only checks content-type header | Medium | TODO |
+| H-4 | File upload only checks content-type header | Medium | ✅ DONE — PR #54 (`481b335`) |
 | H-5 | Weak password policy | Medium | ✅ DONE — PR #48 (`8795afe`) |
 | M-1 | Missing null guards in 5 service methods | Medium | ✅ DONE — PR #51 (`cc87335`) |
 | M-2 | `AsNoTracking` on read-only queries | Low | Partially done in Phase 1 |
@@ -34,6 +36,9 @@ ported and merged. Then delete it (`git branch -D fix/security-and-nullref`).
 | M-5 | Null guards missing in DeleteAsync (both services) | Low | TODO |
 | M-6 | Blog `sortId` param misnamed — filters, doesn't sort | Low | TODO |
 | T-1 | AvailabilityServiceTests date-dependent failures | Low (test debt) | TODO |
+| L-2 | Salon creation doesn't validate CityId/ServiceId FK exists | Low | TODO |
+| L-5 | ValidateImageFileAttribute conflates required with valid; allowlist narrower than H-4 | Low | TODO |
+| L-1 | Misc argument/null guards (likely covered by M-1/M-5) | Low | TODO |
 
 ---
 
@@ -112,6 +117,11 @@ that checks extension allowlist AND the first ~12 bytes for real JPEG/PNG/GIF/We
 bytes. Apply in `BlogPostsController.AddBlogPost` and `SalonsController.AddSalon`.
 (The old branch also applied it to `CategoriesController` — moot, Categories gone.)
 
+**Resolution (PR #54):** Added ImageFileValidator (Web/Helpers) checking an extension allowlist plus
+JPEG/PNG/GIF/WebP magic bytes; applied in Administration AddBlogPost and
+AddSalon after the ModelState check. Verified in browser (real JPG accepted,
+text-file-renamed-.jpg rejected).
+
 ### H-5 — Strengthen password policy (Medium)
 `IdentityOptionsProvider`: require digit/lowercase/uppercase/non-alphanumeric, length 10,
 unique chars 4. **Must land WITH H-3** — otherwise the seeded `"123456"` password fails
@@ -164,6 +174,34 @@ does, or implement real sort-order logic. Surfaced during M-3.
 current date (likely via `DateTime.Now` / `PacificClock`). Pre-existing, unrelated to recent fixes. Fix:
 inject a fixed clock or stub `PacificClock` in tests so slot expectations are
 deterministic regardless of when the suite runs.
+
+### L-1 — Misc guards (Low)
+The parked branch (`fdc5ad2`) bundled assorted argument/null guards under
+"L-1". Most likely already covered by the M-1 and M-5 null-guard work. Action:
+diff the parked branch's service changes against current main to confirm
+nothing distinct remains; close if covered.
+
+### L-2 — FK validation on salon creation (Low)
+AddSalon trusts the submitted CityId (and the service link trusts ServiceIds)
+without confirming they exist. Normal users can't submit bad ids (dropdown is
+DB-populated) but a crafted POST could create a salon pointing at a
+non-existent city. The parked branch added CitiesService.GetByIdAsync<T> as
+the building block. Action: validate CityId exists before AddAsync; Forbid or
+model-error otherwise.
+
+### L-5 — ValidateImageFileAttribute cleanup + allowlist parity (Low, pairs with H-4)
+The attribute currently extends RequiredAttribute and rejects null, so it
+doubles as a [Required] check — which makes the AddBlogPost/AddSalon default-
+image fallback (GlobalConstants.Images.*) dead code. It also only allows
+JPG/PNG, narrower than H-4's validator (JPG/PNG/GIF/WebP). The parked branch
+(fdc5ad2) fixed both: change base to ValidationAttribute, treat null as valid
+(add separate [Required] where mandatory), and widen content types to match
+H-4. Action: port that change so the two validation layers agree.
+
+### NOTE-1 — wwwroot/Images upload artifacts (housekeeping)
+Uploaded images are written to wwwroot/Images with GUID names; test uploads
+leave files there showing as untracked in git. Decide whether to gitignore
+uploaded files in that folder so runtime uploads aren't accidentally committed.
 
 ---
 
