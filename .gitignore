@@ -364,3 +364,7 @@ appsettings.Development.json
 
 # Claude Code per-machine settings
 .claude/settings.local.json
+
+# Runtime image uploads (blog/salon AddImage) — keep the folder, ignore uploaded files
+Web/BeautyBooking.Web/wwwroot/Images/uploads/*
+!Web/BeautyBooking.Web/wwwroot/Images/uploads/.gitkeep
