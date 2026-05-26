@@ -1,7 +1,6 @@
 namespace BeautyBooking.Data.Seeding
 {
     using System;
-    using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Common;
@@ -20,18 +19,21 @@ namespace BeautyBooking.Data.Seeding
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
             var config = serviceProvider.GetRequiredService<IConfiguration>();
 
-            var adminEmail   = config["SeedAccounts:AdminEmail"]   ?? throw new InvalidOperationException("SeedAccounts:AdminEmail is not configured.");
-            var managerEmail = config["SeedAccounts:ManagerEmail"] ?? throw new InvalidOperationException("SeedAccounts:ManagerEmail is not configured.");
-            var userEmail    = config["SeedAccounts:UserEmail"]    ?? throw new InvalidOperationException("SeedAccounts:UserEmail is not configured.");
-            var password     = config["SeedAccounts:Password"]     ?? throw new InvalidOperationException("SeedAccounts:Password is not configured. Set it via: dotnet user-secrets set \"SeedAccounts:Password\" \"<password>\"");
+            var password = config["SeedAccounts:Password"] ?? throw new InvalidOperationException("SeedAccounts:Password is not configured. Set it via: dotnet user-secrets set \"SeedAccounts:Password\" \"<password>\"");
 
-            // TODO: Replace empty name/phone strings with real details once confirmed.
-            await CreateUser(userManager, adminEmail, password, GlobalConstants.AdministratorRoleName, firstName: "", lastName: "", phoneNumber: "");
-            await CreateUser(userManager, managerEmail, password, GlobalConstants.SalonManagerRoleName, firstName: "", lastName: "", phoneNumber: "");
-            await CreateUser(userManager, userEmail, password, firstName: "", lastName: "", phoneNumber: "");
+            // Demo accounts
+            await CreateUser(userManager, "admin@example.com",           password, GlobalConstants.AdministratorRoleName, "Alex",   "Admin", "604 555 0100");
+            await CreateUser(userManager, "pat.morgan@example.com", password, firstName: "Pat", lastName: "Morgan",  phoneNumber: "604 555 0108");
+            await CreateUser(userManager, "manager@example.com",        password, GlobalConstants.SalonManagerRoleName,  "Morgan", "Manager", "604 555 0101");
+            // Generic test accounts
+            await CreateUser(userManager, "admin@example.com",         password, GlobalConstants.AdministratorRoleName, "Admin",   "One",    "604 111 2222");
+            await CreateUser(userManager, "manager@example.com",       password, GlobalConstants.SalonManagerRoleName,  "Manager", "One",    "604 333 4444");
+            await CreateUser(userManager, "userone@user.com",                password, firstName: "User",    lastName: "One",   phoneNumber: "604 555 6666");
+            await CreateUser(userManager, "admintwo@admin.com",              password, GlobalConstants.AdministratorRoleName, "Admin",   "Two",    "604 777 8888");
+            await CreateUser(userManager, "managertwo@manager.com",          password, GlobalConstants.SalonManagerRoleName,  "Manager", "Two",    "604 999 0000");
+            await CreateUser(userManager, "usertwo@user.com",                password, firstName: "User",    lastName: "Two",   phoneNumber: "604 123 4567");
         }
 
         private static async Task CreateUser(

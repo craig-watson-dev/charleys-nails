@@ -7,7 +7,6 @@ namespace BeautyBooking.Data.Seeding
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
     using Microsoft.AspNetCore.Identity;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
@@ -23,11 +22,8 @@ namespace BeautyBooking.Data.Seeding
                 return;
             }
 
-            var config = serviceProvider.GetRequiredService<IConfiguration>();
-            var managerEmail = config["SeedAccounts:ManagerEmail"] ?? throw new InvalidOperationException("SeedAccounts:ManagerEmail is not configured.");
-
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var manager = await userManager.FindByEmailAsync(managerEmail);
+            var manager = await userManager.FindByEmailAsync("manager@example.com");
 
             if (manager == null)
             {
