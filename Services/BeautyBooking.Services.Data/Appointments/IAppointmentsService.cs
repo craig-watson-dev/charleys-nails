@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
+    using BeautyBooking.Web.ViewModels.Administration;
     using BeautyBooking.Web.ViewModels.Appointments;
 
     /// <summary>
@@ -101,5 +102,12 @@
         /// </summary>
         /// <param name="id">The appointment id.</param>
         Task RateAppointmentAsync(string id);
+
+        /// <summary>
+        /// Returns aggregated data for the admin dashboard: bookings and revenue
+        /// per month for the last 12 months, service breakdown for the current month,
+        /// and a count of pending (unconfirmed) future appointments.
+        /// </summary>
+        Task<DashboardViewModel> GetDashboardDataAsync();
     }
 }
