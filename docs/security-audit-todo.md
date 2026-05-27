@@ -263,8 +263,7 @@ Separate chunk from the security work — its own branch/PR.
 
 ## Other queued work (from session kickoff, for reference)
 
-- Cities → real address (123 Example Street, North Vancouver, V7L 0A1) replacing the
-  "123 Main Street" placeholder + Google Map after booking confirmation.
+- ~~Cities → real address + Google Map after booking confirmation~~ — done: real address seeded; map shows on Appointments/Index when the customer has a confirmed upcoming appointment.
 - Pre-launch email gates: Brevo SPF/DKIM/DMARC, branded sender, drop "(dev)" marker,
   monitored reply-to mailbox (charley@example.com), set `Brevo:ReplyToEmail`.
 - Gel Pedicure carousel image (currently shares the plain Pedicure image).

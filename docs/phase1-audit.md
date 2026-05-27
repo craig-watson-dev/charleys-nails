@@ -129,7 +129,7 @@ Services → Cities → Salons → SalonServices → Appointments
     (CategoryId=3), Pedicure (CategoryId=4), Gel Removal & Refresh (CategoryId=5), Nail
     Extensions (CategoryId=6)
 - **2 Cities** (not inspected in full, but `GlobalConstants.SeededDataCounts.Cities = 2`)
-- **1 Salon** — "Charley's Nails Studio", CityId=1, CategoryId=1, Address="123 Main Street"
+- **1 Salon** — "Charley's Nails Studio", CityId=1, CategoryId=1, Address="123 Main Street" (later updated to "123 Example Street, V7L 0A1")
 - **6 SalonService rows** (all 6 services linked to the 1 salon, all `Available=true`)
 - **0 Appointments** seeded
 

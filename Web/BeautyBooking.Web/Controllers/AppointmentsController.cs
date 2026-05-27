@@ -17,6 +17,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
 
     /// <summary>
@@ -33,6 +34,7 @@
         private readonly IAvailabilityService availabilityService;
         private readonly IEmailService emailService;
         private readonly ILogger<AppointmentsController> logger;
+        private readonly IConfiguration configuration;
 
         /// <summary>
         /// Initializes a new instance of <see cref="AppointmentsController"/>.
@@ -53,7 +55,8 @@
             ISalonsService salonsService,
             IAvailabilityService availabilityService,
             IEmailService emailService,
-            ILogger<AppointmentsController> logger)
+            ILogger<AppointmentsController> logger,
+            IConfiguration configuration)
         {
             this.userManager = userManager;
             this.appointmentsService = appointmentsService;
@@ -63,6 +66,7 @@
             this.availabilityService = availabilityService;
             this.emailService = emailService;
             this.logger = logger;
+            this.configuration = configuration;
         }
 
         /// <summary>
@@ -73,10 +77,22 @@
             var user = await this.userManager.GetUserAsync(this.HttpContext.User);
             var userId = await this.userManager.GetUserIdAsync(user);
 
+            var appointments = await this.appointmentsService.GetUpcomingByUserAsync(userId);
+
+            var confirmed = appointments.FirstOrDefault(a => a.Confirmed == true);
+            string mapEmbedSrc = null;
+            if (confirmed != null)
+            {
+                var key = this.configuration["GoogleMaps:EmbedApiKey"];
+                var query = Uri.EscapeDataString($"{confirmed.SalonAddress}, {confirmed.SalonCityName}");
+                mapEmbedSrc = $"https://www.google.com/maps/embed/v1/place?key={key}&q={query}";
+            }
+
             var viewModel = new AppointmentsListViewModel
             {
-                Appointments =
-                    await this.appointmentsService.GetUpcomingByUserAsync(userId),
+                Appointments = appointments,
+                HasConfirmedUpcoming = confirmed != null,
+                MapEmbedSrc = mapEmbedSrc,
             };
             return this.View(viewModel);
         }
