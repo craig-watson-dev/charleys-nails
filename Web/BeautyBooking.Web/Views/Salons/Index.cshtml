@@ -3,9 +3,13 @@
     this.ViewData["Title"] = "Beauty Salons";
 }
 
+@* Search box hidden — single salon makes it unnecessary.
+   Uncomment when multi-salon to restore. *@
+@*
 @section PageHeadingExtra {
     <partial name="_SearchBarPartial" />
 }
+*@
 
 @if (!Model.Salons.Any())
 {
