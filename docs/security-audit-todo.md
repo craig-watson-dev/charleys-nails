@@ -289,3 +289,9 @@ sort persists across pages; filters persist across sort. Carry state via
 query string (?page=&status=&q=&sortBy=&sortDir=). Reuse the existing Admin
 pagination pattern (see git history: fix/m3-pagination-count-filter) for
 consistency. One chunk = one branch = one PR (suggested feat/manager-appointments-table).
+
+- Header doubles in height on scroll: .header.scrolled uses top:-91px to
+  hide the top strip, but the offset doesn't match the actual header height,
+  so the top strip stacks against the purple banner. Likely a one-line offset
+  fix (measure real .header height, adjust the -91px) — but it's shared
+  header CSS, so handle with the nav redesign. Affects every page.
