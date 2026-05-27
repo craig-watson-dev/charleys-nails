@@ -51,7 +51,6 @@
                 <th scope="col">Date and Time</th>
                 <th scope="col">Status <span class="text-info">*</span></th>
                 <th scope="col">Salon</th>
-                <th scope="col">Address</th>
                 <th scope="col">Service</th>
                 <th scope="col">Cancelation</th>
             </tr>
@@ -76,7 +75,6 @@
                         }
                     </td>
                     <td>@appointment.SalonName</td>
-                    <td>@appointment.SalonCityName, @appointment.SalonAddress</td>
                     <td>@appointment.ServiceName</td>
                     <td>
                         <a class="btn btn-outline-danger btn-sm"
@@ -142,6 +140,6 @@
 
 <hr class="bg-dark m-4 hr-divider" />
 
-<div>
+<div class="mt-5">
     @await Component.InvokeAsync("PastAppointments")
 </div>

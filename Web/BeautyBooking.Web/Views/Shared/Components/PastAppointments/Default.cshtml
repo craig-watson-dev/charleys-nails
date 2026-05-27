@@ -12,7 +12,6 @@
             <tr>
                 <th scope="col">Date and Time</th>
                 <th scope="col">Salon</th>
-                <th scope="col">Address</th>
                 <th scope="col">Service</th>
                 <th scope="col">Rate Experience</th>
                 <th scope="col">Book Again</th>
@@ -24,7 +23,6 @@
                 <tr>
                     <th scope="row">@appointment.DateTime.ToString("f")</th>
                     <td>@appointment.SalonName</td>
-                    <td>@appointment.SalonCityName, @appointment.SalonAddress</td>
                     <td>@appointment.ServiceName</td>
                     <td>
                         @if (appointment.IsSalonRatedByTheUser == true)
