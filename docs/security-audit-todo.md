@@ -259,6 +259,9 @@ Admin area. Goal: make the Manager experience visually match the Admin experienc
 Manager layout/partials against the Admin equivalents to find the specific gaps.
 Separate chunk from the security work — its own branch/PR.
 
+**Resolution:** Resolved in the `admin-dashboard-banner` PR. Manager pages now
+match Admin: nav, banner, table styling, buttons, and spacing.
+
 ---
 
 ## Other queued work (from session kickoff, for reference)
@@ -290,8 +293,13 @@ query string (?page=&status=&q=&sortBy=&sortDir=). Reuse the existing Admin
 pagination pattern (see git history: fix/m3-pagination-count-filter) for
 consistency. One chunk = one branch = one PR (suggested feat/manager-appointments-table).
 
-- Header doubles in height on scroll: .header.scrolled uses top:-91px to
-  hide the top strip, but the offset doesn't match the actual header height,
-  so the top strip stacks against the purple banner. Likely a one-line offset
-  fix (measure real .header height, adjust the -91px) — but it's shared
-  header CSS, so handle with the nav redesign. Affects every page.
+- Banner grows on scroll — CONFIRMED CAUSE, low priority. Affects customer
+  pages with the cookie-consent bar still showing (Salons, Blog, Appointments);
+  NOT Admin/Manager (no cookie bar there). Root cause: _CookieConsentPartial
+  is an in-flow bar (~56px) that pushes .home down, but the header
+  (position:absolute, anchored to document top) does NOT move with it — so
+  .home's padding-top:170px decouples from the header and the banner shows a
+  gap on scroll. Disappears once the cookie bar is dismissed. Fix belongs with
+  the nav redesign (restructure header placement + .home padding together, and
+  account for the cookie bar's offset). Do NOT patch piecemeal — moving the
+  header to a sibling was tried and made it worse.
