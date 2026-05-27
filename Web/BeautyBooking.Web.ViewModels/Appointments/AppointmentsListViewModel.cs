@@ -7,7 +7,10 @@ namespace BeautyBooking.Web.ViewModels.Appointments
     /// </summary>
     public class AppointmentsListViewModel
     {
-        /// <summary>Gets or sets the collection of upcoming appointments to display.</summary>
         public IEnumerable<AppointmentViewModel> Appointments { get; set; }
+
+        public bool HasConfirmedUpcoming { get; set; }
+
+        public string MapEmbedSrc { get; set; }
     }
 }
