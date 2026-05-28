@@ -27,12 +27,7 @@ namespace BeautyBooking.Data.Seeding
             await CreateUser(userManager, "admin@example.com",           password, GlobalConstants.AdministratorRoleName, "Alex",   "Admin", "604 555 0100");
             await CreateUser(userManager, "jordan.lee@example.com",         password, firstName: "Jordan",  lastName: "Lee",  phoneNumber: "604 555 0104");
             await CreateUser(userManager, "manager@example.com",        password, GlobalConstants.SalonManagerRoleName,  "Morgan", "Manager", "604 555 0101");
-            // Generic test accounts
-            await CreateUser(userManager, "admin@example.com",         password, GlobalConstants.AdministratorRoleName, "Admin",   "One",    "604 111 2222");
-            await CreateUser(userManager, "manager@example.com",       password, GlobalConstants.SalonManagerRoleName,  "Manager", "One",    "604 333 4444");
             await CreateUser(userManager, "sam.patel@example.com",             password, firstName: "Sam",    lastName: "Patel", phoneNumber: "604 555 0105");
-            await CreateUser(userManager, "admintwo@admin.com",              password, GlobalConstants.AdministratorRoleName, "Admin",   "Two",    "604 777 8888");
-            await CreateUser(userManager, "managertwo@manager.com",          password, GlobalConstants.SalonManagerRoleName,  "Manager", "Two",    "604 999 0000");
             await CreateUser(userManager, "casey.customer@example.com",           password, firstName: "Casey",    lastName: "Customer", phoneNumber: "604 555 0103");
         }
 
