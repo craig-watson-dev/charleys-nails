@@ -19,62 +19,62 @@
     </div>
 </div>
 
-<table class="table table-bordered table-striped" id="appointmentsTable">
-    <thead class="thead-light">
-        <tr>
-            <th id="sortDateTime" style="cursor:pointer;width:200px;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
-            <th style="min-width:200px;">Client</th>
-            <th style="min-width:130px;">Service</th>
-            <th style="min-width:100px;">Status</th>
-            <th style="min-width:100px;">Confirm</th>
-            <th style="min-width:100px;">Decline</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var a in Model)
-        {
-            string statusText;
-            string badgeClass;
-            if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-success"; }
-            else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-danger"; }
-            else { statusText = "Pending"; badgeClass = "badge-secondary"; }
-
-            <tr data-status="@statusText" data-email="@a.UserEmail">
-                <td>@a.DateTime.ToString("f")</td>
-                <td>@a.UserEmail</td>
-                <td>@a.ServiceName</td>
-                <td>
-                    <span class="badge @badgeClass d-inline-flex align-items-center justify-content-center" style="min-width:90px;height:28px;">@statusText</span>
-                </td>
-                <td>
-                    @if (a.Confirmed != true)
-                    {
-                        <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                            <button type="submit" class="btn btn-success btn-sm">Confirm</button>
-                        </form>
-                    }
-                </td>
-                <td>
-                    @if (a.Confirmed != false)
-                    {
-                        <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                            <button type="submit" class="btn btn-danger btn-sm">Decline</button>
-                        </form>
-                    }
-                </td>
+<div style="overflow-x:auto;">
+    <table class="table table-bordered table-striped" id="appointmentsTable" style="table-layout:fixed;min-width:800px;">
+        <thead class="thead-light">
+            <tr>
+                <th id="sortDateTime" style="cursor:pointer;width:200px;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
+                <th style="min-width:200px;">Client</th>
+                <th style="min-width:130px;">Service</th>
+                <th style="min-width:100px;">Status</th>
+                <th style="min-width:100px;">Confirm</th>
+                <th style="min-width:100px;">Decline</th>
             </tr>
-        }
-    </tbody>
-</table>
-</div>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                string statusText;
+                string badgeClass;
+                if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-success"; }
+                else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-danger"; }
+                else { statusText = "Pending"; badgeClass = "badge-secondary"; }
 
-<nav>
+                <tr data-status="@statusText" data-email="@a.UserEmail">
+                    <td>@a.DateTime.ToString("f")</td>
+                    <td>@a.UserEmail</td>
+                    <td>@a.ServiceName</td>
+                    <td>
+                        <span class="badge @badgeClass d-inline-flex align-items-center justify-content-center" style="min-width:90px;height:28px;">@statusText</span>
+                    </td>
+                    <td>
+                        @if (a.Confirmed != true)
+                        {
+                            <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
+                                <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                            </form>
+                        }
+                    </td>
+                    <td>
+                        @if (a.Confirmed != false)
+                        {
+                            <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
+                                <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<nav class="mt-2">
     <ul class="pagination" id="pagination"></ul>
 </nav>
 
 <script>
     (function () {
-        var pageSize = 10;
+        var pageSize = 8;
         var currentPage = 1;
 
         function rows() {

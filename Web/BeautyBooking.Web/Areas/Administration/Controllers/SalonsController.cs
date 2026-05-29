@@ -91,7 +91,7 @@
                 imageUrl = "/Images/uploads/" + fileName;
             }
 
-            var salonId = await this.salonsService.AddAsync(input.Name, input.CityId, input.Address, imageUrl);
+            var salonId = await this.salonsService.AddAsync(input.Name, input.CityId, input.Address, imageUrl, input.Phone, input.ContactEmail);
 
             // No category — link the new salon to all existing services.
             var servicesIds = await this.servicesService.GetAllIdsAsync();

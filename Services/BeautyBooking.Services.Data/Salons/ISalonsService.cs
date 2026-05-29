@@ -65,7 +65,7 @@
         /// <param name="address">The street address.</param>
         /// <param name="imageUrl">URL of the salon image.</param>
         /// <returns>The id of the newly created salon.</returns>
-        Task<string> AddAsync(string name, int cityId, string address, string imageUrl);
+        Task<string> AddAsync(string name, int cityId, string address, string imageUrl, string phone = null, string contactEmail = null);
 
         /// <summary>
         /// Soft-deletes the salon with the given id.

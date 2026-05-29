@@ -23,6 +23,12 @@
         /// <summary>Gets or sets the street address of the salon.</summary>
         public string Address { get; set; }
 
+        /// <summary>Gets or sets the phone number for the salon.</summary>
+        public string Phone { get; set; }
+
+        /// <summary>Gets or sets the contact email for the salon.</summary>
+        public string ContactEmail { get; set; }
+
         /// <summary>Gets or sets the average star rating for the salon.</summary>
         public double Rating { get; set; }
 

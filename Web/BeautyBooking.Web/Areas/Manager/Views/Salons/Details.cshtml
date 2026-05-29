@@ -2,18 +2,25 @@
 @{
     this.ViewData["Title"] = "Salon Manager: " + Model.Name;
 }
-
-<div class="row row-eq-height mt-4">
-    <!-- Info Box -->
-    <div class="col-lg-4 info_box_col">
-        <div class="info_box">
-            <div class="info_image"><img src="@Model.ImageUrl" alt=""></div>
-            <div class="info_content">
-                <div class="info_title">@Model.Name</div>
-                <div class="info_text">City: <strong>@Model.CityName</strong></div>
-                <div class="info_text">Address: <strong>@Model.Address</strong></div>
-                <div class="info_text">
-                    Rating: &nbsp;&nbsp;
+<div class="row mt-4">
+    <!-- Left column: image + services -->
+    <div class="col-lg-4">
+        <div style="position:relative;">
+            <img src="@Model.ImageUrl" alt="" style="width:100%;display:block;">
+            <div style="position:absolute;bottom:0;right:0;width:45%;background:rgba(0,0,0,0.6);color:#fff;padding:10px 14px;line-height:1.6;font-size:1em;">
+                @{
+                    var parts = Model.Address.Split(',');
+                }
+                <div style="display:flex;gap:6px;"><span>📍</span><span>@parts[0].Trim()<br>@(parts.Length > 1 ? parts[1].Trim() : ""), @Model.CityName</span></div>
+                @if (!string.IsNullOrEmpty(Model.Phone))
+                {
+                    <div>📞 @Model.Phone</div>
+                }
+                @if (!string.IsNullOrEmpty(Model.ContactEmail))
+                {
+                    <div>✉️ @Model.ContactEmail</div>
+                }
+                <div>
                     <span class="star-rating">
                         <span class="fa fa-star-o" data-rating="1"></span>
                         <span class="fa fa-star-o" data-rating="2"></span>
@@ -22,18 +29,14 @@
                         <span class="fa fa-star-o" data-rating="5"></span>
                         <input type="hidden" name="whatever1" class="rating-value" value="@Model.Rating">
                     </span>
-                    <span>&nbsp; ( @Model.Rating.ToString("F") / 5.00 ) from @Model.RatersCount votes</span>
+                    <span style="font-size:0.85em;">from @Model.RatersCount votes</span>
                 </div>
             </div>
         </div>
-    </div>
-    <!-- Panel -->
-    <div class="col-lg-8">
-        <h2>Services:</h2>
-        <table class="table table-bordered table-striped">
+        <table class="table table-bordered table-striped mt-2">
             <thead class="thead-light">
                 <tr>
-                    <th scope="col">Name</th>
+                    <th scope="col">Service</th>
                     <th scope="col">Available</th>
                     <th scope="col">Change</th>
                 </tr>
@@ -66,11 +69,12 @@
                 }
             </tbody>
         </table>
-        <hr class="bg-dark mx-4" style="height: 6px;" />
+    </div>
+    <!-- Right column: appointments -->
+    <div class="col-lg-8">
         @await Html.PartialAsync("_AppointmentsPartial", ViewData["Appointments"] as IEnumerable<BeautyBooking.Web.ViewModels.Appointments.AppointmentViewModel>)
     </div>
 </div>
-
 @section Scripts {
     <script src="~/js/rating-static.js" asp-append-version="true"></script>
 }
