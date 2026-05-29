@@ -67,7 +67,7 @@
             </tbody>
         </table>
         <hr class="bg-dark mx-4" style="height: 6px;" />
-        @await Component.InvokeAsync("AllAppointmentsBySalon", Model.Id)
+        @await Html.PartialAsync("_AppointmentsPartial", ViewData["Appointments"] as IEnumerable<BeautyBooking.Web.ViewModels.Appointments.AppointmentViewModel>)
     </div>
 </div>
 
