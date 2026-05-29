@@ -1,0 +1,141 @@
+@model IEnumerable<BeautyBooking.Web.ViewModels.Appointments.AppointmentViewModel>
+@{
+    var salonId = ViewData["SalonId"]?.ToString();
+}
+
+<h2>Appointments</h2>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <select id="statusFilter" class="form-control">
+            <option value="">All Statuses</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Pending">Pending</option>
+            <option value="Declined">Declined</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input id="emailFilter" type="text" class="form-control" placeholder="Filter by email..." />
+    </div>
+</div>
+
+<table class="table table-bordered table-striped" id="appointmentsTable">
+    <thead class="thead-light">
+        <tr>
+            <th id="sortDateTime" style="cursor:pointer;width:200px;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
+            <th style="min-width:200px;">Client</th>
+            <th style="min-width:130px;">Service</th>
+            <th style="min-width:100px;">Status</th>
+            <th style="min-width:100px;">Confirm</th>
+            <th style="min-width:100px;">Decline</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            string statusText;
+            string badgeClass;
+            if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-success"; }
+            else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-danger"; }
+            else { statusText = "Pending"; badgeClass = "badge-secondary"; }
+
+            <tr data-status="@statusText" data-email="@a.UserEmail">
+                <td>@a.DateTime.ToString("f")</td>
+                <td>@a.UserEmail</td>
+                <td>@a.ServiceName</td>
+                <td>
+                    <span class="badge @badgeClass d-inline-flex align-items-center justify-content-center" style="min-width:90px;height:28px;">@statusText</span>
+                </td>
+                <td>
+                    @if (a.Confirmed != true)
+                    {
+                        <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
+                            <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                        </form>
+                    }
+                </td>
+                <td>
+                    @if (a.Confirmed != false)
+                    {
+                        <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
+                            <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
+
+<nav>
+    <ul class="pagination" id="pagination"></ul>
+</nav>
+
+<script>
+    (function () {
+        var pageSize = 10;
+        var currentPage = 1;
+
+        function rows() {
+            return Array.from(document.querySelectorAll('#appointmentsTable tbody tr'));
+        }
+
+        function filtered() {
+            var status = document.getElementById('statusFilter').value.toLowerCase();
+            var email = document.getElementById('emailFilter').value.toLowerCase();
+            return rows().filter(function (r) {
+                var matchStatus = !status || r.dataset.status.toLowerCase() === status;
+                var matchEmail = !email || r.dataset.email.toLowerCase().includes(email);
+                return matchStatus && matchEmail;
+            });
+        }
+
+        function render() {
+            var visible = filtered();
+            var totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+            if (currentPage > totalPages) currentPage = 1;
+
+            rows().forEach(function (r) { r.style.display = 'none'; });
+            visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                .forEach(function (r) { r.style.display = ''; });
+
+            var pag = document.getElementById('pagination');
+            pag.innerHTML = '';
+            for (var i = 1; i <= totalPages; i++) {
+                var li = document.createElement('li');
+                li.className = 'page-item' + (i === currentPage ? ' active' : '');
+                li.innerHTML = '<a class="page-link" href="#">' + i + '</a>';
+                (function (page) {
+                    li.querySelector('a').addEventListener('click', function (e) {
+                        e.preventDefault();
+                        currentPage = page;
+                        render();
+                    });
+                })(i);
+                pag.appendChild(li);
+            }
+        }
+
+        var sortAsc = true;
+        document.getElementById('sortDateTime').addEventListener('click', function () {
+            sortAsc = !sortAsc;
+            document.getElementById('sortArrow').innerHTML = sortAsc ? '&#x25B4;' : '&#x25BE;';
+            var tbody = document.querySelector('#appointmentsTable tbody');
+            Array.from(tbody.querySelectorAll('tr'))
+                .sort(function (a, b) {
+                    var da = new Date(a.cells[0].textContent.trim());
+                    var db = new Date(b.cells[0].textContent.trim());
+                    return sortAsc ? da - db : db - da;
+                })
+                .forEach(function (r) { tbody.appendChild(r); });
+            currentPage = 1;
+            render();
+        });
+
+        document.getElementById('statusFilter').addEventListener('change', function () { currentPage = 1; render(); });
+        document.getElementById('emailFilter').addEventListener('input', function () { currentPage = 1; render(); });
+
+        render();
+    })();
+</script>

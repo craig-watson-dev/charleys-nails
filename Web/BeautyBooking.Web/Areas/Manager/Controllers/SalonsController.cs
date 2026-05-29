@@ -37,6 +37,8 @@
                 return new StatusCodeResult(404);
             }
 
+            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(id);
+            this.ViewData["SalonId"] = id;
             return this.View(viewModel);
         }
 
