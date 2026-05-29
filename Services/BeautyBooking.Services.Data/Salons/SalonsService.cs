@@ -88,7 +88,7 @@
             this.salonsRepository.All().Select(x => x.Id).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
-        public async Task<string> AddAsync(string name, int cityId, string address, string imageUrl)
+        public async Task<string> AddAsync(string name, int cityId, string address, string imageUrl, string phone = null, string contactEmail = null)
         {
             var salon = new Salon
             {
@@ -97,6 +97,8 @@
                 CityId = cityId,
                 Address = address,
                 ImageUrl = imageUrl,
+                Phone = phone,
+                ContactEmail = contactEmail,
                 Rating = 0,
                 RatersCount = 0,
             };

@@ -36,5 +36,13 @@ namespace BeautyBooking.Web.ViewModels.Salons
         [DataType(DataType.Upload)]
         [ValidateImageFile(ErrorMessage = GlobalConstants.ErrorMessages.Image)]
         public IFormFile Image { get; set; }
+
+        /// <summary>Gets or sets the phone number for the salon.</summary>
+        [MaxLength(20)]
+        public string Phone { get; set; }
+
+        /// <summary>Gets or sets the contact email for the salon.</summary>
+        [MaxLength(100)]
+        public string ContactEmail { get; set; }
     }
 }

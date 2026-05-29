@@ -46,6 +46,14 @@ namespace BeautyBooking.Data.Models
         [MaxLength(GlobalConstants.DataValidations.AddressMaxLength)]
         public string Address { get; set; }
 
+        /// <summary>Gets or sets the phone number for this salon.</summary>
+        [MaxLength(20)]
+        public string Phone { get; set; }
+
+        /// <summary>Gets or sets the contact email for this salon.</summary>
+        [MaxLength(100)]
+        public string ContactEmail { get; set; }
+
         /// <summary>Gets or sets the cumulative average rating of this salon.</summary>
         public double Rating { get; set; }
 
