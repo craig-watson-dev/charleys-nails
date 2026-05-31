@@ -35,31 +35,45 @@
             @foreach (var service in Model.Services.Where(x => x.Available == true))
             {
                 <div class="col-lg-6 col-md-6">
-                    <div class="doctor">
-                        <div class="doctor_image">
-                            <img src="@service.ImageUrl" alt="@service.ServiceName">
-                        </div>
-                        <div class="doctor_content">
-                            <div class="doctor_name">@service.ServiceName</div>
-                            <div class="doctor_title">@service.ServiceDescription</div>
-                            <div class="doctor_title mt-2"><strong>$@service.Price.ToString("F2")</strong></div>
-                            <div class="doctor_link">
-                                @if (SignInManager.IsSignedIn(User))
-                                {
-                                    <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment"
-                                       asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment"
+                           asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId"
+                           style="text-decoration:none;color:inherit;">
+                            <div class="doctor">
+                                <div class="doctor_image">
+                                    <img src="@service.ImageUrl" alt="@service.ServiceName">
+                                </div>
+                                <div class="doctor_content">
+                                    <div class="doctor_name">@service.ServiceName</div>
+                                    <div class="doctor_title">@service.ServiceDescription</div>
+                                    <div class="doctor_title mt-2"><strong>$@service.Price.ToString("F2")</strong></div>
+                                    <div class="doctor_link">
                                         <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
-                                    </a>
-                                }
-                                else
-                                {
-                                    <a asp-area="Identity" asp-page="/Account/Login">
-                                        <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
-                                    </a>
-                                }
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login"
+                           style="text-decoration:none;color:inherit;">
+                            <div class="doctor">
+                                <div class="doctor_image">
+                                    <img src="@service.ImageUrl" alt="@service.ServiceName">
+                                </div>
+                                <div class="doctor_content">
+                                    <div class="doctor_name">@service.ServiceName</div>
+                                    <div class="doctor_title">@service.ServiceDescription</div>
+                                    <div class="doctor_title mt-2"><strong>$@service.Price.ToString("F2")</strong></div>
+                                    <div class="doctor_link">
+                                        <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    }
                 </div>
             }
         </div>
