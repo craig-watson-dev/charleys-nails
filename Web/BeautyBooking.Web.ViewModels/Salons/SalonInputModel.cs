@@ -19,9 +19,10 @@ namespace BeautyBooking.Web.ViewModels.Salons
             MinimumLength = GlobalConstants.DataValidations.NameMinLength)]
         public string Name { get; set; }
 
-        /// <summary>Gets or sets the id of the city where the salon is located.</summary>
+        /// <summary>Gets or sets the city where the salon is located.</summary>
         [Required]
-        public int CityId { get; set; }
+        [MaxLength(100)]
+        public string City { get; set; }
 
         /// <summary>Gets or sets the street address of the salon.</summary>
         [Required]

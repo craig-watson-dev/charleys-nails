@@ -44,11 +44,11 @@
             await this.CreateSalonAsync(newGuidId);
 
             var name = new NLipsum.Core.Sentence().ToString();
-            var cityId = 1;
+            var city = "North Vancouver";
             var address = new NLipsum.Core.Sentence().ToString();
             var imageUrl = new NLipsum.Core.Word().ToString();
 
-            await this.Service.AddAsync(name, cityId, address, imageUrl);
+            await this.Service.AddAsync(name, city, address, imageUrl);
 
             var salonsCount = await this.DbContext.Salons.CountAsync();
             Assert.Equal(2, salonsCount);
@@ -90,7 +90,7 @@
             {
                 Id = newGuidId,
                 Name = new NLipsum.Core.Sentence().ToString(),
-                CityId = 1,
+                City = "North Vancouver",
                 Address = new NLipsum.Core.Sentence().ToString(),
                 ImageUrl = new NLipsum.Core.Word().ToString(),
                 Rating = 4,

@@ -13,8 +13,9 @@ namespace BeautyBooking.Web.ViewModels.Salons
         /// <summary>Gets or sets the salon name.</summary>
         public string Name { get; set; }
 
-        /// <summary>Gets or sets the city id.</summary>
-        public int CityId { get; set; }
+        /// <summary>Gets or sets the city.</summary>
+        [MaxLength(100)]
+        public string City { get; set; }
 
         /// <summary>Gets or sets the street address.</summary>
         public string Address { get; set; }
