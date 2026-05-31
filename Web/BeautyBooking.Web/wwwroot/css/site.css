@@ -453,6 +453,12 @@ section
 	-o-transition: all 200ms ease;
 	transition: all 200ms ease;
 }
+.header_top_nav ul li a.btn-dark,
+.header_top_nav ul li a.btn-dark:hover
+{
+    color: #fff;
+}
+
 .header_top_nav ul li a:hover
 {
 	color: #BA55D3;
