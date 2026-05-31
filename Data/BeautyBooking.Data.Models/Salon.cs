@@ -35,11 +35,9 @@ namespace BeautyBooking.Data.Models
         /// <summary>Gets or sets the user who owns this salon.</summary>
         public virtual ApplicationUser Owner { get; set; }
 
-        /// <summary>Gets or sets the id of the city where this salon is located.</summary>
-        public int CityId { get; set; }
-
         /// <summary>Gets or sets the city where this salon is located.</summary>
-        public virtual City City { get; set; }
+        [MaxLength(100)]
+        public string City { get; set; }
 
         /// <summary>Gets or sets the street address of this salon (max 100 characters).</summary>
         [Required]

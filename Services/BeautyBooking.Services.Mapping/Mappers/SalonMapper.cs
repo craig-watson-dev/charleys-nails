@@ -9,11 +9,11 @@
     [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
     public static partial class SalonMapper
     {
-        [MapProperty("City.Name", "CityName")]
+        [MapProperty("City", "CityName")]
         [MapProperty("Appointments.Count", "AppointmentsCount")]
         public static partial SalonViewModel ToViewModel(Salon source);
 
-        [MapProperty("City.Name", "CityName")]
+        [MapProperty("City", "CityName")]
         public static partial SalonWithServicesViewModel ToWithServicesViewModel(Salon source);
 
         public static partial SalonSimpleViewModel ToSimpleViewModel(Salon source);

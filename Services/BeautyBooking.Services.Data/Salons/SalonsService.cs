@@ -88,13 +88,13 @@
             this.salonsRepository.All().Select(x => x.Id).FirstOrDefaultAsync();
 
         /// <inheritdoc/>
-        public async Task<string> AddAsync(string name, int cityId, string address, string imageUrl, string phone = null, string contactEmail = null)
+        public async Task<string> AddAsync(string name, string city, string address, string imageUrl, string phone = null, string contactEmail = null)
         {
             var salon = new Salon
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = name,
-                CityId = cityId,
+                City = city,
                 Address = address,
                 ImageUrl = imageUrl,
                 Phone = phone,
@@ -138,14 +138,14 @@
                 {
                     Id = x.Id,
                     Name = x.Name,
-                    CityId = x.CityId,
+                    City = x.City,
                     Address = x.Address,
                     Phone = x.Phone,
                     ContactEmail = x.ContactEmail,
                 })
                 .FirstOrDefaultAsync();
 
-        public async Task UpdateAsync(string id, string name, int cityId, string address, string phone, string contactEmail)
+        public async Task UpdateAsync(string id, string name, string city, string address, string phone, string contactEmail)
         {
             var salon = await this.salonsRepository.All()
                 .Where(x => x.Id == id)
@@ -156,7 +156,7 @@
             }
 
             salon.Name = name;
-            salon.CityId = cityId;
+            salon.City = city;
             salon.Address = address;
             salon.Phone = phone;
             salon.ContactEmail = contactEmail;

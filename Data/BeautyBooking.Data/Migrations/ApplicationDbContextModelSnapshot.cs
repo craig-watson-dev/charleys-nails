@@ -289,7 +289,11 @@ namespace BeautyBooking.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("CityId")
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("CityId")
                         .HasColumnType("int");
 
                     b.Property<string>("ContactEmail")
@@ -565,17 +569,13 @@ namespace BeautyBooking.Data.Migrations
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
                 {
-                    b.HasOne("BeautyBooking.Data.Models.City", "City")
+                    b.HasOne("BeautyBooking.Data.Models.City", null)
                         .WithMany("Salons")
-                        .HasForeignKey("CityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("CityId");
 
                     b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Owner")
                         .WithMany("Salons")
                         .HasForeignKey("OwnerId");
-
-                    b.Navigation("City");
 
                     b.Navigation("Owner");
                 });

@@ -6,32 +6,27 @@
 
     using BeautyBooking.Common;
     using BeautyBooking.Web.Helpers;
-    using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Rendering;
 
     public class SalonsController : AdministrationController
     {
         private readonly ISalonsService salonsService;
-        private readonly ICitiesService citiesService;
         private readonly IServicesService servicesService;
         private readonly ISalonServicesService salonServicesService;
         private readonly IWebHostEnvironment webHostEnvironment;
 
         public SalonsController(
             ISalonsService salonsService,
-            ICitiesService citiesService,
             IServicesService servicesService,
             ISalonServicesService salonServicesService,
             IWebHostEnvironment webHostEnvironment)
         {
             this.salonsService = salonsService;
-            this.citiesService = citiesService;
             this.servicesService = servicesService;
             this.salonServicesService = salonServicesService;
             this.webHostEnvironment = webHostEnvironment;
@@ -46,10 +41,8 @@
             return this.View(viewModel);
         }
 
-        public async Task<IActionResult> AddSalon()
+        public IActionResult AddSalon()
         {
-            var cities = await this.citiesService.GetAllForSelectAsync();
-            this.ViewData["Cities"] = new SelectList(cities, "Id", "Name");
             return this.View();
         }
 
@@ -67,13 +60,6 @@
                 return this.View(input);
             }
 
-            if (!await this.citiesService.ExistsAsync(input.CityId))
-            {
-                var cities = await this.citiesService.GetAllForSelectAsync();
-                this.ViewData["Cities"] = new SelectList(cities, "Id", "Name");
-                this.ModelState.AddModelError(nameof(input.CityId), "Selected city does not exist.");
-                return this.View(input);
-            }
 
             string imageUrl = GlobalConstants.Images.Nails4;
             if (input.Image != null && input.Image.Length > 0)
@@ -91,7 +77,7 @@
                 imageUrl = "/Images/uploads/" + fileName;
             }
 
-            var salonId = await this.salonsService.AddAsync(input.Name, input.CityId, input.Address, imageUrl, input.Phone, input.ContactEmail);
+            var salonId = await this.salonsService.AddAsync(input.Name, input.City, input.Address, imageUrl, input.Phone, input.ContactEmail);
 
             // No category — link the new salon to all existing services.
             var servicesIds = await this.servicesService.GetAllIdsAsync();
@@ -108,8 +94,6 @@
                 return new StatusCodeResult(404);
             }
 
-            var cities = await this.citiesService.GetAllForSelectAsync();
-            this.ViewData["Cities"] = new SelectList(cities, "Id", "Name", viewModel.CityId);
             return this.View(viewModel);
         }
 
@@ -121,7 +105,7 @@
                 return this.View(input);
             }
 
-            await this.salonsService.UpdateAsync(input.Id, input.Name, input.CityId, input.Address, input.Phone, input.ContactEmail);
+            await this.salonsService.UpdateAsync(input.Id, input.Name, input.City, input.Address, input.Phone, input.ContactEmail);
             return this.RedirectToAction("Index");
         }
 

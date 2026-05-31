@@ -75,7 +75,7 @@
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = new NLipsum.Core.Sentence().ToString(),
-                CityId = 1,
+                City = "North Vancouver",
                 Address = new NLipsum.Core.Sentence().ToString(),
                 ImageUrl = new NLipsum.Core.Word().ToString(),
                 Rating = 4,

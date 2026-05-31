@@ -37,7 +37,7 @@ namespace BeautyBooking.Data.Seeding
                     {
                         Id = GlobalConstants.SeededDataCounts.SeededSalonIdPrefix + Guid.NewGuid().ToString(),
                         Name = "Charley's Nails",
-                        CityId = 1,
+                        City = "North Vancouver",
                         Address = "123 Example Street, V7L 0A1",
                         Phone = "604-555-0100",
                         ContactEmail = "hello@example.com",

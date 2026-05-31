@@ -12,14 +12,14 @@
         [MapProperty("User.Email", "UserEmail")]
         [MapProperty("User.FirstName", "UserFirstName")]
         [MapProperty("Salon.Name", "SalonName")]
-        [MapProperty("Salon.City.Name", "SalonCityName")]
+        [MapProperty("Salon.City", "SalonCityName")]
         [MapProperty("Salon.Address", "SalonAddress")]
         [MapProperty("Service.Name", "ServiceName")]
         [MapProperty("Service.DurationMinutes", "ServiceDurationMinutes")]
         public static partial AppointmentViewModel ToViewModel(Appointment source);
 
         [MapProperty("Salon.Name", "SalonName")]
-        [MapProperty("Salon.City.Name", "SalonCityName")]
+        [MapProperty("Salon.City", "SalonCityName")]
         [MapProperty("Salon.Address", "SalonAddress")]
         [MapProperty("Salon.ImageUrl", "SalonImageUrl")]
         [MapperIgnoreTarget(nameof(AppointmentRatingViewModel.RateValue))]
