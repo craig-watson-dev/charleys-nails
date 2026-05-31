@@ -26,6 +26,7 @@
 
         [MapProperty("Service.Name", "ServiceName")]
         [MapProperty("Service.Description", "ServiceDescription")]
+        [MapProperty("Service.ImageUrl", "ImageUrl")]
         private static partial SalonServiceViewModel MapSalonService(SalonService source);
     }
 }
