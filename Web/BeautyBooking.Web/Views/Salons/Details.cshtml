@@ -31,39 +31,33 @@
     <!-- Services Grid -->
     <div class="col-lg-8">
         <h2>Services:</h2>
-        <div class="row">
+        <div class="row doctors_row">
             @foreach (var service in Model.Services.Where(x => x.Available == true))
             {
-                <div class="col-lg-6 col-md-6 mb-4">
-                    <div class="salon_item">
-                        <div class="salon_image">
+                <div class="col-lg-6 col-md-6">
+                    <div class="doctor">
+                        <div class="doctor_image">
                             <img src="@service.ImageUrl" alt="@service.ServiceName">
                         </div>
-                        <div class="salon_content">
-                            <div class="salon_title">@service.ServiceName</div>
-                            <div class="salon_subtitle">@service.ServiceDescription</div>
-                            <div class="salon_price">$@service.Price.ToString("F2")</div>
-                        </div>
-                        <div class="salon_button">
-                            @if (SignInManager.IsSignedIn(User))
-                            {
-                                <div class="button info_button">
+                        <div class="doctor_content">
+                            <div class="doctor_name">@service.ServiceName</div>
+                            <div class="doctor_title">@service.ServiceDescription</div>
+                            <div class="doctor_title mt-2"><strong>$@service.Price.ToString("F2")</strong></div>
+                            <div class="doctor_link">
+                                @if (SignInManager.IsSignedIn(User))
+                                {
                                     <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment"
                                        asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId">
-                                        <span>book now</span>
-                                        <span>book now</span>
+                                        <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                                     </a>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="button info_button">
+                                }
+                                else
+                                {
                                     <a asp-area="Identity" asp-page="/Account/Login">
-                                        <span>book now</span>
-                                        <span>Login First</span>
+                                        <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                                     </a>
-                                </div>
-                            }
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
