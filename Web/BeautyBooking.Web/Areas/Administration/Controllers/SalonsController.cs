@@ -100,6 +100,31 @@
             return this.RedirectToAction("Index");
         }
 
+        public async Task<IActionResult> EditSalon(string id)
+        {
+            var viewModel = await this.salonsService.GetByIdForEditAsync(id);
+            if (viewModel == null)
+            {
+                return new StatusCodeResult(404);
+            }
+
+            var cities = await this.citiesService.GetAllForSelectAsync();
+            this.ViewData["Cities"] = new SelectList(cities, "Id", "Name", viewModel.CityId);
+            return this.View(viewModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditSalon(BeautyBooking.Web.ViewModels.Salons.SalonEditModel input)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.View(input);
+            }
+
+            await this.salonsService.UpdateAsync(input.Id, input.Name, input.CityId, input.Address, input.Phone, input.ContactEmail);
+            return this.RedirectToAction("Index");
+        }
+
         [HttpPost]
         public async Task<IActionResult> DeleteSalon(string id)
         {

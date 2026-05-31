@@ -131,6 +131,38 @@
                 .Where(x => x.Id == id && x.OwnerId == ownerId)
                 .AnyAsync();
 
+        public async Task<BeautyBooking.Web.ViewModels.Salons.SalonEditModel> GetByIdForEditAsync(string id) =>
+            await this.salonsRepository.AllAsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => new BeautyBooking.Web.ViewModels.Salons.SalonEditModel
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    CityId = x.CityId,
+                    Address = x.Address,
+                    Phone = x.Phone,
+                    ContactEmail = x.ContactEmail,
+                })
+                .FirstOrDefaultAsync();
+
+        public async Task UpdateAsync(string id, string name, int cityId, string address, string phone, string contactEmail)
+        {
+            var salon = await this.salonsRepository.All()
+                .Where(x => x.Id == id)
+                .FirstOrDefaultAsync();
+            if (salon is null)
+            {
+                throw new InvalidOperationException($"Salon with id '{id}' was not found.");
+            }
+
+            salon.Name = name;
+            salon.CityId = cityId;
+            salon.Address = address;
+            salon.Phone = phone;
+            salon.ContactEmail = contactEmail;
+            await this.salonsRepository.SaveChangesAsync();
+        }
+
         /// <inheritdoc/>
         public async Task RateSalonAsync(string id, int rateValue)
         {
