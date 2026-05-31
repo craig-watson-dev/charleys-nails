@@ -1998,6 +1998,9 @@ section
 
 .doctor_name {
 	line-height: normal;
+	font-size: 40px;
+	font-weight: 600;
+	color: #404040;
 }
 
 	.doctor_name a {
