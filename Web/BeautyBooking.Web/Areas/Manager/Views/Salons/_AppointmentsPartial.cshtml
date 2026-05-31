@@ -51,7 +51,7 @@
                         @if (a.Confirmed != true)
                         {
                             <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                                <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                                <button type="submit" class="btn btn-outline-success btn-sm">Confirm</button>
                             </form>
                         }
                     </td>
@@ -59,7 +59,7 @@
                         @if (a.Confirmed != false)
                         {
                             <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                                <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Decline</button>
                             </form>
                         }
                     </td>
