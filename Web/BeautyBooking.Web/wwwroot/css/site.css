@@ -457,6 +457,13 @@ section
 .header_top_nav ul li a.btn-dark:hover
 {
     color: #fff;
+    min-width: 90px;
+    text-align: center;
+}
+
+.header_top_nav ul li button.btn-dark
+{
+    min-width: 90px;
 }
 
 .header_top_nav ul li a:hover
