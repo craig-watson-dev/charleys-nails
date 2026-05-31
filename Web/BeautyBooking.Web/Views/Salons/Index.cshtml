@@ -20,26 +20,15 @@
     @foreach (var salon in Model.Salons)
     {
         <div class="col-xl-3 col-md-6">
-            <div class="doctor">
-                <div class="doctor_image"><img src="@salon.ImageUrl" alt=""></div>
-                <div class="doctor_content">
-                    <div class="doctor_name">
-                        <a asp-area="" asp-controller="Salons" asp-action="Details" asp-route-id="@salon.Id">@salon.Name</a>
-                    </div>
-                    <div class="doctor_title">@salon.CityName, @salon.Address</div>
-                    <div class="doctor_title ml-2">
-                        <div class="button button_1 elements_button mt-2">
-                            <a asp-area="" asp-controller="Salons" asp-action="Details" asp-route-id="@salon.Id">
-                                <span>See Services</span>
-                                <span>See Services</span>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="doctor_link">
-                        <a asp-area="" asp-controller="Salons" asp-action="Details" asp-route-id="@salon.Id">+</a>
+            <a asp-area="" asp-controller="Salons" asp-action="Details" asp-route-id="@salon.Id" style="text-decoration:none;color:inherit;">
+                <div class="doctor">
+                    <div class="doctor_image"><img src="@salon.ImageUrl" alt=""></div>
+                    <div class="doctor_content">
+                        <div class="doctor_name">@salon.Name &nbsp;·&nbsp; @salon.CityName</div>
+                        <div class="doctor_link"><span style="font-size:3em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span></div>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
     }
 </div>
