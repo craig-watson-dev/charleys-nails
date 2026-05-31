@@ -33,7 +33,12 @@
                         <div class="mt-4">
                             @if (SignInManager.IsSignedIn(User))
                             {
-                                <a asp-area="" asp-controller="Appointments" asp-action="Index" class="footer-book-btn">Book Now</a>
+                                <div class="button">
+                                    <a asp-area="" asp-controller="Appointments" asp-action="Index">
+                                        <span>Book Now</span>
+                                        <span>Book Now</span>
+                                    </a>
+                                </div>
                             }
                             else
                             {
