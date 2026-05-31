@@ -86,5 +86,15 @@
         /// <param name="id">The salon id.</param>
         /// <param name="ownerId">The user id to check against the salon's OwnerId.</param>
         Task<bool> IsOwnedByAsync(string id, string ownerId);
+
+        /// <summary>
+        /// Returns a salon projected as <see cref="SalonEditModel"/> for the edit form.
+        /// </summary>
+        Task<BeautyBooking.Web.ViewModels.Salons.SalonEditModel> GetByIdForEditAsync(string id);
+
+        /// <summary>
+        /// Updates the editable contact fields of an existing salon.
+        /// </summary>
+        Task UpdateAsync(string id, string name, int cityId, string address, string phone, string contactEmail);
     }
 }
