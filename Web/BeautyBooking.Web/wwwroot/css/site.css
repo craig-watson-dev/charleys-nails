@@ -3619,3 +3619,12 @@ Footer social / book now / contact
     color: #838383;
     border: 1px solid #838383;
 }
+
+/* Appointments table — fixed row height so confirm/decline buttons disappearing doesn't cause layout jump */
+#appointmentsTable tbody tr {
+	height: 60px;
+}
+
+#appointmentsTable tbody td {
+	vertical-align: middle;
+}
