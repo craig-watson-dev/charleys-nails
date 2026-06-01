@@ -1,15 +1,14 @@
-﻿@using BeautyBooking.Common
+@using BeautyBooking.Common
 @using BeautyBooking.Data.Models
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
-
 <li class="menu_item"><a asp-area="" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Home</a></li>
 <li class="menu_item"><a asp-area="" asp-controller="Salons" asp-action="Index"><i class="fas fa-hand-sparkles"></i> Salons</a></li>
 <li class="menu_item"><a asp-area="" asp-controller="BlogPosts" asp-action="Index"><i class="fas fa-pen"></i> Blog</a></li>
-<li class="menu_item"><a asp-area="" asp-controller="Appointments" asp-action="Index"><i class="fa fa-calendar" aria-hidden="true"></i> Appointments</a></li>
-
-@if (this.SignInManager.IsSignedIn(this.User) && this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+@if (this.SignInManager.IsSignedIn(this.User) &&
+     !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+     !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
 {
-    <li class="menu_item"><a asp-area="Manager" asp-controller="Dashboard" asp-action="Index"><i class="fas fa-user-tie" aria-hidden="true"></i> Salon Manager</a></li>
+    <li class="menu_item"><a asp-area="" asp-controller="Appointments" asp-action="Index"><i class="fa fa-calendar" aria-hidden="true"></i> Appointments</a></li>
 }
