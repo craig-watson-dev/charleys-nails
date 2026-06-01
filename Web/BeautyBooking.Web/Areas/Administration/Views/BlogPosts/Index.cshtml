@@ -10,14 +10,14 @@
     @foreach (var blogPost in this.Model.BlogPosts)
     {
         <div class="col-xl-3 col-md-6">
-            <div class="doctor">
-                <div class="doctor_image">
+            <div class="tile-card">
+                <div class="tile-image">
                     <img src="@blogPost.ImageUrl" alt="@blogPost.Title">
                 </div>
-                <div class="doctor_content">
-                    <div class="doctor_name" style="font-size:18px;">@blogPost.Title</div>
-                    <div class="doctor_title mt-1">@blogPost.Author &nbsp;·&nbsp; @blogPost.CreatedOn.ToString("MMM d, yyyy")</div>
-                    <div class="doctor_title mt-2" style="max-height:60px;overflow:hidden;">@blogPost.Content</div>
+                <div class="tile-content">
+                    <div class="tile-name" style="font-size:18px;">@blogPost.Title</div>
+                    <div class="tile-subtitle mt-1">@blogPost.Author &nbsp;·&nbsp; @blogPost.CreatedOn.ToString("MMM d, yyyy")</div>
+                    <div class="tile-subtitle mt-2" style="max-height:60px;overflow:hidden;">@blogPost.Content</div>
                     <div class="mt-3 d-flex align-items-center justify-content-between">
                         <button type="button" class="btn btn-secondary btn-sm"
                                 data-toggle="modal" data-target="#blogPost-@blogPost.Id">
@@ -38,7 +38,7 @@
                             </form>
                         }
                     </div>
-                    <div class="doctor_link">
+                    <div class="tile-link">
                         <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                     </div>
                 </div>
