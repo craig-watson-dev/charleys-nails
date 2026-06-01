@@ -38,7 +38,7 @@
                 <tr>
                     <th scope="col">Service</th>
                     <th scope="col">Available</th>
-                    <th scope="col">Change</th>
+                    <th scope="col">Availability</th>
                 </tr>
             </thead>
             <tbody>
@@ -58,10 +58,10 @@
                         </td>
                         <td>
                             <form method="post">
-                                <button type="submit" class="btn btn-info btn-sm"
+                                <button type="submit" class="btn btn-sm @(service.Available ? "btn-brand-decline" : "btn-brand-confirm")"
                                         asp-area="Manager" asp-controller="Salons" asp-action="ChangeServiceAvailableStatus"
                                         asp-route-salonId="@Model.Id" asp-route-serviceId="@service.ServiceId">
-                                    Change
+                                    @(service.Available ? "Remove Service" : "Add Service")
                                 </button>
                             </form>
                         </td>
