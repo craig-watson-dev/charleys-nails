@@ -5,8 +5,8 @@
 <div class="row mt-4">
     <!-- Left column: image + services -->
     <div class="col-lg-4">
-        <div style="position:relative;">
-            <img src="@Model.ImageUrl" alt="" style="width:100%;display:block;">
+        <div style="position:relative;overflow:hidden;">
+            <img src="@Model.ImageUrl" alt="" style="width:100%;display:block;margin-top:-15%;object-fit:cover;">
             <div style="position:absolute;bottom:0;right:0;width:45%;background:rgba(0,0,0,0.6);color:#fff;padding:10px 14px;line-height:1.6;font-size:1em;">
                 @{
                     var parts = Model.Address.Split(',');
@@ -33,14 +33,14 @@
                 </div>
             </div>
         </div>
-        <h2>Services</h2>
-        <table class="table table-bordered table-striped mt-2">
+        <h2 class="mt-4">Services</h2>
+        <table class="table table-bordered table-striped mt-2" style="table-layout:fixed;">
             <tbody>
                 @foreach (var service in Model.Services)
                 {
-                    <tr>
-                        <th scope="row">@service.ServiceName</th>
-                        <td>
+                    <tr id="service-row-@service.ServiceId">
+                        <th scope="row" style="width:45%;">@service.ServiceName</th>
+                        <td class="service-status-cell" style="width:25%;min-width:110px;white-space:nowrap;">
                             @if (service.Available == true)
                             {
                                 <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
@@ -53,13 +53,13 @@
                             }
                         </td>
                         <td>
-                            <form method="post">
-                                <button type="submit" class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm")"
-                                        asp-area="Manager" asp-controller="Salons" asp-action="ChangeServiceAvailableStatus"
-                                        asp-route-salonId="@Model.Id" asp-route-serviceId="@service.ServiceId">
-                                    @(service.Available ? "Remove Service" : "Add Service")
-                                </button>
-                            </form>
+                            <button type="button"
+                                    class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm") service-toggle-btn" style="white-space:nowrap;"
+                                    data-salon-id="@Model.Id"
+                                    data-service-id="@service.ServiceId"
+                                    data-available="@service.Available.ToString().ToLower()">
+                                @(service.Available ? "Remove Service" : "Add Service")
+                            </button>
                         </td>
                     </tr>
                 }
