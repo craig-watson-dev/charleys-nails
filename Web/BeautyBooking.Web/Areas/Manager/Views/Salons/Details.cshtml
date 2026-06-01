@@ -39,8 +39,8 @@
                 @foreach (var service in Model.Services)
                 {
                     <tr id="service-row-@service.ServiceId">
-                        <th scope="row" style="width:40%;">@service.ServiceName</th>
-                        <td class="service-status-cell" style="width:35%;min-width:130px;white-space:nowrap;">
+                        <th scope="row" style="width:45%;">@service.ServiceName</th>
+                        <td class="service-status-cell" style="width:25%;min-width:110px;white-space:nowrap;">
                             @if (service.Available == true)
                             {
                                 <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
@@ -54,7 +54,7 @@
                         </td>
                         <td>
                             <button type="button"
-                                    class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm") service-toggle-btn"
+                                    class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm") service-toggle-btn" style="white-space:nowrap;"
                                     data-salon-id="@Model.Id"
                                     data-service-id="@service.ServiceId"
                                     data-available="@service.Available.ToString().ToLower()">
