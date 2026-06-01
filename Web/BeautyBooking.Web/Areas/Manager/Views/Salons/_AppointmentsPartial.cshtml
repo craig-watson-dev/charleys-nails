@@ -42,7 +42,7 @@
 
                 bool isPast = a.DateTime < DateTime.Now;
 
-                <tr data-status="@statusText" data-email="@a.UserEmail" style="@(isPast ? "opacity:0.45;" : "")">
+                <tr data-status="@statusText" data-email="@a.UserEmail" style="@(isPast ? "opacity:0.65;" : "")">
                     <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
                     <td>@a.UserEmail</td>
                     <td>@a.ServiceName</td>
