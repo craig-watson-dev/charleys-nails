@@ -5,8 +5,14 @@
 
 <h2>Appointments</h2>
 
-<div class="row mb-3">
-    <div class="col-md-4">
+<div class="row mb-3 align-items-center">
+    <div class="col-auto">
+        <button id="prevPageTop" class="btn btn-sm btn-brand-confirm" disabled>&#x2190; Previous Page</button>
+    </div>
+    <div class="col-auto">
+        <button id="nextPageTop" class="btn btn-sm btn-brand-confirm">Next Page &#x2192;</button>
+    </div>
+    <div class="col-md-3">
         <select id="statusFilter" class="form-control">
             <option value="">All Statuses</option>
             <option value="Confirmed">Confirmed</option>
@@ -14,7 +20,7 @@
             <option value="Declined">Declined</option>
         </select>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <input id="emailFilter" type="text" class="form-control" placeholder="Filter by email..." />
     </div>
 </div>
@@ -23,7 +29,7 @@
     <table class="table table-bordered table-striped" id="appointmentsTable" style="table-layout:fixed;min-width:800px;">
         <thead class="thead-light">
             <tr>
-                <th id="sortDateTime" style="cursor:pointer;width:200px;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
+                <th id="sortDateTime" style="cursor:pointer;width:220px;white-space:nowrap;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
                 <th style="min-width:200px;">Client</th>
                 <th style="min-width:130px;">Service</th>
                 <th style="min-width:100px;">Status</th>
@@ -36,30 +42,32 @@
             {
                 string statusText;
                 string badgeClass;
-                if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-success"; }
-                else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-danger"; }
-                else { statusText = "Pending"; badgeClass = "badge-secondary"; }
+                if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-brand-confirmed"; }
+                else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-brand-declined"; }
+                else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
 
-                <tr data-status="@statusText" data-email="@a.UserEmail">
-                    <td>@a.DateTime.ToString("f")</td>
+                bool isPast = a.DateTime < DateTime.Now;
+
+                <tr data-status="@statusText" data-email="@a.UserEmail" style="@(isPast ? "opacity:0.65;" : "")">
+                    <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
                     <td>@a.UserEmail</td>
                     <td>@a.ServiceName</td>
                     <td>
-                        <span class="badge @badgeClass d-inline-flex align-items-center justify-content-center" style="min-width:90px;height:28px;">@statusText</span>
+                        <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
                     </td>
                     <td>
-                        @if (a.Confirmed != true)
+                        @if (!isPast && a.Confirmed != true)
                         {
                             <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                                <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                                <button type="submit" class="btn btn-sm btn-brand-confirm">Confirm</button>
                             </form>
                         }
                     </td>
                     <td>
-                        @if (a.Confirmed != false)
+                        @if (!isPast && a.Confirmed != false)
                         {
                             <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                                <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                                <button type="submit" class="btn btn-sm btn-brand-decline">Decline</button>
                             </form>
                         }
                     </td>
@@ -100,6 +108,8 @@
             visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)
                 .forEach(function (r) { r.style.display = ''; });
 
+            updateTopButtons(totalPages);
+
             var pag = document.getElementById('pagination');
             pag.innerHTML = '';
             for (var i = 1; i <= totalPages; i++) {
@@ -116,6 +126,23 @@
                 pag.appendChild(li);
             }
         }
+
+        var prevTop = document.getElementById('prevPageTop');
+        var nextTop = document.getElementById('nextPageTop');
+
+        function updateTopButtons(totalPages) {
+            prevTop.disabled = currentPage <= 1;
+            nextTop.disabled = currentPage >= totalPages;
+        }
+
+        prevTop.addEventListener('click', function () {
+            if (currentPage > 1) { currentPage--; render(); }
+        });
+        nextTop.addEventListener('click', function () {
+            var visible = filtered();
+            var totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+            if (currentPage < totalPages) { currentPage++; render(); }
+        });
 
         var sortAsc = true;
         document.getElementById('sortDateTime').addEventListener('click', function () {

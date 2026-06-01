@@ -2000,13 +2000,13 @@ section
 	line-height: normal;
 	font-size: 40px;
 	font-weight: 600;
-	color: #404040;
+	color: #330033;
 }
 
 	.doctor_name a {
 		font-size: 20px;
 		font-weight: 600;
-		color: #404040;
+		color: #330033;
 		line-height: normal;
 		-webkit-transition: all 200ms ease;
 		-moz-transition: all 200ms ease;
@@ -2023,7 +2023,7 @@ section
 	font-weight: 500;
 	color: #838383;
 	line-height: normal;
-	margin-top: 17px;
+	margin-top: 9px;
 }
 
 .doctor_link {
@@ -3539,4 +3539,79 @@ Footer social / book now / contact
 }
 .datepicker {
     font-family: Arial, FontAwesome;
+}
+
+/* Appointment action button hover */
+.btn-brand-confirm {
+    color: #BA55D3;
+    border: 1px solid #BA55D3;
+    background: transparent;
+    min-width: 80px;
+    -webkit-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    -moz-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+}
+.btn-brand-confirm:hover:not(:disabled) {
+    background: #BA55D3;
+    color: #ffffff;
+    box-shadow: 0px 4px 15px rgba(186,85,211,0.4);
+}
+.btn-brand-confirm:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.btn-brand-confirm:focus,
+.btn-brand-confirm:active,
+.btn-brand-decline:focus,
+.btn-brand-decline:active {
+    outline: none;
+    box-shadow: none;
+}
+.btn-brand-decline {
+    color: #404040;
+    border: 1px solid #404040;
+    background: transparent;
+    min-width: 80px;
+    -webkit-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    -moz-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+}
+.btn-brand-decline:hover {
+    background: #404040;
+    color: #ffffff;
+    box-shadow: 0px 4px 15px rgba(64,64,64,0.4);
+}
+
+/* Pagination brand colours */
+.pagination .page-item.active .page-link {
+    background-color: #BA55D3;
+    border-color: #BA55D3;
+    color: #ffffff;
+}
+.pagination .page-link {
+    color: #BA55D3;
+    -webkit-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    -moz-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+}
+.pagination .page-link:hover {
+    color: #ffffff;
+    background-color: #BA55D3;
+    border-color: #BA55D3;
+    box-shadow: 0px 4px 15px rgba(186,85,211,0.4);
+}
+
+/* Appointment status pills */
+.badge-brand-confirmed {
+    background-color: #BA55D3;
+    color: #ffffff;
+}
+.badge-brand-declined {
+    background-color: #404040;
+    color: #ffffff;
+}
+.badge-brand-pending {
+    background-color: transparent;
+    color: #838383;
+    border: 1px solid #838383;
 }
