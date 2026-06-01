@@ -1,4 +1,4 @@
-﻿@charset "utf-8";
+@charset "utf-8";
 /* CSS Document */
 
 /******************************
@@ -1928,7 +1928,7 @@ section
 	margin-top: 20px;
 }
 
-.doctor {
+.tile-card {
 	width: 100%;
 	background: #FFFFFF;
 	margin-bottom: 50px;
@@ -1938,7 +1938,7 @@ section
 	transition: all 200ms ease;
 }
 
-	.doctor::after {
+	.tile-card::after {
 		display: block;
 		position: absolute;
 		top: 0;
@@ -1957,35 +1957,35 @@ section
 		transition: all 200ms ease;
 	}
 
-	.doctor:hover::after {
+	.tile-card:hover::after {
 		visibility: visible;
 		opacity: 1;
 	}
 
-	.doctor:hover {
+	.tile-card:hover {
 		box-shadow: 0px 38px 46px rgba(0,0,0,0.3);
 		background: #f4f8fb;
 	}
 
-.doctor_image {
+.tile-image {
 	width: 100%;
 }
 
-	.doctor_image img {
+	.tile-image img {
 		max-width: 100%;
 		width: 100%;
 		height: 220px;
 		object-fit: cover;
 	}
 
-.doctor_content {
+.tile-content {
 	width: 100%;
 	padding-left: 29px;
 	padding-top: 29px;
 	padding-bottom: 29px;
 }
 
-	.doctor_content::after {
+	.tile-content::after {
 		display: block;
 		position: absolute;
 		left: 0;
@@ -1996,14 +1996,14 @@ section
 		content: '';
 	}
 
-.doctor_name {
+.tile-name {
 	line-height: normal;
 	font-size: 40px;
 	font-weight: 600;
 	color: #330033;
 }
 
-	.doctor_name a {
+	.tile-name a {
 		font-size: 20px;
 		font-weight: 600;
 		color: #330033;
@@ -2014,11 +2014,11 @@ section
 		transition: all 200ms ease;
 	}
 
-		.doctor_name a:hover {
+		.tile-name a:hover {
 			color: #BA55D3;
 		}
 
-.doctor_title {
+.tile-subtitle {
 	font-size: 12px;
 	font-weight: 500;
 	color: #838383;
@@ -2026,7 +2026,7 @@ section
 	margin-top: 9px;
 }
 
-.doctor_link {
+.tile-link {
 	position: absolute;
 	bottom: 0;
 	right: 0;
@@ -2042,14 +2042,14 @@ section
 	transition: all 200ms ease;
 }
 
-	.doctor_link a {
+	.tile-link a {
 		display: block;
 		line-height: 34px;
 		font-size: 30px;
 		color: #FFFFFF;
 	}
 
-.doctor:hover .doctor_link {
+.tile-card:hover .tile-link {
 	visibility: visible;
 	opacity: 1;
 }

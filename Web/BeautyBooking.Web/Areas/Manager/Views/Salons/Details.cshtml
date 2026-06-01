@@ -1,4 +1,4 @@
-﻿@model BeautyBooking.Web.ViewModels.Salons.SalonWithServicesViewModel
+@model BeautyBooking.Web.ViewModels.Salons.SalonWithServicesViewModel
 @{
     this.ViewData["Title"] = "Salon Manager: " + Model.Name;
 }
@@ -39,7 +39,7 @@
                 @foreach (var service in Model.Services)
                 {
                     <tr id="service-row-@service.ServiceId">
-                        <th class="doctor_name" scope="row" style="width:45%;font-size:18px;">@service.ServiceName</th>
+                        <th class="tile-name" scope="row" style="width:45%;font-size:18px;">@service.ServiceName</th>
                         <td class="service-status-cell" style="width:25%;min-width:110px;white-space:nowrap;">
                             @if (service.Available == true)
                             {

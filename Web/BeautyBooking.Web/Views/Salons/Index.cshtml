@@ -1,4 +1,4 @@
-﻿@model BeautyBooking.Web.ViewModels.Salons.SalonsPaginatedListViewModel
+@model BeautyBooking.Web.ViewModels.Salons.SalonsPaginatedListViewModel
 @{
     this.ViewData["Title"] = "Beauty Salons";
 }
@@ -21,11 +21,11 @@
     {
         <div class="col-xl-3 col-md-6">
             <a asp-area="" asp-controller="Salons" asp-action="Details" asp-route-id="@salon.Id" style="text-decoration:none;color:inherit;">
-                <div class="doctor">
-                    <div class="doctor_image"><img src="@salon.ImageUrl" alt=""></div>
-                    <div class="doctor_content">
+                <div class="tile-card">
+                    <div class="tile-image"><img src="@salon.ImageUrl" alt=""></div>
+                    <div class="tile-content">
                         <div class="info_title">@salon.Name &nbsp;·&nbsp; @salon.CityName</div>
-                        <div class="doctor_link"><span style="font-size:3em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span></div>
+                        <div class="tile-link"><span style="font-size:3em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span></div>
                     </div>
                 </div>
             </a>
