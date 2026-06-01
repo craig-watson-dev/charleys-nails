@@ -39,7 +39,7 @@
                 @foreach (var service in Model.Services)
                 {
                     <tr id="service-row-@service.ServiceId">
-                        <th scope="row" style="width:45%;">@service.ServiceName</th>
+                        <th class="doctor_name" scope="row" style="width:45%;font-size:18px;">@service.ServiceName</th>
                         <td class="service-status-cell" style="width:25%;min-width:110px;white-space:nowrap;">
                             @if (service.Available == true)
                             {
