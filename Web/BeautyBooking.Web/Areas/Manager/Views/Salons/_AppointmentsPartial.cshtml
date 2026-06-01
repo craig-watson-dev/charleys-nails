@@ -55,20 +55,18 @@
                     <td>
                         <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
                     </td>
-                    <td>
+                    <td class="confirm-cell-@a.Id">
                         @if (!isPast && a.Confirmed != true)
                         {
-                            <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                                <button type="submit" class="btn btn-sm btn-brand-confirm">Confirm</button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-brand-confirm appt-confirm-btn"
+                                    data-appt-id="@a.Id" data-salon-id="@salonId">Confirm</button>
                         }
                     </td>
-                    <td>
+                    <td class="decline-cell-@a.Id">
                         @if (!isPast && a.Confirmed != false)
                         {
-                            <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
-                                <button type="submit" class="btn btn-sm btn-brand-decline">Decline</button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-brand-decline appt-decline-btn"
+                                    data-appt-id="@a.Id" data-salon-id="@salonId">Decline</button>
                         }
                     </td>
                 </tr>
@@ -164,5 +162,83 @@
         document.getElementById('emailFilter').addEventListener('input', function () { currentPage = 1; render(); });
 
         render();
+
+        // AJAX: Confirm appointment
+        document.addEventListener('click', function (e) {
+            if (e.target.classList.contains('appt-confirm-btn')) {
+                var btn = e.target;
+                var apptId = btn.dataset.apptId;
+                var salonId = btn.dataset.salonId;
+                fetch('/Manager/Salons/ConfirmAppointment?id=' + apptId + '&salonId=' + salonId, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data.success) {
+                        var row = btn.closest('tr');
+                        var statusCell = row.querySelector('span.badge');
+                        if (statusCell) {
+                            statusCell.className = 'badge badge-pill badge-brand-confirmed';
+                            statusCell.style = 'min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;';
+                            statusCell.textContent = 'Confirmed';
+                            statusCell.closest('tr').dataset.status = 'Confirmed';
+                        }
+                        document.querySelector('.confirm-cell-' + apptId).innerHTML = '';
+                        document.querySelector('.decline-cell-' + apptId).innerHTML = '<button type="button" class="btn btn-sm btn-brand-decline appt-decline-btn" data-appt-id="' + apptId + '" data-salon-id="' + salonId + '">Decline</button>';
+                    }
+                });
+            }
+
+            if (e.target.classList.contains('appt-decline-btn')) {
+                var btn = e.target;
+                var apptId = btn.dataset.apptId;
+                var salonId = btn.dataset.salonId;
+                fetch('/Manager/Salons/DeclineAppointment?id=' + apptId + '&salonId=' + salonId, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data.success) {
+                        var row = btn.closest('tr');
+                        var statusCell = row.querySelector('span.badge');
+                        if (statusCell) {
+                            statusCell.className = 'badge badge-pill badge-brand-declined';
+                            statusCell.style = 'min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;';
+                            statusCell.textContent = 'Declined';
+                            statusCell.closest('tr').dataset.status = 'Declined';
+                        }
+                        document.querySelector('.confirm-cell-' + apptId).innerHTML = '';
+                        document.querySelector('.decline-cell-' + apptId).innerHTML = '';
+                    }
+                });
+            }
+
+            if (e.target.classList.contains('service-toggle-btn')) {
+                var btn = e.target;
+                var salonId = btn.dataset.salonId;
+                var serviceId = btn.dataset.serviceId;
+                var isAvailable = btn.dataset.available === 'true';
+                fetch('/Manager/Salons/ChangeServiceAvailableStatus?salonId=' + salonId + '&serviceId=' + serviceId, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data.success) {
+                        var row = document.getElementById('service-row-' + serviceId);
+                        var statusCell = row.querySelector('.service-status-cell');
+                        if (isAvailable) {
+                            statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span><span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>';
+                            btn.textContent = 'Add Service';
+                            btn.classList.remove('btn-brand-decline');
+                            btn.classList.add('btn-brand-confirm');
+                            btn.dataset.available = 'false';
+                        } else {
+                            statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span><span class="text-success ml-1" style="font-size:13px;">Available</span>';
+                            btn.textContent = 'Remove Service';
+                            btn.classList.remove('btn-brand-confirm');
+                            btn.classList.add('btn-brand-decline');
+                            btn.dataset.available = 'true';
+                        }
+                    }
+                });
+            }
+        });
     })();
 </script>

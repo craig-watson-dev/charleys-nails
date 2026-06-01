@@ -38,9 +38,9 @@
             <tbody>
                 @foreach (var service in Model.Services)
                 {
-                    <tr>
+                    <tr id="service-row-@service.ServiceId">
                         <th scope="row">@service.ServiceName</th>
-                        <td>
+                        <td class="service-status-cell">
                             @if (service.Available == true)
                             {
                                 <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
@@ -53,13 +53,13 @@
                             }
                         </td>
                         <td>
-                            <form method="post">
-                                <button type="submit" class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm")"
-                                        asp-area="Manager" asp-controller="Salons" asp-action="ChangeServiceAvailableStatus"
-                                        asp-route-salonId="@Model.Id" asp-route-serviceId="@service.ServiceId">
-                                    @(service.Available ? "Remove Service" : "Add Service")
-                                </button>
-                            </form>
+                            <button type="button"
+                                    class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm") service-toggle-btn"
+                                    data-salon-id="@Model.Id"
+                                    data-service-id="@service.ServiceId"
+                                    data-available="@service.Available.ToString().ToLower()">
+                                @(service.Available ? "Remove Service" : "Add Service")
+                            </button>
                         </td>
                     </tr>
                 }

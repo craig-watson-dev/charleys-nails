@@ -52,7 +52,7 @@
 
             await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
 
-            return this.RedirectToAction("Details", new { id = salonId });
+            return this.Json(new { success = true });
         }
 
         [HttpPost]
@@ -64,7 +64,7 @@
             }
 
             await this.appointmentsService.ConfirmAsync(id);
-            return this.RedirectToAction("Details", new { id = salonId });
+            return this.Json(new { success = true });
         }
 
         [HttpPost]
@@ -76,7 +76,7 @@
             }
 
             await this.appointmentsService.DeclineAsync(id);
-            return this.RedirectToAction("Details", new { id = salonId });
+            return this.Json(new { success = true });
         }
     }
 }
