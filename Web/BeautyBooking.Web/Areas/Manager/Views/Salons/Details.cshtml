@@ -34,13 +34,13 @@
             </div>
         </div>
         <h2>Services</h2>
-        <table class="table table-bordered table-striped mt-2">
+        <table class="table table-bordered table-striped mt-2" style="table-layout:fixed;">
             <tbody>
                 @foreach (var service in Model.Services)
                 {
                     <tr id="service-row-@service.ServiceId">
-                        <th scope="row">@service.ServiceName</th>
-                        <td class="service-status-cell">
+                        <th scope="row" style="width:40%;">@service.ServiceName</th>
+                        <td class="service-status-cell" style="width:35%;min-width:130px;white-space:nowrap;">
                             @if (service.Available == true)
                             {
                                 <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
