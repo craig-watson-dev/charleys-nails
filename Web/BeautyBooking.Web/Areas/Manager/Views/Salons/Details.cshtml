@@ -58,7 +58,7 @@
                         </td>
                         <td>
                             <form method="post">
-                                <button type="submit" class="btn btn-sm @(service.Available ? "btn-brand-decline" : "btn-brand-confirm")"
+                                <button type="submit" class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm")"
                                         asp-area="Manager" asp-controller="Salons" asp-action="ChangeServiceAvailableStatus"
                                         asp-route-salonId="@Model.Id" asp-route-serviceId="@service.ServiceId">
                                     @(service.Available ? "Remove Service" : "Add Service")

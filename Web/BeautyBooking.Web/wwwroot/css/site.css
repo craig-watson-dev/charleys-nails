@@ -3560,6 +3560,10 @@ Footer social / book now / contact
     opacity: 0.35;
     cursor: not-allowed;
 }
+.btn-brand-service {
+    min-width: 130px;
+    text-align: center;
+}
 .btn-brand-confirm:focus,
 .btn-brand-confirm:active,
 .btn-brand-decline:focus,
