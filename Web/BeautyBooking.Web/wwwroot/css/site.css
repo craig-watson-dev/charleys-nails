@@ -3579,11 +3579,15 @@ Footer social / book now / contact
 }
 .pagination .page-link {
     color: #BA55D3;
+    -webkit-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    -moz-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+    transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
 }
 .pagination .page-link:hover {
     color: #ffffff;
     background-color: #BA55D3;
     border-color: #BA55D3;
+    box-shadow: 0px 4px 15px rgba(186,85,211,0.4);
 }
 
 /* Appointment status pills */
