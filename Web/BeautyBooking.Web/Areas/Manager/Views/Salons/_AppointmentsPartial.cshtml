@@ -205,7 +205,7 @@
                             statusCell.textContent = 'Declined';
                             statusCell.closest('tr').dataset.status = 'Declined';
                         }
-                        document.querySelector('.confirm-cell-' + apptId).innerHTML = '';
+                        document.querySelector('.confirm-cell-' + apptId).innerHTML = '<button type="button" class="btn btn-sm btn-brand-confirm appt-confirm-btn" data-appt-id="' + apptId + '" data-salon-id="' + salonId + '">Confirm</button>';
                         document.querySelector('.decline-cell-' + apptId).innerHTML = '';
                     }
                 });

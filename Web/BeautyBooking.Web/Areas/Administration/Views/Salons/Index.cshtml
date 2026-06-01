@@ -13,7 +13,7 @@
                 <a asp-area="Administration" asp-controller="Salons" asp-action="EditSalon" asp-route-id="@salon.Id" style="text-decoration:none;color:inherit;">
                     <div class="doctor_image"><img src="@salon.ImageUrl" alt=""></div>
                     <div class="doctor_content">
-                        <div class="doctor_name">@salon.Name</div>
+                        <div class="doctor_name" style="font-size:18px;">@salon.Name</div>
                         <div class="doctor_title">@salon.CityName</div>
                         <div class="doctor_title">
                             <strong>@salon.Rating.ToString("F") / 5.00</strong> from <strong>@salon.RatersCount</strong> votes &nbsp;|&nbsp; @salon.AppointmentsCount appointments
