@@ -3541,6 +3541,41 @@ Footer social / book now / contact
     font-family: Arial, FontAwesome;
 }
 
+/* Appointment action button hover */
+.btn-brand-confirm {
+    color: #BA55D3;
+    border: 1px solid #BA55D3;
+    background: transparent;
+}
+.btn-brand-confirm:hover {
+    background: #BA55D3;
+    color: #ffffff;
+}
+.btn-brand-decline {
+    color: #404040;
+    border: 1px solid #404040;
+    background: transparent;
+}
+.btn-brand-decline:hover {
+    background: #404040;
+    color: #ffffff;
+}
+
+/* Pagination brand colours */
+.pagination .page-item.active .page-link {
+    background-color: #BA55D3;
+    border-color: #BA55D3;
+    color: #ffffff;
+}
+.pagination .page-link {
+    color: #BA55D3;
+}
+.pagination .page-link:hover {
+    color: #ffffff;
+    background-color: #BA55D3;
+    border-color: #BA55D3;
+}
+
 /* Appointment status pills */
 .badge-brand-confirmed {
     background-color: #BA55D3;
