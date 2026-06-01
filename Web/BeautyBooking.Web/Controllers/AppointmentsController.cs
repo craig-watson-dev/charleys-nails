@@ -5,6 +5,7 @@
     using System.Linq;
     using System.Threading.Tasks;
 
+    using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;
@@ -71,9 +72,16 @@
 
         /// <summary>
         /// Displays the current user's upcoming appointments.
+        /// Only accessible to customers (not Admins or Managers).
         /// </summary>
         public async Task<IActionResult> Index()
         {
+            if (this.User.IsInRole(GlobalConstants.AdministratorRoleName) ||
+                this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+            {
+                return this.RedirectToAction("Index", "Home");
+            }
+
             var user = await this.userManager.GetUserAsync(this.HttpContext.User);
             var userId = await this.userManager.GetUserIdAsync(user);
 
@@ -105,6 +113,12 @@
         /// <param name="serviceId">The id of the service.</param>
         public async Task<IActionResult> MakeAnAppointment(string salonId, int serviceId)
         {
+            if (this.User.IsInRole(GlobalConstants.AdministratorRoleName) ||
+                this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+            {
+                return this.RedirectToAction("Index", "Home");
+            }
+
             var salonService = await this.salonServicesService.GetByIdAsync(salonId, serviceId);
             if (salonService == null || !salonService.Available)
             {
