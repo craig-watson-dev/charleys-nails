@@ -40,7 +40,9 @@
                 else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-brand-declined"; }
                 else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
 
-                <tr data-status="@statusText" data-email="@a.UserEmail">
+                bool isPast = a.DateTime < DateTime.Now;
+
+                <tr data-status="@statusText" data-email="@a.UserEmail" style="@(isPast ? "opacity:0.45;" : "")">
                     <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
                     <td>@a.UserEmail</td>
                     <td>@a.ServiceName</td>
@@ -48,7 +50,7 @@
                         <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
                     </td>
                     <td>
-                        @if (a.Confirmed != true)
+                        @if (!isPast && a.Confirmed != true)
                         {
                             <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="ConfirmAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
                                 <button type="submit" class="btn btn-sm btn-brand-confirm">Confirm</button>
@@ -56,7 +58,7 @@
                         }
                     </td>
                     <td>
-                        @if (a.Confirmed != false)
+                        @if (!isPast && a.Confirmed != false)
                         {
                             <form method="post" asp-area="Manager" asp-controller="Salons" asp-action="DeclineAppointment" asp-route-id="@a.Id" asp-route-salonId="@salonId">
                                 <button type="submit" class="btn btn-sm btn-brand-decline">Decline</button>
