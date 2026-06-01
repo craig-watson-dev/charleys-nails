@@ -3560,6 +3560,13 @@ Footer social / book now / contact
     opacity: 0.35;
     cursor: not-allowed;
 }
+.btn-brand-confirm:focus,
+.btn-brand-confirm:active,
+.btn-brand-decline:focus,
+.btn-brand-decline:active {
+    outline: none;
+    box-shadow: none;
+}
 .btn-brand-decline {
     color: #404040;
     border: 1px solid #404040;
