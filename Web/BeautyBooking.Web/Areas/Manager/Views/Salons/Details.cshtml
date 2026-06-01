@@ -33,14 +33,8 @@
                 </div>
             </div>
         </div>
+        <h2>Services</h2>
         <table class="table table-bordered table-striped mt-2">
-            <thead class="thead-light">
-                <tr>
-                    <th scope="col">Service</th>
-                    <th scope="col">Available</th>
-                    <th scope="col">Availability</th>
-                </tr>
-            </thead>
             <tbody>
                 @foreach (var service in Model.Services)
                 {
@@ -50,10 +44,12 @@
                             @if (service.Available == true)
                             {
                                 <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
+                                <span class="text-success ml-1" style="font-size:13px;">Available</span>
                             }
                             else
                             {
                                 <span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span>
+                                <span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>
                             }
                         </td>
                         <td>
