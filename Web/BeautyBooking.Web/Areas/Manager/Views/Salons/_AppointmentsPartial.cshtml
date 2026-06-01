@@ -23,7 +23,7 @@
     <table class="table table-bordered table-striped" id="appointmentsTable" style="table-layout:fixed;min-width:800px;">
         <thead class="thead-light">
             <tr>
-                <th id="sortDateTime" style="cursor:pointer;width:200px;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
+                <th id="sortDateTime" style="cursor:pointer;width:220px;white-space:nowrap;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
                 <th style="min-width:200px;">Client</th>
                 <th style="min-width:130px;">Service</th>
                 <th style="min-width:100px;">Status</th>
@@ -41,7 +41,7 @@
                 else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
 
                 <tr data-status="@statusText" data-email="@a.UserEmail">
-                    <td>@a.DateTime.ToString("f")</td>
+                    <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
                     <td>@a.UserEmail</td>
                     <td>@a.ServiceName</td>
                     <td>
