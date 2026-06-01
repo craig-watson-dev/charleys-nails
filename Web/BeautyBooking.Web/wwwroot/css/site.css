@@ -3551,10 +3551,14 @@ Footer social / book now / contact
     -moz-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
     transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
 }
-.btn-brand-confirm:hover {
+.btn-brand-confirm:hover:not(:disabled) {
     background: #BA55D3;
     color: #ffffff;
     box-shadow: 0px 4px 15px rgba(186,85,211,0.4);
+}
+.btn-brand-confirm:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
 }
 .btn-brand-decline {
     color: #404040;
