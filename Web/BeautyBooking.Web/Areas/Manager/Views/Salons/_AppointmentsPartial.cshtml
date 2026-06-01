@@ -36,16 +36,16 @@
             {
                 string statusText;
                 string badgeClass;
-                if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-success"; }
-                else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-danger"; }
-                else { statusText = "Pending"; badgeClass = "badge-secondary"; }
+                if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-brand-confirmed"; }
+                else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-brand-declined"; }
+                else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
 
                 <tr data-status="@statusText" data-email="@a.UserEmail">
                     <td>@a.DateTime.ToString("f")</td>
                     <td>@a.UserEmail</td>
                     <td>@a.ServiceName</td>
                     <td>
-                        <span class="badge @badgeClass d-inline-flex align-items-center justify-content-center" style="min-width:90px;height:28px;">@statusText</span>
+                        <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
                     </td>
                     <td>
                         @if (a.Confirmed != true)
