@@ -2,81 +2,87 @@
 @{
     var salonId = ViewData["SalonId"]?.ToString();
 }
+<div style="padding-left: 16%; padding-top: 1.5rem;">
 
-<h2>Appointments</h2>
-
-<div class="row mb-3 align-items-center">
-    <div class="col-auto">
-        <button id="prevPageTop" class="btn btn-sm btn-brand-confirm" disabled>&#x2190; Previous Page</button>
+    <div class="row mb-3 align-items-center">
+        <div class="col-auto">
+            <button id="prevPageTop" class="btn btn-sm btn-brand-confirm" disabled>&#x2190; Previous Page</button>
+        </div>
+        <div class="col-auto">
+            <button id="nextPageTop" class="btn btn-sm btn-brand-confirm">Next Page &#x2192;</button>
+        </div>
+        <div class="col-md-3">
+            <select id="statusFilter" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+                <option value="Declined">Declined</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input id="emailFilter" type="text" class="form-control" placeholder="Filter by email..." />
+        </div>
     </div>
-    <div class="col-auto">
-        <button id="nextPageTop" class="btn btn-sm btn-brand-confirm">Next Page &#x2192;</button>
-    </div>
-    <div class="col-md-3">
-        <select id="statusFilter" class="form-control">
-            <option value="">All Statuses</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Pending">Pending</option>
-            <option value="Declined">Declined</option>
-        </select>
-    </div>
-    <div class="col-md-3">
-        <input id="emailFilter" type="text" class="form-control" placeholder="Filter by email..." />
-    </div>
-</div>
 
-<div style="overflow-x:auto;">
-    <table class="table table-bordered table-striped" id="appointmentsTable" style="table-layout:fixed;min-width:800px;">
-        <thead class="thead-light">
-            <tr>
-                <th id="sortDateTime" style="cursor:pointer;width:220px;white-space:nowrap;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
-                <th style="min-width:200px;">Client</th>
-                <th style="min-width:130px;">Service</th>
-                <th style="min-width:100px;">Status</th>
-                <th style="min-width:100px;">Confirm</th>
-                <th style="min-width:100px;">Decline</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var a in Model)
-            {
-                string statusText;
-                string badgeClass;
-                if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-brand-confirmed"; }
-                else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-brand-declined"; }
-                else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
-
-                bool isPast = a.DateTime < DateTime.Now;
-
-                <tr data-status="@statusText" data-email="@a.UserEmail" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
-                    <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
-                    <td>@a.UserEmail</td>
-                    <td>@a.ServiceName</td>
-                    <td>
-                        <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
-                    </td>
-                    <td class="confirm-cell-@a.Id">
-                        @if (!isPast && a.Confirmed != true)
-                        {
-                            <button type="button" class="btn btn-sm btn-brand-confirm appt-confirm-btn"
-                                    data-appt-id="@a.Id" data-salon-id="@salonId">Confirm</button>
-                        }
-                    </td>
-                    <td class="decline-cell-@a.Id">
-                        @if (!isPast && a.Confirmed != false)
-                        {
-                            <button type="button" class="btn btn-sm btn-brand-decline appt-decline-btn"
-                                    data-appt-id="@a.Id" data-salon-id="@salonId">Decline</button>
-                        }
-                    </td>
+    <div style="overflow-x:auto;">
+        <table class="table table-bordered table-striped" id="appointmentsTable" style="table-layout:fixed;min-width:800px;">
+            <thead class="thead-light">
+                <tr>
+                    <th id="sortDateTime" style="cursor:pointer;width:220px;white-space:nowrap;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
+                    <th style="min-width:200px;">Client</th>
+                    <th style="min-width:130px;">Service</th>
+                    <th style="min-width:100px;">Status</th>
+                    <th style="min-width:100px;">Confirm</th>
+                    <th style="min-width:100px;">Decline</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    string statusText;
+                    string badgeClass;
+                    if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-brand-confirmed"; }
+                    else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-brand-declined"; }
+                    else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
+
+                    bool isPast = a.DateTime < DateTime.Now;
+
+                    <tr data-status="@statusText" data-email="@a.UserEmail" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
+                        <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
+                        <td>@a.UserEmail</td>
+                        <td>@a.ServiceName</td>
+                        <td>
+                            <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
+                        </td>
+                        <td class="confirm-cell-@a.Id">
+                            @if (!isPast && a.Confirmed != true)
+                            {
+                                <button type="button" class="btn btn-sm btn-brand-confirm appt-confirm-btn"
+                                        data-appt-id="@a.Id" data-salon-id="@salonId">
+                                    Confirm
+                                </button>
+                            }
+                        </td>
+                        <td class="decline-cell-@a.Id">
+                            @if (!isPast && a.Confirmed != false)
+                            {
+                                <button type="button" class="btn btn-sm btn-brand-decline appt-decline-btn"
+                                        data-appt-id="@a.Id" data-salon-id="@salonId">
+                                    Decline
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav class="mt-2">
+        <ul class="pagination" id="pagination"></ul>
+    </nav>
 </div>
-<nav class="mt-2">
-    <ul class="pagination" id="pagination"></ul>
-</nav>
+
+
 
 <script>
     (function () {
