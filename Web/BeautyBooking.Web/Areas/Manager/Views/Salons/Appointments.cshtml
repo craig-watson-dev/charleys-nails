@@ -2,6 +2,6 @@
 @{
     this.ViewData["Title"] = "Appointments";
 }
-<div style="padding-left: 53px; padding-top: 1.5rem; padding-bottom: 2rem;">
+<div style="padding-left: 53px; padding-right: 16%; padding-top: 1.5rem; padding-bottom: 2rem;">
     @await Html.PartialAsync("_AppointmentsPartial", ViewData["Appointments"] as IEnumerable<BeautyBooking.Web.ViewModels.Appointments.AppointmentViewModel>)
 </div>

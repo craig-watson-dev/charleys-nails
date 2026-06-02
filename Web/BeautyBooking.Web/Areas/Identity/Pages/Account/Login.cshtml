@@ -5,18 +5,15 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Login";
 }
 
-<h1 class="ml-5">@ViewData["Title"]</h1>
-<div class="row ml-5">
+<div class="row justify-content-center">
     <div class="col-md-4">
         <section>
             <form id="account" method="post">
-                <h4>Use a local account to log in.</h4>
-                <hr />
                 <div asp-validation-summary="All" class="text-danger"></div>
-                <div class="form-group">
+                <div class="form-group" style="padding-top:20px;">
                     <label asp-for="Input.Email"></label>
                     <input asp-for="Input.Email" class="form-control" />
                     <span asp-validation-for="Input.Email" class="text-danger"></span>
@@ -35,7 +32,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <button type="submit" class="btn btn-primary">Log in</button>
+                    <button type="submit" class="btn btn-sm btn-brand-decline">Login</button>
                 </div>
                 <div class="form-group">
                     <p>
@@ -52,13 +49,12 @@
     {
         var devPassword = Configuration["SeedAccounts:Password"];
         <div class="col-md-4">
-            <div class="card border-warning mt-4" id="dev-panel" data-pw="@devPassword">
+            <div class="card border-warning mt-4" id="dev-panel" data-pw="@devPassword" style="max-width:60%;">
                 <div class="card-header bg-warning text-dark py-2">
                     <strong>DEV ONLY — Seeded Accounts</strong>
-                    <span class="float-right small">Click a row to fill the form</span>
                 </div>
                 <div class="card-body py-3">
-                    <ul class="list-unstyled mb-0">
+                    <ul class="list-unstyled mb-0" style="line-height:2.2; --badge-w:90px;">
                         <li class="d-flex align-items-center mb-1"><span class="badge badge-danger dev-login" style="min-width:80px;cursor:pointer;" data-email="admin@example.com">Admin</span><a href="#" class="dev-login ml-2" data-email="admin@example.com">admin@example.com</a></li>
                         <li class="d-flex align-items-center mb-1"><span class="badge badge-primary dev-login" style="min-width:80px;cursor:pointer;" data-email="manager@example.com">Manager</span><a href="#" class="dev-login ml-2" data-email="manager@example.com">manager@example.com</a></li>
                         <li class="d-flex align-items-center mb-1"><span class="badge badge-success dev-login" style="min-width:80px;cursor:pointer;" data-email="jordan.lee@example.com">Customer</span><a href="#" class="dev-login ml-2" data-email="jordan.lee@example.com">jordan.lee@example.com</a></li>

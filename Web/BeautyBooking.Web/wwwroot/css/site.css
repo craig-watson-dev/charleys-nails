@@ -3580,7 +3580,8 @@ Footer social / book now / contact
     -moz-transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
     transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
 }
-.btn-brand-decline:hover {
+.btn-brand-decline:hover,
+.header_top_nav ul li a.btn-brand-decline:hover {
     background: #404040;
     color: #ffffff;
     box-shadow: 0px 4px 15px rgba(64,64,64,0.4);
@@ -3684,4 +3685,49 @@ Footer social / book now / contact
 .admin-sidebar-item:hover .sidebar-label {
     max-width: 160px;
     padding: 0 14px;
+}
+
+/* Login page dev panel */
+#dev-panel .card-header {
+    background-color: #BA55D3 !important;
+    color: #ffffff !important;
+    border-bottom: none;
+}
+#dev-panel {
+    border-color: #BA55D3 !important;
+}
+#dev-panel .badge {
+    border-radius: 50rem;
+    color: #ffffff !important;
+    padding: 6px 12px;
+    font-size: 0.85em;
+    transition: all 200ms ease;
+    border: 1px solid transparent;
+    min-width: 90px;
+    text-align: center;
+    display: inline-block;
+}
+#dev-panel .badge-danger { background-color: #BA55D3 !important; }
+#dev-panel .badge-danger:hover { background-color: #ffffff !important; color: #BA55D3 !important; border: 1px solid #BA55D3; }
+#dev-panel .badge-primary { background-color: #FF69B4 !important; }
+#dev-panel .badge-primary:hover { background-color: #ffffff !important; color: #FF69B4 !important; border: 1px solid #FF69B4; }
+#dev-panel .badge-success { background-color: #5594A5 !important; }
+#dev-panel .badge-success:hover { background-color: #ffffff !important; color: #5594A5 !important; border: 1px solid #5594A5; }
+
+/* Login page links */
+#account a,
+.dev-login {
+    color: #BA55D3;
+    border-bottom: 1px solid #BA55D3;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+#account a:hover,
+.dev-login:hover {
+    color: #ffffff;
+    background-color: #BA55D3;
+    border-bottom: 1px solid #BA55D3;
+    text-decoration: none;
+    padding: 2px 4px;
+    border-radius: 3px;
 }
