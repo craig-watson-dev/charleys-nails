@@ -31,6 +31,24 @@
 </head>
 <body>
 
+    <nav class="admin-sidebar">
+        <a asp-area="Manager" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar-item">
+            <i class="fas fa-chart-line"></i>
+            <span class="sidebar-label">DASHBOARD</span>
+        </a>
+        <a asp-area="Manager" asp-controller="Salons" asp-action="Index" class="admin-sidebar-item">
+            <i class="fas fa-hand-sparkles"></i>
+            <span class="sidebar-label">SALON</span>
+        </a>
+        <a asp-area="Manager" asp-controller="Salons" asp-action="Services" class="admin-sidebar-item">
+            <i class="fas fa-spa"></i>
+            <span class="sidebar-label">SERVICES</span>
+        </a>
+        <a asp-area="Manager" asp-controller="Salons" asp-action="Appointments" class="admin-sidebar-item">
+            <i class="fas fa-calendar-check"></i>
+            <span class="sidebar-label">APPOINTMENTS</span>
+        </a>
+    </nav>
     <div class="super_container">
 
         <!-- Menu -->
@@ -53,11 +71,9 @@
             </div>
         </div>
 
-        <div class="mx-5 mb-5">
-            <main role="main">
-                @this.RenderBody()
-            </main>
-        </div>
+        <main role="main" style="padding-left: 53px;">
+            @this.RenderBody()
+        </main>
         <!-- Footer -->
         <partial name="_AdminFooterPartial" />
 

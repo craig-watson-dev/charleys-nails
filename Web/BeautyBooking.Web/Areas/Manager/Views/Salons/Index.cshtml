@@ -1,0 +1,24 @@
+@model IEnumerable<BeautyBooking.Web.ViewModels.Salons.SalonViewModel>
+@{
+    this.ViewData["Title"] = "My Salons";
+}
+<div class="row doctors_row mt-4" style="padding-left: 53px;">
+    @foreach (var salon in this.Model)
+    {
+        <div class="col-xl-4 col-md-6">
+            <a asp-area="Manager" asp-controller="Salons" asp-action="Details"
+               asp-route-id="@salon.Id" style="text-decoration:none;color:inherit;">
+                <div class="tile-card">
+                    <div class="tile-image"><img src="@salon.ImageUrl" alt=""></div>
+                    <div class="tile-content">
+                        <div class="tile-name" style="font-size:18px;">@salon.Name</div>
+                        <div class="tile-subtitle">@salon.CityName</div>
+                        <div class="tile-link">
+                            <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

@@ -33,6 +33,12 @@
                 this.salonsRepository.All().OrderBy(x => x.Name)).ToListAsync();
 
         /// <inheritdoc/>
+        public async Task<IEnumerable<SalonViewModel>> GetAllByUserAsync(string userId) =>
+            await SalonMapper.ProjectToViewModels(
+                this.salonsRepository.AllAsNoTracking()
+                    .Where(x => x.OwnerId == userId)).ToListAsync();
+
+        /// <inheritdoc/>
         public async Task<IEnumerable<SalonSimpleViewModel>> GetAllSimpleAsync() =>
             await SalonMapper.ProjectToSimpleViewModels(
                 this.salonsRepository.All().OrderBy(x => x.Name)).ToListAsync();
