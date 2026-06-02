@@ -2267,6 +2267,10 @@ section
 	background: #f4f8fb;
 }
 
+.news_posts {
+	padding-bottom: 60px;
+}
+
 .news_post:not(:last-child) {
 	margin-bottom: 63px;
 }
