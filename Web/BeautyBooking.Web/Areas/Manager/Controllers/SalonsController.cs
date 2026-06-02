@@ -112,6 +112,19 @@
         }
 
         [HttpPost]
+        public async Task<IActionResult> ToggleService(string salonId, int serviceId)
+        {
+            if (!await this.salonsService.IsOwnedByAsync(salonId, this.userManager.GetUserId(this.User)))
+            {
+                return this.Forbid();
+            }
+
+            await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
+
+            return this.Json(new { success = true });
+        }
+
+        [HttpPost]
         public async Task<IActionResult> ChangeServiceAvailableStatus(string salonId, int serviceId)
         {
             if (!await this.salonsService.IsOwnedByAsync(salonId, this.userManager.GetUserId(this.User)))

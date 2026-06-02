@@ -1,69 +1,67 @@
 @model BeautyBooking.Web.ViewModels.Salons.SalonWithServicesViewModel
 @{
-    this.ViewData["Title"] = "Services — " + Model.Name;
-    var salonId = ViewData["SalonId"]?.ToString();
+    this.ViewData["Title"] = $"Services — {Model.Name}";
+    this.ViewData["BannerTitle"] = $"Services — {Model.Name}";
 }
-<div style="padding-left: 19%; padding-top: 1.5rem;">
-    <h2 class="mt-4">Services</h2>
-    <table class="table table-bordered table-striped mt-2" style="table-layout:fixed;max-width:600px;">
-        <tbody>
-            @foreach (var service in Model.Services)
-            {
-                <tr id="service-row-@service.ServiceId">
-                    <th class="tile-name" scope="row" style="width:45%;font-size:18px;">@service.ServiceName</th>
-                    <td class="service-status-cell" style="width:25%;min-width:110px;white-space:nowrap;">
-                        @if (service.Available == true)
+
+<div class="row row-eq-height mt-4 ml-4">
+    @foreach (var service in Model.Services)
+    {
+        <div class="col-xl-3 col-md-6">
+            <div class="tile-card">
+                <div class="tile-image">
+                    <img src="@service.ImageUrl" alt="@service.ServiceName" />
+                </div>
+                <div class="tile-content">
+                    <div class="tile-name">@service.ServiceName</div>
+                    <div class="tile-subtitle text-muted small mb-2">@service.ServiceDescription</div>
+                    <form asp-area="Manager" asp-controller="Salons" asp-action="ToggleService" method="post" class="d-flex align-items-center flex-nowrap">
+                        <input type="hidden" name="salonId" value="@service.SalonId" />
+                        <input type="hidden" name="serviceId" value="@service.ServiceId" />
+                        @if (service.Available)
                         {
-                            <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
-                            <span class="text-success ml-1" style="font-size:13px;">Available</span>
+                            <button type="submit" class="btn btn-brand-decline btn-sm service-toggle-btn" style="margin-right:36px;width:130px !important;" data-salon-id="@service.SalonId" data-service-id="@service.ServiceId" data-available="true">Remove Service</button>
+                            <span class="text-success" style="font-size:1.3em;"><i class="fas fa-check"></i> Available</span>
                         }
                         else
                         {
-                            <span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span>
-                            <span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>
+                            <button type="submit" class="btn btn-brand-confirm btn-sm service-toggle-btn" style="margin-right:36px;width:130px !important;" data-salon-id="@service.SalonId" data-service-id="@service.ServiceId" data-available="false">Add Service</button>
+                            <span class="text-danger" style="font-size:1.3em;"><i class="fas fa-times"></i> Unavailable</span>
                         }
-                    </td>
-                    <td>
-                        <button type="button"
-                                class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm") service-toggle-btn"
-                                style="white-space:nowrap;"
-                                data-salon-id="@Model.Id"
-                                data-service-id="@service.ServiceId"
-                                data-available="@service.Available.ToString().ToLower()">
-                            @(service.Available ? "Remove Service" : "Add Service")
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 <script>
     document.addEventListener('click', function (e) {
         if (e.target.classList.contains('service-toggle-btn')) {
+            e.preventDefault();
             var btn = e.target;
             var salonId = btn.dataset.salonId;
             var serviceId = btn.dataset.serviceId;
             var isAvailable = btn.dataset.available === 'true';
-            fetch('/Manager/Salons/ChangeServiceAvailableStatus?salonId=' + salonId + '&serviceId=' + serviceId, {
+            fetch('/Manager/Salons/ToggleService?salonId=' + salonId + '&serviceId=' + serviceId, {
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
             }).then(function (r) { return r.json(); }).then(function (data) {
                 if (data.success) {
-                    var row = document.getElementById('service-row-' + serviceId);
-                    var statusCell = row.querySelector('.service-status-cell');
+                    var statusSpan = btn.nextElementSibling;
                     if (isAvailable) {
-                        statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span><span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>';
                         btn.textContent = 'Add Service';
                         btn.classList.remove('btn-brand-decline');
                         btn.classList.add('btn-brand-confirm');
                         btn.dataset.available = 'false';
+                        statusSpan.className = 'text-danger';
+                        statusSpan.innerHTML = '<i class="fas fa-times"></i> Unavailable';
                     } else {
-                        statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span><span class="text-success ml-1" style="font-size:13px;">Available</span>';
                         btn.textContent = 'Remove Service';
                         btn.classList.remove('btn-brand-confirm');
                         btn.classList.add('btn-brand-decline');
                         btn.dataset.available = 'true';
+                        statusSpan.className = 'text-success';
+                        statusSpan.innerHTML = '<i class="fas fa-check"></i> Available';
                     }
                 }
             });
