@@ -8,6 +8,7 @@
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using Microsoft.AspNetCore.Identity;
+    using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Mvc;
 
     public class SalonsController : ManagerBaseController
@@ -78,6 +79,36 @@
             this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salon.Id);
             this.ViewData["SalonId"] = salon.Id;
             return this.View();
+        }
+
+        public async Task<IActionResult> Edit()
+        {
+            var userId = this.userManager.GetUserId(this.User);
+            var salons = await this.salonsService.GetAllByUserAsync(userId);
+            var salon = salons.FirstOrDefault();
+            if (salon == null) return new StatusCodeResult(404);
+            if (salons.Count() > 1)
+                return this.RedirectToAction("Index");
+            var viewModel = await this.salonsService.GetByIdForEditAsync(salon.Id);
+            return this.View(viewModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(SalonEditModel input)
+        {
+            var userId = this.userManager.GetUserId(this.User);
+            if (!await this.salonsService.IsOwnedByAsync(input.Id, userId))
+            {
+                return this.Forbid();
+            }
+
+            if (!this.ModelState.IsValid)
+            {
+                return this.View(input);
+            }
+
+            await this.salonsService.UpdateAsync(input.Id, input.Name, input.City, input.Address, input.Phone, input.ContactEmail);
+            return this.RedirectToAction("Edit");
         }
 
         [HttpPost]

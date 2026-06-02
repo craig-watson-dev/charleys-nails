@@ -1,12 +1,22 @@
-﻿namespace BeautyBooking.Web.Areas.Manager.Controllers
+namespace BeautyBooking.Web.Areas.Manager.Controllers
 {
+    using System.Threading.Tasks;
+    using BeautyBooking.Services.Data.Appointments;
     using Microsoft.AspNetCore.Mvc;
 
     public class DashboardController : ManagerBaseController
     {
-        public IActionResult Index()
+        private readonly IAppointmentsService appointmentsService;
+
+        public DashboardController(IAppointmentsService appointmentsService)
         {
-            return this.View();
+            this.appointmentsService = appointmentsService;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var viewModel = await this.appointmentsService.GetDashboardDataAsync();
+            return this.View(viewModel);
         }
     }
 }
