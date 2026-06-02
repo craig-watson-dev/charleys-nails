@@ -3650,6 +3650,7 @@ Footer social / book now / contact
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
     width: 48px;
     height: 48px;
     border: 2px solid #BA55D3;
@@ -3657,8 +3658,30 @@ Footer social / book now / contact
     font-size: 18px;
     text-decoration: none;
     transition: background 200ms ease, color 200ms ease;
+    overflow: visible;
 }
 .admin-sidebar-item:hover {
     background: #BA55D3;
     color: #ffffff;
+}
+.admin-sidebar-item .sidebar-label {
+    position: absolute;
+    left: 48px;
+    top: -2px;
+    background: #BA55D3;
+    color: #ffffff;
+    height: 48px;
+    line-height: 48px;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    max-width: 0;
+    overflow: hidden;
+    transition: max-width 300ms ease, padding 300ms ease;
+    padding: 0;
+}
+.admin-sidebar-item:hover .sidebar-label {
+    max-width: 160px;
+    padding: 0 14px;
 }
