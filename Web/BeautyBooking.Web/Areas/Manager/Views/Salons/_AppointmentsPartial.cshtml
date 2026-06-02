@@ -48,7 +48,7 @@
 
                 bool isPast = a.DateTime < DateTime.Now;
 
-                <tr data-status="@statusText" data-email="@a.UserEmail" style="@(isPast ? "opacity:0.65;" : "")">
+                <tr data-status="@statusText" data-email="@a.UserEmail" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
                     <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
                     <td>@a.UserEmail</td>
                     <td>@a.ServiceName</td>
@@ -103,8 +103,22 @@
             if (currentPage > totalPages) currentPage = 1;
 
             rows().forEach(function (r) { r.style.display = 'none'; });
-            visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                .forEach(function (r) { r.style.display = ''; });
+            var tbody = document.querySelector('#appointmentsTable tbody');
+            var existing = tbody.querySelector('.past-separator');
+            if (existing) existing.remove();
+            var pageRows = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+            var hasFuture = pageRows.some(function (r) { return r.dataset.past === 'false'; });
+            var hasPast = pageRows.some(function (r) { return r.dataset.past === 'true'; });
+            var separatorInserted = false;
+            pageRows.forEach(function (r) {
+                r.style.display = '';
+                if (!separatorInserted && hasFuture && hasPast && r.dataset.past === 'true') {
+                    r.style.borderTop = '2px solid #BA55D3';
+                    separatorInserted = true;
+                } else {
+                    r.style.borderTop = '';
+                }
+            });
 
             updateTopButtons(totalPages);
 
