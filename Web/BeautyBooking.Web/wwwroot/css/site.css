@@ -3627,6 +3627,7 @@ Footer social / book now / contact
 /* Ensure admin page content has enough height to cover the sidebar */
 .admin-sidebar ~ .super_container main {
     min-height: 400px;
+    padding-left: 64px;
 }
 
 /* Admin vertical sidebar */

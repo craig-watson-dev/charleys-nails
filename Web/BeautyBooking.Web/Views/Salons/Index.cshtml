@@ -16,7 +16,8 @@
     <h2 class="ml-5">No results!</h2>
 }
 
-<div class="row row-eq-height">
+<div class="row row-eq-height" style="margin-top:35px;">
+    <div class="col-xl-2" style="min-width:19%;"></div>
     @foreach (var salon in Model.Salons)
     {
         <div class="col-xl-3 col-md-6">
@@ -31,30 +32,4 @@
             </a>
         </div>
     }
-</div>
-
-@{
-    var prevDisabled = !Model.Salons.HasPreviousPage ? "disabled" : "";
-    var nextDisabled = !Model.Salons.HasNextPage ? "disabled" : "";
-}
-
-<div class="row ml-5">
-    <div class="m-5">
-        <a asp-action="Index"
-           asp-route-sortId="@ViewData["CurrentSort"]"
-           asp-route-pageNumber="@(Model.Salons.PageIndex - 1)"
-           asp-route-currentFilter="@ViewData["CurrentFilter"]"
-           class="btn btn-outline-secondary btn-lg text-brand @prevDisabled">
-            &#x2190; Previous Page
-        </a>
-    </div>
-    <div class="m-5">
-        <a asp-action="Index"
-           asp-route-sortId="@ViewData["CurrentSort"]"
-           asp-route-pageNumber="@(Model.Salons.PageIndex + 1)"
-           asp-route-currentFilter="@ViewData["CurrentFilter"]"
-           class="btn btn-outline-secondary btn-lg text-brand @nextDisabled">
-            Next Page &#x2192;
-        </a>
-    </div>
 </div>
