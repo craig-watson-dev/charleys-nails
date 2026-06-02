@@ -3745,6 +3745,16 @@ Footer social / book now / contact
     stroke: #330033;
 }
 
+/* Manage nav pills */
+.nav-pills .nav-link {
+    color: #BA55D3;
+}
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: #BA55D3 !important;
+    color: #ffffff !important;
+}
+
 /* Login page links */
 #account a,
 .dev-login {
