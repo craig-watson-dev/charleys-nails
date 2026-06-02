@@ -1,5 +1,6 @@
 ﻿namespace BeautyBooking.Web.Areas.Manager.Controllers
 {
+    using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
@@ -40,6 +41,43 @@
             this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(id);
             this.ViewData["SalonId"] = id;
             return this.View(viewModel);
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var userId = this.userManager.GetUserId(this.User);
+            var salons = await this.salonsService.GetAllByUserAsync(userId);
+            if (salons.Count() == 1)
+            {
+                return this.RedirectToAction("Details", new { id = salons.First().Id });
+            }
+            return this.View(salons);
+        }
+
+        public async Task<IActionResult> Services()
+        {
+            var userId = this.userManager.GetUserId(this.User);
+            var salons = await this.salonsService.GetAllByUserAsync(userId);
+            var salon = salons.FirstOrDefault();
+            if (salon == null) return new StatusCodeResult(404);
+            if (salons.Count() > 1)
+                return this.RedirectToAction("Index");
+            var viewModel = await this.salonsService.GetByIdAsync(salon.Id);
+            this.ViewData["SalonId"] = salon.Id;
+            return this.View(viewModel);
+        }
+
+        public async Task<IActionResult> Appointments()
+        {
+            var userId = this.userManager.GetUserId(this.User);
+            var salons = await this.salonsService.GetAllByUserAsync(userId);
+            var salon = salons.FirstOrDefault();
+            if (salon == null) return new StatusCodeResult(404);
+            if (salons.Count() > 1)
+                return this.RedirectToAction("Index");
+            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salon.Id);
+            this.ViewData["SalonId"] = salon.Id;
+            return this.View();
         }
 
         [HttpPost]

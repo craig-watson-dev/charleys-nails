@@ -3,7 +3,7 @@
     this.ViewData["Title"] = "Salon Manager";
     var salons = await SalonsService.GetAllAsync();
 }
-<div class="row doctors_row">
+<div class="row doctors_row" style="padding-left: 53px;">
     @foreach (var salon in salons)
     {
         <div class="col-xl-4 col-md-6">

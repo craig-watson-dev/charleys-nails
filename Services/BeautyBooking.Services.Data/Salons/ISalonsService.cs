@@ -16,6 +16,8 @@
         /// <returns>A collection of projected salons.</returns>
         Task<IEnumerable<SalonViewModel>> GetAllAsync();
 
+        Task<IEnumerable<SalonViewModel>> GetAllByUserAsync(string userId);
+
         /// <summary>
         /// Returns all salons as <see cref="SalonSimpleViewModel"/> for dropdown lists.
         /// </summary>

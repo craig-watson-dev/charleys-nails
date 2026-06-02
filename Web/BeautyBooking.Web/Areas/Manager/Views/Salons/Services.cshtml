@@ -1,0 +1,72 @@
+@model BeautyBooking.Web.ViewModels.Salons.SalonWithServicesViewModel
+@{
+    this.ViewData["Title"] = "Services — " + Model.Name;
+    var salonId = ViewData["SalonId"]?.ToString();
+}
+<div style="padding-left: 53px;">
+    <h2 class="mt-4">Services</h2>
+    <table class="table table-bordered table-striped mt-2" style="table-layout:fixed;max-width:600px;">
+        <tbody>
+            @foreach (var service in Model.Services)
+            {
+                <tr id="service-row-@service.ServiceId">
+                    <th class="tile-name" scope="row" style="width:45%;font-size:18px;">@service.ServiceName</th>
+                    <td class="service-status-cell" style="width:25%;min-width:110px;white-space:nowrap;">
+                        @if (service.Available == true)
+                        {
+                            <span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span>
+                            <span class="text-success ml-1" style="font-size:13px;">Available</span>
+                        }
+                        else
+                        {
+                            <span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span>
+                            <span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>
+                        }
+                    </td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-brand-service @(service.Available ? "btn-brand-decline" : "btn-brand-confirm") service-toggle-btn"
+                                style="white-space:nowrap;"
+                                data-salon-id="@Model.Id"
+                                data-service-id="@service.ServiceId"
+                                data-available="@service.Available.ToString().ToLower()">
+                            @(service.Available ? "Remove Service" : "Add Service")
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+    document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('service-toggle-btn')) {
+            var btn = e.target;
+            var salonId = btn.dataset.salonId;
+            var serviceId = btn.dataset.serviceId;
+            var isAvailable = btn.dataset.available === 'true';
+            fetch('/Manager/Salons/ChangeServiceAvailableStatus?salonId=' + salonId + '&serviceId=' + serviceId, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data.success) {
+                    var row = document.getElementById('service-row-' + serviceId);
+                    var statusCell = row.querySelector('.service-status-cell');
+                    if (isAvailable) {
+                        statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span><span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>';
+                        btn.textContent = 'Add Service';
+                        btn.classList.remove('btn-brand-decline');
+                        btn.classList.add('btn-brand-confirm');
+                        btn.dataset.available = 'false';
+                    } else {
+                        statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span><span class="text-success ml-1" style="font-size:13px;">Available</span>';
+                        btn.textContent = 'Remove Service';
+                        btn.classList.remove('btn-brand-confirm');
+                        btn.classList.add('btn-brand-decline');
+                        btn.dataset.available = 'true';
+                    }
+                }
+            });
+        }
+    });
+</script>
