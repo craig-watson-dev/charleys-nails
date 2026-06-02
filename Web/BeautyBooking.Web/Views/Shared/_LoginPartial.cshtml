@@ -13,16 +13,16 @@
     </li>
     <li>
         <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@(this.Url.Action("Index", "Home", new { area = string.Empty }))">
-            <button class="btn btn-dark" type="submit">Logout</button>
+            <button class="btn btn-sm btn-brand-decline" type="submit">Logout</button>
         </form>
     </li>
 }
 else
 {
     <li>
-        <a asp-area="Identity" asp-page="/Account/Register">Register</a>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sm btn-brand-decline">Register</a>
     </li>
     <li>
-        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-dark">Login</a>
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-brand-confirm">Login</a>
     </li>
 }

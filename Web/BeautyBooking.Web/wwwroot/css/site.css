@@ -437,12 +437,6 @@ section
 {
 	position: relative;
 }
-.header_top_nav ul li:not(:last-child)::after
-{
-	content: '|';
-	margin-left: 12px;
-	margin-right: 12px;
-}
 .header_top_nav ul li a
 {
 	font-size: 14px;
@@ -3692,6 +3686,7 @@ Footer social / book now / contact
     background-color: #BA55D3 !important;
     color: #ffffff !important;
     border-bottom: none;
+    text-align: center;
 }
 #dev-panel {
     border-color: #BA55D3 !important;
@@ -3703,16 +3698,52 @@ Footer social / book now / contact
     font-size: 0.85em;
     transition: all 200ms ease;
     border: 1px solid transparent;
-    min-width: 90px;
+    min-width: 100px;
+    width: 100px;
     text-align: center;
     display: inline-block;
 }
 #dev-panel .badge-danger { background-color: #BA55D3 !important; }
 #dev-panel .badge-danger:hover { background-color: #ffffff !important; color: #BA55D3 !important; border: 1px solid #BA55D3; }
-#dev-panel .badge-primary { background-color: #FF69B4 !important; }
-#dev-panel .badge-primary:hover { background-color: #ffffff !important; color: #FF69B4 !important; border: 1px solid #FF69B4; }
+#dev-panel .badge-primary { background-color: #330033 !important; }
+#dev-panel .badge-primary:hover { background-color: #ffffff !important; color: #330033 !important; border: 1px solid #330033; }
 #dev-panel .badge-success { background-color: #5594A5 !important; }
 #dev-panel .badge-success:hover { background-color: #ffffff !important; color: #5594A5 !important; border: 1px solid #5594A5; }
+
+/* Dev panel email colours match pill */
+#dev-panel .badge-danger ~ a.dev-login { color: #BA55D3; border-bottom-color: #BA55D3; }
+#dev-panel .badge-danger ~ a.dev-login:hover { background-color: #BA55D3; color: #ffffff; }
+#dev-panel .badge-primary ~ a.dev-login { color: #330033; border-bottom-color: #330033; }
+#dev-panel .badge-primary ~ a.dev-login:hover { background-color: #330033; color: #ffffff; }
+#dev-panel .badge-success ~ a.dev-login { color: #5594A5; border-bottom-color: #5594A5; }
+#dev-panel .badge-success ~ a.dev-login:hover { background-color: #5594A5; color: #ffffff; }
+
+/* Nav login/register buttons */
+.header_top_nav .btn-brand-confirm,
+.header_top_nav .btn-brand-decline {
+    min-width: 90px;
+    text-align: center;
+}
+.header_top_nav .btn-brand-confirm {
+    color: #BA55D3;
+}
+.header_top_nav ul {
+    gap: 8px;
+}
+.header-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #BA55D3;
+    font-size: 1.6rem;
+    transition: all 200ms ease;
+}
+.header-icon-btn:hover {
+    text-decoration: none;
+}
+.header-icon-btn:hover svg {
+    stroke: #330033;
+}
 
 /* Login page links */
 #account a,
