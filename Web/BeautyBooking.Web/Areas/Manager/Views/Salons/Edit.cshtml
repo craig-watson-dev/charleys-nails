@@ -2,8 +2,8 @@
 @{
     this.ViewData["Title"] = "Edit Salon";
 }
-<div style="padding-left: 120px; padding-top: 1.5rem; max-width: 800px;">
-    <h3 class="mb-4" style="padding-top: 35px;">Edit: @Model.Name</h3>
+<div style="padding-left: 19%; padding-top: 2.3rem; max-width: 900px;">
+    <h2 class="mb-4">Edit: @Model.Name</h2>
     <form asp-area="Manager" asp-controller="Salons" asp-action="Edit" method="post">
         <input type="hidden" asp-for="Id" />
         <input type="hidden" asp-for="Name" />
