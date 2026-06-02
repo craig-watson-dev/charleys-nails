@@ -3628,3 +3628,37 @@ Footer social / book now / contact
 #appointmentsTable tbody td {
 	vertical-align: middle;
 }
+
+/* Ensure admin page content has enough height to cover the sidebar */
+.admin-sidebar ~ .super_container main {
+    min-height: 400px;
+}
+
+/* Admin vertical sidebar */
+.admin-sidebar {
+    position: fixed;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 6px;
+}
+.admin-sidebar-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #BA55D3;
+    color: #BA55D3;
+    font-size: 18px;
+    text-decoration: none;
+    transition: background 200ms ease, color 200ms ease;
+}
+.admin-sidebar-item:hover {
+    background: #BA55D3;
+    color: #ffffff;
+}

@@ -2,10 +2,10 @@
 @{
     this.ViewData["Title"] = "Salons";
 }
-<div class="mt-4 mb-4">
+<div class="mt-4 mb-4" style="padding-left: 53px;">
     <a class="btn btn-info" asp-area="Administration" asp-controller="Salons" asp-action="AddSalon">Add New Salon</a>
 </div>
-<div class="row row-eq-height">
+<div class="row row-eq-height" style="padding-left: 53px;">
     @foreach (var salon in this.Model.Salons)
     {
         <div class="col-xl-3 col-md-6">
