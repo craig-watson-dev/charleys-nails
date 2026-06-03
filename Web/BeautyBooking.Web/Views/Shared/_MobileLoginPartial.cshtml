@@ -6,13 +6,8 @@
 
 @if (this.SignInManager.IsSignedIn(this.User))
 {
-    var greetingUser = await this.UserManager.GetUserAsync(this.User);
-    var greetingName = greetingUser?.GetGreetingName() ?? this.User.Identity.Name;
-    <li class="menu_item"><a asp-area="Identity" asp-page="/Account/Manage/Index">Hello @greetingName!</a></li>
-    if (this.User.IsInRole(GlobalConstants.AdministratorRoleName))
-    {
-        <li class="menu_item"><a asp-area="Administration" asp-controller="Dashboard" asp-action="Index">Admin</a></li>
-    }
+    <li class="menu_item"><a asp-area="Identity" asp-page="/Account/Manage/Index"><i class="fas fa-user"></i> Profile</a></li>
+    <li class="menu_item"><a asp-controller="Settings" asp-action="Index"><i class="fas fa-cog"></i> Settings</a></li>
     <li class="menu_item">
         <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@this.Url.Action("Index", "Home", new { area = string.Empty })">
             <button type="submit" class="menu_nav_button">Logout</button>
