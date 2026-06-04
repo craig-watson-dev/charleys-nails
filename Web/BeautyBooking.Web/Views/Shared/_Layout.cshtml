@@ -1,4 +1,4 @@
-﻿@using BeautyBooking.Common
+@using BeautyBooking.Common
 @using Microsoft.AspNetCore.Identity
 @using BeautyBooking.Data.Models
 @inject SignInManager<ApplicationUser> SignInManager
@@ -34,9 +34,9 @@
     @this.RenderSection("Styles", required: false)
 </head>
 <body>
-    
+
     <partial name="_CookieConsentPartial" />
-    
+
     @if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.AdministratorRoleName))
     {
         <nav class="admin-sidebar">
@@ -66,26 +66,28 @@
     {
         <partial name="_SidebarPartial" />
     }
+
     <div class="super_container">
 
         <!-- Menu -->
         <partial name="_MenuPartial" />
 
-        <!-- Home -->
+        <!-- Header: always renders once -->
+        <partial name="_HeaderPartial" />
+
+        <!-- Hero: home page only -->
         @if (this.ViewData["Title"].ToString() == "Home Page")
         {
-            <div class="home-home">
-                <div class="background_image" style="background-image:url(@GlobalConstants.Images.Index)"></div>
-
-                <partial name="_HeaderPartial" />
-
+            <div class="home-home" style="background-image:url('@GlobalConstants.Images.CoverBackground')">
                 <div class="home_container-home">
                     <div class="container">
                         <div class="row">
                             <div class="col-4">
                                 <div class="home_title-home">CHARLEY'S NAILS</div>
                                 <div class="home_text">Your nails. Your style. Just a click away.</div>
-                                @if (SignInManager.IsSignedIn(User))
+                                @if (this.SignInManager.IsSignedIn(this.User) &&
+                                    !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+                                    !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
                                 {
                                     <div class="button home_button">
                                         <a asp-area="" asp-controller="Salons" asp-action="Index">
@@ -94,7 +96,7 @@
                                         </a>
                                     </div>
                                 }
-                                else
+                                else if (!this.SignInManager.IsSignedIn(this.User))
                                 {
                                     <div class="button button-large button_1 elements_button mt-4">
                                         <a asp-area="Identity" asp-page="/Account/Login">
@@ -111,14 +113,9 @@
         }
         else
         {
+            <!-- Dark purple banner: all other pages -->
             <div class="home">
-                @if (this.ViewData["BannerTitle"] != null)
-                {
-                    <div class="background_image" style="background-image:url(@GlobalConstants.Images.CoverBackground)"></div>
-                }
-
-                <partial name="_HeaderPartial" />
-
+                <div class="background_image" style="background-image:url('@GlobalConstants.Images.CoverBackground')"></div>
                 <div class="home_container">
                     <div class="container">
                         <div class="row">
