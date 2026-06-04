@@ -1,0 +1,49 @@
+﻿@using BeautyBooking.Common;
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!-- Banner: inner pages only -->
+<div class="hero-wrapper">
+    @if (this.ViewData["Title"].ToString() != "Home Page")
+    {
+        <div class="heading-banner-image" style="background-image:url('@GlobalConstants.Images.CoverBackground')">
+            <div class="heading-banner">
+                <h1>@ViewData["Title"]</h1>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="home-hero-image" style="background-image:url('@GlobalConstants.Images.HeroBackground')">
+            <div class="home-hero-container">
+                <div class="row">
+                    <div class="col-10">
+                        <div class="home-hero-title">CHARLEY'S NAILS</div>
+                        <div class="home-hero-text">Your nails. Your style. Just a click away.</div>
+                        @if (this.SignInManager.IsSignedIn(this.User) &&
+                            !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+                            !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+                        {
+                            <div class="button home-hero-button">
+                                <a asp-area="" asp-controller="Salons" asp-action="Index">
+                                    <span>Book Now</span>
+                                    <span>Click Now</span>
+                                </a>
+                            </div>
+                        }
+                        else if (!this.SignInManager.IsSignedIn(this.User))
+                        {
+                            <div class="button home-hero-button">
+                                <a asp-area="Identity" asp-page="/Account/Login">
+                                    <span>Book Now</span>
+                                    <span>Login First</span>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

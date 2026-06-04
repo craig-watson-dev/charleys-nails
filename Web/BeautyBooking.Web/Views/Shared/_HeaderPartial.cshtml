@@ -1,7 +1,13 @@
-﻿<header class="header" id="header">
+﻿@using BeautyBooking.Common;
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+<header class="header" id="header">
     <div>
         <div class="header_top">
             <div class="container-fluid px-4">
+                <partial name="_CookieConsentPartial" />
                 <div class="row">
                     <div class="col">
                         <div class="header_top_content d-flex flex-row align-items-center justify-content-start">
