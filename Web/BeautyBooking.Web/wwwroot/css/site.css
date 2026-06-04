@@ -903,7 +903,8 @@ section
 	width: 100% !important;
 	height: 100% !important;
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
+	padding-top: 8%;
 }
 
 .home_title-home {
@@ -1603,7 +1604,7 @@ section
 	display: block;
 	position: relative;
 	width: 100%;
-	padding-top: 64px;
+	padding-top: 114px;
 }
 .footer_content
 {
@@ -3801,35 +3802,10 @@ Footer social / book now / contact
 	
 }
 
-/*@media (max-width: 1200px) {
-	.manage-layout-container {
-		padding-left: 3%;
-		padding-right: 3%;
-	}
-
-	.home_title-home {
-		font-size: 50px !important;
-		font-weight: 600 !important;
-		padding-top: 10%;
-	}
-
-	.home_text {
-		font-size: 5px !important;
-		font-weight: 600 !important;
-	}
-}  CSWCSW*/
-
 @media (max-width: 1255px) {
-/*	.home_title-home {
-		font-size: 50px !important;
-		font-weight: 600 !important;
-	}
-
-	.home_text {
-		font-size: 15px !important;
-		font-weight: 600 !important;
-	}    CSWCSW*/
-
+    .home_text {
+        font-size: 13px;
+    }
     .home_button,
     .button.button-large.button_1.elements_button {
         display: none !important;
@@ -3842,6 +3818,12 @@ Footer social / book now / contact
 @media (max-width: 900px) {
     .home-home {
         background-position: 85% center;
+    }
+}
+
+@media (max-width: 768px) {
+    .home_title-home {
+        font-size: 40px !important;
     }
 }
 
