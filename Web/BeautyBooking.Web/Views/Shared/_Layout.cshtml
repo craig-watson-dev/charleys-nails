@@ -37,6 +37,14 @@
 
     <partial name="_CookieConsentPartial" />
 
+    @if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.AdministratorRoleName))
+    {
+        <partial name="_AdminSidebarPartial" />
+    }
+    else if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.SalonManagerRoleName))
+    {
+        <partial name="_ManagerSidebarPartial" />
+    }
 
     <div class="super_container">
 
