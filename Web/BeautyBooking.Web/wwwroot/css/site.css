@@ -266,7 +266,7 @@ section
 	height: 100%;
 	background-repeat: no-repeat;
 	background-size: cover;
-	background-position: right 70%;
+	background-position: center top;
 }
 .nopadding
 {
@@ -889,14 +889,21 @@ section
 
 .home-home {
 	width: 100% !important;
-	height: 874px !important;
+	min-height: 500px;
+	position: relative;
+	background-size: cover;
+	background-position: center 30%;
+	margin-top: 146px;
 }
 
 .home_container-home {
 	position: absolute !important;
-	top: 30% !important;
+	top: 0 !important;
 	left: 0 !important;
 	width: 100% !important;
+	height: 100% !important;
+	display: flex;
+	align-items: center;
 }
 
 .home_title-home {
@@ -905,6 +912,7 @@ section
 	color: #FFFFFF !important;
 	max-width: 570px !important;
 	line-height: 1.2 !important;
+	margin-top: 0;
 }
 
 .home {
@@ -3633,7 +3641,6 @@ Footer social / book now / contact
 .admin-sidebar ~ .super_container main {
     min-height: 400px;
     padding-left: 64px;
-    padding-right: 10%;
 }
 
 /* Admin vertical sidebar */
@@ -3794,14 +3801,57 @@ Footer social / book now / contact
 	
 }
 
-@media (max-width: 1200px) {
-    .manage-layout-container {
-        padding-left: 3%;
-        padding-right: 3%;
+/*@media (max-width: 1200px) {
+	.manage-layout-container {
+		padding-left: 3%;
+		padding-right: 3%;
+	}
+
+	.home_title-home {
+		font-size: 50px !important;
+		font-weight: 600 !important;
+		padding-top: 10%;
+	}
+
+	.home_text {
+		font-size: 5px !important;
+		font-weight: 600 !important;
+	}
+}  CSWCSW*/
+
+@media (max-width: 1255px) {
+/*	.home_title-home {
+		font-size: 50px !important;
+		font-weight: 600 !important;
+	}
+
+	.home_text {
+		font-size: 15px !important;
+		font-weight: 600 !important;
+	}    CSWCSW*/
+
+    .home_button,
+    .button.button-large.button_1.elements_button {
+        display: none !important;
+    }
+    .home-home {
+        background-position: 70% center;
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
+    .home-home {
+        background-position: 85% center;
+    }
+}
+
+@media (max-width: 600px) {
+    .home-home {
+        background-position: 90% center;
+    }
+}
+
+@media (max-width: 1255px) {
     .admin-sidebar {
         position: fixed !important;
         top: auto !important;
@@ -3837,5 +3887,15 @@ Footer social / book now / contact
     }
     body {
         padding-bottom: 56px;
+    }
+    .home-home {
+        background-position: 80% center !important;
+        background-size: cover !important;
+    }
+}
+
+@media (max-width: 500px) {
+    .home-home {
+        background-position: 75% top !important;
     }
 }

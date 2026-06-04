@@ -106,11 +106,8 @@ namespace BeautyBooking.Common
         /// </summary>
         public static class Images
         {
-            /// <summary>Hero image shown on the home page.</summary>
-            public const string Index = "/Images/index_iyfzwc.jpg";
-
             /// <summary>Background image used on inner page covers.</summary>
-            public const string CoverBackground = "/Images/cover-bg_nnwh6d.jpg";
+            public const string CoverBackground = "/Images/index_iyfzwc.png";
 
             /// <summary>Background image used in the footer.</summary>
             public const string Footer = "/Images/footer_rvuuls.jpg";
