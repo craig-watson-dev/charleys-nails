@@ -1,4 +1,8 @@
-﻿@using BeautyBooking.Common
+@using BeautyBooking.Common
+@using Microsoft.AspNetCore.Identity
+@using BeautyBooking.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,18 +13,12 @@
     <environment names="Development">
         <link href="~/lib/bootstrap/dist/css/bootstrap.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/plugins/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/plugins/OwlCarousel2-2.2.1/owl.carousel.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
     </environment>
     <environment names="Staging,Production">
         <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/plugins/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/plugins/OwlCarousel2-2.2.1/owl.carousel.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.min.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.min.css" rel="stylesheet" asp-append-version="true" />
     </environment>
@@ -31,44 +29,35 @@
 </head>
 <body>
 
-    <nav class="admin-sidebar">
-        <a asp-area="Administration" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar-item">
-            <i class="fas fa-chart-line"></i>
-            <span class="sidebar-label">DASHBOARD</span>
-        </a>
-        <a asp-area="Administration" asp-controller="BlogPosts" asp-action="Index" class="admin-sidebar-item">
-            <i class="fas fa-pen"></i>
-            <span class="sidebar-label">POSTS</span>
-        </a>
-        <a asp-area="Administration" asp-controller="Services" asp-action="Index" class="admin-sidebar-item">
-            <i class="fas fa-spa"></i>
-            <span class="sidebar-label">SERVICES</span>
-        </a>
-        <a asp-area="Administration" asp-controller="Salons" asp-action="Index" class="admin-sidebar-item">
-            <i class="fas fa-hand-sparkles"></i>
-            <span class="sidebar-label">SALONS</span>
-        </a>
-        <a asp-area="Administration" asp-controller="Appointments" asp-action="Today" class="admin-sidebar-item">
-            <i class="fas fa-calendar-check"></i>
-            <span class="sidebar-label">APPOINTMENTS</span>
-        </a>
-    </nav>
+    <partial name="_CookieConsentPartial" />
+
+    @if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.AdministratorRoleName))
+    {
+        <partial name="_AdminSidebarPartial" />
+    }
+    else if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.SalonManagerRoleName))
+    {
+        <partial name="_SidebarPartial" />
+    }
+
     <div class="super_container">
 
         <!-- Menu -->
         <partial name="_MenuPartial" />
 
-        <!-- Home -->
+        <!-- Header -->
         <partial name="_HeaderPartial" />
 
+        <!-- Banner -->
         <div class="home">
-            <div class="background_image" style="background-image:url(@GlobalConstants.Images.CoverBackground)"></div>
+            <div class="background_image" style="background-image:url('@GlobalConstants.Images.CoverBackground')"></div>
             <div class="home_container">
                 <div class="container">
                     <div class="row">
                         <div class="col">
-                            <div class="home_content">
-                                <div class="home_title">@this.ViewData["Title"]</div>
+                            <div class="home_content@(this.IsSectionDefined("PageHeadingExtra") ? " home_content_flex" : "")">
+                                <div class="home_title">@(this.ViewData["BannerTitle"] ?? this.ViewData["Title"])</div>
+                                @this.RenderSection("PageHeadingExtra", required: false)
                             </div>
                         </div>
                     </div>
@@ -76,14 +65,12 @@
             </div>
         </div>
 
-        <div class="mx-5 mb-5">
-            <main role="main">
-                @this.RenderBody()
-            </main>
-        </div>
+        <main role="main" style="padding-left:53px; min-height:400px; padding-bottom:4rem;">
+            @this.RenderBody()
+        </main>
+
         <!-- Footer -->
         <partial name="_FooterPartial" />
-
     </div>
 
     <environment names="Development">
@@ -92,9 +79,6 @@
         <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.js" asp-append-version="true"></script>
         <script src="~/js/popper.js" asp-append-version="true"></script>
         <script src="~/lib/bootstrap/dist/js/bootstrap.js" asp-append-version="true"></script>
-        <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
-        <script src="~/plugins/easing/easing.js" asp-append-version="true"></script>
-        <script src="~/plugins/parallax-js-master/parallax.min.js" asp-append-version="true"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
@@ -103,9 +87,6 @@
         <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.js" asp-append-version="true"></script>
         <script src="~/js/popper.min.js" asp-append-version="true"></script>
         <script src="~/lib/bootstrap/dist/js/bootstrap.min.js" asp-append-version="true"></script>
-        <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
-        <script src="~/plugins/easing/easing.js" asp-append-version="true"></script>
-        <script src="~/plugins/parallax-js-master/parallax.min.js" asp-append-version="true"></script>
         <script src="~/js/site.min.js" asp-append-version="true"></script>
     </environment>
 
