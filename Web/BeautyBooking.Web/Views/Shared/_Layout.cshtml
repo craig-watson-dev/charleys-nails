@@ -17,6 +17,7 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/BannerPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
     </environment>
     <environment names="Staging,Production">
@@ -26,6 +27,7 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.min.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/BannerPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.min.css" rel="stylesheet" asp-append-version="true" />
     </environment>
 
@@ -53,62 +55,8 @@
 
         <!-- Header: always renders once -->
         <partial name="_HeaderPartial" />
+        <partial name="_BannerPartial" />
 
-        <!-- Hero: home page only -->
-        @if (this.ViewData["Title"].ToString() == "Home Page")
-        {
-            <div class="home-home" style="background-image:url('@GlobalConstants.Images.CoverBackground')">
-                <div class="home_container-home">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-4">
-                                <div class="home_title-home">CHARLEY'S NAILS</div>
-                                <div class="home_text">Your nails. Your style. Just a click away.</div>
-                                @if (this.SignInManager.IsSignedIn(this.User) &&
-                                    !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
-                                    !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
-                                {
-                                    <div class="button home_button">
-                                        <a asp-area="" asp-controller="Salons" asp-action="Index">
-                                            <span>Book Now</span>
-                                            <span>Click Now</span>
-                                        </a>
-                                    </div>
-                                }
-                                else if (!this.SignInManager.IsSignedIn(this.User))
-                                {
-                                    <div class="button button-large button_1 elements_button mt-4">
-                                        <a asp-area="Identity" asp-page="/Account/Login">
-                                            <span>Book Now</span>
-                                            <span>Login First</span>
-                                        </a>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        }
-        else
-        {
-            <!-- Dark purple banner: all other pages -->
-            <div class="home">
-                <div class="background_image" style="background-image:url('@GlobalConstants.Images.CoverBackground')"></div>
-                <div class="home_container">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col">
-                                <div class="home_content@(this.IsSectionDefined("PageHeadingExtra") ? " home_content_flex" : "")">
-                                    <div class="home_title">@(this.ViewData["BannerTitle"] ?? this.ViewData["Title"])</div>
-                                    @this.RenderSection("PageHeadingExtra", required: false)
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        }
 
         <main role="main">
             @this.RenderBody()
@@ -142,5 +90,6 @@
     </environment>
 
     @this.RenderSection("Scripts", required: false)
+
 </body>
 </html>

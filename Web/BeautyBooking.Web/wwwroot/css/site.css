@@ -884,96 +884,6 @@ section
 }
 
 /*********************************
-5. Home
-*********************************/
-
-.home-home {
-	width: 100% !important;
-	min-height: 500px;
-	position: relative;
-	background-size: cover;
-	background-position: center 30%;
-	margin-top: 146px;
-}
-
-.home_container-home {
-	position: absolute !important;
-	top: 0 !important;
-	left: 0 !important;
-	width: 100% !important;
-	height: 100% !important;
-	display: flex;
-	align-items: flex-start;
-	padding-top: 8%;
-}
-
-.home_title-home {
-	font-size: 60px !important;
-	font-weight: 600 !important;
-	color: #FFFFFF !important;
-	max-width: 570px !important;
-	line-height: 1.2 !important;
-	margin-top: 0;
-}
-
-.home {
-	width: 100%;
-	min-height: 242px;
-	padding-top: 170px;
-	padding-bottom: 20px;
-	display: flex;
-	background-color: #330033;
-	align-items: center;
-}
-.home_container {
-	width: 100%;
-	text-align: center;
-}
-.home_content
-{
-
-}
-.home_content_flex
-{
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	width: 100%;
-	padding: 0 17px;
-}
-.home_content_flex .home_title
-{
-	text-align: left;
-	display: block;
-}
-.home_title
-{
-	display: inline-block;
-	height: 54px;
-	font-size: 36px;
-	font-weight: 600;
-	line-height: 54px;
-	text-align: center;
-	color: #FFFFFF;
-	padding-left: 17px;
-	padding-right: 19px;
-}
-.home_text
-{
-	font-size: 16px;
-	font-weight: 600;
-	color: #FFFFFF;
-	line-height: 1.875;
-	max-width: 480px;
-	margin-top: 25px;
-}
-.home_button
-{
-	margin-top: 36px;
-}
-
-/*********************************
 6. Info Boxes
 *********************************/
 
@@ -3788,48 +3698,16 @@ Footer social / book now / contact
     border-radius: 3px;
 }
 
-/* Responsive: keep banner title on one line at narrow widths */
-@media (max-width: 600px) {
-    .home_title {
-        white-space: nowrap;
-        font-size: 22px;
-    }
-}
-
 /* Manage profile layout container */
 .manage-layout-container {
     margin-top: 45px;
-	
+    max-width: 60%;
+    margin-left: 2%;
 }
 
-@media (max-width: 1255px) {
-    .home_text {
-        font-size: 13px;
-    }
-    .home_button,
-    .button.button-large.button_1.elements_button {
-        display: none !important;
-    }
-    .home-home {
-        background-position: 70% center;
-    }
-}
-
-@media (max-width: 900px) {
-    .home-home {
-        background-position: 85% center;
-    }
-}
-
-@media (max-width: 768px) {
-    .home_title-home {
-        font-size: 40px !important;
-    }
-}
-
-@media (max-width: 600px) {
-    .home-home {
-        background-position: 90% center;
+@media (max-width: 991px) {
+    .manage-layout-container {
+        max-width: 95%;
     }
 }
 
@@ -3870,14 +3748,14 @@ Footer social / book now / contact
     body {
         padding-bottom: 56px;
     }
-    .home-home {
-        background-position: 80% center !important;
-        background-size: cover !important;
-    }
 }
 
-@media (max-width: 500px) {
-    .home-home {
-        background-position: 75% top !important;
-    }
+.accept-policy {
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+.accept-policy:hover {
+    background-color: #BA55D3 !important;
+    border-color: #BA55D3 !important;
+    color: white !important;
+    transform: scale(1.05);
 }

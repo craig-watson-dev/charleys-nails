@@ -127,10 +127,6 @@
 
 @media only screen and (max-width: 991px)
 {
-	.home_title
-	{
-		font-size: 48px;
-	}
 	.header,
 	.header.scrolled
 	{
@@ -328,22 +324,6 @@
 		max-width: 100%;
 		color: #330033;
 	}
-	.home 
-	{
-		height: 320px;
-	}
-	.home_title 
-	{
-		font-size: 28px;
-	}
-	.home_title-home {
-		font-size: 36px;
-	}
-	.home_text
-	{
-		font-size: 14px;
-		max-width: 100%;
-	}
 	.about_text_highlight {
 		color: #330033;
 		font-size: 14px;
@@ -413,10 +393,7 @@
 
 @media only screen and (max-width: 480px)
 {
-	.home_title
-	{
-		font-size: 24px;
-	}
+
 }
 
 /************

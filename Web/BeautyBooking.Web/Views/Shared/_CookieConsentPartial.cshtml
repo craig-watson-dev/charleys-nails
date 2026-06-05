@@ -9,10 +9,16 @@
 @if (showBanner)
 {
     <div id="cookieConsent" class="alert alert-info alert-dismissible fade show" role="alert">
-        We use cookies to understand how you use our site and to improve your experience. <a asp-area="" asp-controller="Home" asp-action="Privacy">Learn More</a>.
-        <button type="button" class="accept-policy close" data-dismiss="alert" aria-label="Close" data-cookie-string="@cookieString">
-            <span aria-hidden="true">Accept</span>
-        </button>
+        <div class="row align-items-center">
+            <div class="col-10 col-sm-8">
+                We use cookies to understand how you use our site and to improve your experience. <a asp-area="" asp-controller="Home" asp-action="Privacy">Learn More</a>.
+            </div>
+            <div class="col-2 col-sm-4 text-right">
+                <button type="button" class="accept-policy btn btn-sm btn-dark" data-dismiss="alert" aria-label="Close" data-cookie-string="@cookieString">
+                    Accept
+                </button>
+            </div>
+        </div>
     </div>
     <script>
         (function () {
