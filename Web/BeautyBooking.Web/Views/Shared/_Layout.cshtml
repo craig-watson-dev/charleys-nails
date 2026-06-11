@@ -1,7 +1,4 @@
 @using BeautyBooking.Common
-@using Microsoft.AspNetCore.Identity
-@using BeautyBooking.Data.Models
-@inject SignInManager<ApplicationUser> SignInManager
 
 <!DOCTYPE html>
 <html>
@@ -17,7 +14,16 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/css/BannerPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/Brand.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/CookieConsentPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/BrandLinkPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/LoginPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/SiteNavigationPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/SidebarNavigationPartial.css" rel="stylesheet" asp-append-version="true" />
+
+        <link href="~/css/HeroBannerPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/FooterPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/FooterNavigationPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
     </environment>
     <environment names="Staging,Production">
@@ -27,7 +33,16 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.min.css" rel="stylesheet" asp-append-version="true" />
-        <link href="~/css/BannerPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/Brand.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/CookieConsentPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/BrandLinkPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/LoginPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/SiteNavigationPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/SidebarNavigationPartial.css" rel="stylesheet" asp-append-version="true" />
+
+        <link href="~/css/HeroBannerPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/FooterPartial.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/FooterNavigationPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/responsive.min.css" rel="stylesheet" asp-append-version="true" />
     </environment>
 
@@ -37,34 +52,107 @@
 </head>
 <body>
 
-    <partial name="_CookieConsentPartial" />
+<!--**********************************************************************************************************************************************
+    *                                                                                                                                            *
+    *  Layout                                                                                                                                    *
+    *   │                                                                                                                                        *
+    *   │── Site Header                                                                                                                          *
+    *   │    │                                                                                                                                   *
+    *   │    │── Brand Link                              : (Partial)                                                                             *
+    *   │    │                                                                                                                                   *
+    *   │    └── Login                                   : (Partial)                                                                             *
+    *   │         │                                                                                                                              *
+    *   │         ├── Greeting, Logout                   : Text + link                             [conditional - is authenticated]              *
+    *   │         │                                                                                                                              *
+    *   │         ├── Register, Login                    : Links                                   [conditional - is not authenticated]          *
+    *   │         │                                                                                                                              *
+    *   │         ├── Settings                           : Link                                    [conditional - is authenticated]              *
+    *   │         │                                                                                                                              *
+    *   │         └── Profile                            : Link                                    [conditional - is authenticated]              *
+    *   │                                                                                                                                        *
+    *   ├── Site Navigation                              : (Partial)                                                                             *
+    *   │    │                                                                                                                                   *
+    *   │    ├── Horizontal Menu                         : Full-width bar navigation               [conditional - hidden on mobile view]         *
+    *   │    │    │                                                                                                                              *
+    *   │    │    └── Site Navigation Links              : (Partial)                                                                             *
+    *   │    │                                                                                                                                   *
+    *   │    └── Hamburger Menu Container                : Full-page navigation                    [conditional - hidden on desktop view]        *
+    *   │         │                                                                                                                              *
+    *   │         ├── Hamburger Trigger                  : bars icon (≡)                                                                         *
+    *   │         │                                                                                                                              *
+    *   │         └── Hamburger Menu                     : Full-screen overlay                                                                   *
+    *   │              │                                                                                                                         *
+    *   │              ├── Hamburger Menu Close          : X icon                                                                                *
+    *   │              │                                                                                                                         *
+    *   │              └── Hamburger Menu Items                                                                                                  *
+    *   │                   │                                                                                                                    *
+    *   │                   ├── Site Navigation Links    : (Partial)                                                                             *
+    *   │                   │                                                                                                                    *
+    *   │                   └── Login                    : (Partial)                                                                             *
+    *   │                                                                                                                                        *
+    *   ├── Hero Banner                                  : (Partial)                                                                             *
+    *   │    │                                                                                                                                   *
+    *   │    ├── Hero Image                              : Image and Charley's Nails text          [conditional - on home page]                  *
+    *   │    │                                                                                                                                   *
+    *   │    └── Page Title                              : Page Title                              [conditional - on inner pages]                *
+    *   │                                                                                                                                        *
+    *   ├── {{ Render Body() }}                          : View-specific content rendered here                                                   *
+    *   │                                                                                                                                        *
+    *   ├── Footer                                       : (Partial)                                                                             *
+    *   │                                                                                                                                        *
+    *   ├── Sidebar Navigation                           : (Partial)                                                                             *
+    *   │    │                                                                                                                                   *
+    *   │    ├── Staff Navigation                        : Dashboard, Salon, Blogs, Appointments   [conditional - has Admin or Manager role]     *
+    *   │    │                                                                                                                                   *
+    *   │    └── Administrator Navigation                : Roles                                   [conditional - has Administrator role]        *
+    *   │         │                                                                                                                              *
+    *   │         └── Roles Management                   : Role list, Create Role, Edit Role                                                     *
+    *   │                                                                                                                                        *
+    *   └── Cookie Consent                               : (Partial)                               [conditional - consent not given]             *
+    *        │                                                                                                                                   *
+    *        │── Cookie Message                          : Instruction                                                                           *
+    *        │                                                                                                                                   *
+    *        └── Accept Button                           : Consent given                                                                         *
+    *                                                                                                                                            *
+    *******************************************************************************************************************************************-->
 
-    @if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.AdministratorRoleName))
-    {
-        <partial name="_AdminSidebarPartial" />
-    }
-    else if (SignInManager.IsSignedIn(User) && User.IsInRole(GlobalConstants.SalonManagerRoleName))
-    {
-        <partial name="_ManagerSidebarPartial" />
-    }
+    <div class="siteContainer">
+        @**************************************************************************
+         *  Site Header: Brand link, login/register/logout, Site Navigation       *
+         **************************************************************************@
+        <header class="siteHeaderContainer">
+            <div class="siteHeaderContent">
+                <partial name="_BrandLinkPartial" />
+                <partial name="_LoginPartial" />
+            </div>
+        </header>
 
-    <div class="super_container">
+        <partial name="_SiteNavigationPartial" />
 
-        <!-- Menu -->
-        <partial name="_MenuPartial" />
-
-        <!-- Header: always renders once -->
-        <partial name="_HeaderPartial" />
-        <partial name="_BannerPartial" />
-
+        @**************************************************************************
+         *  Hero banner: home hero image or inner-page title banner               *
+         **************************************************************************@
+        <partial name="_HeroBannerPartial" />
 
         <main role="main">
             @this.RenderBody()
         </main>
 
-        <!-- Footer -->
+        @**************************************************************************
+         *  Footer: contact details, social links, hours                          *
+         **************************************************************************@
         <partial name="_FooterPartial" />
+
+        @**************************************************************************
+         *  Sidebar: role-based vertical nav, admin/manager only                  *
+         **************************************************************************@
+        <partial name="_SidebarNavigationPartial" />
     </div>
+
+    @**************************************************************************
+     *  CookieConsent: role-based vertical nav, admin/manager only                  *
+     **************************************************************************@
+    <partial name="_CookieConsentPartial" />
 
     <environment names="Development">
         <script src="~/lib/jquery/dist/jquery.js" asp-append-version="true"></script>
@@ -74,7 +162,6 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.js" asp-append-version="true"></script>
         <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
         <script src="~/plugins/easing/easing.js" asp-append-version="true"></script>
-        <script src="~/plugins/parallax-js-master/parallax.min.js" asp-append-version="true"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
@@ -85,7 +172,6 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.min.js" asp-append-version="true"></script>
         <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
         <script src="~/plugins/easing/easing.js" asp-append-version="true"></script>
-        <script src="~/plugins/parallax-js-master/parallax.min.js" asp-append-version="true"></script>
         <script src="~/js/site.min.js" asp-append-version="true"></script>
     </environment>
 

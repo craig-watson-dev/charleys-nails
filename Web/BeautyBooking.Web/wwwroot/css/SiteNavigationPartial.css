@@ -1,0 +1,296 @@
+﻿@charset "utf-8";
+
+/***********************************
+*
+*  Site Navigation Styles
+*
+*  Two menus, one set of links:
+*  _SiteNavigationLinksPartial renders inside BOTH menus below.
+*  _LoginPartial renders in the site header AND inside the
+*  hamburger overlay — the "Login items" section restyles
+*  that second copy to look like the overlay's nav links.
+*
+*  Breakpoint 991px: horizontal menu above, hamburger below.
+*
+************************************/
+
+/* Sticky: scrolls with the page, pins to viewport top when reached */
+.siteNavigationContainer {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #BA55D3;
+}
+
+/*********************************
+Horizontal Menu — desktop nav bar
+*********************************/
+
+/* The bar itself; links sit in a 60px-tall flex row */
+.horizontalMenu ul {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    margin: 0;
+    padding: 0 1.5rem;
+    list-style: none;
+}
+
+/* relative = anchor for the ::after underline below */
+.horizontalMenu .menuItem {
+    position: relative;
+}
+
+.horizontalMenu .menuItem:not(:last-child) {
+    margin-right: 70px;
+}
+
+.horizontalMenu .menuItem a {
+    display: block;
+    position: relative;
+    height: 100%;
+    font-size: 17px;
+    font-weight: 600;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    transition: text-shadow 200ms ease;
+}
+
+/* Animated underline: drawn at full width but squashed to zero
+   (scaleX(0)); hover scales it back up from the left edge */
+.horizontalMenu .menuItem a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #893d9c;
+    border-radius: 2px 2px 0 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms ease;
+}
+
+/* Hovered link (or current page via .active): white glow + underline */
+.horizontalMenu .menuItem a:hover,
+.horizontalMenu .menuItem.active a {
+    color: #FFFFFF;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.horizontalMenu .menuItem a:hover::after,
+.horizontalMenu .menuItem.active a::after {
+    transform: scaleX(1);
+}
+
+@media only screen and (max-width: 991px) {
+    .horizontalMenu {
+        display: none;
+    }
+}
+
+/*********************************
+Hamburger Menu — mobile overlay
+
+Structure: container > trigger (bars icon) + overlay.
+The overlay is always in the DOM, parked off-screen to the
+right; site.js toggles .active to slide it in.
+*********************************/
+
+/* Whole feature off on desktop; enabled in the media query at bottom */
+.hamburgerMenuContainer {
+    display: none;
+}
+
+/* Full-screen overlay, parked off-screen right via translateX(100%) */
+.hamburgerMenu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100vh;
+    background: #330033;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(100%);
+    transition: transform 500ms ease;
+}
+
+/* Toggled by site.js: slides the overlay into view */
+.hamburgerMenu.active {
+    transform: translateX(0);
+}
+
+.hamburgerMenuClose {
+    position: absolute;
+    top: 26px;
+    right: 1.5rem;
+    font-size: 28px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+/* Wraps nav links + login block so they centre as ONE unit
+   and share a single left edge (otherwise each centres at its
+   own width and the rows misalign) */
+.hamburgerMenuItems {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Vertical stacking for BOTH lists in the overlay
+   (the nav <ul> and _LoginPartial's <ul class="loginUl">) */
+.hamburgerMenu ul {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Nav links — every row is [32px icon][12px gap][text] */
+
+.hamburgerMenu .menuItem a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #FFFFFF;
+    text-transform: uppercase;
+}
+
+.hamburgerMenu .menuItem a:hover {
+    text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* Login items — restyles the overlay's copy of _LoginPartial.
+   Its defaults (LoginPartial.css + Bootstrap .btn) are built for
+   the white header: horizontal row, purple icons, button chrome.
+   These rules win on specificity: .hamburgerMenu + class beats
+   LoginPartial.css's single-class selectors regardless of load order. */
+
+.hamburgerMenu .loginContainer {
+    display: flex; /* re-show in overlay: LoginPartial.css hides .loginContainer on mobile */
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+}
+
+.hamburgerMenu .loginUl {
+    gap: 0; /* stacking handled by .hamburgerMenu ul above; this kills the header's 12px row gap */
+}
+
+/* div, not ul — needs the full vertical-stack treatment itself */
+.hamburgerMenu .loginIcons {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin: 0;
+}
+
+/* Make every login row look like a nav link:
+   strip Bootstrap .btn chrome (border/background/shadow/min-width)
+   and match the nav rows' size, weight, and icon gap */
+.hamburgerMenu .loginUl a,
+.hamburgerMenu .loginUl button,
+.hamburgerMenu .loginIconBtn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    min-width: 0;
+}
+
+/* Same white-glow hover as the nav links; transparent background
+   restated to suppress Bootstrap's .btn hover/focus styling */
+.hamburgerMenu .loginUl a:hover,
+.hamburgerMenu .loginUl a:focus,
+.hamburgerMenu .loginUl button:hover,
+.hamburgerMenu .loginUl button:focus,
+.hamburgerMenu .loginIconBtn:hover,
+.hamburgerMenu .loginIconBtn:focus {
+    background: transparent;
+    color: #FFFFFF;
+    box-shadow: none;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* Settings/Profile SVGs: purple in the header, white in the overlay */
+.hamburgerMenu .loginIconBtn svg {
+    stroke: #FFFFFF;
+}
+
+/* SVG glow on hover. stroke restated: LoginPartial.css's
+   .loginIconBtn:hover svg ties on specificity but loads later,
+   so without this the icon would flip dark purple on hover */
+.hamburgerMenu .loginIconBtn:hover svg,
+.hamburgerMenu .loginIconBtn:focus svg {
+    stroke: #FFFFFF;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+}
+
+/* Label glow restated on the span itself: site.css's * rule sets
+   text-shadow directly on every element, which blocks the parent's
+   hover glow from inheriting down to the label */
+    .hamburgerMenu .loginIconBtn:hover .loginIconLabel,
+    .hamburgerMenu .loginIconBtn:focus .loginIconLabel {
+        text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.6);
+    }
+
+/* Labels hidden in the header (LoginPartial.css), shown here */
+.hamburgerMenu .loginIconLabel {
+    display: inline;
+}
+
+/* Icon column — fixed 32px slot with the glyph centred in it,
+   so text starts at the same x on every row (FA glyphs and the
+   SVGs all have different natural widths) */
+
+.hamburgerMenu .menuItem a i,
+.hamburgerMenu .loginUl a i,
+.hamburgerMenu .loginUl button i,
+.hamburgerMenu .loginIconBtn svg {
+    width: 32px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+/* Trigger (bars icon) hidden on desktop, shown below 992px */
+.hamburger {
+    display: none;
+}
+
+/* Mobile: enable the hamburger feature */
+@media only screen and (max-width: 991px) {
+    .hamburgerMenuContainer {
+        display: block;
+    }
+
+    .hamburger {
+        display: flex;
+        justify-content: flex-end;
+        padding: 14px 1.5rem;
+        font-size: 24px;
+        color: #FFFFFF;
+        cursor: pointer;
+    }
+}

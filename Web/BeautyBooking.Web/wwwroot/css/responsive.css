@@ -127,22 +127,6 @@
 
 @media only screen and (max-width: 991px)
 {
-	.header,
-	.header.scrolled
-	{
-		position: fixed;
-		top: 0px;
-		left: 0;
-	}
-	.header_top_extra,
-	.header_nav
-	{
-		display: none !important;
-	}
-	.hamburger
-	{
-		display: block;
-	}
 	.info_form_container
 	{
 		padding-bottom: 44px;
@@ -283,7 +267,7 @@
 
 @media only screen and (max-width: 767px)
 {
-	.dept_slider_nav
+	.serviceSliderNav
 	{
 		display: none;
 	}

@@ -8,7 +8,9 @@
     using BeautyBooking.Services.Data.BlogPosts;
     using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.BlogPosts;
+
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
 
     public class BlogPostsController : AdministrationController
@@ -18,7 +20,10 @@
 
         public BlogPostsController(
             IBlogPostsService blogPostsService,
-            IWebHostEnvironment webHostEnvironment)
+            IWebHostEnvironment webHostEnvironment,
+            RoleManager<IdentityRole> roleManager,
+            UserManager<IdentityUser> userManager)
+            : base(roleManager, userManager)
         {
             this.blogPostsService = blogPostsService;
             this.webHostEnvironment = webHostEnvironment;
@@ -53,6 +58,7 @@
             }
 
             string imageUrl = GlobalConstants.Images.SummerHealthyHair;
+
             if (input.Image != null && input.Image.Length > 0)
             {
                 var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
@@ -60,6 +66,7 @@
                 var extension = Path.GetExtension(input.Image.FileName);
                 var fileName = Guid.NewGuid().ToString("N") + extension;
                 var filePath = Path.Combine(uploadsFolder, fileName);
+
                 using (var stream = new FileStream(filePath, FileMode.Create))
                 {
                     await input.Image.CopyToAsync(stream);
@@ -81,7 +88,6 @@
             }
 
             await this.blogPostsService.DeleteAsync(id);
-
             return this.RedirectToAction("Index");
         }
     }

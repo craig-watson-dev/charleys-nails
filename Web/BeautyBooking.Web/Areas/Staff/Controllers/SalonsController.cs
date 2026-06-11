@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Web.Areas.Manager.Controllers
+﻿namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
     using System.Linq;
     using System.Threading.Tasks;

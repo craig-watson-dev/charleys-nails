@@ -1,0 +1,42 @@
+﻿
+@*******************************************************************************************************************
+*   
+*   Site Navigation
+*    │
+*    ├── Horizontal Menu                          : Full-width bar navigation [conditional - hidden on mobile view]
+*    │    │
+*    │    └── Site Navigation Links   (Partial)
+*    │
+*    └── Hamburger Menu Container                 : Full-page navigation      [conditional - hidden on desktop view]
+*         │
+*         └── Hamburger Trigger
+*              │
+*              └── Hamburger Menu
+*                   │
+*                   ├── Site Navigation Links   (Partial)
+*                   │
+*                   └── Login                   (Partial)
+* 
+**********************************************************************************************************************@
+
+<div class="siteNavigationContainer">
+    <nav class="horizontalMenu">
+        <ul>
+            <partial name="_SiteNavigationLinksPartial" />
+        </ul>
+    </nav>
+    <div class="hamburgerMenuContainer">
+        <div class="hamburger"><i class="fa fa-bars" aria-hidden="true"></i></div>
+        <div class="hamburgerMenu">
+            <div class="hamburgerMenuClose">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="hamburgerMenuItems">
+                <ul>
+                    <partial name="_SiteNavigationLinksPartial" />
+                </ul>
+                <partial name="_LoginPartial" />
+            </div>
+        </div>
+    </div>
+</div>

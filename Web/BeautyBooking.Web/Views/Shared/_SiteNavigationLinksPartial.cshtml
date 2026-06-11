@@ -1,0 +1,30 @@
+﻿@using BeautyBooking.Common
+@using BeautyBooking.Data.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
+@*************************************************************************************************
+*   
+*   Site Navigation Links
+*    │
+*    ├── Public Navigation Links   : Home, Salons, Blogs, Shop, Design
+*    │
+*    └── Appointments Link         : [conditional – customers only, excludes admins and managers]
+* 
+**************************************************************************************************@
+
+@*<-- Public navigation links -->*@
+<li class="menuItem"><a asp-area="" asp-controller="Home"      asp-action="Index"><i class="fas fa-home">         </i> Home</a>  </li>
+<li class="menuItem"><a asp-area="" asp-controller="Salons"    asp-action="Index"><i class="fas fa-hand-sparkles"></i> Salons</a></li>
+<li class="menuItem"><a asp-area="" asp-controller="BlogPosts" asp-action="Index"><i class="fas fa-pen">          </i> Blogs</a> </li>
+<li class="menuItem"><a asp-area="" asp-controller="Shop"      asp-action="Index"><i class="fas fa-shopping-cart"></i> Shop</a>  </li>
+<li class="menuItem"><a asp-area="" asp-controller="Design"    asp-action="Index"><i class="fas fa-paint-brush">  </i> Design</a></li>
+
+@*<-- Appointments – customers only (excludes admins and managers) -->*@
+@if (this.SignInManager.IsSignedIn(this.User) &&
+    !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+    !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+{
+    <li class="menuItem"><a asp-area="" asp-controller="Appointments" asp-action="Index"><i class="fas fa-calendar"></i> Appointments</a></li>
+}
+

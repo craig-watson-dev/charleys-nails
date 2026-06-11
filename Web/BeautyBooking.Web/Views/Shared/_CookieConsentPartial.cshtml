@@ -1,28 +1,37 @@
 ﻿@using Microsoft.AspNetCore.Http.Features
 
-@{
-    var consentFeature = this.Context.Features.Get<ITrackingConsentFeature>();
+@********************************************************************************
+ *                                                                              *
+ *  Cookie Consent           : [conditional - consent not given]                *
+ *   │                                                                          *
+ *   │── Cookie Message      : Instruction                                      *
+ *   │                                                                          *
+ *   └── Accept Button       : Accept                                           *
+ *                                                                              *
+ ********************************************************************************@
+
+@{  var consentFeature = this.Context.Features.Get<ITrackingConsentFeature>();
     var showBanner = !consentFeature?.CanTrack ?? false;
     var cookieString = consentFeature?.CreateConsentCookie();
 }
 
+@*******************************************************************************
+*    Cookie container - conditional on cookie consent
+********************************************************************************@
 @if (showBanner)
 {
-    <div id="cookieConsent" class="alert alert-info alert-dismissible fade show" role="alert">
-        <div class="row align-items-center">
-            <div class="col-10 col-sm-8">
-                We use cookies to understand how you use our site and to improve your experience. <a asp-area="" asp-controller="Home" asp-action="Privacy">Learn More</a>.
-            </div>
-            <div class="col-2 col-sm-4 text-right">
-                <button type="button" class="accept-policy btn btn-sm btn-dark" data-dismiss="alert" aria-label="Close" data-cookie-string="@cookieString">
-                    Accept
-                </button>
-            </div>
+    <div id="cookieContainer" class="cookieContainer alert alert-info fade show" role="alert">
+        <div class="cookieText">
+            We use cookies to understand how you use our site and to improve your experience.
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Learn More</a>.
         </div>
+        <button class="cookieButton btn btn-brand-info" type="button" data-dismiss="alert" aria-label="Close" data-cookie-string="@cookieString">
+            Accept
+        </button>
     </div>
     <script>
         (function () {
-            var button = document.querySelector("#cookieConsent button[data-cookie-string]");
+            var button = document.querySelector("#cookieContainer button[data-cookie-string]");
             button.addEventListener("click", function () {
                 document.cookie = button.dataset.cookieString;
             }, false);

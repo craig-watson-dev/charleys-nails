@@ -5,13 +5,19 @@
 
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Web.ViewModels.Appointments;
+
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
 
     public class AppointmentsController : AdministrationController
     {
         private readonly IAppointmentsService appointmentsService;
 
-        public AppointmentsController(IAppointmentsService appointmentsService)
+        public AppointmentsController(
+            IAppointmentsService appointmentsService,
+            RoleManager<IdentityRole> roleManager,
+            UserManager<IdentityUser> userManager)
+            : base(roleManager, userManager)
         {
             this.appointmentsService = appointmentsService;
         }

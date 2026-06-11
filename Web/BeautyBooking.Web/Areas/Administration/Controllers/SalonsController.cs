@@ -1,17 +1,17 @@
 ﻿namespace BeautyBooking.Web.Areas.Administration.Controllers
 {
-    using System;
-    using System.IO;
-    using System.Threading.Tasks;
-
     using BeautyBooking.Common;
-    using BeautyBooking.Web.Helpers;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
+    using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
+    using System;
+    using System.IO;
+    using System.Threading.Tasks;
 
     public class SalonsController : AdministrationController
     {
@@ -24,7 +24,10 @@
             ISalonsService salonsService,
             IServicesService servicesService,
             ISalonServicesService salonServicesService,
-            IWebHostEnvironment webHostEnvironment)
+            IWebHostEnvironment webHostEnvironment,
+            RoleManager<IdentityRole> roleManager,
+            UserManager<IdentityUser> userManager)
+            : base(roleManager, userManager)
         {
             this.salonsService = salonsService;
             this.servicesService = servicesService;
