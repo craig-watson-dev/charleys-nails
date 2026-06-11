@@ -22,13 +22,6 @@ $(document).ready(function () {
 
     var hamburgerMenu = $('.hamburgerMenu');
 
-    // Parallax plugin needs a nudge after window resizes settle
-    $(window).on('resize', function () {
-        setTimeout(function () {
-            $(window).trigger('resize.px.parallax');
-        }, 375);
-    });
-
     initMenu();
     initServiceSlider();
     initAccordions();
