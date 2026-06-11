@@ -1,0 +1,71 @@
+﻿@charset "utf-8";
+
+/***********************************
+*
+*  Login Styles
+*
+************************************/
+
+.loginContainer {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    padding-right: 24px;
+    margin-left: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.loginGreeting {
+    font-size: 1.5em;
+    padding-right: 10px;
+}
+
+.loginUl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.loginUl li {
+    position: relative;
+}
+
+.loginIcons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 1rem;
+}
+
+.loginIconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #BA55D3;
+    font-size: 1.6rem;
+    transition: all 200ms ease;
+}
+
+.loginIconBtn:hover {
+    text-decoration: none;
+}
+
+.loginIconBtn:hover svg {
+    stroke: #330033;
+}
+
+.loginIconLabel {
+    display: none;
+}
+
+/* hidden on mobile by default — the hamburger overlay re-enables its copy */
+@media only screen and (max-width: 991px) {
+    .loginContainer {
+        display: none;
+    }
+}

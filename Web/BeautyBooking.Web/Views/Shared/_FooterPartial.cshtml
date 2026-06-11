@@ -3,6 +3,23 @@
 @using BeautyBooking.Data.Models
 @inject SignInManager<ApplicationUser> SignInManager
 
+<!--**********************************************************************************************************************************************
+    *
+    *   Footer
+    *    │
+    *    ├── Brand
+    *    │
+    *    ├── Social lilnks
+    *    │
+    *    ├── Book Now
+    *    │
+    *    ├── Contact Info
+    *    │
+    *    └── Footer Navigation   (Partial)
+    *
+    *
+    **********************************************************************************************************************************************-->
+
 <footer class="footer">
     <div class="background_image" style="background-image:url(@GlobalConstants.Images.Footer)"></div>
     <div class="footer_content">
@@ -69,29 +86,6 @@
         </div>
     </div>
 
-    @if (!this.SignInManager.IsSignedIn(this.User) ||
-         (!this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
-          !this.User.IsInRole(GlobalConstants.SalonManagerRoleName)))
-    {
-        <div class="footer_bar">
-            <div class="container">
-                <div class="row">
-                    <div class="col">
-                        <div class="footer_bar_content d-flex flex-sm-row flex-column align-items-lg-center align-items-start justify-content-start">
-                            <nav class="footer_nav">
-                                <ul class="d-flex flex-lg-row flex-column align-items-lg-center align-items-start justify-content-start">
-                                    <partial name="_MenuItemsPartial" />
-                                </ul>
-                            </nav>
-                            <div class="footer_links">
-                                <ul class="d-flex flex-lg-row flex-column align-items-lg-center align-items-start justify-content-start">
-                                    <li class="menu_item"><a asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-shield-alt"></i> PRIVACY POLICY</a></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+    <partial name="_FooterNavigationPartial" />
+
 </footer>

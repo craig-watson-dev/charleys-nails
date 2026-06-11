@@ -1,10 +1,14 @@
-/*********************************
-  _BannerPartial.cshtml styles
-*********************************/
+@charset "utf-8";
+
+/***********************************
+*
+*  Hero Banner Styles
+*
+************************************/
 
 /* Hero wrapper — shared by home hero and inner-page banner */
 .hero-wrapper {
-    padding-top: 147px;
+    padding-top: 140px;
 }
 
 /* Inner-page banner (non-home pages) */
@@ -67,7 +71,7 @@
 
 /* Responsive */
 @media (max-width: 991px) {
-    .hero-wrapper        { padding-top: 90px; }
+    .hero-wrapper        { padding-top: 80px; }
     .home-hero-image     { min-height: 600px; background-position: 75% 55%; }
     .home-hero-container { top: 20px; left: 45px; padding-top: 9%; }
     .home-hero-text      { max-width: 680px; margin-top: 15px; }
@@ -75,21 +79,18 @@
 }
 
 @media (max-width: 800px) {
-    .hero-wrapper      { padding-top: 100px; }
     .home-hero-title   { font-size: 50px; }
     .home-hero-text    { font-size: 14px; max-width: 680px; margin-top: 15px; }
 }
 
 @media (max-width: 715px) {
-    .hero-wrapper        { padding-top: 160px; }
-    .home-hero-container { top: 5px; }
+    .home-hero-container { top: 35px; }
     .home-hero-title     { font-size: 40px; }
     .home-hero-text      { font-size: 12px; max-width: 680px; margin-top: 15px; }
 }
 
 @media (max-width: 650px) {
-    .hero-wrapper        { padding-top: 140px; }
-    .home-hero-container { top: 20px; left: 25px; }
+    .home-hero-container { top: 70px; left: 25px; }
     .home-hero-title     { font-size: 35px; }
     .home-hero-text      { max-width: 150px; }
     .home-hero-button    { margin-top: 15px; width: 120px; }

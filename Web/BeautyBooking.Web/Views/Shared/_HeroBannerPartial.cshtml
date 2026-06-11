@@ -3,8 +3,9 @@
 @using BeautyBooking.Data.Models
 @inject SignInManager<ApplicationUser> SignInManager
 
-<!-- Banner: inner pages only -->
+<!-- Hero Banner: -->
 <div class="hero-wrapper">
+    <!-- Customer pages - page heading! -->
     @if (this.ViewData["Title"].ToString() != "Home Page")
     {
         <div class="heading-banner-image" style="background-image:url('@GlobalConstants.Images.CoverBackground')">
@@ -15,6 +16,7 @@
     }
     else
     {
+        <!-- Home page - hero image, salon text and Book button! -->
         <div class="home-hero-image" style="background-image:url('@GlobalConstants.Images.HeroBackground')">
             <div class="home-hero-container">
                 <div class="row">

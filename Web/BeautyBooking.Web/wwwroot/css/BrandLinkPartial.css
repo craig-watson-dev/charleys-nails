@@ -1,0 +1,31 @@
+﻿@charset "utf-8";
+
+/************************************
+*   
+*    Brand Link Styles
+* 
+*************************************/
+
+.brandLink {
+    display: flex;
+    align-items: flex-start;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: normal;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.brandLinkText {
+    position: relative;
+    font-size: 45px;
+    color: #BA55D3;
+    line-height: normal;
+}
+
+.brandLinkSubText {
+    color: #330033;
+    font-size: 0.8em;
+    margin-top: 8px;
+}
+

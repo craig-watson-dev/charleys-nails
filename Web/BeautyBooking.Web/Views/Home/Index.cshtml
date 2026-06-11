@@ -5,7 +5,7 @@
 
 <hr class="bg-dark mx-4 hr-divider" />
 
-<div class="departments">
+<div class="servicesSection">
     <div class="container">
         <div class="row">
             <div class="col text-center">
@@ -13,22 +13,22 @@
                 <div class="section_subtitle">book directly online</div>
             </div>
         </div>
-        <div class="row dept_row">
+        <div class="row serviceRow">
             <div class="col">
-                <div class="dept_slider_container_outer">
-                    <div class="dept_slider_container">
+                <div class="serviceSliderContainerOuter">
+                    <div class="serviceSliderContainer">
 
                         <!-- Slider -->
-                        <div class="owl-carousel owl-theme dept_slider">
+                        <div class="owl-carousel owl-theme serviceSlider">
 
                             @foreach (var service in Model.AvailableServices)
                             {
                                 <!-- Slide -->
-                                <div class="owl-item dept_item">
-                                    <div class="dept_image"><img src="@service.ImageUrl" alt=""></div>
-                                    <div class="dept_content">
-                                        <div class="dept_title">@service.Name</div>
-                                        <div class="dept_link">
+                                <div class="owl-item serviceCard">
+                                    <div class="serviceCardImage"><img src="@service.ImageUrl" alt=""></div>
+                                    <div class="serviceCardContent">
+                                        <div class="serviceCardTitle">@service.Name</div>
+                                        <div class="serviceCardLink">
                                             <a asp-area="" asp-controller="Appointments"
                                                asp-action="MakeAnAppointment"
                                                asp-route-salonId="@service.SalonId"
@@ -42,8 +42,8 @@
 
                         </div>
                     </div>
-                    <!-- Dept Slider Nav -->
-                    <div class="dept_slider_nav"><i class="fa fa-chevron-right" aria-hidden="true"></i></div>
+                    <!-- Service Slider Nav -->
+                    <div class="serviceSliderNav"><i class="fa fa-chevron-right" aria-hidden="true"></i></div>
                 </div>
             </div>
         </div>

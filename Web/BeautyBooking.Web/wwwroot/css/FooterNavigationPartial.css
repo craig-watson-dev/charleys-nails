@@ -1,0 +1,50 @@
+﻿@charset "utf-8";
+
+/***********************************************************************************************************************************************
+*
+*  Footer Navigation Styles
+*
+**********************************************************************************************************************************************/
+
+.footer_bar {
+    background: #330033;
+    padding: 14px 0;
+}
+
+/* Both lists: nav links left, privacy right */
+.footer_bar ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer_nav {
+    margin-right: auto; /* pushes footer_links to the right edge */
+}
+
+.footer_bar .menuItem:not(:last-child) {
+    margin-right: 40px;
+}
+
+.footer_bar .menuItem a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    transition: text-shadow 200ms ease;
+}
+
+.footer_bar .menuItem a:hover {
+    color: #FFFFFF;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+@media only screen and (max-width: 991px) {
+    .footer_bar .menuItem:not(:last-child) {
+        margin-right: 0;
+        margin-bottom: 8px;
+    }
+}
