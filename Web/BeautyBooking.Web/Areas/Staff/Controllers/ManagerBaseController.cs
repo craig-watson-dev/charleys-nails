@@ -1,4 +1,4 @@
-﻿namespace BeautyBooking.Web.Areas.Manager.Controllers
+﻿namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
     using BeautyBooking.Common;
     using BeautyBooking.Web.Controllers;

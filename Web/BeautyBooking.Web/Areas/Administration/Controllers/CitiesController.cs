@@ -5,13 +5,19 @@
     using BeautyBooking.Common;
     using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Web.ViewModels.Cities;
+
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
 
     public class CitiesController : AdministrationController
     {
         private readonly ICitiesService citiesService;
 
-        public CitiesController(ICitiesService citiesService)
+        public CitiesController(
+            ICitiesService citiesService,
+            RoleManager<IdentityRole> roleManager,
+            UserManager<IdentityUser> userManager)
+            : base(roleManager, userManager)
         {
             this.citiesService = citiesService;
         }
@@ -39,7 +45,6 @@
             }
 
             await this.citiesService.AddAsync(input.Name);
-
             return this.RedirectToAction("Index");
         }
 
@@ -52,7 +57,6 @@
             }
 
             await this.citiesService.DeleteAsync(id);
-
             return this.RedirectToAction("Index");
         }
     }
