@@ -6,19 +6,19 @@
 @foreach (var blogPost in Model.BlogPosts)
 {
     <!-- Latest News Post -->
-    <div class="latest d-flex flex-row align-items-start justify-content-start">
-        <div class="latest_image"><img src="@blogPost.ImageUrl" alt=""></div>
-        <div class="latest_content">
-            <div class="latest_title">
+    <div class="latestPost d-flex flex-row align-items-start justify-content-start">
+        <div class="latestPostImage"><img src="@blogPost.ImageUrl" alt=""></div>
+        <div class="latestPostContent">
+            <div class="latestPostTitle">
                 <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">@blogPost.Title</a>
             </div>
-            <div class="latest_info">
+            <div class="latestPostInfo">
                 <ul class="d-flex flex-row align-items-start justify-content-start">
                     <li><a>by @blogPost.Author</a></li>
                     <li><a>@blogPost.CreatedOn.Date.ToString("D")</a></li>
                 </ul>
             </div>
-            <div class="latest_comments">
+            <div class="latestPostComments">
                 <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">Read</a>
             </div>
         </div>
