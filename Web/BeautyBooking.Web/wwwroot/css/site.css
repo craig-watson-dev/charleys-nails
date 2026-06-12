@@ -7,20 +7,19 @@
 
 1. Fonts
 2. Body and some general stuff
-3. Search Bar
-4. Info Boxes
-5. Services Slider
-6. FAQ
-7. Latest News
-8. About
-9. Tile Cards
-10. News
-11. Buttons
-12. Star Rating
-13. Misc
-14. Login Page
-15. Manage Profile
-16. Site Header
+3. Info Boxes
+4. Services Slider
+5. FAQ
+6. Latest News
+7. About
+8. Tile Cards
+9. News
+10. Buttons
+11. Star Rating
+12. Misc
+13. Login Page
+14. Manage Profile
+15. Site Header
 
 ******************************/
 
@@ -138,7 +137,7 @@ section
 	width: 100%;
 	overflow: hidden;
 }
-.background_image
+.backgroundImage
 {
 	position: absolute;
 	top: 0;
@@ -234,13 +233,13 @@ section
 		color: #FFFFFF;
 	}
 
-.section_title {
+.sectionTitle {
 	font-size: 36px;
 	font-weight: 600;
 	color: #330033;
 	line-height: normal;
 }
-.section_subtitle
+.sectionSubtitle
 {
 	font-size: 11px;
 	font-weight: 600;
@@ -252,109 +251,36 @@ section
 }
 
 /*********************************
-3. Search Bar
+3. Info Boxes
 *********************************/
 
-.searchBarContent
-{
-	height: 60px;
-}
-.searchBarForm
-{
-	position: relative;
-	width: 337px;
-}
-.searchBarInput
-{
-	width: 100%;
-	height: 37px;
-	border: none;
-	outline: none;
-	padding-left: 20px;
-	font-size: 12px !important;
-	font-weight: 400 !important;
-	font-style: italic;
-	color: #ababab !important;
-}
-.searchBarInput::-webkit-input-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 400 !important;
-	font-style: italic;
-	color: #ababab !important;
-}
-.searchBarInput:-moz-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 400 !important;
-	font-style: italic;
-	color: #ababab !important;
-}
-.searchBarInput::-moz-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 400 !important;
-	font-style: italic;
-	color: #ababab !important;
-}
-.searchBarInput:-ms-input-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 400 !important;
-	font-style: italic;
-	color: #ababab !important;
-}
-.searchBarButton
-{
-	position: absolute;
-	top: 0;
-	right: 0;
-	width: 37px;
-	height: 37px;
-	border: none;
-	outline: none;
-	cursor: pointer;
-	background: #FFFFFF;
-}
-
-/*********************************
-4. Info Boxes
-*********************************/
-
-.info
-{
-	width: 100%;
-	background: #FFFFFF;
-	padding-top: 100px;
-	padding-bottom: 100px;
-}
-.info_box
+.infoBox
 {
 	width: 100%;
 	background: #f4f8fb;
 }
-.info_image
+.infoImage
 {
 	width: 100%;
 }
-.info_image img
+.infoImage img
 {
 	max-width: 100%;
 }
-.info_content
+.infoContent
 {
 	padding-left: 38px;
 	padding-top: 46px;
 	padding-right: 20px;
 	padding-bottom: 31px;
 }
-.info_title
+.infoTitle
 {
 	font-size: 20px;
 	font-weight: 600;
 	color: #404040;
 }
-.info_text
+.infoText
 {
 	font-size: 14px;
 	font-weight: 500;
@@ -362,122 +288,9 @@ section
 	line-height: 1.95;
 	margin-top: 14px;
 }
-.info_button
-{
-	margin-top: 26px;
-}
-.info_form_container
-{
-	width: 100%;
-	background: #e5ecf1;
-	height: 100%;
-	padding-left: 43px;
-	padding-top: 50px;
-}
-.info_form_title
-{
-	font-size: 24px;
-	font-weight: 600;
-	color: #404040;
-	line-height: 1.2;
-}
-.info_form
-{
-	width: 100%;
-	padding-right: 44px;
-	margin-top: 43px;
-}
-.info_form select
-{
-	margin-bottom: 26px;
-}
-.info_form input:not(:last-child)
-{
-	margin-bottom: 0px;
-}
-.info_input
-{
-	display: block;
-	position: relative;
-	width: 100%;
-	height: 47px;
-	background: #FFFFFF;
-	padding-left: 20px;
-	border: none;
-	outline: none;
-}
-.info_input::-webkit-input-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 500 !important;
-	font-style: italic;
-	color: #828282 !important;
-}
-.info_input:-moz-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 500 !important;
-	font-style: italic;
-	color: #828282 !important;
-}
-.info_input::-moz-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 500 !important;
-	font-style: italic;
-	color: #828282 !important;
-}
-.info_input:-ms-input-placeholder
-{
-	font-size: 12px !important;
-	font-weight: 500 !important;
-	font-style: italic;
-	color: #828282 !important;
-}
-.info_input
-{
-	font-size: 12px !important;
-	font-weight: 500 !important;
-	font-style: italic;
-	color: #828282 !important;
-}
-.info_select
-{
-	display: block;
-	position: relative;
-	-webkit-appearance: none;
-    -moz-appearance: none;
-    -webkit-box-shadow: 0px 0px 0px rgba(0, 0, 0, 0);
-    -webkit-user-select: none;
-    background-image: url(../images/down.png);
-    background-position: center right;
-    background-repeat: no-repeat;
-    border: none;
-    outline: none;
-    font-size: 12px !important;
-	font-weight: 500 !important;
-	font-style: italic;
-	color: #828282 !important;
-    cursor: pointer;
-}
-.info_form_button
-{
-	width: 100%;
-	height: 54px;
-	background: #BA55D3;
-	border: none;
-	outline: none;
-	color: #FFFFFF;
-	text-transform: uppercase;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.2em;
-	margin-top: 4px;
-	cursor: pointer;
-}
 
 /*********************************
-5. Services Slider
+4. Services Slider
 *********************************/
 
 .servicesSection
@@ -601,7 +414,7 @@ section
 }
 
 /*********************************
-6. FAQ
+5. FAQ
 *********************************/
 
 .stuff
@@ -744,7 +557,7 @@ section
 }
 
 /*********************************
-7. Latest News
+6. Latest News
 *********************************/
 
 .news_title
@@ -857,7 +670,7 @@ section
 }
 
 /*********************************
-8. About
+7. About
 *********************************/
 
 .about {
@@ -898,7 +711,7 @@ section
 }
 
 /*********************************
-9. Tile Cards
+8. Tile Cards
 *********************************/
 
 .doctors_row {
@@ -1032,7 +845,7 @@ section
 }
 
 /*********************************
-10. News
+9. News
 *********************************/
 
 .news {
@@ -1179,7 +992,7 @@ section
 }
 
 /*********************************
-11. Buttons
+10. Buttons
 *********************************/
 
 .elements_button {
@@ -1192,7 +1005,7 @@ section
 	}
 
 /*********************************
-12. Star Rating
+11. Star Rating
 *********************************/
 
 .star-rating {
@@ -1205,7 +1018,7 @@ section
 	}
 
 /*********************************
-13. Misc
+12. Misc
 *********************************/
 
 hr.bg-dark { display: none !important; }
@@ -1225,7 +1038,7 @@ hr.bg-dark { display: none !important; }
 }
 
 /*********************************
-14. Login Page
+13. Login Page
 *********************************/
 
 #dev-panel .card-header {
@@ -1284,7 +1097,7 @@ hr.bg-dark { display: none !important; }
 }
 
 /*********************************
-15. Manage Profile
+14. Manage Profile
 *********************************/
 
 .manage-layout-container {
@@ -1300,7 +1113,7 @@ hr.bg-dark { display: none !important; }
 }
 
 /*********************************
-16. Site Header
+15. Site Header
 *********************************/
 
 .siteHeaderContainer {
