@@ -439,11 +439,7 @@ section
 	color: #404040;
 	line-height: normal;
 }
-.elements_accordions_tabs
-{
-	margin-top: 115px;
-}
-.elements_accordions
+.faqAccordions
 {
 	width: 100%;
 }
@@ -912,12 +908,12 @@ section
 10. Buttons
 *********************************/
 
-.elements_button {
+.buttonSpacing {
 	display: inline-block;
 	margin-bottom: 10px;
 }
 
-	.elements_button:not(:last-child) {
+	.buttonSpacing:not(:last-child) {
 		margin-right: 46px;
 	}
 
