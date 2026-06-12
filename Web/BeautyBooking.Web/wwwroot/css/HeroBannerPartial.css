@@ -11,13 +11,12 @@
     width: 100% !important;
     min-height: 100px;
     position: relative;
-    background-size: cover;
-    background-position: center 30%;
+    background-color: #330033;
 }
 
 .heading-banner {
     color: white;
-    padding: 20px 0;
+    padding: 20px 1rem;
     text-align: center;
     width: 100%;
 }
