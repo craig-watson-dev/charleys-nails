@@ -550,24 +550,14 @@ section
 6. Latest Blog Posts
 *********************************/
 
-.news_title
+.newsTitle
 {
 	font-size: 36px;
 	font-weight: 600;
 	color: #404040;
 	line-height: normal;
 }
-.news_subtitle
-{
-	font-size: 11px;
-	font-weight: 600;
-	color: #838383;
-	text-transform: uppercase;
-	letter-spacing: 0.2em;
-	line-height: normal;
-	margin-top: 23px;
-}
-.news_container
+.newsContent
 {
 	margin-top: 20px;
 }
@@ -838,58 +828,36 @@ section
 9. News
 *********************************/
 
-.news {
-	width: 100%;
-	background: #FFFFFF;
-	padding-top: 99px;
-	padding-bottom: 102px;
-}
-
-.news-grey {
+.newsSection {
 	width: 100%;
 	background: #f4f8fb;
 }
 
-.news_posts {
+.newsPosts {
 	padding-bottom: 60px;
 }
 
-.news_post:not(:last-child) {
+.newsPost:not(:last-child) {
 	margin-bottom: 63px;
 }
 
-.news_post_image {
+.newsPostImage {
 	width: 100%;
 }
 
-	.news_post_image img {
+	.newsPostImage img {
 		max-width: 100%;
 	}
 
-.news_post_content {
+.newsPostContent {
 	padding-top: 36px;
 }
 
-.news_post_date {
-	width: 106px;
-	height: 31px;
-	text-align: center;
-	background: #BA55D3;
-}
-
-	.news_post_date a {
-		display: block;
-		line-height: 31px;
-		font-size: 12px;
-		font-weight: 600;
-		color: #FFFFFF;
-	}
-
-.news_post_title {
+.newsPostTitle {
 	margin-top: 15px;
 }
 
-	.news_post_title a {
+	.newsPostTitle a {
 		font-size: 30px;
 		font-weight: 600;
 		color: #404040;
@@ -900,19 +868,19 @@ section
 		transition: all 200ms ease;
 	}
 
-		.news_post_title a:hover {
+		.newsPostTitle a:hover {
 			color: #BA55D3;
 		}
 
-.news_post_info {
+.newsPostInfo {
 	margin-top: 7px;
 }
 
-	.news_post_info ul li {
+	.newsPostInfo ul li {
 		position: relative;
 	}
 
-		.news_post_info ul li::after {
+		.newsPostInfo ul li::after {
 			content: '/';
 			margin-left: 4px;
 			margin-right: 3px;
@@ -921,18 +889,14 @@ section
 			color: #838383;
 		}
 
-		.news_post_info ul li a {
+		.newsPostInfo ul li a {
 			font-size: 12px;
 			font-weight: 500;
 			color: #838383;
 		}
 
-.news_post_text {
+.newsPostText {
 	margin-top: 15px;
-}
-
-.news_post_button {
-	margin-top: 34px;
 }
 
 .pagination ul li {
@@ -962,22 +926,15 @@ section
 		color: #FFFFFF;
 	}
 
-.news_sidebar {
+.newsSidebar {
 	width: 100%;
 }
 
-.sidebar_latest {
+.newsSidebarLatest {
 	margin-top: 10px;
 }
 
-.sidebar_title {
-	font-size: 24px;
-	font-weight: 600;
-	color: #404040;
-	line-height: 1.2;
-}
-
-.sidebar_latest_container {
+.newsSidebarLatestContent {
 	margin-top: 15px;
 }
 
