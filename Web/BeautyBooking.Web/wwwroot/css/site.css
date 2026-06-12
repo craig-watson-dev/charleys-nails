@@ -10,7 +10,7 @@
 3. Info Boxes
 4. Services Slider
 5. FAQ
-6. Latest News
+6. Latest Blog Posts
 7. About
 8. Tile Cards
 9. News
@@ -557,7 +557,7 @@ section
 }
 
 /*********************************
-6. Latest News
+6. Latest Blog Posts
 *********************************/
 
 .news_title
@@ -581,19 +581,19 @@ section
 {
 	margin-top: 20px;
 }
-.latest
+.latestPost
 {
 	margin-bottom: 15px;
 	height: 91px;
 	align-items: flex-start;
 	overflow: hidden;
 }
-.latest_image {
+.latestPostImage {
 	width: 146px;
 	height: 91px;
 	overflow: hidden;
 }
-.latest_image img
+.latestPostImage img
 {
 	display: block;
 	width: 100%;
@@ -601,15 +601,15 @@ section
 	max-width: 100%;
 	object-fit: cover;
 }
-.latest_content
+.latestPostContent
 {
 	padding-left: 25px;
 }
-.latest_title
+.latestPostTitle
 {
 	margin-top: -3px;
 }
-.latest_title a
+.latestPostTitle a
 {
 	font-size: 16px;
 	font-weight: 500;
@@ -619,19 +619,19 @@ section
 	-o-transition: all 200ms ease;
 	transition: all 200ms ease;
 }
-.latest_title a:hover
+.latestPostTitle a:hover
 {
 	color: #BA55D3;
 }
-.latest_info
+.latestPostInfo
 {
 	margin-top: 1px;
 }
-.latest_info ul li
+.latestPostInfo ul li
 {
 	position: relative;
 }
-.latest_info ul li:not(:last-child)::after
+.latestPostInfo ul li:not(:last-child)::after
 {
 	content: '/';
 	margin-left: 3px;
@@ -640,7 +640,7 @@ section
 	font-weight: 500;
 	color: #838383;
 }
-.latest_info ul li a
+.latestPostInfo ul li a
 {
 	font-size: 12px;
 	font-weight: 500;
@@ -650,19 +650,19 @@ section
 	-o-transition: all 200ms ease;
 	transition: all 200ms ease;
 }
-.latest_info ul li a:hover
+.latestPostInfo ul li a:hover
 {
 	color: #BA55D3;
 }
-.latest_info p
+.latestPostInfo p
 {
 	line-height: 1.2 !important;
 }
-.latest_comments
+.latestPostComments
 {
 	margin-top: 2px;
 }
-.latest_comments a
+.latestPostComments a
 {
 	font-size: 12px;
 	font-weight: 500;
