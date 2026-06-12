@@ -31,7 +31,7 @@
     <!-- Services Grid -->
     <div class="col-lg-8">
         <h2>Services:</h2>
-        <div class="row doctors_row">
+        <div class="row tileRow">
             @foreach (var service in Model.Services.Where(x => x.Available == true))
             {
                 <div class="col-lg-6 col-md-6">
@@ -40,19 +40,19 @@
                         <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment"
                            asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId"
                            style="text-decoration:none;color:inherit;">
-                            <div class="tile-card">
-                                <div class="tile-image">
+                            <div class="tileCard">
+                                <div class="tileImage">
                                     <img src="@service.ImageUrl" alt="@service.ServiceName">
                                 </div>
-                                <div class="tile-content">
+                                <div class="tileContent">
                                     <div class="d-flex align-items-start">
                                         <div class="mr-3" style="flex:0 0 auto;">
                                             <div class="infoTitle">@service.ServiceName</div>
-                                            <div class="tile-subtitle mt-1"><strong>$@service.Price.ToString("F2")</strong></div>
+                                            <div class="tileSubtitle mt-1"><strong>$@service.Price.ToString("F2")</strong></div>
                                         </div>
-                                        <div class="tile-subtitle" style="flex:1;">@service.ServiceDescription</div>
+                                        <div class="tileSubtitle" style="flex:1;">@service.ServiceDescription</div>
                                     </div>
-                                    <div class="tile-link">
+                                    <div class="tileLink">
                                         <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                                     </div>
                                 </div>
@@ -63,19 +63,19 @@
                     {
                         <a asp-area="Identity" asp-page="/Account/Login"
                            style="text-decoration:none;color:inherit;">
-                            <div class="tile-card">
-                                <div class="tile-image">
+                            <div class="tileCard">
+                                <div class="tileImage">
                                     <img src="@service.ImageUrl" alt="@service.ServiceName">
                                 </div>
-                                <div class="tile-content">
+                                <div class="tileContent">
                                     <div class="d-flex align-items-start">
                                         <div class="mr-3" style="flex:0 0 auto;">
                                             <div class="infoTitle">@service.ServiceName</div>
-                                            <div class="tile-subtitle mt-1"><strong>$@service.Price.ToString("F2")</strong></div>
+                                            <div class="tileSubtitle mt-1"><strong>$@service.Price.ToString("F2")</strong></div>
                                         </div>
-                                        <div class="tile-subtitle" style="flex:1;">@service.ServiceDescription</div>
+                                        <div class="tileSubtitle" style="flex:1;">@service.ServiceDescription</div>
                                     </div>
-                                    <div class="tile-link">
+                                    <div class="tileLink">
                                         <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                                     </div>
                                 </div>
