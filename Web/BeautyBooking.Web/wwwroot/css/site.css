@@ -664,11 +664,11 @@ section
 8. Tile Cards
 *********************************/
 
-.doctors_row {
+.tileRow {
 	margin-top: 20px;
 }
 
-.tile-card {
+.tileCard {
 	width: 100%;
 	background: #FFFFFF;
 	margin-bottom: 50px;
@@ -678,7 +678,7 @@ section
 	transition: all 200ms ease;
 }
 
-	.tile-card::after {
+	.tileCard::after {
 		display: block;
 		position: absolute;
 		top: 0;
@@ -697,35 +697,35 @@ section
 		transition: all 200ms ease;
 	}
 
-	.tile-card:hover::after {
+	.tileCard:hover::after {
 		visibility: visible;
 		opacity: 1;
 	}
 
-	.tile-card:hover {
+	.tileCard:hover {
 		box-shadow: 0px 38px 46px rgba(0,0,0,0.3);
 		background: #f4f8fb;
 	}
 
-.tile-image {
+.tileImage {
 	width: 100%;
 }
 
-	.tile-image img {
+	.tileImage img {
 		max-width: 100%;
 		width: 100%;
 		height: 220px;
 		object-fit: cover;
 	}
 
-.tile-content {
+.tileContent {
 	width: 100%;
 	padding-left: 29px;
 	padding-top: 29px;
 	padding-bottom: 29px;
 }
 
-	.tile-content::after {
+	.tileContent::after {
 		display: block;
 		position: absolute;
 		left: 0;
@@ -736,14 +736,14 @@ section
 		content: '';
 	}
 
-.tile-name {
+.tileName {
 	line-height: normal;
 	font-size: 40px;
 	font-weight: 600;
 	color: #330033;
 }
 
-	.tile-name a {
+	.tileName a {
 		font-size: 20px;
 		font-weight: 600;
 		color: #330033;
@@ -754,11 +754,11 @@ section
 		transition: all 200ms ease;
 	}
 
-		.tile-name a:hover {
+		.tileName a:hover {
 			color: #BA55D3;
 		}
 
-.tile-subtitle {
+.tileSubtitle {
 	font-size: 12px;
 	font-weight: 500;
 	color: #838383;
@@ -766,7 +766,7 @@ section
 	margin-top: 9px;
 }
 
-.tile-link {
+.tileLink {
 	position: absolute;
 	bottom: 0;
 	right: 0;
@@ -782,14 +782,14 @@ section
 	transition: all 200ms ease;
 }
 
-	.tile-link a {
+	.tileLink a {
 		display: block;
 		line-height: 34px;
 		font-size: 30px;
 		color: #FFFFFF;
 	}
 
-.tile-card:hover .tile-link {
+.tileCard:hover .tileLink {
 	visibility: visible;
 	opacity: 1;
 }

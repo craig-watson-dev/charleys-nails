@@ -6,18 +6,18 @@
 <div class="mt-4 mb-4" style="padding-left: 53px;">
     <a class="btn btn-info" asp-area="Administration" asp-controller="Services" asp-action="AddService">Add New Service</a>
 </div>
-<div class="row doctors_row" style="padding-left: 53px;">
+<div class="row tileRow" style="padding-left: 53px;">
     @foreach (var service in this.Model.Services)
     {
         <div class="col-xl-3 col-md-6">
-            <div class="tile-card">
-                <div class="tile-image">
+            <div class="tileCard">
+                <div class="tileImage">
                     <img src="@service.ImageUrl" alt="@service.Name">
                 </div>
-                <div class="tile-content">
-                    <div class="tile-name" style="font-size:18px;">@service.Name</div>
-                    <div class="tile-subtitle mt-1" style="max-height:60px;overflow:hidden;">@service.Description</div>
-                    <div class="tile-subtitle mt-2"><strong>@service.AppointmentsCount</strong> appointments</div>
+                <div class="tileContent">
+                    <div class="tileName" style="font-size:18px;">@service.Name</div>
+                    <div class="tileSubtitle mt-1" style="max-height:60px;overflow:hidden;">@service.Description</div>
+                    <div class="tileSubtitle mt-2"><strong>@service.AppointmentsCount</strong> appointments</div>
                     <div class="mt-3">
                         @if (service.Id <= GlobalConstants.SeededDataCounts.Services)
                         {
@@ -34,7 +34,7 @@
                             </form>
                         }
                     </div>
-                    <div class="tile-link">
+                    <div class="tileLink">
                         <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                     </div>
                 </div>

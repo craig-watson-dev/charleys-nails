@@ -8,13 +8,13 @@
     @foreach (var service in Model.Services)
     {
         <div class="col-xl-3 col-md-6">
-            <div class="tile-card">
-                <div class="tile-image">
+            <div class="tileCard">
+                <div class="tileImage">
                     <img src="@service.ImageUrl" alt="@service.ServiceName" />
                 </div>
-                <div class="tile-content">
-                    <div class="tile-name">@service.ServiceName</div>
-                    <div class="tile-subtitle text-muted small mb-2">@service.ServiceDescription</div>
+                <div class="tileContent">
+                    <div class="tileName">@service.ServiceName</div>
+                    <div class="tileSubtitle text-muted small mb-2">@service.ServiceDescription</div>
                     <form asp-area="Manager" asp-controller="Salons" asp-action="ToggleService" method="post" class="d-flex align-items-center flex-nowrap">
                         <input type="hidden" name="salonId" value="@service.SalonId" />
                         <input type="hidden" name="serviceId" value="@service.ServiceId" />

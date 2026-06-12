@@ -6,18 +6,18 @@
 <div class="mt-4 mb-4" style="padding-left: 53px;">
     <a class="btn btn-info" asp-area="Administration" asp-controller="BlogPosts" asp-action="AddBlogPost">Add New Blog Post</a>
 </div>
-<div class="row doctors_row" style="padding-left: 53px;">
+<div class="row tileRow" style="padding-left: 53px;">
     @foreach (var blogPost in this.Model.BlogPosts)
     {
         <div class="col-xl-3 col-md-6">
-            <div class="tile-card">
-                <div class="tile-image">
+            <div class="tileCard">
+                <div class="tileImage">
                     <img src="@blogPost.ImageUrl" alt="@blogPost.Title">
                 </div>
-                <div class="tile-content">
-                    <div class="tile-name" style="font-size:18px;">@blogPost.Title</div>
-                    <div class="tile-subtitle mt-1">@blogPost.Author &nbsp;·&nbsp; @blogPost.CreatedOn.ToString("MMM d, yyyy")</div>
-                    <div class="tile-subtitle mt-2" style="max-height:60px;overflow:hidden;">@blogPost.Content</div>
+                <div class="tileContent">
+                    <div class="tileName" style="font-size:18px;">@blogPost.Title</div>
+                    <div class="tileSubtitle mt-1">@blogPost.Author &nbsp;·&nbsp; @blogPost.CreatedOn.ToString("MMM d, yyyy")</div>
+                    <div class="tileSubtitle mt-2" style="max-height:60px;overflow:hidden;">@blogPost.Content</div>
                     <div class="mt-3 d-flex align-items-center justify-content-between">
                         <button type="button" class="btn btn-secondary btn-sm"
                                 data-toggle="modal" data-target="#blogPost-@blogPost.Id">
@@ -38,7 +38,7 @@
                             </form>
                         }
                     </div>
-                    <div class="tile-link">
+                    <div class="tileLink">
                         <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
                     </div>
                 </div>
