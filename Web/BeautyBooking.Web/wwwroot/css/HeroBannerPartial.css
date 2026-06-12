@@ -6,11 +6,6 @@
 *
 ************************************/
 
-/* Hero wrapper — shared by home hero and inner-page banner */
-.hero-wrapper {
-    padding-top: 140px;
-}
-
 /* Inner-page banner (non-home pages) */
 .heading-banner-image {
     width: 100% !important;
@@ -71,7 +66,6 @@
 
 /* Responsive */
 @media (max-width: 991px) {
-    .hero-wrapper        { padding-top: 80px; }
     .home-hero-image     { min-height: 600px; background-position: 75% 55%; }
     .home-hero-container { top: 20px; left: 45px; padding-top: 9%; }
     .home-hero-text      { max-width: 680px; margin-top: 15px; }
