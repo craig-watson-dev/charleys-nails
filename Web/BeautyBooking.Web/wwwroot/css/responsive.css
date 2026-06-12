@@ -101,10 +101,6 @@
 	{
 		margin-bottom: 40px;
 	}
-	.news
-	{
-		margin-top: 100px;
-	}
 	.about_image 
 	{
 		position: relative;
@@ -121,7 +117,7 @@
 	{
 		margin-top: 12px;
 	}
-	.news_sidebar
+	.newsSidebar
 	{
 		margin-top: 100px;
 	}
@@ -216,11 +212,11 @@
 		font-size: 13px;
 	}
 	.faqTitle,
-	.news_title
+	.newsTitle
 	{
 		font-size: 28px;
 	}
-	.news_post_title a
+	.newsPostTitle a
 	{
 		font-size: 24px;
 	}
