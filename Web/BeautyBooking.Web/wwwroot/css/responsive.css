@@ -101,19 +101,7 @@
 	{
 		margin-bottom: 40px;
 	}
-	.about_image 
-	{
-		position: relative;
-		top: auto;
-		-webkit-transform: none;
-		-moz-transform: none;
-		-ms-transform: none;
-		-o-transform: none;
-		transform: none;
-		right: auto;
-		margin-top: 30px;
-	}
-	.about_text_2 
+	.contentText 
 	{
 		margin-top: 12px;
 	}
@@ -203,7 +191,7 @@
 		max-width: 100%;
 		color: #330033;
 	}
-	.about_text_highlight {
+	.contentHeading {
 		color: #330033;
 		font-size: 14px;
 	}

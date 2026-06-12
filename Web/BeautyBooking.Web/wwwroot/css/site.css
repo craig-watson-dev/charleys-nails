@@ -11,7 +11,7 @@
 4. Services Slider
 5. FAQ
 6. Latest Blog Posts
-7. About
+7. Page Content
 8. Tile Cards
 9. News
 10. Buttons
@@ -650,44 +650,14 @@ section
 }
 
 /*********************************
-7. About
+7. Page Content
 *********************************/
 
-.about {
-	width: 100%;
-	background: #FFFFFF;
-	padding-top: 100px;
-	padding-bottom: 113px;
-}
-
-.about_row {
-	margin-top: 89px;
-}
-
-.about_text_highlight {
+.contentHeading {
 	font-size: 16px;
 	font-weight: 700;
 	color: #330033;
 	margin-top: 28px;
-}
-
-.about_text {
-	margin-top: 13px;
-}
-
-.about_image {
-	position: absolute;
-	top: 50%;
-	-webkit-transform: translateY(-50%);
-	-moz-transform: translateY(-50%);
-	-ms-transform: translateY(-50%);
-	-o-transform: translateY(-50%);
-	transform: translateY(-50%);
-	right: 25px;
-}
-
-.about_button {
-	margin-top: 49px;
 }
 
 /*********************************
