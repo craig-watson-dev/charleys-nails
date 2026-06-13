@@ -189,7 +189,7 @@
                 var btn = e.target;
                 var apptId = btn.dataset.apptId;
                 var salonId = btn.dataset.salonId;
-                fetch('/Manager/Salons/ConfirmAppointment?id=' + apptId + '&salonId=' + salonId, {
+                fetch('/Staff/Salons/ConfirmAppointment?id=' + apptId + '&salonId=' + salonId, {
                     method: 'POST',
                     headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
                 }).then(function (r) { return r.json(); }).then(function (data) {
@@ -212,7 +212,7 @@
                 var btn = e.target;
                 var apptId = btn.dataset.apptId;
                 var salonId = btn.dataset.salonId;
-                fetch('/Manager/Salons/DeclineAppointment?id=' + apptId + '&salonId=' + salonId, {
+                fetch('/Staff/Salons/DeclineAppointment?id=' + apptId + '&salonId=' + salonId, {
                     method: 'POST',
                     headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
                 }).then(function (r) { return r.json(); }).then(function (data) {
@@ -236,7 +236,7 @@
                 var salonId = btn.dataset.salonId;
                 var serviceId = btn.dataset.serviceId;
                 var isAvailable = btn.dataset.available === 'true';
-                fetch('/Manager/Salons/ChangeServiceAvailableStatus?salonId=' + salonId + '&serviceId=' + serviceId, {
+                fetch('/Staff/Salons/ChangeServiceAvailableStatus?salonId=' + salonId + '&serviceId=' + serviceId, {
                     method: 'POST',
                     headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
                 }).then(function (r) { return r.json(); }).then(function (data) {

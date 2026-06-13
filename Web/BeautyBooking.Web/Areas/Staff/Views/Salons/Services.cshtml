@@ -15,7 +15,7 @@
                 <div class="tileContent">
                     <div class="tileName">@service.ServiceName</div>
                     <div class="tileSubtitle text-muted small mb-2">@service.ServiceDescription</div>
-                    <form asp-area="Manager" asp-controller="Salons" asp-action="ToggleService" method="post" class="d-flex align-items-center flex-nowrap">
+                    <form asp-area="Staff" asp-controller="Salons" asp-action="ToggleService" method="post" class="d-flex align-items-center flex-nowrap">
                         <input type="hidden" name="salonId" value="@service.SalonId" />
                         <input type="hidden" name="serviceId" value="@service.ServiceId" />
                         @if (service.Available)
@@ -42,7 +42,7 @@
             var salonId = btn.dataset.salonId;
             var serviceId = btn.dataset.serviceId;
             var isAvailable = btn.dataset.available === 'true';
-            fetch('/Manager/Salons/ToggleService?salonId=' + salonId + '&serviceId=' + serviceId, {
+            fetch('/Staff/Salons/ToggleService?salonId=' + salonId + '&serviceId=' + serviceId, {
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
             }).then(function (r) { return r.json(); }).then(function (data) {
