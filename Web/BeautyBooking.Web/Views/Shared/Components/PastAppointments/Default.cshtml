@@ -38,11 +38,7 @@
                         }
                     </td>
                     <td>
-                        <div class="button buttonSpacing">
-                            <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment" asp-route-salonId="@appointment.SalonId" asp-route-serviceId="@appointment.ServiceId">
-                                <span>book again</span><span>book again</span>
-                            </a>
-                        </div>
+                        <a class="btn btn-brand-info btn-sm" asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment" asp-route-salonId="@appointment.SalonId" asp-route-serviceId="@appointment.ServiceId">book again</a>
                     </td>
                 </tr>
             }
