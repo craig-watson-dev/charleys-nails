@@ -436,17 +436,11 @@ section
 {
 	width: 100%;
 }
-.accordions_tabs
-{
-	width: 100%;
-	background: #FFFFFF;
-	margin-top: 100px;
-}
 .accordions
 {
 	margin-top: 100px;
 }
-.accordion_container:not(:last-child)
+.accordionContainer:not(:last-child)
 {
 	margin-bottom: 14px;
 }
@@ -512,7 +506,7 @@ section
 	color: #FFFFFF;
 	background: #404040;
 }
-.accordion_panel
+.accordionPanel
 {
 	padding-right: 8px;
 	max-height: 0px;
@@ -522,11 +516,11 @@ section
 	-o-transition: all 500ms ease;
 	transition: all 500ms ease;
 }
-.accordion_panel > div
+.accordionPanel > div
 {
 	padding-bottom: 11px;
 }
-.accordion_panel p
+.accordionPanel p
 {
 	font-size: 14px;
 	font-weight: 500;
