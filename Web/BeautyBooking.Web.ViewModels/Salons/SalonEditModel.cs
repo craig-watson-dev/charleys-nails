@@ -2,6 +2,8 @@ namespace BeautyBooking.Web.ViewModels.Salons
 {
     using System.ComponentModel.DataAnnotations;
 
+    using Microsoft.AspNetCore.Http;
+
     /// <summary>
     /// Form input model for editing an existing salon's contact details.
     /// </summary>
@@ -27,5 +29,11 @@ namespace BeautyBooking.Web.ViewModels.Salons
         /// <summary>Gets or sets the contact email for the salon.</summary>
         [MaxLength(100)]
         public string ContactEmail { get; set; }
+
+        /// <summary>Gets or sets the current stored image URL (used to preserve the image when no new file is uploaded).</summary>
+        public string ImageUrl { get; set; }
+
+        /// <summary>Gets or sets an optional replacement image file (Admin-only; JPG or PNG, max 1 MB).</summary>
+        public IFormFile Image { get; set; }
     }
 }

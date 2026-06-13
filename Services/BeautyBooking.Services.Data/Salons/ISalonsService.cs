@@ -95,8 +95,9 @@
         Task<BeautyBooking.Web.ViewModels.Salons.SalonEditModel> GetByIdForEditAsync(string id);
 
         /// <summary>
-        /// Updates the editable contact fields of an existing salon.
+        /// Updates the editable fields of an existing salon. Pass a non-null <paramref name="imageUrl"/> to
+        /// replace the stored image; omit or pass null to leave the current image unchanged.
         /// </summary>
-        Task UpdateAsync(string id, string name, string city, string address, string phone, string contactEmail);
+        Task UpdateAsync(string id, string name, string city, string address, string phone, string contactEmail, string imageUrl = null);
     }
 }
