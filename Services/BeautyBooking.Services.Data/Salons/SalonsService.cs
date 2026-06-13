@@ -148,10 +148,11 @@
                     Address = x.Address,
                     Phone = x.Phone,
                     ContactEmail = x.ContactEmail,
+                    ImageUrl = x.ImageUrl,
                 })
                 .FirstOrDefaultAsync();
 
-        public async Task UpdateAsync(string id, string name, string city, string address, string phone, string contactEmail)
+        public async Task UpdateAsync(string id, string name, string city, string address, string phone, string contactEmail, string imageUrl = null)
         {
             var salon = await this.salonsRepository.All()
                 .Where(x => x.Id == id)
@@ -166,6 +167,11 @@
             salon.Address = address;
             salon.Phone = phone;
             salon.ContactEmail = contactEmail;
+            if (imageUrl != null)
+            {
+                salon.ImageUrl = imageUrl;
+            }
+
             await this.salonsRepository.SaveChangesAsync();
         }
 
