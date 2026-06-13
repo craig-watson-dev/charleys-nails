@@ -858,33 +858,6 @@ section
 	margin-top: 15px;
 }
 
-.pagination ul li {
-	width: 35px;
-	height: 35px;
-	background: transparent;
-	text-align: center;
-}
-
-	.pagination ul li.active {
-		background: #BA55D3;
-	}
-
-	.pagination ul li:not(:last-child) {
-		margin-right: 8px;
-	}
-
-	.pagination ul li a {
-		display: block;
-		font-size: 16px;
-		font-weight: 500;
-		color: #404040;
-		line-height: 35px;
-	}
-
-	.pagination ul li.active a {
-		color: #FFFFFF;
-	}
-
 .newsSidebar {
 	width: 100%;
 }
