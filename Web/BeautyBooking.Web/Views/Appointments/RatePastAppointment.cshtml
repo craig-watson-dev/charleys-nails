@@ -8,7 +8,7 @@
     <h3>You already rated your experience for this appointment!</h3>
 
     <div class="pt-3">
-        <a class="btn btn-info" asp-area="" asp-controller="Appointments" asp-action="Index">
+        <a class="btn btn-brand-info" asp-area="" asp-controller="Appointments" asp-action="Index">
             Back To Appointments
         </a>
     </div>
@@ -56,14 +56,14 @@ else
                         <input asp-for="@Model.Id" value="@Model.Id" class="form-control" hidden>
                     </div>
                     <div class="row my-3">
-                        <button type="submit" class="btn btn-outline-success"
+                        <button type="submit" class="btn btn-brand-confirm"
                                 asp-area="" asp-controller="Appointments" asp-action="RateSalon">
                             Rate!
                         </button>
                     </div>
                     <div class="row my-3">
                         <div>
-                            <a class="btn btn-outline-dark" asp-area="" asp-controller="Appointments" asp-action="Index">
+                            <a class="btn btn-brand-decline" asp-area="" asp-controller="Appointments" asp-action="Index">
                                 Not Now
                             </a>
                         </div>
