@@ -13,7 +13,7 @@
 
     [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
     [Area("Administration")]
-    public class AdministrationController : BaseController
+    public abstract class AdministrationController : BaseController
     {
         private readonly RoleManager<IdentityRole> roleManager;
         private readonly UserManager<IdentityUser> userManager;
@@ -31,6 +31,7 @@
         *********************************/
 
         // GET /Administration/Roles
+        [NonAction]
         public async Task<IActionResult> Index()
         {
             var roles = await this.roleManager.Roles.ToListAsync();
@@ -38,12 +39,14 @@
         }
 
         // GET /Administration/CreateRole
+        [NonAction]
         public IActionResult CreateRole()
         {
             return this.View();
         }
 
         // POST /Administration/CreateRole
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateRole(string roleName)
@@ -70,6 +73,7 @@
         }
 
         // GET /Administration/EditRole/id
+        [NonAction]
         public async Task<IActionResult> EditRole(string id)
         {
             var role = await this.roleManager.FindByIdAsync(id);
@@ -83,6 +87,7 @@
         }
 
         // POST /Administration/EditRole
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditRole(string id, string roleName)
@@ -111,6 +116,7 @@
         }
 
         // POST /Administration/DeleteRole/id
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteRole(string id)
@@ -131,6 +137,7 @@
         *********************************/
 
         // GET /Administration/UserRoles/userId
+        [NonAction]
         public async Task<IActionResult> UserRoles(string userId)
         {
             var user = await this.userManager.FindByIdAsync(userId);
@@ -151,6 +158,7 @@
         }
 
         // POST /Administration/AssignRole
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignRole(string userId, string roleName)
@@ -171,6 +179,7 @@
         }
 
         // POST /Administration/RemoveRole
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveRole(string userId, string roleName)

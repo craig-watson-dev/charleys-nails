@@ -6,7 +6,7 @@
     @foreach (var salon in this.Model)
     {
         <div class="col-xl-4 col-md-6">
-            <a asp-area="Manager" asp-controller="Salons" asp-action="Details"
+            <a asp-area="Staff" asp-controller="Salons" asp-action="Details"
                asp-route-id="@salon.Id" style="text-decoration:none;color:inherit;">
                 <div class="tileCard">
                     <div class="tileImage"><img src="@salon.ImageUrl" alt=""></div>

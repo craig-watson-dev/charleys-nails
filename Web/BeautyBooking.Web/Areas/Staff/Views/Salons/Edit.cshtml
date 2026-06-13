@@ -5,7 +5,7 @@
 
 <div style="padding-left: 19%; padding-top: 2.3rem; max-width: 900px;">
     <h2 class="mb-4">Edit: @Model.Name</h2>
-    <form asp-area="Manager" asp-controller="Salons" asp-action="Edit" method="post">
+    <form asp-area="Staff" asp-controller="Salons" asp-action="Edit" method="post">
         <input type="hidden" asp-for="Id" />
         <input type="hidden" asp-for="Name" />
         <div class="form-group row">
@@ -39,7 +39,7 @@
         <div class="form-group row mt-4">
             <div class="col-sm-9 offset-sm-3">
                 <button type="submit" class="btn btn-sm btn-brand-confirm">Save</button>
-                <a asp-area="Manager" asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-brand-decline ml-2">Cancel</a>
+                <a asp-area="Staff" asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-brand-decline ml-2">Cancel</a>
             </div>
         </div>
     </form>

@@ -6,8 +6,8 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
-    [Authorize(Roles = GlobalConstants.SalonManagerRoleName)]
-    [Area("Manager")]
+    [Authorize(Roles = GlobalConstants.AdministratorRoleName + "," + GlobalConstants.SalonManagerRoleName)]
+    [Area("Staff")]
     public class ManagerBaseController : BaseController
     {
     }
