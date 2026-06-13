@@ -25,3 +25,7 @@ NOT in Brand.css: layout/structure, typography base, one-off page styling — th
 2. Define the two-layer variables in Brand.css.
 3. Replace literals with var() in place, one CSS file per commit, browser-verify (looks identical).
 4. Add theme classes + toggle — dark mode + the 4 colour themes become small additions.
+
+## Candidate coral theme (Craig likes these)
+- Tomato #FF6347, Salmon #ffa07f
+- Currently orphan link styling (p a:active / p a:hover). Promote into named palette when themes are built. Decide then: coral as primary brand colour, or link/accent only.
