@@ -103,7 +103,7 @@
                 UserId = userId,
                 SalonId = salonId,
                 ServiceId = serviceId,
-                Confirmed = true,
+                Confirmed = null,
                 HasNailArt = hasNailArt,
             });
             await this.appointmentsRepository.SaveChangesAsync();
