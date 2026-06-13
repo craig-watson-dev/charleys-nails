@@ -10,7 +10,8 @@
 
 .btn-brand-confirm,
 .btn-brand-decline,
-.btn-brand-info {
+.btn-brand-info,
+.btn-brand-warning {
     background: transparent;
     min-width: 80px;
     transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
@@ -32,9 +33,15 @@
     min-width: 150px;
 }
 
+.btn-brand-warning {
+    color: #D9A521;
+    border: 1px solid #D9A521;
+}
+
 .btn-brand-confirm:hover:not(:disabled),
 .btn-brand-decline:hover:not(:disabled),
-.btn-brand-info:hover:not(:disabled) {
+.btn-brand-info:hover:not(:disabled),
+.btn-brand-warning:hover:not(:disabled) {
     color: #ffffff;
 }
 
@@ -53,9 +60,15 @@
     box-shadow: 0px 4px 15px rgba(85,148,165,0.4);
 }
 
+.btn-brand-warning:hover:not(:disabled) {
+    background: #B8881A;
+    box-shadow: 0px 4px 15px rgba(217,165,33,0.4);
+}
+
 .btn-brand-confirm:disabled,
 .btn-brand-decline:disabled,
-.btn-brand-info:disabled {
+.btn-brand-info:disabled,
+.btn-brand-warning:disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
@@ -65,7 +78,9 @@
 .btn-brand-decline:focus,
 .btn-brand-decline:active,
 .btn-brand-info:focus,
-.btn-brand-info:active {
+.btn-brand-info:active,
+.btn-brand-warning:focus,
+.btn-brand-warning:active {
     outline: none;
     box-shadow: none;
 }
