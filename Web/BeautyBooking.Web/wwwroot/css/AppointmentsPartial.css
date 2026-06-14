@@ -1,0 +1,77 @@
+.apptIndexWrapper {
+    padding-left: 53px;
+    padding-right: 16%;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    min-height: 60vh;
+}
+
+.apptPartialOuter {
+    padding-left: 16%;
+    padding-top: 1.5rem;
+}
+
+.apptTableScroll {
+    overflow-x: auto;
+}
+
+.apptTable {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 1.2em;
+}
+
+.apptColDateTime {
+    cursor: pointer;
+    width: 180px;
+    white-space: nowrap;
+}
+
+.apptSortArrow {
+    display: inline-block;
+    width: 1em;
+    text-align: center;
+}
+
+.apptColClient {
+    width: 220px;
+}
+
+.apptColService {
+    width: 130px;
+}
+
+.apptColStatus {
+    width: 110px;
+}
+
+.apptColAction {
+    width: 100px;
+}
+
+.apptCellDateTime {
+    white-space: nowrap;
+}
+
+.apptCellClient {
+    line-height: 1.3;
+}
+
+.apptClientName {
+    display: block;
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.apptClientEmail {
+    display: block;
+    font-size: 1em;
+    color: #666;
+}
+
+.apptStatusBadge {
+    min-width: 90px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+}

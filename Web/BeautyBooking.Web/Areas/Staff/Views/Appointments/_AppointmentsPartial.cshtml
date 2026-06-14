@@ -2,7 +2,7 @@
 @{
     var salonId = ViewData["SalonId"]?.ToString();
 }
-<div style="padding-left: 16%; padding-top: 1.5rem;">
+<div class="apptPartialOuter">
 
     <div class="row mb-3 align-items-center">
         <div class="col-auto">
@@ -24,16 +24,16 @@
         </div>
     </div>
 
-    <div style="overflow-x:auto;">
-        <table class="table table-bordered table-striped" id="appointmentsTable" style="table-layout:fixed;min-width:800px;">
+    <div class="apptTableScroll">
+        <table class="table table-bordered table-striped apptTable" id="appointmentsTable">
             <thead class="thead-light">
                 <tr>
-                    <th id="sortDateTime" style="cursor:pointer;width:220px;white-space:nowrap;">Date and Time <span id="sortArrow" style="display:inline-block;width:1em;text-align:center;">&#x25B4;</span></th>
-                    <th style="min-width:200px;">Client</th>
-                    <th style="min-width:130px;">Service</th>
-                    <th style="min-width:100px;">Status</th>
-                    <th style="min-width:100px;">Confirm</th>
-                    <th style="min-width:100px;">Decline</th>
+                    <th id="sortDateTime" class="apptColDateTime">Date and Time <span id="sortArrow" class="apptSortArrow">&#x25B4;</span></th>
+                    <th class="apptColClient">Client</th>
+                    <th class="apptColService">Service</th>
+                    <th class="apptColStatus">Status</th>
+                    <th class="apptColAction">Confirm</th>
+                    <th class="apptColAction">Decline</th>
                 </tr>
             </thead>
             <tbody>
@@ -48,11 +48,17 @@
                     bool isPast = a.DateTime < DateTime.Now;
 
                     <tr data-status="@statusText" data-email="@a.UserEmail" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
-                        <td style="white-space:nowrap;">@a.DateTime.ToString("f")</td>
-                        <td>@a.UserEmail</td>
+                        <td class="apptCellDateTime">@a.DateTime.ToString("f")</td>
+                        <td class="apptCellClient">
+                            @if (!string.IsNullOrEmpty(a.UserFirstName))
+                            {
+                                <span class="apptClientName">@a.UserFirstName</span>
+                            }
+                            <span class="apptClientEmail">@a.UserEmail</span>
+                        </td>
                         <td>@a.ServiceName</td>
                         <td>
-                            <span class="badge badge-pill @badgeClass" style="min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;">@statusText</span>
+                            <span class="badge badge-pill apptStatusBadge @badgeClass">@statusText</span>
                         </td>
                         <td class="confirm-cell-@a.Id">
                             @if (!isPast && a.Confirmed != true)
@@ -189,7 +195,7 @@
                 var btn = e.target;
                 var apptId = btn.dataset.apptId;
                 var salonId = btn.dataset.salonId;
-                fetch('/Staff/Salons/ConfirmAppointment?id=' + apptId + '&salonId=' + salonId, {
+                fetch('/Staff/Appointments/ConfirmAppointment?id=' + apptId + '&salonId=' + salonId, {
                     method: 'POST',
                     headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
                 }).then(function (r) { return r.json(); }).then(function (data) {
@@ -197,8 +203,7 @@
                         var row = btn.closest('tr');
                         var statusCell = row.querySelector('span.badge');
                         if (statusCell) {
-                            statusCell.className = 'badge badge-pill badge-brand-confirmed';
-                            statusCell.style = 'min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;';
+                            statusCell.className = 'badge badge-pill apptStatusBadge badge-brand-confirmed';
                             statusCell.textContent = 'Confirmed';
                             statusCell.closest('tr').dataset.status = 'Confirmed';
                         }
@@ -212,7 +217,7 @@
                 var btn = e.target;
                 var apptId = btn.dataset.apptId;
                 var salonId = btn.dataset.salonId;
-                fetch('/Staff/Salons/DeclineAppointment?id=' + apptId + '&salonId=' + salonId, {
+                fetch('/Staff/Appointments/DeclineAppointment?id=' + apptId + '&salonId=' + salonId, {
                     method: 'POST',
                     headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
                 }).then(function (r) { return r.json(); }).then(function (data) {
@@ -220,8 +225,7 @@
                         var row = btn.closest('tr');
                         var statusCell = row.querySelector('span.badge');
                         if (statusCell) {
-                            statusCell.className = 'badge badge-pill badge-brand-declined';
-                            statusCell.style = 'min-width:90px;padding:8px 14px;font-size:12px;font-weight:500;';
+                            statusCell.className = 'badge badge-pill apptStatusBadge badge-brand-declined';
                             statusCell.textContent = 'Declined';
                             statusCell.closest('tr').dataset.status = 'Declined';
                         }
