@@ -38,9 +38,6 @@ namespace BeautyBooking.Data
         /// <summary>Gets or sets the nail services table.</summary>
         public DbSet<Service> Services { get; set; }
 
-        /// <summary>Gets or sets the cities table.</summary>
-        public DbSet<City> Cities { get; set; }
-
         /// <summary>Gets or sets the salons table.</summary>
         public DbSet<Salon> Salons { get; set; }
 

@@ -247,38 +247,6 @@ namespace BeautyBooking.Data.Migrations
                     b.ToTable("BlogPosts");
                 });
 
-            modelBuilder.Entity("BeautyBooking.Data.Models.City", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DeletedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IsDeleted");
-
-                    b.ToTable("Cities");
-                });
-
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
                 {
                     b.Property<string>("Id")
@@ -292,9 +260,6 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<string>("City")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<int?>("CityId")
-                        .HasColumnType("int");
 
                     b.Property<string>("ContactEmail")
                         .HasMaxLength(100)
@@ -335,8 +300,6 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("float");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CityId");
 
                     b.HasIndex("IsDeleted");
 
@@ -569,10 +532,6 @@ namespace BeautyBooking.Data.Migrations
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
                 {
-                    b.HasOne("BeautyBooking.Data.Models.City", null)
-                        .WithMany("Salons")
-                        .HasForeignKey("CityId");
-
                     b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Owner")
                         .WithMany("Salons")
                         .HasForeignKey("OwnerId");
@@ -660,11 +619,6 @@ namespace BeautyBooking.Data.Migrations
 
                     b.Navigation("Roles");
 
-                    b.Navigation("Salons");
-                });
-
-            modelBuilder.Entity("BeautyBooking.Data.Models.City", b =>
-                {
                     b.Navigation("Salons");
                 });
 
