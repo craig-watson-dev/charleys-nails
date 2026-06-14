@@ -10,7 +10,6 @@
     using BeautyBooking.Services.Data.Tests.Fakes;
     using BeautyBooking.Services.Data.Time;
     using BeautyBooking.Services.Data.BlogPosts;
-    using BeautyBooking.Services.Data.Cities;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
@@ -51,7 +50,6 @@
             // Application services
             services.AddTransient<IBlogPostsService, BlogPostsService>();
             services.AddTransient<IServicesService, ServicesService>();
-            services.AddTransient<ICitiesService, CitiesService>();
             services.AddTransient<ISalonsService, SalonsService>();
             services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();

@@ -37,7 +37,6 @@ namespace BeautyBooking.Data.Seeding
                               new AccountsSeeder(),
                               new BlogPostsSeeder(),
                               new ServicesSeeder(),
-                              new CitiesSeeder(),
                               new SalonsSeeder(),
                               new SalonServicesSeeder(),
                               new AppointmentsSeeder(),
