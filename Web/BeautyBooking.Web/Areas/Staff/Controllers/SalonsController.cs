@@ -74,19 +74,6 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             return this.View(viewModel);
         }
 
-        public async Task<IActionResult> Appointments()
-        {
-            var salonId = await this.salonsService.GetSingleIdAsync();
-            if (salonId == null)
-            {
-                return new StatusCodeResult(404);
-            }
-
-            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salonId);
-            this.ViewData["SalonId"] = salonId;
-            return this.View();
-        }
-
         public async Task<IActionResult> Edit()
         {
             var salonId = await this.salonsService.GetSingleIdAsync();
@@ -182,18 +169,5 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             return this.Json(new { success = true });
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ConfirmAppointment(string id, string salonId)
-        {
-            await this.appointmentsService.ConfirmAsync(id);
-            return this.Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> DeclineAppointment(string id, string salonId)
-        {
-            await this.appointmentsService.DeclineAsync(id);
-            return this.Json(new { success = true });
-        }
     }
 }

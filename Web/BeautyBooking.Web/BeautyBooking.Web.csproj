@@ -14,6 +14,13 @@
   <PropertyGroup>
     <CodeAnalysisRuleSet>..\..\Rules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Areas\Manager\**" />
+    <Content Remove="Areas\Manager\**" />
+    <EmbeddedResource Remove="Areas\Manager\**" />
+    <None Remove="Areas\Manager\**" />
+  </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="..\..\stylecop.json" />
   </ItemGroup>
@@ -46,10 +53,6 @@
     <ProjectReference Include="..\..\Services\BeautyBooking.Services\BeautyBooking.Services.csproj" />
     <ProjectReference Include="..\BeautyBooking.Web.Infrastructure\BeautyBooking.Web.Infrastructure.csproj" />
     <ProjectReference Include="..\BeautyBooking.Web.ViewModels\BeautyBooking.Web.ViewModels.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Areas\Manager\" />
   </ItemGroup>
 
   <Target Name="BundleBeforeStaticWebAssets" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="BundleMinify" />
