@@ -1,8 +1,7 @@
-﻿namespace BeautyBooking.Web.Areas.Staff.Controllers
+namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
     using System;
     using System.IO;
-    using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Common;
@@ -13,28 +12,27 @@
     using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
 
+    // Single-salon app: both Administrator and SalonManager are authorized via ManagerBaseController.
+    // Resource-level ownership checks are intentionally omitted — per the one-salon-forever
+    // architecture decision there is exactly one salon, reachable by both roles.
     public class SalonsController : ManagerBaseController
     {
         private readonly ISalonsService salonsService;
         private readonly ISalonServicesService salonServicesService;
         private readonly IAppointmentsService appointmentsService;
-        private readonly UserManager<ApplicationUser> userManager;
         private readonly IWebHostEnvironment webHostEnvironment;
 
         public SalonsController(
             ISalonsService salonsService,
             ISalonServicesService salonServicesService,
             IAppointmentsService appointmentsService,
-            UserManager<ApplicationUser> userManager,
             IWebHostEnvironment webHostEnvironment)
         {
             this.salonsService = salonsService;
             this.salonServicesService = salonServicesService;
             this.appointmentsService = appointmentsService;
-            this.userManager = userManager;
             this.webHostEnvironment = webHostEnvironment;
         }
 
@@ -54,62 +52,56 @@
 
         public async Task<IActionResult> Index()
         {
-            var userId = this.userManager.GetUserId(this.User);
-            var salons = await this.salonsService.GetAllByUserAsync(userId);
-            if (salons.Count() == 1)
+            var salonId = await this.salonsService.GetSingleIdAsync();
+            if (salonId == null)
             {
-                return this.RedirectToAction("Details", new { id = salons.First().Id });
+                return new StatusCodeResult(404);
             }
-            return this.View(salons);
+
+            return this.RedirectToAction("Details", new { id = salonId });
         }
 
         public async Task<IActionResult> Services()
         {
-            var userId = this.userManager.GetUserId(this.User);
-            var salons = await this.salonsService.GetAllByUserAsync(userId);
-            var salon = salons.FirstOrDefault();
-            if (salon == null) return new StatusCodeResult(404);
-            if (salons.Count() > 1)
-                return this.RedirectToAction("Index");
-            var viewModel = await this.salonsService.GetByIdAsync(salon.Id);
-            this.ViewData["SalonId"] = salon.Id;
+            var salonId = await this.salonsService.GetSingleIdAsync();
+            if (salonId == null)
+            {
+                return new StatusCodeResult(404);
+            }
+
+            var viewModel = await this.salonsService.GetByIdAsync(salonId);
+            this.ViewData["SalonId"] = salonId;
             return this.View(viewModel);
         }
 
         public async Task<IActionResult> Appointments()
         {
-            var userId = this.userManager.GetUserId(this.User);
-            var salons = await this.salonsService.GetAllByUserAsync(userId);
-            var salon = salons.FirstOrDefault();
-            if (salon == null) return new StatusCodeResult(404);
-            if (salons.Count() > 1)
-                return this.RedirectToAction("Index");
-            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salon.Id);
-            this.ViewData["SalonId"] = salon.Id;
+            var salonId = await this.salonsService.GetSingleIdAsync();
+            if (salonId == null)
+            {
+                return new StatusCodeResult(404);
+            }
+
+            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salonId);
+            this.ViewData["SalonId"] = salonId;
             return this.View();
         }
 
         public async Task<IActionResult> Edit()
         {
-            var userId = this.userManager.GetUserId(this.User);
-            var salons = await this.salonsService.GetAllByUserAsync(userId);
-            var salon = salons.FirstOrDefault();
-            if (salon == null) return new StatusCodeResult(404);
-            if (salons.Count() > 1)
-                return this.RedirectToAction("Index");
-            var viewModel = await this.salonsService.GetByIdForEditAsync(salon.Id);
+            var salonId = await this.salonsService.GetSingleIdAsync();
+            if (salonId == null)
+            {
+                return new StatusCodeResult(404);
+            }
+
+            var viewModel = await this.salonsService.GetByIdForEditAsync(salonId);
             return this.View(viewModel);
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(SalonEditModel input)
         {
-            var userId = this.userManager.GetUserId(this.User);
-            if (!await this.salonsService.IsOwnedByAsync(input.Id, userId))
-            {
-                return this.Forbid();
-            }
-
             if (!this.ModelState.IsValid)
             {
                 return this.View(input);
@@ -179,37 +171,20 @@
         [HttpPost]
         public async Task<IActionResult> ToggleService(string salonId, int serviceId)
         {
-            if (!await this.salonsService.IsOwnedByAsync(salonId, this.userManager.GetUserId(this.User)))
-            {
-                return this.Forbid();
-            }
-
             await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
-
             return this.Json(new { success = true });
         }
 
         [HttpPost]
         public async Task<IActionResult> ChangeServiceAvailableStatus(string salonId, int serviceId)
         {
-            if (!await this.salonsService.IsOwnedByAsync(salonId, this.userManager.GetUserId(this.User)))
-            {
-                return this.Forbid();
-            }
-
             await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
-
             return this.Json(new { success = true });
         }
 
         [HttpPost]
         public async Task<IActionResult> ConfirmAppointment(string id, string salonId)
         {
-            if (!await this.salonsService.IsOwnedByAsync(salonId, this.userManager.GetUserId(this.User)))
-            {
-                return this.Forbid();
-            }
-
             await this.appointmentsService.ConfirmAsync(id);
             return this.Json(new { success = true });
         }
@@ -217,11 +192,6 @@
         [HttpPost]
         public async Task<IActionResult> DeclineAppointment(string id, string salonId)
         {
-            if (!await this.salonsService.IsOwnedByAsync(salonId, this.userManager.GetUserId(this.User)))
-            {
-                return this.Forbid();
-            }
-
             await this.appointmentsService.DeclineAsync(id);
             return this.Json(new { success = true });
         }
