@@ -7,48 +7,48 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/ServicesPartial.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
 }
 
 @if (User.IsInRole(GlobalConstants.AdministratorRoleName))
 {
-    <div class="services-add-bar">
+    <div class="tileCardAddBar">
         <a class="btn btn-brand-info" asp-area="Staff" asp-controller="Services" asp-action="AddService">Add New Service</a>
     </div>
 }
 
-<div class="services-tile-row">
+<div class="tileCardRow">
     @foreach (var service in Model.Services)
     {
-        <div class="services-tile-col">
-            <div class="services-tile-card">
-                <div class="services-tile-image">
+        <div class="tileCardCol">
+            <div class="tileCard">
+                <div class="tileCardImage">
                     <img src="@service.ImageUrl" alt="@service.ServiceName" />
                 </div>
-                <div class="services-tile-content">
-                    <div class="services-tile-name">@service.ServiceName</div>
-                    <div class="services-tile-description">@service.ServiceDescription</div>
-                    <div class="services-tile-price">$@service.Price.ToString("0.00")</div>
-                    <form asp-area="Staff" asp-controller="Services" asp-action="ToggleService" method="post" class="services-toggle-form services-toggle-row">
+                <div class="tileCardContent">
+                    <div class="tileCardName">@service.ServiceName</div>
+                    <div class="tileCardDescription">@service.ServiceDescription</div>
+                    <div class="tileCardPrice">$@service.Price.ToString("0.00")</div>
+                    <form asp-area="Staff" asp-controller="Services" asp-action="ToggleService" method="post" class="tileCardToggleForm tileCardToggleRow">
                         <input type="hidden" name="salonId" value="@service.SalonId" />
                         <input type="hidden" name="serviceId" value="@service.ServiceId" />
                         @if (service.Available)
                         {
-                            <button type="submit" class="btn btn-brand-decline btn-sm service-toggle-btn services-toggle-btn services-tile-btn"
+                            <button type="submit" class="btn btn-brand-decline btn-sm tileCardToggleBtn tileCardBtn"
                                     data-salon-id="@service.SalonId" data-service-id="@service.ServiceId" data-available="true">Remove</button>
-                            <span class="text-success services-status-icon"><i class="fas fa-check"></i> Available</span>
+                            <span class="text-success tileCardStatusIcon"><i class="fas fa-check"></i> Available</span>
                         }
                         else
                         {
-                            <button type="submit" class="btn btn-brand-confirm btn-sm service-toggle-btn services-toggle-btn"
+                            <button type="submit" class="btn btn-brand-confirm btn-sm tileCardToggleBtn"
                                     data-salon-id="@service.SalonId" data-service-id="@service.ServiceId" data-available="false">Add Service</button>
-                            <span class="text-danger services-status-icon"><i class="fas fa-times"></i> Unavailable</span>
+                            <span class="text-danger tileCardStatusIcon"><i class="fas fa-times"></i> Unavailable</span>
                         }
                     </form>
                     @if (User.IsInRole(GlobalConstants.AdministratorRoleName))
                     {
-                        <div class="services-delete-bar">
-                            <a class="btn btn-brand-info btn-sm services-tile-btn"
+                        <div class="tileCardDeleteBar">
+                            <a class="btn btn-brand-info btn-sm tileCardBtn"
                                asp-area="Staff" asp-controller="Services"
                                asp-action="EditService" asp-route-id="@service.ServiceId">
                                 Edit
@@ -63,7 +63,7 @@
 
 <script>
     document.addEventListener('click', function (e) {
-        if (e.target.classList.contains('services-toggle-btn')) {
+        if (e.target.classList.contains('tileCardToggleBtn')) {
             e.preventDefault();
             var btn = e.target;
             var salonId = btn.dataset.salonId;
@@ -80,14 +80,14 @@
                         btn.classList.remove('btn-brand-decline');
                         btn.classList.add('btn-brand-confirm');
                         btn.dataset.available = 'false';
-                        statusSpan.className = 'text-danger services-status-icon';
+                        statusSpan.className = 'text-danger tileCardStatusIcon';
                         statusSpan.innerHTML = '<i class="fas fa-times"></i> Unavailable';
                     } else {
                         btn.textContent = 'Remove';
                         btn.classList.remove('btn-brand-confirm');
                         btn.classList.add('btn-brand-decline');
                         btn.dataset.available = 'true';
-                        statusSpan.className = 'text-success services-status-icon';
+                        statusSpan.className = 'text-success tileCardStatusIcon';
                         statusSpan.innerHTML = '<i class="fas fa-check"></i> Available';
                     }
                 }

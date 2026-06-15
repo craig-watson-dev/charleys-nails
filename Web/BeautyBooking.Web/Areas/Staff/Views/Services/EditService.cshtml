@@ -6,45 +6,46 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/ServicesPartial.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
 }
 
 <div class="row justify-content-center">
-    <div class="col-lg-6">
+    <div class="pageFormCol">
         <form method="post" enctype="multipart/form-data"
               asp-area="Staff" asp-controller="Services" asp-action="EditService" asp-route-id="@Model.Id"
               class="pt-4">
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="ImageUrl" />
             <div class="form-group row">
-                <label class="col-sm-3 col-form-label" style="font-size:1.1em; padding-right:8px; text-align:right;">Name</label>
+                <label class="col-sm-3 col-form-label pageFormLabel">Name</label>
                 <div class="col-sm-9">
                     <input type="text" asp-for="Name" class="form-control" />
                     <span asp-validation-for="Name" class="text-danger"></span>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-sm-3 col-form-label" style="font-size:1.1em; padding-right:8px; text-align:right;">Description</label>
+                <label class="col-sm-3 col-form-label pageFormLabel">Description</label>
                 <div class="col-sm-9">
-                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <textarea asp-for="Description" class="form-control pageFormTextarea" rows="6"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-sm-3 col-form-label" style="font-size:1.1em; padding-right:8px; text-align:right;">Service Image</label>
+                <label class="col-sm-3 col-form-label pageFormLabel">Service Image</label>
                 <div class="col-sm-9">
-                    <div class="d-flex align-items-end">
+                    <div class="d-flex align-items-end pageFormImageRow">
                         @if (!string.IsNullOrEmpty(Model.ImageUrl))
                         {
-                            <img src="@Model.ImageUrl" alt="Current service image" class="img-thumbnail" style="max-height:325px;" />
+                            <img src="@Model.ImageUrl" alt="Current service image" class="img-thumbnail pageFormImage" />
                         }
-                        <div class="ml-auto" style="position:relative; height:325px; width:160px;">
-                            <ul class="text-muted" style="position:absolute; top:50%; transform:translateY(-50%); font-size:0.95em; line-height:1.8; padding-left:1.2em; list-style-type:disc !important;">
+                        <div class="ml-auto pageFormImagePanel">
+                            <ul class="text-muted pageFormImagePanelList">
                                 <li>Aspect ratio: 4:3</li>
                                 <li>Min: 600×450px</li>
                                 <li>JPG or PNG</li>
                                 <li>Max 1 MB</li>
                             </ul>
-                            <label class="btn btn-brand-info serviceFormBtn" style="position:absolute; bottom:0;">
+                            <label class="btn btn-brand-info pageFormBtn pageFormFileBtn">
                                 Choose File <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png" style="display:none;" />
                             </label>
                             <span asp-validation-for="Image" class="text-danger d-block"></span>
@@ -53,14 +54,14 @@
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-sm-3 col-form-label" style="font-size:1.1em; padding-right:8px; text-align:right;">Duration (minutes)</label>
+                <label class="col-sm-3 col-form-label pageFormLabel">Duration (minutes)</label>
                 <div class="col-sm-9">
                     <input type="number" asp-for="DurationMinutes" class="form-control" min="1" max="480" />
                     <span asp-validation-for="DurationMinutes" class="text-danger"></span>
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-sm-3 col-form-label" style="font-size:1.1em; padding-right:8px; text-align:right;">Price</label>
+                <label class="col-sm-3 col-form-label pageFormLabel">Price</label>
                 <div class="col-sm-9">
                     <input type="number" asp-for="Price" class="form-control" min="0" max="10000" step="0.01" />
                     <span asp-validation-for="Price" class="text-danger"></span>
@@ -68,8 +69,8 @@
             </div>
             <div class="row mt-3 mb-4">
                 <div class="col-sm-9 offset-sm-3">
-                    <button type="submit" class="btn btn-brand-confirm serviceFormBtn mr-2">Save Changes</button>
-                    <a class="btn btn-brand-decline serviceFormBtn" asp-area="Staff" asp-controller="Services" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-brand-confirm pageFormBtn mr-2">Save Changes</button>
+                    <a class="btn btn-brand-decline pageFormBtn" asp-area="Staff" asp-controller="Services" asp-action="Index">Cancel</a>
                 </div>
             </div>
         </form>
