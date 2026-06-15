@@ -1,5 +1,6 @@
 ﻿namespace BeautyBooking.Services.Data.Services
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -50,6 +51,60 @@
             await this.servicesRepository.AddAsync(service);
             await this.servicesRepository.SaveChangesAsync();
             return service.Id;
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateAsync(int id, string name, string description, int durationMinutes)
+        {
+            var service = await this.servicesRepository.All()
+                .Where(x => x.Id == id)
+                .FirstOrDefaultAsync();
+            if (service is null)
+            {
+                throw new InvalidOperationException($"Service with id '{id}' was not found.");
+            }
+
+            service.Name = name;
+            service.Description = description;
+            service.DurationMinutes = durationMinutes;
+
+            await this.servicesRepository.SaveChangesAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<ServiceEditModel> GetForEditAsync(string salonId, int serviceId)
+        {
+            return await this.servicesRepository.All()
+                .Where(x => x.Id == serviceId)
+                .Select(x => new ServiceEditModel
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Description = x.Description,
+                    DurationMinutes = x.DurationMinutes,
+                    ImageUrl = x.ImageUrl,
+                    Price = x.Salons
+                        .Where(ss => ss.SalonId == salonId)
+                        .Select(ss => ss.Price)
+                        .FirstOrDefault(),
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateImageAsync(int id, string imageUrl)
+        {
+            var service = await this.servicesRepository.All()
+                .Where(x => x.Id == id)
+                .FirstOrDefaultAsync();
+            if (service is null)
+            {
+                throw new InvalidOperationException($"Service with id '{id}' was not found.");
+            }
+
+            service.ImageUrl = imageUrl;
+
+            await this.servicesRepository.SaveChangesAsync();
         }
 
         /// <inheritdoc/>

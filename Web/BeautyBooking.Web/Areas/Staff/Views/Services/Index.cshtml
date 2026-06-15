@@ -1,0 +1,97 @@
+@model BeautyBooking.Web.ViewModels.Salons.SalonWithServicesViewModel
+@using BeautyBooking.Common
+@{
+    this.ViewData["Title"] = "Services";
+    this.ViewData["BannerTitle"] = "Services";
+    var salonId = this.ViewData["SalonId"]?.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ServicesPartial.css" asp-append-version="true" />
+}
+
+@if (User.IsInRole(GlobalConstants.AdministratorRoleName))
+{
+    <div class="services-add-bar">
+        <a class="btn btn-brand-info" asp-area="Staff" asp-controller="Services" asp-action="AddService">Add New Service</a>
+    </div>
+}
+
+<div class="services-tile-row">
+    @foreach (var service in Model.Services)
+    {
+        <div class="services-tile-col">
+            <div class="services-tile-card">
+                <div class="services-tile-image">
+                    <img src="@service.ImageUrl" alt="@service.ServiceName" />
+                </div>
+                <div class="services-tile-content">
+                    <div class="services-tile-name">@service.ServiceName</div>
+                    <div class="services-tile-description">@service.ServiceDescription</div>
+                    <div class="services-tile-price">$@service.Price.ToString("0.00")</div>
+                    <form asp-area="Staff" asp-controller="Services" asp-action="ToggleService" method="post" class="services-toggle-form services-toggle-row">
+                        <input type="hidden" name="salonId" value="@service.SalonId" />
+                        <input type="hidden" name="serviceId" value="@service.ServiceId" />
+                        @if (service.Available)
+                        {
+                            <button type="submit" class="btn btn-brand-decline btn-sm service-toggle-btn services-toggle-btn services-tile-btn"
+                                    data-salon-id="@service.SalonId" data-service-id="@service.ServiceId" data-available="true">Remove</button>
+                            <span class="text-success services-status-icon"><i class="fas fa-check"></i> Available</span>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-brand-confirm btn-sm service-toggle-btn services-toggle-btn"
+                                    data-salon-id="@service.SalonId" data-service-id="@service.ServiceId" data-available="false">Add Service</button>
+                            <span class="text-danger services-status-icon"><i class="fas fa-times"></i> Unavailable</span>
+                        }
+                    </form>
+                    @if (User.IsInRole(GlobalConstants.AdministratorRoleName))
+                    {
+                        <div class="services-delete-bar">
+                            <a class="btn btn-brand-info btn-sm services-tile-btn"
+                               asp-area="Staff" asp-controller="Services"
+                               asp-action="EditService" asp-route-id="@service.ServiceId">
+                                Edit
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('services-toggle-btn')) {
+            e.preventDefault();
+            var btn = e.target;
+            var salonId = btn.dataset.salonId;
+            var serviceId = btn.dataset.serviceId;
+            var isAvailable = btn.dataset.available === 'true';
+            fetch('/Staff/Services/ToggleService?salonId=' + salonId + '&serviceId=' + serviceId, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data.success) {
+                    var statusSpan = btn.nextElementSibling;
+                    if (isAvailable) {
+                        btn.textContent = 'Add Service';
+                        btn.classList.remove('btn-brand-decline');
+                        btn.classList.add('btn-brand-confirm');
+                        btn.dataset.available = 'false';
+                        statusSpan.className = 'text-danger services-status-icon';
+                        statusSpan.innerHTML = '<i class="fas fa-times"></i> Unavailable';
+                    } else {
+                        btn.textContent = 'Remove';
+                        btn.classList.remove('btn-brand-confirm');
+                        btn.classList.add('btn-brand-decline');
+                        btn.dataset.available = 'true';
+                        statusSpan.className = 'text-success services-status-icon';
+                        statusSpan.innerHTML = '<i class="fas fa-check"></i> Available';
+                    }
+                }
+            });
+        }
+    });
+</script>

@@ -31,6 +31,29 @@
         Task<int> AddAsync(string name, string description);
 
         /// <summary>
+        /// Updates the editable fields of the service with the given id.
+        /// </summary>
+        /// <param name="id">The service id.</param>
+        /// <param name="name">The new service name.</param>
+        /// <param name="description">The new service description.</param>
+        /// <param name="durationMinutes">The new service duration in minutes.</param>
+        Task UpdateAsync(int id, string name, string description, int durationMinutes);
+
+        /// <summary>
+        /// Returns the service projected for editing, including the per-salon price.
+        /// </summary>
+        /// <param name="salonId">The salon id used to look up the price.</param>
+        /// <param name="serviceId">The service id.</param>
+        Task<BeautyBooking.Web.ViewModels.Services.ServiceEditModel> GetForEditAsync(string salonId, int serviceId);
+
+        /// <summary>
+        /// Updates the image URL of the service with the given id.
+        /// </summary>
+        /// <param name="id">The service id.</param>
+        /// <param name="imageUrl">The new image URL.</param>
+        Task UpdateImageAsync(int id, string imageUrl);
+
+        /// <summary>
         /// Soft-deletes the service with the given id.
         /// </summary>
         /// <param name="id">The service id.</param>

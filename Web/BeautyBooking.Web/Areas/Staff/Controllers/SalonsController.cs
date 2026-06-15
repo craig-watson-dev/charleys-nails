@@ -8,7 +8,6 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Salons;
-    using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.AspNetCore.Hosting;
@@ -20,18 +19,15 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     public class SalonsController : ManagerBaseController
     {
         private readonly ISalonsService salonsService;
-        private readonly ISalonServicesService salonServicesService;
         private readonly IAppointmentsService appointmentsService;
         private readonly IWebHostEnvironment webHostEnvironment;
 
         public SalonsController(
             ISalonsService salonsService,
-            ISalonServicesService salonServicesService,
             IAppointmentsService appointmentsService,
             IWebHostEnvironment webHostEnvironment)
         {
             this.salonsService = salonsService;
-            this.salonServicesService = salonServicesService;
             this.appointmentsService = appointmentsService;
             this.webHostEnvironment = webHostEnvironment;
         }
@@ -59,19 +55,6 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             }
 
             return this.RedirectToAction("Details", new { id = salonId });
-        }
-
-        public async Task<IActionResult> Services()
-        {
-            var salonId = await this.salonsService.GetSingleIdAsync();
-            if (salonId == null)
-            {
-                return new StatusCodeResult(404);
-            }
-
-            var viewModel = await this.salonsService.GetByIdAsync(salonId);
-            this.ViewData["SalonId"] = salonId;
-            return this.View(viewModel);
         }
 
         public async Task<IActionResult> Edit()
@@ -154,20 +137,5 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
 
             return this.RedirectToAction("Edit");
         }
-
-        [HttpPost]
-        public async Task<IActionResult> ToggleService(string salonId, int serviceId)
-        {
-            await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
-            return this.Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> ChangeServiceAvailableStatus(string salonId, int serviceId)
-        {
-            await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
-            return this.Json(new { success = true });
-        }
-
     }
 }

@@ -96,6 +96,23 @@
                 .ToListAsync();
 
         /// <inheritdoc/>
+        public async Task UpdatePriceAsync(string salonId, int serviceId, decimal price)
+        {
+            var salonService = await this.salonServicesRepository
+                .All()
+                .Where(x => x.SalonId == salonId && x.ServiceId == serviceId)
+                .FirstOrDefaultAsync();
+            if (salonService is null)
+            {
+                throw new InvalidOperationException($"Salon service with salon id '{salonId}' and service id '{serviceId}' was not found.");
+            }
+
+            salonService.Price = price;
+
+            await this.salonServicesRepository.SaveChangesAsync();
+        }
+
+        /// <inheritdoc/>
         public async Task ChangeAvailableStatusAsync(string salonId, int serviceId)
         {
             var salonService =

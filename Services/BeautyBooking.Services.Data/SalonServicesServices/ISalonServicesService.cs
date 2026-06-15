@@ -52,5 +52,13 @@
         /// Returns all available services projected for the home page booking carousel.
         /// </summary>
         Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync();
+
+        /// <summary>
+        /// Updates the price of a service at a given salon.
+        /// </summary>
+        /// <param name="salonId">The salon id.</param>
+        /// <param name="serviceId">The service id.</param>
+        /// <param name="price">The new price.</param>
+        Task UpdatePriceAsync(string salonId, int serviceId, decimal price);
     }
 }
