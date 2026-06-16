@@ -3,19 +3,13 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Web.ViewModels.Services;
+    using BeautyBooking.Web.ViewModels.SalonServices;
 
     /// <summary>
     /// Defines operations for retrieving, adding, and deleting nail services.
     /// </summary>
     public interface IServicesService
     {
-        /// <summary>
-        /// Returns all services as <see cref="ServiceViewModel"/> ordered by category then id.
-        /// </summary>
-        /// <returns>A collection of projected services.</returns>
-        Task<IEnumerable<ServiceViewModel>> GetAllAsync();
-
         /// <summary>
         /// Returns the ids of all active services.
         /// </summary>
@@ -44,7 +38,7 @@
         /// </summary>
         /// <param name="salonId">The salon id used to look up the price.</param>
         /// <param name="serviceId">The service id.</param>
-        Task<BeautyBooking.Web.ViewModels.Services.ServiceInputModel> GetForEditAsync(string salonId, int serviceId);
+        Task<SalonServiceInputModel> GetForEditAsync(string salonId, int serviceId);
 
         /// <summary>
         /// Updates the image URL of the service with the given id.

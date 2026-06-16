@@ -1,5 +1,5 @@
-@* Staff/Views/Services/AddService.cshtml *@
-@model BeautyBooking.Web.ViewModels.Services.ServiceInputModel
+@* Staff/Views/SalonServices/AddService.cshtml *@
+@model BeautyBooking.Web.ViewModels.SalonServices.SalonServiceInputModel
 @{
     this.ViewData["Title"] = "Add Service";
     this.ViewData["BannerTitle"] = "Add Service";
@@ -10,9 +10,19 @@
 <div class="row justify-content-center">
     <div class="pageFormCol">
         <form method="post" enctype="multipart/form-data" asp-area="Staff"
-              asp-controller="Services" asp-action="AddService" class="pt-4">
+              asp-controller="SalonServices" asp-action="AddService" class="pt-4">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-            @Html.EditorFor(m => m.Name, "_FormRowText", new ViewDataDictionary(ViewData) { { "Label", "Name" } })
+            <div class="form-group row">
+                <div class="col-12 col-sm-5 order-1 order-sm-3 d-flex justify-content-end justify-content-sm-between pageFormNameBtnRow">
+                    <button type="submit" id="pageFormSubmitBtn" class="btn btn-brand-confirm pageFormBtn">Add</button>
+                    <a href="@Url.Action("Index", "SalonServices", new { area = "Staff" })" class="btn btn-brand-decline pageFormBtn pageFormNameCancelBtn">Cancel</a>
+                </div>
+                <label class="col-12 col-sm-3 col-form-label pageFormLabel order-2 order-sm-1">Name</label>
+                <div class="col-12 col-sm-4 order-3 order-sm-2">
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+            </div>
             @Html.EditorFor(m => m.Description, "_FormRowTextarea", new ViewDataDictionary(ViewData) { { "Label", "Description" }, { "Rows", "6" } })
             <div class="form-group row">
                 <label class="col-12 col-sm-3 col-form-label pageFormLabel">Duration (mins)</label>
@@ -27,7 +37,6 @@
                 </div>
             </div>
             @Html.EditorFor(m => m.Image, "_FormRowImage", new ViewDataDictionary(ViewData) { { "Label", "Service Image" }, { "AltText", "Service image" } })
-            @await Html.PartialAsync("_FormButtonRowPartial", new ViewDataDictionary(ViewData) { { "IsAdd", true }, { "CancelUrl", Url.Action("Index", "Services", new { area = "Staff" }) } })
         </form>
     </div>
 </div>
