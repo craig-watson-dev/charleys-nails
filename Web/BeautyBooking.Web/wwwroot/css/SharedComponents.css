@@ -13,6 +13,11 @@
     font-size: 1.1em;
     padding-right: 8px;
     text-align: right;
+    margin-bottom: 0;
+}
+
+.pageFormCol .form-group {
+    margin-bottom: 0.4rem;
 }
 
 .pageFormTextarea {
@@ -67,6 +72,14 @@ span.field-validation-error {
 .pageFormImage {
     width: 400px;
     height: auto;
+}
+
+.pageFormImagePlaceholder {
+    width: 400px;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .pageFormImagePanel {
@@ -239,12 +252,24 @@ span.field-validation-error {
     margin-bottom: 8px;
 }
 
+.tileCardPriceRow {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
 .tileCardPrice {
     font-size: 14px;
     font-weight: 600;
     color: #330033;
-    margin-top: auto;
-    margin-bottom: 12px;
+}
+
+.tileCardDuration {
+    font-size: 15px;
+    font-weight: 500;
+    padding-left: 50px;
 }
 
 .tileCardToggleForm {

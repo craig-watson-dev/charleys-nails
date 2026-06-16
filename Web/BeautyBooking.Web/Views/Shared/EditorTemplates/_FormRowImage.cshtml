@@ -9,10 +9,12 @@
     <label class="col-12 col-sm-3 col-form-label pageFormLabel">@label</label>
     <div class="col-12 col-sm-9">
         <div class="d-flex align-items-end pageFormImageRow">
-            @if (!string.IsNullOrEmpty(currentImageUrl))
-            {
-                <img src="@currentImageUrl" alt="@altText" class="img-thumbnail pageFormImage" />
-            }
+            <div class="img-thumbnail pageFormImagePlaceholder">
+                @if (!string.IsNullOrEmpty(currentImageUrl))
+                {
+                    <img src="@currentImageUrl" alt="@altText" class="pageFormImage" />
+                }
+            </div>
             <div class="ml-auto pageFormImagePanel">
                 <ul class="text-muted pageFormImagePanelList">
                     <li>Aspect ratio: 4:3</li>
@@ -37,11 +39,12 @@
             var row = this.closest('.pageFormImageRow');
             var reader = new FileReader();
             reader.onload = function (e) {
-                var preview = row.querySelector('.pageFormImage');
+                var placeholder = row.querySelector('.pageFormImagePlaceholder');
+                var preview = placeholder.querySelector('.pageFormImage');
                 if (!preview) {
                     preview = document.createElement('img');
-                    preview.className = 'img-thumbnail pageFormImage';
-                    row.insertBefore(preview, row.firstChild);
+                    preview.className = 'pageFormImage';
+                    placeholder.appendChild(preview);
                 }
                 preview.src = e.target.result;
             };
