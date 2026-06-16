@@ -28,7 +28,10 @@
                 <div class="tileCardContent">
                     <div class="tileCardName">@service.ServiceName</div>
                     <div class="tileCardDescription">@service.ServiceDescription</div>
-                    <div class="tileCardPrice">$@service.Price.ToString("0.00")</div>
+                    <div class="tileCardPriceRow">
+                        <span class="tileCardPrice">$@service.Price.ToString("0.00")</span>
+                        <span class="tileCardDuration">@service.DurationMinutes min</span>
+                    </div>
                     <form asp-area="Staff" asp-controller="Services" asp-action="ToggleService" method="post" class="tileCardToggleForm tileCardToggleRow">
                         <input type="hidden" name="salonId" value="@service.SalonId" />
                         <input type="hidden" name="serviceId" value="@service.ServiceId" />

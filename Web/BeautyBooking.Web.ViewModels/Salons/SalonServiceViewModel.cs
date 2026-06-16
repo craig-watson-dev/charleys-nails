@@ -23,6 +23,9 @@
 
         /// <summary>Gets or sets the price of the service at this salon.</summary>
         public decimal Price { get; set; }
+
+        /// <summary>Gets or sets the duration of the service in minutes.</summary>
+        public int DurationMinutes { get; set; }
         /// <summary>Gets or sets the image URL of the service.</summary>
         public string ImageUrl { get; set; }
     }

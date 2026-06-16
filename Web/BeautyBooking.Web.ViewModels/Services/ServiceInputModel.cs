@@ -1,9 +1,9 @@
-// BeautyBooking.Web.ViewModels/Services/ServiceInputModel.cs
+﻿// BeautyBooking.Web.ViewModels/Services/ServiceInputModel.cs
+namespace BeautyBooking.Web.ViewModels.Services;
+
 using System.ComponentModel.DataAnnotations;
 using BeautyBooking.Common;
 using BeautyBooking.Web.ViewModels.Common;
-
-namespace BeautyBooking.Web.ViewModels.Services;
 
 public class ServiceInputModel : BaseInputModel
 {
