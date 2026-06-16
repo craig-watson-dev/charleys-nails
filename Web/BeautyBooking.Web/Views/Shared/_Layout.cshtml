@@ -167,7 +167,6 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.js" asp-append-version="true"></script>
         <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>
-        <script src="~/js/pageForm.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
         <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
@@ -177,8 +176,18 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.min.js" asp-append-version="true"></script>
         <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
         <script src="~/js/site.min.js" asp-append-version="true"></script>
-        <script src="~/js/pageForm.js" asp-append-version="true"></script>
     </environment>
+
+    <script>
+        $.validator.setDefaults({ ignore: ':hidden:not([data-val-requiredfile])' });
+        $.validator.addMethod('requiredfile', function (value, element) {
+            return element.files && element.files.length > 0;
+        });
+        $.validator.unobtrusive.adapters.addBool('requiredfile');
+        $(document).on('change', 'input[type="file"][data-val-requiredfile]', function () {
+            $(this).closest('form').validate().element(this);
+        });
+    </script>
 
     @this.RenderSection("Scripts", required: false)
 

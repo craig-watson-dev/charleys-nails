@@ -17,6 +17,7 @@
 
 .pageFormTextarea {
     resize: vertical;
+    height: 100px;
 }
 
 .pageFormFileBtn {
@@ -31,6 +32,8 @@
 .pageFormCol {
     width: 900px;
     padding: 0 16px;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 .pageFormBtn {
@@ -44,11 +47,15 @@
 }
 
 span.field-validation-valid {
-    display: none !important;
+    display: block;
+    min-height: 1.4em;
+    visibility: hidden;
 }
 
 span.field-validation-error {
-    display: block !important;
+    display: block;
+    min-height: 1.4em;
+    visibility: visible;
     color: #dc3545;
 }
 
@@ -106,6 +113,13 @@ span.field-validation-error {
         position: static;
         top: auto;
         transform: none;
+    }
+}
+
+@media (max-width: 575px) {
+    .pageFormLabel {
+        text-align: left;
+        padding-right: 0;
     }
 }
 

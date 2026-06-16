@@ -44,7 +44,7 @@
         /// </summary>
         /// <param name="salonId">The salon id used to look up the price.</param>
         /// <param name="serviceId">The service id.</param>
-        Task<BeautyBooking.Web.ViewModels.Services.ServiceEditModel> GetForEditAsync(string salonId, int serviceId);
+        Task<BeautyBooking.Web.ViewModels.Services.ServiceInputModel> GetForEditAsync(string salonId, int serviceId);
 
         /// <summary>
         /// Updates the image URL of the service with the given id.

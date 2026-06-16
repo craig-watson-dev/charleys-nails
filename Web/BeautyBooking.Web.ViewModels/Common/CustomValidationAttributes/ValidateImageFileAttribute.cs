@@ -5,7 +5,7 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
     using Microsoft.AspNetCore.Http;
 
     /// <summary>
-    /// Validates an uploaded file WHEN PROVIDED: accepted types are JPG, PNG, GIF, or WebP,
+    /// Validates an uploaded file WHEN PROVIDED: accepted types are JPG, JPEG, or PNG,
     /// and the file must be no larger than 1 MB. A null value is treated as valid — use a
     /// separate <see cref="RequiredAttribute"/> when the image is mandatory.
     /// </summary>
@@ -32,9 +32,7 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
 
             if (contentType != "image/jpg"
                 && contentType != "image/jpeg"
-                && contentType != "image/png"
-                && contentType != "image/gif"
-                && contentType != "image/webp")
+                && contentType != "image/png")
             {
                 return false;
             }

@@ -68,35 +68,25 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
                 return this.View(input);
             }
 
-            string imageUrl = null;
-            if (input.Image != null && input.Image.Length > 0)
+            var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+            Directory.CreateDirectory(uploadsFolder);
+            var extension = Path.GetExtension(input.Image.FileName);
+            var fileName = Guid.NewGuid().ToString("N") + extension;
+            var filePath = Path.Combine(uploadsFolder, fileName);
+            using (var stream = new FileStream(filePath, FileMode.Create))
             {
-                if (!ImageFileValidator.IsValidImage(input.Image))
-                {
-                    this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
-                    return this.View(input);
-                }
-
-                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
-                Directory.CreateDirectory(uploadsFolder);
-                var extension = Path.GetExtension(input.Image.FileName);
-                var fileName = Guid.NewGuid().ToString("N") + extension;
-                var filePath = Path.Combine(uploadsFolder, fileName);
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await input.Image.CopyToAsync(stream);
-                }
-
-                imageUrl = "/Images/uploads/" + fileName;
+                await input.Image.CopyToAsync(stream);
             }
 
-            var serviceId = await this.servicesService.AddAsync(input.Name, input.Description, input.DurationMinutes, imageUrl);
+            var imageUrl = "/Images/uploads/" + fileName;
+
+            var serviceId = await this.servicesService.AddAsync(input.Name, input.Description, input.DurationMinutes.Value, imageUrl);
 
             var salonId = await this.salonsService.GetSingleIdAsync();
             if (salonId != null)
             {
                 await this.salonServicesService.AddAsync(new[] { salonId }, serviceId);
-                await this.salonServicesService.UpdatePriceAsync(salonId, serviceId, input.Price);
+                await this.salonServicesService.UpdatePriceAsync(salonId, serviceId, input.Price.Value);
             }
 
             this.SetSuccessMessage("Service added successfully.");
@@ -137,19 +127,23 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
 
         [HttpPost]
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-        public async Task<IActionResult> EditService(int id, ServiceEditModel input)
+        public async Task<IActionResult> EditService(int id, ServiceInputModel input)
         {
+            // Image is optional on edit (existing image is preserved when no new file is uploaded),
+            // so drop the RequiredFile error the shared BaseInputModel attribute produces.
+            this.ModelState.Remove(nameof(input.Image));
+
             if (!this.ModelState.IsValid)
             {
                 return this.View(input);
             }
 
-            await this.servicesService.UpdateAsync(id, input.Name, input.Description, input.DurationMinutes);
+            await this.servicesService.UpdateAsync(id, input.Name, input.Description, input.DurationMinutes.Value);
 
             var salonId = await this.salonsService.GetSingleIdAsync();
             if (salonId != null)
             {
-                await this.salonServicesService.UpdatePriceAsync(salonId, id, input.Price);
+                await this.salonServicesService.UpdatePriceAsync(salonId, id, input.Price.Value);
             }
 
             if (input.Image != null && input.Image.Length > 0)
