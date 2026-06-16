@@ -14,7 +14,7 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
 
-    public class ServicesController : ManagerBaseController
+    public class ServicesController : StaffBaseController
     {
         private readonly ISalonsService salonsService;
         private readonly IServicesService servicesService;
@@ -68,14 +68,38 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
                 return this.View(input);
             }
 
-            var serviceId = await this.servicesService.AddAsync(input.Name, input.Description);
+            string imageUrl = null;
+            if (input.Image != null && input.Image.Length > 0)
+            {
+                if (!ImageFileValidator.IsValidImage(input.Image))
+                {
+                    this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
+                    return this.View(input);
+                }
+
+                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+                Directory.CreateDirectory(uploadsFolder);
+                var extension = Path.GetExtension(input.Image.FileName);
+                var fileName = Guid.NewGuid().ToString("N") + extension;
+                var filePath = Path.Combine(uploadsFolder, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await input.Image.CopyToAsync(stream);
+                }
+
+                imageUrl = "/Images/uploads/" + fileName;
+            }
+
+            var serviceId = await this.servicesService.AddAsync(input.Name, input.Description, input.DurationMinutes, imageUrl);
 
             var salonId = await this.salonsService.GetSingleIdAsync();
             if (salonId != null)
             {
                 await this.salonServicesService.AddAsync(new[] { salonId }, serviceId);
+                await this.salonServicesService.UpdatePriceAsync(salonId, serviceId, input.Price);
             }
 
+            this.SetSuccessMessage("Service added successfully.");
             return this.RedirectToAction("Index");
         }
 
@@ -169,6 +193,7 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
                 }
             }
 
+            this.SetSuccessMessage("Service updated successfully.");
             return this.RedirectToAction("Index");
         }
     }

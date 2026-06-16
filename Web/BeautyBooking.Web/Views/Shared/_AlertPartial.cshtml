@@ -1,0 +1,20 @@
+@* Views/Shared/_AlertPartial.cshtml *@
+
+@if (TempData["Success"] != null)
+{
+    <div class="siteAlert siteAlert-success">
+        @TempData["Success"]
+    </div>
+}
+else if (TempData["Fail"] != null)
+{
+    <div class="siteAlert siteAlert-fail">
+        @TempData["Fail"]
+    </div>
+}
+else if (TempData["Info"] != null)
+{
+    <div class="siteAlert siteAlert-info">
+        @TempData["Info"]
+    </div>
+}

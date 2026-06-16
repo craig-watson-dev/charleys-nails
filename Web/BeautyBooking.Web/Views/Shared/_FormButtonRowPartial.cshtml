@@ -1,0 +1,15 @@
+@* Views/Shared/_FormButtonRowPartial.cshtml *@
+@{
+    var isAdd = (bool)(ViewData["IsAdd"] ?? false);
+    var cancelUrl = ViewData["CancelUrl"]?.ToString() ?? "/";
+    var submitLabel = isAdd ? "Add" : "Save Changes";
+}
+<div class="row mt-3 mb-4">
+    <div class="col-sm-9 offset-sm-3">
+        <button type="submit"
+                id="pageFormSubmitBtn"
+                class="btn btn-brand-confirm pageFormBtn mr-2"
+                >@submitLabel</button>
+        <a class="btn btn-brand-decline pageFormBtn" href="@cancelUrl">Cancel</a>
+    </div>
+</div>

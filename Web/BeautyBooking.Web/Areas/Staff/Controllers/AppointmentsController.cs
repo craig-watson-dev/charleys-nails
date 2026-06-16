@@ -7,7 +7,7 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
 
     using Microsoft.AspNetCore.Mvc;
 
-    public class AppointmentsController : ManagerBaseController
+    public class AppointmentsController : StaffBaseController
     {
         private readonly ISalonsService salonsService;
         private readonly IAppointmentsService appointmentsService;

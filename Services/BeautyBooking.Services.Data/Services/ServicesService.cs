@@ -41,12 +41,14 @@
                 .ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<int> AddAsync(string name, string description)
+        public async Task<int> AddAsync(string name, string description, int durationMinutes, string imageUrl)
         {
             var service = new Service
             {
                 Name = name,
                 Description = description,
+                DurationMinutes = durationMinutes,
+                ImageUrl = imageUrl,
             };
             await this.servicesRepository.AddAsync(service);
             await this.servicesRepository.SaveChangesAsync();

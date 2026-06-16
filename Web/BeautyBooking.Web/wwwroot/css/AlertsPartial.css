@@ -1,0 +1,25 @@
+/* wwwroot/css/AlertsPartial.css */
+
+.siteAlert {
+    padding: 14px 24px;
+    font-size: 1em;
+    font-weight: 500;
+    text-align: center;
+    width: 100%;
+    display: block;
+}
+
+.siteAlert-success {
+    background-color: #BA55D3;
+    color: #ffffff;
+}
+
+.siteAlert-fail {
+    background-color: #404040;
+    color: #ffffff;
+}
+
+.siteAlert-info {
+    background-color: #5594A5;
+    color: #ffffff;
+}

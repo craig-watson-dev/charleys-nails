@@ -1,0 +1,30 @@
+@* Views/Shared/EditorTemplates/_FormRowImage.cshtml *@
+@model Microsoft.AspNetCore.Http.IFormFile
+@{
+    var label = ViewData["Label"]?.ToString() ?? "Image";
+    var currentImageUrl = ViewData["CurrentImageUrl"]?.ToString();
+    var altText = ViewData["AltText"]?.ToString() ?? "Current image";
+}
+<div class="form-group row">
+    <label class="col-sm-3 col-form-label pageFormLabel">@label</label>
+    <div class="col-sm-9">
+        <div class="d-flex align-items-end pageFormImageRow">
+            @if (!string.IsNullOrEmpty(currentImageUrl))
+            {
+                <img src="@currentImageUrl" alt="@altText" class="img-thumbnail pageFormImage" />
+            }
+            <div class="ml-auto pageFormImagePanel">
+                <ul class="text-muted pageFormImagePanelList">
+                    <li>Aspect ratio: 4:3</li>
+                    <li>Min: 600×450px</li>
+                    <li>JPG or PNG</li>
+                    <li>Max 1 MB</li>
+                </ul>
+                <label class="btn btn-brand-info pageFormBtn pageFormFileBtn">
+                    Choose File <input type="file" id="@ViewData.TemplateInfo.HtmlFieldPrefix" name="@ViewData.TemplateInfo.HtmlFieldPrefix" accept=".jpg,.jpeg,.png" class="pageFormFileInput" />
+                </label>
+                <span class="text-danger d-block" data-valmsg-for="@ViewData.TemplateInfo.HtmlFieldPrefix" data-valmsg-replace="true"></span>
+            </div>
+        </div>
+    </div>
+</div>

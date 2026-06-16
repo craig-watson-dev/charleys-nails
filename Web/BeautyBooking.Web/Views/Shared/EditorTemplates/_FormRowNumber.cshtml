@@ -1,0 +1,15 @@
+@* Views/Shared/EditorTemplates/_FormRowNumber.cshtml *@
+@model object
+@{
+    var label = ViewData["Label"]?.ToString() ?? ViewData.ModelMetadata.DisplayName ?? ViewData.ModelMetadata.PropertyName;
+    var min = ViewData["Min"]?.ToString() ?? "0";
+    var max = ViewData["Max"]?.ToString() ?? "10000";
+    var step = ViewData["Step"]?.ToString() ?? "1";
+}
+<div class="form-group row">
+    <label class="col-sm-3 col-form-label pageFormLabel">@label</label>
+    <div class="col-sm-9">
+        <input asp-for="@Model" type="number" class="form-control" min="@min" max="@max" step="@step" />
+        <span asp-validation-for="@Model" class="text-danger"></span>
+    </div>
+</div>

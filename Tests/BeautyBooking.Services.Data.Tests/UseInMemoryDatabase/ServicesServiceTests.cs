@@ -21,7 +21,7 @@
             var name = new NLipsum.Core.Sentence().ToString();
             var description = new NLipsum.Core.Paragraph().ToString();
 
-            await this.Service.AddAsync(name, description);
+            await this.Service.AddAsync(name, description, durationMinutes: 30, imageUrl: null);
 
             var servicesCount = await this.DbContext.Services.CountAsync();
             Assert.Equal(2, servicesCount);

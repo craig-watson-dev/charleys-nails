@@ -13,10 +13,10 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
 
-    // Single-salon app: both Administrator and SalonManager are authorized via ManagerBaseController.
+    // Single-salon app: both Administrator and SalonManager are authorized via StaffBaseController.
     // Resource-level ownership checks are intentionally omitted — per the one-salon-forever
     // architecture decision there is exactly one salon, reachable by both roles.
-    public class SalonsController : ManagerBaseController
+    public class SalonsController : StaffBaseController
     {
         private readonly ISalonsService salonsService;
         private readonly IAppointmentsService appointmentsService;
