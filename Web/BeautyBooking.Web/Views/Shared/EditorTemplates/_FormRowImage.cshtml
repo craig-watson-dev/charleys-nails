@@ -6,8 +6,8 @@
     var altText = ViewData["AltText"]?.ToString() ?? "Current image";
 }
 <div class="form-group row">
-    <label class="col-sm-3 col-form-label pageFormLabel">@label</label>
-    <div class="col-sm-9">
+    <label class="col-12 col-sm-3 col-form-label pageFormLabel">@label</label>
+    <div class="col-12 col-sm-9">
         <div class="d-flex align-items-end pageFormImageRow">
             @if (!string.IsNullOrEmpty(currentImageUrl))
             {
@@ -21,10 +21,31 @@
                     <li>Max 1 MB</li>
                 </ul>
                 <label class="btn btn-brand-info pageFormBtn pageFormFileBtn">
-                    Choose File <input type="file" id="@ViewData.TemplateInfo.HtmlFieldPrefix" name="@ViewData.TemplateInfo.HtmlFieldPrefix" accept=".jpg,.jpeg,.png" class="pageFormFileInput" />
+                    Choose File <input type="file" asp-for="@Model" accept=".jpg,.jpeg,.png" class="pageFormFileInput" />
                 </label>
-                <span class="text-danger d-block" data-valmsg-for="@ViewData.TemplateInfo.HtmlFieldPrefix" data-valmsg-replace="true"></span>
             </div>
         </div>
+        <span class="text-danger" asp-validation-for="@Model"></span>
     </div>
 </div>
+<script>
+    (function () {
+        var fileInput = document.currentScript.parentElement.querySelector('.pageFormFileInput');
+        if (!fileInput) return;
+        fileInput.addEventListener('change', function () {
+            if (!this.files || !this.files[0]) return;
+            var row = this.closest('.pageFormImageRow');
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var preview = row.querySelector('.pageFormImage');
+                if (!preview) {
+                    preview = document.createElement('img');
+                    preview.className = 'img-thumbnail pageFormImage';
+                    row.insertBefore(preview, row.firstChild);
+                }
+                preview.src = e.target.result;
+            };
+            reader.readAsDataURL(this.files[0]);
+        });
+    })();
+</script>

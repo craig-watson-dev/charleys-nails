@@ -1,6 +1,6 @@
 @* Staff/Views/Services/EditService.cshtml *@
 
-@model BeautyBooking.Web.ViewModels.Services.ServiceEditModel
+@model BeautyBooking.Web.ViewModels.Services.ServiceInputModel
 @{
     this.ViewData["Title"] = "Edit Service";
     this.ViewData["BannerTitle"] = "Edit Service";
@@ -27,3 +27,17 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Image is optional when editing (the existing image is kept if no new file is chosen).
+        // Strip the client-side requiredfile rule the shared BaseInputModel attribute emits,
+        // then re-parse the form so jQuery validation no longer requires a file.
+        $(function () {
+            var $form = $('form');
+            $form.find('input[type="file"]').removeAttr('data-val-requiredfile');
+            $form.removeData('validator').removeData('unobtrusiveValidation');
+            $.validator.unobtrusive.parse('form');
+        });
+    </script>
+}

@@ -136,6 +136,7 @@ section
 .siteContainer
 {
 	width: 100%;
+	overflow-x: hidden;
 }
 .backgroundImage
 {

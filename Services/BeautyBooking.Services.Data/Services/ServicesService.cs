@@ -74,11 +74,11 @@
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceEditModel> GetForEditAsync(string salonId, int serviceId)
+        public async Task<ServiceInputModel> GetForEditAsync(string salonId, int serviceId)
         {
             return await this.servicesRepository.All()
                 .Where(x => x.Id == serviceId)
-                .Select(x => new ServiceEditModel
+                .Select(x => new ServiceInputModel
                 {
                     Id = x.Id,
                     Name = x.Name,
