@@ -1,0 +1,13 @@
+@* Views/Shared/EditorTemplates/_FormRowTextarea.cshtml *@
+@model string
+@{
+    var label = ViewData["Label"]?.ToString() ?? ViewData.ModelMetadata.DisplayName ?? ViewData.ModelMetadata.PropertyName;
+    var rows = ViewData["Rows"]?.ToString() ?? "6";
+}
+<div class="form-group row">
+    <label class="col-sm-3 col-form-label pageFormLabel">@label</label>
+    <div class="col-sm-9">
+        <textarea asp-for="@Model" class="form-control pageFormTextarea" rows="@rows"></textarea>
+        <span asp-validation-for="@Model" class="text-danger"></span>
+    </div>
+</div>

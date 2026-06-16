@@ -37,8 +37,24 @@
     width: 160px;
 }
 
+.pageFormBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+span.field-validation-valid {
+    display: none !important;
+}
+
+span.field-validation-error {
+    display: block !important;
+    color: #dc3545;
+}
+
 .pageFormImageRow {
     min-width: 490px;
+    min-height: 200px;
 }
 
 .pageFormImage {

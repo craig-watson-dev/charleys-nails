@@ -1,0 +1,12 @@
+@* Views/Shared/EditorTemplates/_FormRowText.cshtml *@
+@model string
+@{
+    var label = ViewData["Label"]?.ToString() ?? ViewData.ModelMetadata.DisplayName ?? ViewData.ModelMetadata.PropertyName;
+}
+<div class="form-group row">
+    <label class="col-sm-3 col-form-label pageFormLabel">@label</label>
+    <div class="col-sm-9">
+        <input asp-for="@Model" class="form-control" />
+        <span asp-validation-for="@Model" class="text-danger"></span>
+    </div>
+</div>

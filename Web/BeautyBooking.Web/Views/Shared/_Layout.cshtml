@@ -15,6 +15,7 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/Brand.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/AlertsPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/CookieConsentPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/BrandLinkPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/LoginPartial.css" rel="stylesheet" asp-append-version="true" />
@@ -35,6 +36,7 @@
         <link href="~/plugins/OwlCarousel2-2.2.1/animate.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/site.min.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/Brand.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/css/AlertsPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/CookieConsentPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/BrandLinkPartial.css" rel="stylesheet" asp-append-version="true" />
         <link href="~/css/LoginPartial.css" rel="stylesheet" asp-append-version="true" />
@@ -137,6 +139,7 @@
         <partial name="_HeroBannerPartial" />
 
         <main role="main">
+            @await Html.PartialAsync("_AlertPartial")
             @this.RenderBody()
         </main>
 
@@ -164,6 +167,7 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.js" asp-append-version="true"></script>
         <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>
+        <script src="~/js/pageForm.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
         <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
@@ -173,6 +177,7 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.min.js" asp-append-version="true"></script>
         <script src="~/plugins/OwlCarousel2-2.2.1/owl.carousel.js" asp-append-version="true"></script>
         <script src="~/js/site.min.js" asp-append-version="true"></script>
+        <script src="~/js/pageForm.js" asp-append-version="true"></script>
     </environment>
 
     @this.RenderSection("Scripts", required: false)

@@ -28,7 +28,7 @@
         /// <param name="name">The service name.</param>
         /// <param name="description">A description of the service.</param>
         /// <returns>The id of the newly created service.</returns>
-        Task<int> AddAsync(string name, string description);
+        Task<int> AddAsync(string name, string description, int durationMinutes, string imageUrl);
 
         /// <summary>
         /// Updates the editable fields of the service with the given id.

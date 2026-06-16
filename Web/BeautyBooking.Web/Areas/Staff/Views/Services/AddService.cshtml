@@ -1,36 +1,29 @@
+@* Staff/Views/Services/AddService.cshtml *@
+
 @model BeautyBooking.Web.ViewModels.Services.ServiceInputModel
 @{
     this.ViewData["Title"] = "Add Service";
     this.ViewData["BannerTitle"] = "Add Service";
 }
 
-<div class="col-lg-6">
-    <h2>New Service</h2>
-    <form method="post" class="pt-4">
-        <div class="form-group row">
-            <label class="col-sm-2 col-form-label">Name</label>
-            <div class="col-sm-10">
-                <input type="text" asp-for="@Model.Name" class="form-control" required="required">
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="form-group row">
-            <label class="col-sm-2 col-form-label">Description</label>
-            <div class="col-sm-10">
-                <textarea asp-for="@Model.Description" class="form-control" required="required"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="form-group row">
-            <div class="col-sm-6 text-right">
-                <button type="submit" class="btn btn-success"
-                        asp-area="Staff" asp-controller="Services" asp-action="AddService">
-                    Add Service
-                </button>
-            </div>
-            <div class="col-sm-6">
-                <a class="btn btn-danger" asp-area="Staff" asp-controller="Services" asp-action="Index">Cancel</a>
-            </div>
-        </div>
-    </form>
+@section Styles {
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
+}
+
+<div class="row justify-content-center">
+    <div class="pageFormCol">
+        <form method="post" enctype="multipart/form-data" asp-area="Staff" 
+              asp-controller="Services" asp-action="AddService" class="pt-4">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @Html.EditorFor(m => m.Name           , "_FormRowText"    , new ViewDataDictionary(ViewData) { { "Label", "Name" } })
+            @Html.EditorFor(m => m.Description    , "_FormRowTextarea", new ViewDataDictionary(ViewData) { { "Label", "Description"        }, { "Rows"   , "6" } })
+            @Html.EditorFor(m => m.Image          , "_FormRowImage"   , new ViewDataDictionary(ViewData) { { "Label", "Service Image"      }, { "AltText", "Service image" } })
+            @Html.EditorFor(m => m.DurationMinutes, "_FormRowNumber"  , new ViewDataDictionary(ViewData) { { "Label", "Duration (minutes)" }, { "Min"    , "1"             }, { "Max", "480"   }, { "Step", "1"    } })
+            @Html.EditorFor(m => m.Price          , "_FormRowNumber"  , new ViewDataDictionary(ViewData) { { "Label", "Price"              }, { "Min"    , "0"             }, { "Max", "10000" }, { "Step", "0.01" } })
+
+            @await Html.PartialAsync("_FormButtonRowPartial", new ViewDataDictionary(ViewData) { { "IsAdd", true }, { "CancelUrl", Url.Action("Index", "Services", new { area = "Staff" }) } })
+        </form>
+    </div>
 </div>
