@@ -7,8 +7,7 @@
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
-    using BeautyBooking.Services.Mapping.Mappers;
-    using BeautyBooking.Web.ViewModels.Services;
+    using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -26,12 +25,6 @@
         {
             this.servicesRepository = servicesRepository;
         }
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<ServiceViewModel>> GetAllAsync() =>
-            await ServiceMapper.ProjectToViewModels(
-                this.servicesRepository.All()
-                    .OrderBy(x => x.Id)).ToListAsync();
 
         /// <inheritdoc/>
         public async Task<IEnumerable<int>> GetAllIdsAsync() =>
@@ -74,11 +67,11 @@
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceInputModel> GetForEditAsync(string salonId, int serviceId)
+        public async Task<SalonServiceInputModel> GetForEditAsync(string salonId, int serviceId)
         {
             return await this.servicesRepository.All()
                 .Where(x => x.Id == serviceId)
-                .Select(x => new ServiceInputModel
+                .Select(x => new SalonServiceInputModel
                 {
                     Id = x.Id,
                     Name = x.Name,

@@ -9,19 +9,19 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
     using BeautyBooking.Web.Helpers;
-    using BeautyBooking.Web.ViewModels.Services;
+    using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
 
-    public class ServicesController : StaffBaseController
+    public class SalonServicesController : StaffBaseController
     {
         private readonly ISalonsService salonsService;
         private readonly IServicesService servicesService;
         private readonly ISalonServicesService salonServicesService;
         private readonly IWebHostEnvironment webHostEnvironment;
 
-        public ServicesController(
+        public SalonServicesController(
             ISalonsService salonsService,
             IServicesService servicesService,
             ISalonServicesService salonServicesService,
@@ -61,7 +61,7 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
 
         [HttpPost]
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-        public async Task<IActionResult> AddService(ServiceInputModel input)
+        public async Task<IActionResult> AddService(SalonServiceInputModel input)
         {
             if (!this.ModelState.IsValid)
             {
@@ -127,7 +127,7 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
 
         [HttpPost]
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-        public async Task<IActionResult> EditService(int id, ServiceInputModel input)
+        public async Task<IActionResult> EditService(int id, SalonServiceInputModel input)
         {
             // Image is optional on edit (existing image is preserved when no new file is uploaded),
             // so drop the RequiredFile error the shared BaseInputModel attribute produces.

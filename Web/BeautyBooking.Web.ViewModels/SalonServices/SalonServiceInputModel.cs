@@ -1,22 +1,24 @@
-﻿// BeautyBooking.Web.ViewModels/Services/ServiceInputModel.cs
-namespace BeautyBooking.Web.ViewModels.Services;
+﻿// BeautyBooking.Web.ViewModels/SalonServices/SalonServiceInputModel.cs
+namespace BeautyBooking.Web.ViewModels.SalonServices;
 
 using System.ComponentModel.DataAnnotations;
 using BeautyBooking.Common;
 using BeautyBooking.Web.ViewModels.Common;
 
-public class ServiceInputModel : BaseInputModel
+public class SalonServiceInputModel : BaseInputModel
 {
     public int Id { get; set; }
 
     [Required]
-    [StringLength(GlobalConstants.DataValidations.NameMaxLength,
+    [StringLength(
+        GlobalConstants.DataValidations.NameMaxLength,
         ErrorMessage = GlobalConstants.ErrorMessages.Name,
         MinimumLength = GlobalConstants.DataValidations.NameMinLength)]
     public string Name { get; set; }
 
     [Required]
-    [StringLength(GlobalConstants.DataValidations.DescriptionMaxLength,
+    [StringLength(
+        GlobalConstants.DataValidations.DescriptionMaxLength,
         ErrorMessage = GlobalConstants.ErrorMessages.Description,
         MinimumLength = GlobalConstants.DataValidations.DescriptionMinLength)]
     public string Description { get; set; }

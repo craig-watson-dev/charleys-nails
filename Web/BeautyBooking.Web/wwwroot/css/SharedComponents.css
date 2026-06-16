@@ -26,8 +26,7 @@
 }
 
 .pageFormFileBtn {
-    position: absolute;
-    bottom: 0;
+    display: block;
 }
 
 .pageFormFileInput {
@@ -51,6 +50,15 @@
     pointer-events: none;
 }
 
+.pageFormNameBtnRow {
+    align-self: flex-start;
+    margin-bottom: 1.4em;
+}
+
+.pageFormNameCancelBtn {
+    margin-left: 10px;
+}
+
 span.field-validation-valid {
     display: block;
     min-height: 1.4em;
@@ -66,37 +74,38 @@ span.field-validation-error {
 
 .pageFormImageRow {
     min-width: 490px;
-    min-height: 200px;
+    align-items: stretch !important;
 }
 
 .pageFormImage {
-    width: 400px;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .pageFormImagePlaceholder {
     width: 400px;
-    min-height: 200px;
+    aspect-ratio: 4 / 3;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
 }
 
 .pageFormImagePanel {
-    position: relative;
-    min-height: 200px;
     width: 160px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
 }
 
 .pageFormImagePanelList {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
     font-size: 0.95em;
     line-height: 1.8;
     padding-left: 1.2em;
     list-style-type: disc !important;
+    flex-grow: 1;
 }
 
 @media (max-width: 991px) {
@@ -112,20 +121,15 @@ span.field-validation-error {
         align-items: flex-start !important;
     }
 
-    .pageFormImage {
-        width: 50%;
+    .pageFormImagePlaceholder {
+        width: 55%;
+        aspect-ratio: 4 / 3;
     }
 
     .pageFormImagePanel {
         min-height: 0;
         align-self: stretch;
         position: relative;
-    }
-
-    .pageFormImagePanelList {
-        position: static;
-        top: auto;
-        transform: none;
     }
 }
 

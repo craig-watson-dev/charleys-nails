@@ -13,7 +13,7 @@
 @if (User.IsInRole(GlobalConstants.AdministratorRoleName))
 {
     <div class="tileCardAddBar">
-        <a class="btn btn-brand-info" asp-area="Staff" asp-controller="Services" asp-action="AddService">Add New Service</a>
+        <a class="btn btn-brand-info" asp-area="Staff" asp-controller="SalonServices" asp-action="AddService">Add New Service</a>
     </div>
 }
 
@@ -32,7 +32,7 @@
                         <span class="tileCardPrice">$@service.Price.ToString("0.00")</span>
                         <span class="tileCardDuration">@service.DurationMinutes min</span>
                     </div>
-                    <form asp-area="Staff" asp-controller="Services" asp-action="ToggleService" method="post" class="tileCardToggleForm tileCardToggleRow">
+                    <form asp-area="Staff" asp-controller="SalonServices" asp-action="ToggleService" method="post" class="tileCardToggleForm tileCardToggleRow">
                         <input type="hidden" name="salonId" value="@service.SalonId" />
                         <input type="hidden" name="serviceId" value="@service.ServiceId" />
                         @if (service.Available)
@@ -52,7 +52,7 @@
                     {
                         <div class="tileCardDeleteBar">
                             <a class="btn btn-brand-info btn-sm tileCardBtn"
-                               asp-area="Staff" asp-controller="Services"
+                               asp-area="Staff" asp-controller="SalonServices"
                                asp-action="EditService" asp-route-id="@service.ServiceId">
                                 Edit
                             </a>
@@ -72,7 +72,7 @@
             var salonId = btn.dataset.salonId;
             var serviceId = btn.dataset.serviceId;
             var isAvailable = btn.dataset.available === 'true';
-            fetch('/Staff/Services/ToggleService?salonId=' + salonId + '&serviceId=' + serviceId, {
+            fetch('/Staff/SalonServices/ToggleService?salonId=' + salonId + '&serviceId=' + serviceId, {
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
             }).then(function (r) { return r.json(); }).then(function (data) {
