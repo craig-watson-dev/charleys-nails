@@ -1,3 +1,5 @@
+/* wwwroot/css/SharedComponents.css */
+
 /* ============================================================
    SharedComponents Styles
    Reusable across all areas — no domain-specific names
@@ -20,6 +22,10 @@
 .pageFormFileBtn {
     position: absolute;
     bottom: 0;
+}
+
+.pageFormFileInput {
+    display: none;
 }
 
 .pageFormCol {

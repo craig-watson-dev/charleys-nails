@@ -1,3 +1,5 @@
+@* Staff/Views/Services/EditService.cshtml *@
+
 @model BeautyBooking.Web.ViewModels.Services.ServiceEditModel
 @{
     this.ViewData["Title"] = "Edit Service";
@@ -5,7 +7,6 @@
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/ServicesPartial.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
 }
 
@@ -46,7 +47,7 @@
                                 <li>Max 1 MB</li>
                             </ul>
                             <label class="btn btn-brand-info pageFormBtn pageFormFileBtn">
-                                Choose File <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png" style="display:none;" />
+                                Choose File <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png" class="pageFormFileInput" />
                             </label>
                             <span asp-validation-for="Image" class="text-danger d-block"></span>
                         </div>
