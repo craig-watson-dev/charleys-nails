@@ -20,9 +20,9 @@
     margin-bottom: 0.4rem;
 }
 
-.pageFormTextarea {
+.pageFormCol .form-group .pageFormTextarea {
     resize: vertical;
-    height: 100px;
+    height: 80px;
 }
 
 .pageFormFileBtn {

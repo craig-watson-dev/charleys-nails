@@ -21,7 +21,10 @@
             <div class="home-hero-container">
                 <div class="row">
                     <div class="col-10">
-                        <div class="home-hero-title">CHARLEY'S NAILS</div>
+                        <div class="home-hero-title">
+                            <img src="~/Images/ButterflyHeroImage.png" alt="" class="home-hero-butterfly" aria-hidden="true" />
+                            CHARLEY'S NAILS
+                        </div>
                         <div class="home-hero-text">Your nails. Your style. Just a click away.</div>
                         @if (this.SignInManager.IsSignedIn(this.User) &&
                             !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&

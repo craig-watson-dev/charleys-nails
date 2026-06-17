@@ -1,5 +1,6 @@
 namespace BeautyBooking.Data.Common.Repositories
 {
+    // BeautyBooking.Data.Common.Repositories.IDeletableEntityRepository.cs//
     using System.Linq;
     using System.Threading.Tasks;
 

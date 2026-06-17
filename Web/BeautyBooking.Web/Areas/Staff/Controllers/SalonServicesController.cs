@@ -1,5 +1,6 @@
 namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
+    // BeautyBooking.Web.Areas.Staff.Controllers.SalonServicesController.cs//
     using System;
     using System.IO;
     using System.Threading.Tasks;
@@ -14,6 +15,11 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
 
+    /// <summary>
+    /// Staff-area controller for managing the salon's service catalogue.
+    /// Handles service listing, availability toggling, service creation,
+    /// service editing, image upload and image replacement.
+    /// </summary>
     public class SalonServicesController : StaffBaseController
     {
         private readonly ISalonsService salonsService;
@@ -33,6 +39,9 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             this.webHostEnvironment = webHostEnvironment;
         }
 
+        /// <summary>
+        /// Displays the staff service-management page for the single configured salon.
+        /// </summary>
         public async Task<IActionResult> Index()
         {
             var salonId = await this.salonsService.GetSingleIdAsync();
@@ -46,6 +55,10 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             return this.View(viewModel);
         }
 
+        /// <summary>
+        /// Toggles whether a service is available for booking.
+        /// Called asynchronously from the staff services page.
+        /// </summary>
         [HttpPost]
         public async Task<IActionResult> ToggleService(string salonId, int serviceId)
         {
@@ -53,12 +66,20 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             return this.Json(new { success = true });
         }
 
+        /// <summary>
+        /// Displays the add-service form.
+        /// Restricted to administrators.
+        /// </summary>
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
         public IActionResult AddService()
         {
             return this.View();
         }
 
+        /// <summary>
+        /// Creates a new service, saves its uploaded image, links it to the salon,
+        /// and stores the salon-specific duration and price.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
         public async Task<IActionResult> AddService(SalonServiceInputModel input)
@@ -93,20 +114,9 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             return this.RedirectToAction("Index");
         }
 
-        [HttpPost]
-        [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-        public async Task<IActionResult> DeleteService(int id)
-        {
-            if (id <= GlobalConstants.SeededDataCounts.Services)
-            {
-                return this.RedirectToAction("Index");
-            }
-
-            await this.servicesService.DeleteAsync(id);
-
-            return this.RedirectToAction("Index");
-        }
-
+        /// <summary>
+        /// Displays the edit-service form for an existing salon service.
+        /// </summary>
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
         public async Task<IActionResult> EditService(int id)
         {
@@ -125,6 +135,10 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
             return this.View(viewModel);
         }
 
+        /// <summary>
+        /// Updates service details, salon-specific price, and optionally replaces the image.
+        /// Existing images are preserved when no new image is uploaded.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
         public async Task<IActionResult> EditService(int id, SalonServiceInputModel input)

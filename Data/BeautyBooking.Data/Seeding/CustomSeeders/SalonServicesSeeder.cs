@@ -9,7 +9,7 @@ namespace BeautyBooking.Data.Seeding
 
     /// <summary>
     /// Seeds the salon-service join records, assigning all available nail services to each seeded salon
-    /// with a default price per service category.
+    /// with a default price per service.
     /// </summary>
     public class SalonServicesSeeder : ISeeder
     {

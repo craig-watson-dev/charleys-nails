@@ -7,7 +7,7 @@ namespace BeautyBooking.Data.Models
     using BeautyBooking.Data.Common.Models;
 
     /// <summary>
-    /// Represents a nail service (e.g. Gel Polish Manicure) that belongs to a category and can be offered by salons.
+    /// Represents a nail service which can be offered by salons.
     /// </summary>
     public class Service : BaseDeletableModel<int>
     {

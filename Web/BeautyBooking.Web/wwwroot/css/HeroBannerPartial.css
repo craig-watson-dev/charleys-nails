@@ -48,6 +48,7 @@
     max-width: 570px;
     line-height: 1.2;
     margin-top: 0;
+    position: relative;
 }
 
 .home-hero-text {
@@ -58,33 +59,70 @@
     margin-top: 25px;
 }
 
+.home-hero-butterfly {
+    position: absolute;
+    top: -160px;
+    left: 35px;
+    width: 330px;
+    height: auto;
+    pointer-events: none;
+}
+
 .home-hero-button {
     margin-top: 36px;
     width: 200px;
 }
 
 /* Responsive */
+@media (max-width: 1600px) {
+    .home-hero-butterfly {
+        top: -115px;
+        left: -130px;
+        width: 280px;
+    }
+}
+
 @media (max-width: 991px) {
     .home-hero-image     { min-height: 600px; background-position: 75% 55%; }
     .home-hero-container { top: 20px; left: 45px; padding-top: 9%; }
     .home-hero-text      { max-width: 680px; margin-top: 15px; }
     .home-hero-button    { margin-top: 20px; width: 150px; }
+    .home-hero-butterfly {
+        top: -80px;
+        left: 120px;
+        width: 200px;
+    }
 }
 
 @media (max-width: 800px) {
     .home-hero-title   { font-size: 50px; }
     .home-hero-text    { font-size: 14px; max-width: 680px; margin-top: 15px; }
+    .home-hero-butterfly {
+        top: -90px;
+        left: 60px;
+        width: 190px;
+    }
 }
 
 @media (max-width: 715px) {
     .home-hero-container { top: 35px; }
     .home-hero-title     { font-size: 40px; }
     .home-hero-text      { font-size: 12px; max-width: 680px; margin-top: 15px; }
+    .home-hero-butterfly {
+        top: -85px;
+        left: 60px;
+        width: 180px;
+    }
 }
 
 @media (max-width: 650px) {
-    .home-hero-container { top: 70px; left: 25px; }
+    .home-hero-container { top: 30px; left: 25px; }
     .home-hero-title     { font-size: 35px; }
     .home-hero-text      { max-width: 150px; }
     .home-hero-button    { margin-top: 15px; width: 120px; }
+    .home-hero-butterfly {
+        top: -70px;
+        left: -10px;
+        width: 150px;
+    }
 }

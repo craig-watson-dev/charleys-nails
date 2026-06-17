@@ -1,5 +1,6 @@
 ﻿namespace BeautyBooking.Services.Data.Salons
 {
+    // BeautyBooking.Services.Data.Salons.ISalonsService.cs//
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -28,7 +29,7 @@
         /// Returns a filtered, sorted, and paged list of salons as <see cref="SalonViewModel"/>.
         /// </summary>
         /// <param name="searchString">Optional name search filter.</param>
-        /// <param name="sortId">Optional category id to filter by.</param>
+        /// <param name="sortId">Optional id to filter by.</param>
         /// <param name="pageSize">Number of salons per page.</param>
         /// <param name="pageIndex">One-based page number.</param>
         /// <returns>A paged, filtered collection of projected salons.</returns>
@@ -42,7 +43,7 @@
         /// Returns the total number of salons matching the given filters for pagination.
         /// </summary>
         /// <param name="searchString">Optional name search filter.</param>
-        /// <param name="sortId">Optional category id to filter by.</param>
+        /// <param name="sortId">Optional id to filter by.</param>
         /// <returns>The count of matching salons.</returns>
         Task<int> GetCountForPaginationAsync(string searchString, int? sortId);
 

@@ -127,22 +127,22 @@ namespace BeautyBooking.Common
             /// <summary>Blog post image — Stressed Skin.</summary>
             public const string StressedSkin = "/Images/Saving_Stressed_Skin_xdcjam.jpg";
 
-            /// <summary>Category hero image — gel polish.</summary>
+            /// <summary>Hero image — gel polish.</summary>
             public const string Nails = "/Images/Hero/hero1600-gel.jpg";
 
-            /// <summary>Category hero image — gel removal.</summary>
+            /// <summary>Hero image — gel removal.</summary>
             public const string Nails1 = "/Images/Hero/hero1600-gelRemoval.jpg";
 
-            /// <summary>Category hero image — classic manicure.</summary>
+            /// <summary>Hero image — classic manicure.</summary>
             public const string Nails2 = "/Images/Hero/hero1600-manicure.jpg";
 
-            /// <summary>Category hero image — nail art signature.</summary>
+            /// <summary>Hero image — nail art signature.</summary>
             public const string Nails3 = "/Images/Hero/hero1600-nailArtSignature.jpg";
 
-            /// <summary>Category hero image — nail art signature (alternate).</summary>
+            /// <summary>Hero image — nail art signature (alternate).</summary>
             public const string Nails4 = "/Images/Hero/hero1600-nailArtSignature3.jpg";
 
-            /// <summary>Category hero image — pedicure.</summary>
+            /// <summary>Hero image — pedicure.</summary>
             public const string Nails5 = "/Images/Hero/hero1600-pedicure.jpg";
         }
 
