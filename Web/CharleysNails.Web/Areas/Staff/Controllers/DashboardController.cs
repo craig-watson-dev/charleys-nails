@@ -1,0 +1,23 @@
+namespace CharleysNails.Web.Areas.Staff.Controllers
+{
+    using System.Threading.Tasks;
+
+    using CharleysNails.Services.Data.Appointments;
+    using Microsoft.AspNetCore.Mvc;
+
+    public class DashboardController : StaffBaseController
+    {
+        private readonly IAppointmentsService appointmentsService;
+
+        public DashboardController(IAppointmentsService appointmentsService)
+        {
+            this.appointmentsService = appointmentsService;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var viewModel = await this.appointmentsService.GetDashboardDataAsync();
+            return this.View(viewModel);
+        }
+    }
+}

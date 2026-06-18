@@ -1,0 +1,48 @@
+﻿@using CharleysNails.Data.Common
+@using CharleysNails.Data.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="loginContainer">
+    <ul class="loginUl">
+        @if (this.SignInManager.IsSignedIn(this.User))
+        {
+            var greetingUser = await this.UserManager.GetUserAsync(this.User);
+            var greetingName = greetingUser?.GetGreetingName() ?? this.User.Identity.Name;
+            <li>
+                <span class="loginGreeting">Hello @greetingName!</span>
+            </li>
+            <li>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@this.Url.Action("Index", "Home", new { area = string.Empty })">
+                    <button type="submit" class="btn btn-sm btn-brand-decline"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+            </li>
+        }
+        else
+        {
+            <li>
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sm btn-brand-decline"><i class="fas fa-user-plus"></i> Register</a>
+            </li>
+            <li>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-brand-confirm"><i class="fas fa-sign-in-alt"></i> Login</a>
+            </li>
+        }
+    </ul>
+    <div class="loginIcons">
+        <a asp-area="" asp-controller="Settings" asp-action="Index" aria-label="Settings" class="loginIconBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#BA55D3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span class="loginIconLabel">Settings</span>
+        </a>
+        <a asp-area="Identity" asp-page="/Account/Manage/Index" aria-label="Profile" class="loginIconBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#BA55D3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span class="loginIconLabel">Profile</span>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,68 @@
+@model CharleysNails.Web.ViewModels.BlogPosts.BlogPostsPaginatedListViewModel
+@{
+    this.ViewData["Title"] = "Blogs";
+    this.ViewData["BannerTitle"] = "Latest Blog Posts";
+    var prevDisabled = !Model.BlogPosts.HasPreviousPage ? "disabled" : "";
+    var nextDisabled = !Model.BlogPosts.HasNextPage ? "disabled" : "";
+}
+
+<div class="row">
+    <!-- News Posts -->
+    <div class="col-lg-8">
+        <div class="newsPosts">
+            @foreach (var blogPost in Model.BlogPosts)
+            {
+                <hr class="bg-dark mx-4 hr-divider" />
+                <!-- News Post -->
+                <div class="newsPost">
+                    <div class="newsPostImage"><img src="@blogPost.ImageUrl" alt=""></div>
+                    <div class="newsPostContent">
+                        <div class="newsPostTitle">
+                            <h2>@blogPost.Title</h2>
+                        </div>
+                        <div class="newsPostInfo">
+                            <ul class="d-flex flex-row align-items-center justify-content-start">
+                                <li>
+                                    <a asp-area="" asp-controller="BlogPosts" asp-action="Details" asp-route-id="@blogPost.Id">by @blogPost.Author</a>
+                                </li>
+                                <li>
+                                    <a asp-area="" asp-controller="BlogPosts" asp-action="Details" asp-route-id="@blogPost.Id">@blogPost.CreatedOn.Date.ToString("D")</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="newsPostText">
+                            <p>@blogPost.Content</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <div class="newsSidebar">
+            @if (ViewData["CurrentSort"] == null)
+            {
+                <div class="d-flex mt-3 mb-0">
+                    <a asp-action="Index"
+                       asp-route-pageNumber="@(Model.BlogPosts.PageIndex - 1)"
+                       class="btn btn-outline-secondary text-brand mr-2 @prevDisabled">
+                        <i class="fa fa-arrow-left"></i> Previous Blog
+                    </a>
+                    <a asp-action="Index"
+                       asp-route-pageNumber="@(Model.BlogPosts.PageIndex + 1)"
+                       class="btn btn-outline-secondary text-brand @nextDisabled">
+                        Next Blog <i class="fa fa-arrow-right"></i>
+                    </a>
+                </div>
+            }
+            <div class="newsSidebarLatest">
+                <div class="newsSidebarLatestContent">
+                    <div>
+                        @await Component.InvokeAsync("LatestBlogPosts", 10)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

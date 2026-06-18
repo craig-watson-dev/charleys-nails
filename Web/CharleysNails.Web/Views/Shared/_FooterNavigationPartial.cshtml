@@ -1,0 +1,27 @@
+﻿@using CharleysNails.Data.Common
+@using Microsoft.AspNetCore.Identity
+@using CharleysNails.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+
+@if (!this.SignInManager.IsSignedIn(this.User) ||
+         (!this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+          !this.User.IsInRole(GlobalConstants.SalonManagerRoleName)))
+{
+    <div class="footer_bar">
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <div class="footer_bar_content d-flex flex-sm-row flex-column align-items-lg-center align-items-start justify-content-start">
+                        <nav class="footer_nav">
+                            <ul class="d-flex flex-lg-row flex-column align-items-lg-center align-items-start justify-content-start">
+                                <partial name="_SiteNavigationLinksPartial" />
+                                <li class="menuItem"><a asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-shield-alt"></i> PRIVACY POLICY</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

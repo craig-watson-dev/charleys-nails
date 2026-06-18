@@ -1,0 +1,85 @@
+@model CharleysNails.Web.ViewModels.Administration.DashboardViewModel
+@{
+    this.ViewData["Title"] = "Manager Dashboard";
+}
+
+<div class="row mt-4 mb-4" style="padding-left: 53px;">
+    <div class="col-6 col-xl-4 mb-3">
+        <div class="card h-100" style="border: 2px solid #BA55D3;">
+            <div class="card-header">Pending Appointments</div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <p class="display-4 mb-0 font-weight-bold text-warning">@Model.PendingAppointmentsCount</p>
+                <small class="text-muted">awaiting confirmation</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-4 mb-3">
+        <div class="card h-100" style="border: 2px solid #BA55D3;">
+            <div class="card-header">Appointments This Month</div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <p class="display-4 mb-0 font-weight-bold text-primary">@Model.AppointmentsByMonth.Last()</p>
+                <small class="text-muted">confirmed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-4 mb-3">
+        <div class="card h-100" style="border: 2px solid #BA55D3;">
+            <div class="card-header">Revenue This Month</div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <p class="display-4 mb-0 font-weight-bold text-success">$@Model.RevenueByMonth.Last().ToString("N0")</p>
+                <small class="text-muted">CAD</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4" style="padding-left: 53px;">
+    <div class="col-12 col-md-6 mb-3">
+        <div class="card" style="border: 2px solid #BA55D3;">
+            <div class="card-header">Appointments — Last 12 Months</div>
+            <div class="card-body">
+                <div style="position:relative; height:200px; width:100%;">
+                    <canvas id="appointmentsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 mb-3">
+        <div class="card" style="border: 2px solid #BA55D3;">
+            <div class="card-header">Revenue — Last 12 Months</div>
+            <div class="card-body">
+                <div style="position:relative; height:200px; width:100%;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        const monthLabels = @Json.Serialize(Model.MonthLabels);
+        const appointmentsByMonth = @Json.Serialize(Model.AppointmentsByMonth);
+        const revenueByMonth = @Json.Serialize(Model.RevenueByMonth);
+        const shortLabels = monthLabels.map(l => l.split(' ')[0]);
+
+        new Chart(document.getElementById('appointmentsChart'), {
+            type: 'bar',
+            data: {
+                labels: shortLabels,
+                datasets: [{ label: 'Appointments', data: appointmentsByMonth, backgroundColor: 'rgba(233,30,140,0.7)', borderColor: 'rgba(233,30,140,1)', borderWidth: 1 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        });
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: shortLabels,
+                datasets: [{ label: 'Revenue (CAD)', data: revenueByMonth, backgroundColor: 'rgba(156,39,176,0.7)', borderColor: 'rgba(156,39,176,1)', borderWidth: 1 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v } } } }
+        });
+    </script>
+}

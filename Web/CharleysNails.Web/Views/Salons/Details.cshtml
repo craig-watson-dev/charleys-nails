@@ -1,0 +1,92 @@
+﻿@model CharleysNails.Web.ViewModels.Salons.SalonWithServicesViewModel
+@using Microsoft.AspNetCore.Identity
+@using CharleysNails.Data.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    this.ViewData["Title"] = "Salon: " + Model.Name;
+}
+<div class="row row-eq-height">
+    <!-- Info Box -->
+    <div class="col-lg-4 infoBoxCol">
+        <div class="infoBox">
+            <div class="infoImage"><img src="@Model.ImageUrl" alt=""></div>
+            <div class="infoContent">
+                <div class="infoTitle">@Model.Name</div>
+                <div class="infoText">City: <strong>@Model.CityName</strong></div>
+                <div class="infoText">
+                    Rating: &nbsp;&nbsp;
+                    <span class="star-rating">
+                        <span class="fa fa-star-o" data-rating="1"></span>
+                        <span class="fa fa-star-o" data-rating="2"></span>
+                        <span class="fa fa-star-o" data-rating="3"></span>
+                        <span class="fa fa-star-o" data-rating="4"></span>
+                        <span class="fa fa-star-o" data-rating="5"></span>
+                        <input type="hidden" name="whatever1" class="rating-value" value="@Model.Rating">
+                    </span>
+                    <span>&nbsp; ( @Model.Rating.ToString("F") / 5.00 ) from @Model.RatersCount votes</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Services Grid -->
+    <div class="col-lg-8">
+        <h2>Services:</h2>
+        <div class="row tileRow">
+            @foreach (var service in Model.Services.Where(x => x.Available == true))
+            {
+                <div class="col-lg-6 col-md-6">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <a asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment"
+                           asp-route-salonId="@service.SalonId" asp-route-serviceId="@service.ServiceId"
+                           style="text-decoration:none;color:inherit;">
+                            <div class="tileCard">
+                                <div class="tileImage">
+                                    <img src="@service.ImageUrl" alt="@service.ServiceName">
+                                </div>
+                                <div class="tileContent">
+                                    <div class="d-flex align-items-start">
+                                        <div class="mr-3" style="flex:0 0 auto;">
+                                            <div class="infoTitle">@service.ServiceName</div>
+                                            <div class="tileSubtitle mt-1"><strong>$@service.Price.ToString("F2")</strong></div>
+                                        </div>
+                                        <div class="tileSubtitle" style="flex:1;">@service.ServiceDescription</div>
+                                    </div>
+                                    <div class="tileLink">
+                                        <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login"
+                           style="text-decoration:none;color:inherit;">
+                            <div class="tileCard">
+                                <div class="tileImage">
+                                    <img src="@service.ImageUrl" alt="@service.ServiceName">
+                                </div>
+                                <div class="tileContent">
+                                    <div class="d-flex align-items-start">
+                                        <div class="mr-3" style="flex:0 0 auto;">
+                                            <div class="infoTitle">@service.ServiceName</div>
+                                            <div class="tileSubtitle mt-1"><strong>$@service.Price.ToString("F2")</strong></div>
+                                        </div>
+                                        <div class="tileSubtitle" style="flex:1;">@service.ServiceDescription</div>
+                                    </div>
+                                    <div class="tileLink">
+                                        <span style="font-size:1.5em;color:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">+</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/rating-static.js" asp-append-version="true"></script>
+}

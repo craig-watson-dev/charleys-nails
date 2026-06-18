@@ -1,0 +1,12 @@
+@model IEnumerable<CharleysNails.Web.ViewModels.Appointments.AppointmentViewModel>
+@{
+    this.ViewData["Title"] = "Appointments";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AppointmentsPartial.css" asp-append-version="true" />
+}
+
+<div class="apptIndexWrapper">
+    @await Html.PartialAsync("~/Areas/Staff/Views/Appointments/_AppointmentsPartial.cshtml", ViewData["Appointments"] as IEnumerable<CharleysNails.Web.ViewModels.Appointments.AppointmentViewModel>)
+</div>
