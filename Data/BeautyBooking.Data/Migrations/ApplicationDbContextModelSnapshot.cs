@@ -198,7 +198,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("SalonId", "ServiceId");
 
-                    b.ToTable("Appointments");
+                    b.ToTable("Appointments", (string)null);
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.BlogPost", b =>
@@ -244,7 +244,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("BlogPosts");
+                    b.ToTable("BlogPosts", (string)null);
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
@@ -305,7 +305,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Salons");
+                    b.ToTable("Salons", (string)null);
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.SalonService", b =>
@@ -343,7 +343,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("ServiceId");
 
-                    b.ToTable("SalonServices");
+                    b.ToTable("SalonServices", (string)null);
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Service", b =>
@@ -386,7 +386,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("Services");
+                    b.ToTable("Services", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

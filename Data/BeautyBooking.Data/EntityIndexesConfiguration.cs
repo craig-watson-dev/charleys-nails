@@ -3,7 +3,6 @@ namespace BeautyBooking.Data
     using System.Linq;
 
     using BeautyBooking.Data.Common.Models;
-
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>

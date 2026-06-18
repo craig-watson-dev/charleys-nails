@@ -5,7 +5,6 @@ namespace BeautyBooking.Data.Repositories
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Common.Repositories;
-
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>

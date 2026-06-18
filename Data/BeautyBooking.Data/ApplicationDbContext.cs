@@ -8,7 +8,6 @@ namespace BeautyBooking.Data
 
     using BeautyBooking.Data.Common.Models;
     using BeautyBooking.Data.Models;
-
     using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore;
 

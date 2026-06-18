@@ -4,7 +4,6 @@ namespace BeautyBooking.Data
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Common;
-
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>

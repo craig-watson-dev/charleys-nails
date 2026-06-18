@@ -6,7 +6,6 @@ namespace BeautyBooking.Data.Seeding
 
     using BeautyBooking.Common;
     using BeautyBooking.Data.Models;
-
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.DependencyInjection;
 

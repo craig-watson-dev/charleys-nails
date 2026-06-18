@@ -13,7 +13,7 @@ namespace BeautyBooking.Data.Configurations
         /// <inheritdoc/>
         public void Configure(EntityTypeBuilder<SalonService> salonService)
         {
-            salonService.HasKey(ss => new { ss.SalonId, ss.ServiceId });
+            salonService.HasIndex(ss => new { ss.SalonId, ss.ServiceId }).IsUnique();
         }
     }
 }

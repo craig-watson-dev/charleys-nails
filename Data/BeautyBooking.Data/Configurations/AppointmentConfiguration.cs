@@ -19,19 +19,9 @@ namespace BeautyBooking.Data.Configurations
                 .HasForeignKey(a => a.UserId);
 
             appointment
-                .HasOne(a => a.Salon)
-                .WithMany(s => s.Appointments)
-                .HasForeignKey(a => a.SalonId);
-
-            appointment
-                .HasOne(a => a.Service)
-                .WithMany(s => s.Appointments)
-                .HasForeignKey(a => a.ServiceId);
-
-            appointment
                 .HasOne(a => a.SalonService)
                 .WithMany(ss => ss.Appointments)
-                .HasForeignKey(a => new { a.SalonId, a.ServiceId });
+                .HasForeignKey(a => a.SalonServiceId);
         }
     }
 }

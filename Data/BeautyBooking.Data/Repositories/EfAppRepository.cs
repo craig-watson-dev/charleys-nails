@@ -1,12 +1,11 @@
-﻿namespace BeautyBooking.Data.Repositories
+﻿// BeautyBooking.Data.Repositories\EfAppRepository.cs //
+namespace BeautyBooking.Data.Repositories
 {
-    // BeautyBooking.Data.Repositories\EfAppRepository.cs //
     using System;
     using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Common.Repositories;
-
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>

@@ -1,13 +1,12 @@
-﻿namespace BeautyBooking.Data.Repositories
+﻿// BeautyBooking.Data.Repositories\EfSoftDeleteRepository.cs //
+namespace BeautyBooking.Data.Repositories
 {
-    // BeautyBooking.Data.Repositories\EfSoftDeleteRepository.cs //
     using System;
     using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Common.Models;
     using BeautyBooking.Data.Common.Repositories;
-
     using Microsoft.EntityFrameworkCore;
 
     public class EfSoftDeleteRepository<TEntity> : EfAppRepository<TEntity>, ISoftDeleteRepository<TEntity>
