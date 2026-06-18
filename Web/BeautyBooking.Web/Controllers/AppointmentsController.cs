@@ -5,7 +5,7 @@
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;

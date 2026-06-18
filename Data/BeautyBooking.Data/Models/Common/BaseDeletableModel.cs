@@ -1,5 +1,5 @@
 // BeautyBooking.Data.Common.Models\BaseDeletableModel.cs //
-namespace BeautyBooking.Data.Common.Models
+namespace BeautyBooking.Data.Models.Common
 {
     using System;
 

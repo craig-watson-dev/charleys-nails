@@ -5,8 +5,8 @@
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Data.Repositories.Common;
     using BeautyBooking.Web.ViewModels.SalonServices;
     using Microsoft.EntityFrameworkCore;
 

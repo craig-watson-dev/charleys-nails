@@ -2,7 +2,7 @@
 
 namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
     using BeautyBooking.Web.Controllers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;

@@ -2,14 +2,11 @@
 {
     using System;
 
-    using BeautyBooking.Common;
     using BeautyBooking.Data;
-    using BeautyBooking.Data.Common;
-    using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
     using BeautyBooking.Data.Repositories;
+    using BeautyBooking.Data.Repositories.Common;
     using BeautyBooking.Data.Seeding;
-    using BeautyBooking.Services.Data;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;
     using BeautyBooking.Services.Data.BlogPosts;
@@ -23,7 +20,6 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.ViewFeatures;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
@@ -70,18 +66,10 @@
             // Data repositories
             services.AddScoped(typeof(IDeletableEntityRepository<>), typeof(EfDeletableEntityRepository<>));
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
-            services.AddScoped<IDbQueryRunner, DbQueryRunner>();
 
             // Application-specific repositories
             services.AddScoped(typeof(IAppRepository<>), typeof(EfAppRepository<>));
             services.AddScoped(typeof(ISoftDeleteRepository<>), typeof(EfSoftDeleteRepository<>));
-
-            // // External Login Setups
-            // services.AddAuthentication().AddFacebook(facebookOptions =>
-            // {
-            //     facebookOptions.AppId = this.configuration["Authentication:Facebook:AppId"];
-            //     facebookOptions.AppSecret = this.configuration["Authentication:Facebook:AppSecret"];
-            // });
 
             // Email services
             var brevoApiKey = this.configuration["Brevo:ApiKey"];

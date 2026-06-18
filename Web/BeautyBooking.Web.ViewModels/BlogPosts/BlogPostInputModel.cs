@@ -3,7 +3,7 @@ namespace BeautyBooking.Web.ViewModels.BlogPosts;
 
 using System.ComponentModel.DataAnnotations;
 
-using BeautyBooking.Common;
+using BeautyBooking.Data.Common;
 using BeautyBooking.Web.ViewModels.Common;
 
 public class BlogPostInputModel : BaseInputModel

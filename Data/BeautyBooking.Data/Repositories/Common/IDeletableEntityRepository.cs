@@ -1,10 +1,10 @@
 // BeautyBooking.Data.Common.Repositories.IDeletableEntityRepository.cs//
-namespace BeautyBooking.Data.Common.Repositories
+namespace BeautyBooking.Data.Repositories.Common
 {
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Models;
+    using BeautyBooking.Data.Models.Common;
 
     /// <summary>
     /// Extends <see cref="IRepository{TEntity}"/> with operations for soft-deletable entities,

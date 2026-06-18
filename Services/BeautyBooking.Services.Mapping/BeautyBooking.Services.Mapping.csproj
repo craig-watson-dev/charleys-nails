@@ -21,8 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Data\BeautyBooking.Data.Models\BeautyBooking.Data.Models.csproj" />
-    <ProjectReference Include="..\..\Web\BeautyBooking.Web.ViewModels\BeautyBooking.Web.ViewModels.csproj" />
+	<ProjectReference Include="..\..\Data\BeautyBooking.Data\BeautyBooking.Data.csproj" />
+	<ProjectReference Include="..\..\Web\BeautyBooking.Web.ViewModels\BeautyBooking.Web.ViewModels.csproj" />
   </ItemGroup>
 
 </Project>

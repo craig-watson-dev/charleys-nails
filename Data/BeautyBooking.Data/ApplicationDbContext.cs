@@ -6,8 +6,8 @@ namespace BeautyBooking.Data
     using System.Threading;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Models;
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Data.Models.Common;
     using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore;
 

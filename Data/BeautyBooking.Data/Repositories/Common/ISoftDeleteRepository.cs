@@ -1,10 +1,10 @@
 ﻿// BeautyBooking.Data.Common.Repositories\ISoftDeleteRepository.cs //
-namespace BeautyBooking.Data.Common.Repositories
+namespace BeautyBooking.Data.Repositories.Common
 {
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Models;
+    using BeautyBooking.Data.Models.Common;
 
     /// <summary>
     /// Repository contract for entities that support soft deletion.

@@ -2,7 +2,7 @@
 {
     using System.ComponentModel.DataAnnotations;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
 
     /// <summary>
     /// View model used for rating a salon after a past appointment.

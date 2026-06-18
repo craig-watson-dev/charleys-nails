@@ -5,7 +5,7 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
     using System.IO;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;

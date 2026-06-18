@@ -1,5 +1,5 @@
 ﻿// BeautyBooking.Data.Common.Repositories\IAppRepository.cs //
-namespace BeautyBooking.Data.Common.Repositories
+namespace BeautyBooking.Data.Repositories.Common
 {
     using System;
     using System.Linq;

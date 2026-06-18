@@ -4,8 +4,8 @@ namespace BeautyBooking.Data.Repositories
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Models;
-    using BeautyBooking.Data.Common.Repositories;
+    using BeautyBooking.Data.Models.Common;
+    using BeautyBooking.Data.Repositories.Common;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>

@@ -4,7 +4,7 @@
     using System.IO;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
     using BeautyBooking.Services.Data.BlogPosts;
     using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.BlogPosts;

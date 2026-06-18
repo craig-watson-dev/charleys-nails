@@ -4,7 +4,7 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
     using System.ComponentModel.DataAnnotations;
     using System.Globalization;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
 
     /// <summary>
     /// Validates that a string value is a non-empty date in the expected format and is not in the past.

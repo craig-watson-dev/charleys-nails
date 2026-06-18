@@ -6,12 +6,10 @@
     using System.Threading.Tasks;
 
     using BeautyBooking.Data;
-    using BeautyBooking.Data.Common;
-    using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
     using BeautyBooking.Data.Repositories;
+    using BeautyBooking.Data.Repositories.Common;
     using BeautyBooking.Data.Seeding;
-    using BeautyBooking.Services.Data;
     using CommandLine;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
@@ -49,11 +47,6 @@
         {
             var sw = Stopwatch.StartNew();
 
-            /*
-               var settingsService = serviceProvider.GetService<ISettingsService>();
-               Console.WriteLine($"Count of settings: {settingsService.GetCount()}");
-            */
-
             Console.WriteLine(sw.Elapsed);
             return await Task.FromResult(0);
         }
@@ -76,8 +69,6 @@
 
             services.AddScoped(typeof(IDeletableEntityRepository<>), typeof(EfDeletableEntityRepository<>));
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
-            services.AddScoped<IDbQueryRunner, DbQueryRunner>();
-
         }
     }
 }

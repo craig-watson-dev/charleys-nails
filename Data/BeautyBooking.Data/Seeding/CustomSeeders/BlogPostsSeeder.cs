@@ -4,7 +4,7 @@ namespace BeautyBooking.Data.Seeding
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
     using BeautyBooking.Data.Models;
 
     /// <summary>

@@ -5,8 +5,8 @@ namespace BeautyBooking.Services.Data.Availability
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Data.Repositories.Common;
     using BeautyBooking.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
 

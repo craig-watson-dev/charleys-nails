@@ -2,7 +2,7 @@ namespace BeautyBooking.Web.ViewModels.Appointments
 {
     using System.ComponentModel.DataAnnotations;
 
-    using BeautyBooking.Common;
+    using BeautyBooking.Data.Common;
     using BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes;
 
     /// <summary>

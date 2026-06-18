@@ -3,8 +3,8 @@
     using System;
 
     using BeautyBooking.Data;
-    using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Repositories;
+    using BeautyBooking.Data.Repositories.Common;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;
     using BeautyBooking.Services.Data.BlogPosts;

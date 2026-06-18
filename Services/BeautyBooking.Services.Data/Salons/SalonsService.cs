@@ -6,8 +6,8 @@ namespace BeautyBooking.Services.Data.Salons
     using System.Linq;
     using System.Threading.Tasks;
 
-    using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
+    using BeautyBooking.Data.Repositories.Common;
     using BeautyBooking.Services.Mapping.Mappers;
     using BeautyBooking.Web.ViewModels.Salons;
     using Microsoft.EntityFrameworkCore;

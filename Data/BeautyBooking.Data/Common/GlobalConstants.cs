@@ -1,7 +1,14 @@
-﻿namespace BeautyBooking.Common
+﻿// BeautyBooking.Data.Common.Models\GlobalConstants.cs //
+namespace BeautyBooking.Data.Common
 {
     /// <summary>
-    /// Application-wide constants shared across all layers.
+    /// Centralized application constants used throughout the domain,
+    /// data, service, and presentation layers.
+    ///
+    /// This class stores shared validation constraints, error messages,
+    /// formatting rules, seeded data configuration, role names, and
+    /// static asset paths to ensure consistency and reduce magic values
+    /// across the application.
     /// </summary>
     public static class GlobalConstants
     {

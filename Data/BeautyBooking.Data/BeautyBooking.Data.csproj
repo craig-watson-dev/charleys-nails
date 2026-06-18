@@ -40,12 +40,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\BeautyBooking.Common\BeautyBooking.Common.csproj" />
-    <ProjectReference Include="..\BeautyBooking.Data.Common\BeautyBooking.Data.Common.csproj" />
-    <ProjectReference Include="..\BeautyBooking.Data.Models\BeautyBooking.Data.Models.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Folder Include="Migrations\" />
   </ItemGroup>
 
