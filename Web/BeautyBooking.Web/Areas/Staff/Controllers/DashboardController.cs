@@ -1,6 +1,7 @@
 namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
     using System.Threading.Tasks;
+
     using BeautyBooking.Services.Data.Appointments;
     using Microsoft.AspNetCore.Mvc;
 

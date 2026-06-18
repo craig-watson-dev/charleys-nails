@@ -12,7 +12,7 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
     public class ValidateTimeStringAttribute : RequiredAttribute
     {
         /// <inheritdoc/>
-        public override bool IsValid(object value)
+        public override bool IsValid(object? value)
         {
             var timeString = value as string;
 

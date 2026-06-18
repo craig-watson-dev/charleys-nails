@@ -1,5 +1,6 @@
 ﻿namespace BeautyBooking.Web.Infrastructure.ViewComponents
 {
+    using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Models;
@@ -29,7 +30,7 @@
             var viewModel = new AppointmentsListViewModel
             {
                 Appointments =
-                    await this.appointmentsService.GetPastByUserAsync(userId),
+                    (await this.appointmentsService.GetPastByUserAsync(userId)).ToList(),
             };
 
             return this.View(viewModel);

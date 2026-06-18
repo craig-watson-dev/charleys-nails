@@ -2,6 +2,7 @@
 namespace BeautyBooking.Web.ViewModels.SalonServices;
 
 using System.ComponentModel.DataAnnotations;
+
 using BeautyBooking.Common;
 using BeautyBooking.Web.ViewModels.Common;
 
@@ -14,14 +15,14 @@ public class SalonServiceInputModel : BaseInputModel
         GlobalConstants.DataValidations.NameMaxLength,
         ErrorMessage = GlobalConstants.ErrorMessages.Name,
         MinimumLength = GlobalConstants.DataValidations.NameMinLength)]
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     [Required]
     [StringLength(
         GlobalConstants.DataValidations.DescriptionMaxLength,
         ErrorMessage = GlobalConstants.ErrorMessages.Description,
         MinimumLength = GlobalConstants.DataValidations.DescriptionMinLength)]
-    public string Description { get; set; }
+    public string Description { get; set; } = string.Empty;
 
     [Required]
     [Range(1, 480)]

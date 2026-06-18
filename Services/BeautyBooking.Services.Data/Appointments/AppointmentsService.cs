@@ -2,10 +2,9 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
-
-    using System.Globalization;
 
     using BeautyBooking.Data.Common.Repositories;
     using BeautyBooking.Data.Models;
@@ -20,14 +19,19 @@
     public class AppointmentsService : IAppointmentsService
     {
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
+        private readonly IDeletableEntityRepository<SalonService> salonServicesRepository;
 
         /// <summary>
         /// Initializes a new instance of <see cref="AppointmentsService"/>.
         /// </summary>
         /// <param name="appointmentsRepository">The repository used to access appointment data.</param>
-        public AppointmentsService(IDeletableEntityRepository<Appointment> appointmentsRepository)
+        /// <param name="salonServicesRepository">The repository used to access salon-service data.</param>
+        public AppointmentsService(
+            IDeletableEntityRepository<Appointment> appointmentsRepository,
+            IDeletableEntityRepository<SalonService> salonServicesRepository)
         {
             this.appointmentsRepository = appointmentsRepository;
+            this.salonServicesRepository = salonServicesRepository;
         }
 
         /// <inheritdoc/>
@@ -56,7 +60,7 @@
         public async Task<IEnumerable<AppointmentViewModel>> GetAllBySalonAsync(string salonId) =>
             await AppointmentMapper.ProjectToViewModels(
                 this.appointmentsRepository.All()
-                    .Where(x => x.SalonId == salonId)
+                    .Where(x => x.SalonService.SalonId == salonId)
                     .OrderByDescending(x => x.DateTime)).ToListAsync();
 
         /// <inheritdoc/>
@@ -95,14 +99,24 @@
         /// <inheritdoc/>
         public async Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime, bool hasNailArt = false)
         {
+            var salonServiceId = await this.salonServicesRepository.AllAsNoTracking()
+                .Where(x => x.SalonId == salonId && x.ServiceId == serviceId)
+                .Select(x => x.Id)
+                .FirstOrDefaultAsync();
+
+            if (salonServiceId == 0)
+            {
+                throw new InvalidOperationException(
+                    $"SalonService was not found for salon '{salonId}' and service '{serviceId}'.");
+            }
+
             var id = Guid.NewGuid().ToString();
             await this.appointmentsRepository.AddAsync(new Appointment
             {
                 Id = id,
                 DateTime = dateTime,
                 UserId = userId,
-                SalonId = salonId,
-                ServiceId = serviceId,
+                SalonServiceId = salonServiceId,
                 Confirmed = null,
                 HasNailArt = hasNailArt,
             });
@@ -177,7 +191,7 @@
 
             var currentMonthServiceNames = await this.appointmentsRepository.AllAsNoTracking()
                 .Where(x => x.DateTime >= currentMonthStart && x.DateTime < nextMonthStart)
-                .Select(x => x.Service.Name)
+                .Select(x => x.SalonService.Service.Name)
                 .ToListAsync();
 
             var pendingCount = await this.appointmentsRepository.AllAsNoTracking()

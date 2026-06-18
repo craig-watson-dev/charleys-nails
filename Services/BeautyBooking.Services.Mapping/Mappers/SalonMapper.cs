@@ -10,7 +10,7 @@
     public static partial class SalonMapper
     {
         [MapProperty("City", "CityName")]
-        [MapProperty("Appointments.Count", "AppointmentsCount")]
+        [MapPropertyFromSource(nameof(SalonViewModel.AppointmentsCount), Use = nameof(CountAppointments))]
         public static partial SalonViewModel ToViewModel(Salon source);
 
         [MapProperty("City", "CityName")]
@@ -29,5 +29,7 @@
         [MapProperty("Service.ImageUrl", "ImageUrl")]
         [MapProperty("Service.DurationMinutes", "DurationMinutes")]
         private static partial SalonServiceViewModel MapSalonService(SalonService source);
+
+        private static int CountAppointments(Salon source) => source.Services.Sum(ss => ss.Appointments.Count);
     }
 }

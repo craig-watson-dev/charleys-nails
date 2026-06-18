@@ -4,7 +4,6 @@ namespace BeautyBooking.Services.Messaging.Tests
 
     using BeautyBooking.Data.Models;
     using BeautyBooking.Web.ViewModels.Appointments;
-
     using Xunit;
 
     public class NullEmailServiceTests

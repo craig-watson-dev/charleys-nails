@@ -18,8 +18,8 @@
         {
             await this.CreateServiceAsync();
 
-            var name = new NLipsum.Core.Sentence().ToString();
-            var description = new NLipsum.Core.Paragraph().ToString();
+            var name = new NLipsum.Core.Sentence().ToString()!;
+            var description = new NLipsum.Core.Paragraph().ToString()!;
 
             await this.Service.AddAsync(name, description, durationMinutes: 30, imageUrl: null);
 
@@ -44,8 +44,8 @@
         {
             var service = new Service
             {
-                Name = new NLipsum.Core.Sentence().ToString(),
-                Description = new NLipsum.Core.Paragraph().ToString(),
+                Name = new NLipsum.Core.Sentence().ToString()!,
+                Description = new NLipsum.Core.Paragraph().ToString()!,
             };
 
             await this.DbContext.Services.AddAsync(service);

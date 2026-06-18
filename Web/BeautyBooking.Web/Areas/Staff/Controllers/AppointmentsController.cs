@@ -4,7 +4,6 @@ namespace BeautyBooking.Web.Areas.Staff.Controllers
 
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Salons;
-
     using Microsoft.AspNetCore.Mvc;
 
     public class AppointmentsController : StaffBaseController

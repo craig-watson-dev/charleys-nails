@@ -16,41 +16,40 @@ namespace BeautyBooking.Data.Models
         /// </summary>
         public Salon()
         {
-            this.Appointments = new HashSet<Appointment>();
             this.Services = new HashSet<SalonService>();
         }
 
         /// <summary>Gets or sets the salon name (max 40 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.NameMaxLength)]
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the URL of the salon's image.</summary>
         [Required]
-        public string ImageUrl { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the id of the user who owns this salon, or null if unassigned.</summary>
-        public string OwnerId { get; set; }
+        public string OwnerId { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the user who owns this salon.</summary>
-        public virtual ApplicationUser Owner { get; set; }
+        public virtual ApplicationUser Owner { get; set; } = null!;
 
         /// <summary>Gets or sets the city where this salon is located.</summary>
         [MaxLength(100)]
-        public string City { get; set; }
+        public string City { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the street address of this salon (max 100 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.AddressMaxLength)]
-        public string Address { get; set; }
+        public string Address { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the phone number for this salon.</summary>
         [MaxLength(20)]
-        public string Phone { get; set; }
+        public string Phone { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the contact email for this salon.</summary>
         [MaxLength(100)]
-        public string ContactEmail { get; set; }
+        public string ContactEmail { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the cumulative average rating of this salon.</summary>
         public double Rating { get; set; }
@@ -60,8 +59,5 @@ namespace BeautyBooking.Data.Models
 
         /// <summary>Gets or sets the services offered by this salon.</summary>
         public virtual ICollection<SalonService> Services { get; set; }
-
-        /// <summary>Gets or sets the appointments booked at this salon.</summary>
-        public virtual ICollection<Appointment> Appointments { get; set; }
     }
 }

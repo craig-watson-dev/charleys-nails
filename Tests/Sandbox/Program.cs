@@ -12,9 +12,7 @@
     using BeautyBooking.Data.Repositories;
     using BeautyBooking.Data.Seeding;
     using BeautyBooking.Services.Data;
-
     using CommandLine;
-
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;

@@ -10,22 +10,22 @@
     public class AppointmentRatingViewModel
     {
         /// <summary>Gets or sets the unique appointment id.</summary>
-        public string Id { get; set; }
+        public string Id { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the id of the salon being rated.</summary>
-        public string SalonId { get; set; }
+        public string SalonId { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the name of the salon.</summary>
-        public string SalonName { get; set; }
+        public string SalonName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the city where the salon is located.</summary>
-        public string SalonCityName { get; set; }
+        public string SalonCityName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the street address of the salon.</summary>
-        public string SalonAddress { get; set; }
+        public string SalonAddress { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the URL of the salon's image.</summary>
-        public string SalonImageUrl { get; set; }
+        public string SalonImageUrl { get; set; } = string.Empty;
 
         /// <summary>Gets or sets whether the user has already rated this salon.</summary>
         public bool? IsSalonRatedByTheUser { get; set; }

@@ -4,19 +4,18 @@ namespace BeautyBooking.Data.Models
     using System;
 
     using BeautyBooking.Data.Common.Models;
-
     using Microsoft.AspNetCore.Identity;
 
     /// <summary>
     /// Represents an application role, extending <see cref="IdentityRole"/> with audit and soft-delete support.
     /// </summary>
-    public class ApplicationRole : IdentityRole, IAuditInfo, IDeletableEntity
+    public class ApplicationRole : IdentityRole, IDeletableEntity
     {
         /// <summary>
         /// Initializes a new instance of <see cref="ApplicationRole"/> with no name.
         /// </summary>
         public ApplicationRole()
-            : this(null)
+            : this(string.Empty)
         {
         }
 

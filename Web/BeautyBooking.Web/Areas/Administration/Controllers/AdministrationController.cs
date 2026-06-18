@@ -4,11 +4,9 @@
 
     using BeautyBooking.Common;
     using BeautyBooking.Web.Controllers;
-
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
-
     using Microsoft.EntityFrameworkCore;
 
     [Authorize(Roles = GlobalConstants.AdministratorRoleName)]

@@ -1,4 +1,4 @@
-namespace BeautyBooking.Common
+﻿namespace BeautyBooking.Common
 {
     /// <summary>
     /// Application-wide constants shared across all layers.
@@ -13,9 +13,6 @@ namespace BeautyBooking.Common
 
         /// <summary>The role name assigned to salon managers.</summary>
         public const string SalonManagerRoleName = "Manager";
-
-        /// <summary>The Cloudinary cloud name used for image uploads.</summary>
-        public const string CloudName = "beauty-booking";
 
         /// <summary>
         /// Min/max length constraints used in model validation attributes.

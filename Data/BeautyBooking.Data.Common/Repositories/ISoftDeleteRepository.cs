@@ -1,23 +1,24 @@
-﻿namespace BeautyBooking.Data.Common.Repositories
+﻿// BeautyBooking.Data.Common.Repositories\ISoftDeleteRepository.cs //
+namespace BeautyBooking.Data.Common.Repositories
 {
-    // BeautyBooking.Data.Common.Repositories\ISoftDeleteRepository.cs //
     using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Data.Common.Models;
 
     /// <summary>
-    /// Extends <see cref="IAppRepository{TEntity}"/> with support for
-    /// soft-delete operations.
+    /// Repository contract for entities that support soft deletion.
     ///
-    /// Soft-deleted entities remain in the database but are excluded from
-    /// normal application queries.
+    /// The generic constraint:
+    /// <code>    where TEntity : class, IDeletableEntity    </code>
+    /// ensures that any entity used with this repository contains the
+    /// soft-delete properties required by the implementation:
+    /// <see cref="IDeletableEntity.IsDeleted"/> and
+    /// <see cref="IDeletableEntity.DeletedOn"/>.
     ///
-    /// This allows records to be restored later while preserving historical data.
+    /// This allows the repository to mark records as deleted without
+    /// physically removing them from the database.
     /// </summary>
-    /// <typeparam name="TEntity">
-    /// The soft-deletable entity type.
-    /// </typeparam>
     public interface ISoftDeleteRepository<TEntity> : IAppRepository<TEntity>
         where TEntity : class, IDeletableEntity
     {

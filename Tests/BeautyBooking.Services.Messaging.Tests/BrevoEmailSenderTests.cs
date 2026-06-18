@@ -10,12 +10,9 @@ namespace BeautyBooking.Services.Messaging.Tests
     using BeautyBooking.Data.Models;
     using BeautyBooking.Services.Messaging.Brevo;
     using BeautyBooking.Web.ViewModels.Appointments;
-
     using Microsoft.Extensions.Options;
-
     using Moq;
     using Moq.Protected;
-
     using Xunit;
 
     public class BrevoEmailSenderTests

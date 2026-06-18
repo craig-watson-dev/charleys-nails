@@ -1,6 +1,6 @@
-﻿namespace BeautyBooking.Services.Data.Services
+﻿// BeautyBooking.Services.Data.Salons.IServicesService.cs//
+namespace BeautyBooking.Services.Data.Services
 {
-    // BeautyBooking.Services.Data.Salons.IServicesService.cs//
     using System.Collections.Generic;
     using System.Threading.Tasks;
 

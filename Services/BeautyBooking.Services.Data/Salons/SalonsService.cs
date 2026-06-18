@@ -1,6 +1,6 @@
-﻿namespace BeautyBooking.Services.Data.Salons
+﻿// BeautyBooking.Services.Data.Salons.SalonsService.cs//
+namespace BeautyBooking.Services.Data.Salons
 {
-    // BeautyBooking.Services.Data.Salons.SalonsService.cs//
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -17,13 +17,13 @@
     /// </summary>
     public class SalonsService : ISalonsService
     {
-        private readonly IDeletableEntityRepository<Salon> salonsRepository;
+        private readonly ISoftDeleteRepository<Salon> salonsRepository;
 
         /// <summary>
         /// Initializes a new instance of <see cref="SalonsService"/>.
         /// </summary>
         /// <param name="salonsRepository">The repository used to access salon data.</param>
-        public SalonsService(IDeletableEntityRepository<Salon> salonsRepository)
+        public SalonsService(ISoftDeleteRepository<Salon> salonsRepository)
         {
             this.salonsRepository = salonsRepository;
         }
@@ -118,11 +118,11 @@
         /// <inheritdoc/>
         public async Task DeleteAsync(string id)
         {
-            var salon =
-                await this.salonsRepository
-                .AllAsNoTracking()
+            var salon = await this.salonsRepository
+                .All()
                 .Where(x => x.Id == id)
                 .FirstOrDefaultAsync();
+
             if (salon is null)
             {
                 throw new InvalidOperationException($"Salon with id '{id}' was not found.");

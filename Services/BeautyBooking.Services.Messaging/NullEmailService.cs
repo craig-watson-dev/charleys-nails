@@ -4,7 +4,6 @@ namespace BeautyBooking.Services.Messaging
 
     using BeautyBooking.Data.Models;
     using BeautyBooking.Web.ViewModels.Appointments;
-
     using Microsoft.AspNetCore.Identity.UI.Services;
 
     public class NullEmailService : IEmailSender, IEmailService

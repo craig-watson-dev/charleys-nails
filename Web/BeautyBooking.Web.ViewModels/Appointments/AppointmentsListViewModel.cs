@@ -7,10 +7,10 @@ namespace BeautyBooking.Web.ViewModels.Appointments
     /// </summary>
     public class AppointmentsListViewModel
     {
-        public IEnumerable<AppointmentViewModel> Appointments { get; set; }
+        public ICollection<AppointmentViewModel> Appointments { get; set; } = new List<AppointmentViewModel>();
 
         public bool HasConfirmedUpcoming { get; set; }
 
-        public string MapEmbedSrc { get; set; }
+        public string MapEmbedSrc { get; set; } = string.Empty;
     }
 }

@@ -1,6 +1,6 @@
+// BeautyBooking.Web.Areas.Staff.Controllers.SalonServicesController.cs//
 namespace BeautyBooking.Web.Areas.Staff.Controllers
 {
-    // BeautyBooking.Web.Areas.Staff.Controllers.SalonServicesController.cs//
     using System;
     using System.IO;
     using System.Threading.Tasks;

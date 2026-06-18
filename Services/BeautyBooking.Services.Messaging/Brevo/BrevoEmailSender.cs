@@ -12,7 +12,6 @@ namespace BeautyBooking.Services.Messaging.Brevo
 
     using BeautyBooking.Data.Models;
     using BeautyBooking.Web.ViewModels.Appointments;
-
     using Microsoft.AspNetCore.Identity.UI.Services;
     using Microsoft.Extensions.Options;
 

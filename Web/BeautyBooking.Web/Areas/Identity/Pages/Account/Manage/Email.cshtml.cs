@@ -1,19 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
-using System.Text.Encodings.Web;
-using System.Linq;
-using System.Threading.Tasks;
-using BeautyBooking.Data.Models;
-using BeautyBooking.Services.Messaging;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
-
-namespace BeautyBooking.Web.Areas.Identity.Pages.Account.Manage
+﻿namespace BeautyBooking.Web.Areas.Identity.Pages.Account.Manage
 {
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.Linq;
+    using System.Text;
+    using System.Text.Encodings.Web;
+    using System.Threading.Tasks;
+
+    using BeautyBooking.Data.Models;
+    using BeautyBooking.Services.Messaging;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.RazorPages;
+    using Microsoft.AspNetCore.WebUtilities;
+
     public partial class EmailModel : PageModel
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -30,14 +31,14 @@ namespace BeautyBooking.Web.Areas.Identity.Pages.Account.Manage
             _emailService = emailService;
         }
 
-        public string Username { get; set; }
+        public string Username { get; set; } = string.Empty;
 
-        public string Email { get; set; }
+        public string Email { get; set; } = string.Empty;
 
         public bool IsEmailConfirmed { get; set; }
 
         [TempData]
-        public string StatusMessage { get; set; }
+        public string StatusMessage { get; set; } = string.Empty;
 
         [BindProperty]
         public InputModel Input { get; set; }
@@ -47,7 +48,7 @@ namespace BeautyBooking.Web.Areas.Identity.Pages.Account.Manage
             [Required]
             [EmailAddress]
             [Display(Name = "New email")]
-            public string NewEmail { get; set; }
+            public string NewEmail { get; set; } = string.Empty;
         }
 
         private async Task LoadAsync(ApplicationUser user)

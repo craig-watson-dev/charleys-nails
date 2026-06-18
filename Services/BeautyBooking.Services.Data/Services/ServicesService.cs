@@ -15,13 +15,13 @@
     /// </summary>
     public class ServicesService : IServicesService
     {
-        private readonly IDeletableEntityRepository<Service> servicesRepository;
+        private readonly ISoftDeleteRepository<Service> servicesRepository;
 
         /// <summary>
         /// Initializes a new instance of <see cref="ServicesService"/>.
         /// </summary>
         /// <param name="servicesRepository">The repository used to access service data.</param>
-        public ServicesService(IDeletableEntityRepository<Service> servicesRepository)
+        public ServicesService(ISoftDeleteRepository<Service> servicesRepository)
         {
             this.servicesRepository = servicesRepository;
         }

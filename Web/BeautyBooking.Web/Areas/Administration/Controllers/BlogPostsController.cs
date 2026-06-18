@@ -8,7 +8,6 @@
     using BeautyBooking.Services.Data.BlogPosts;
     using BeautyBooking.Web.Helpers;
     using BeautyBooking.Web.ViewModels.BlogPosts;
-
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;

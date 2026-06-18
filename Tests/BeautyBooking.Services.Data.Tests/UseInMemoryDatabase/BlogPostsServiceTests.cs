@@ -41,10 +41,10 @@
         {
             await this.CreateBlogPostAsync();
 
-            var title = new NLipsum.Core.Sentence().ToString();
-            var content = new NLipsum.Core.Paragraph().ToString();
-            var author = new NLipsum.Core.Word().ToString();
-            var imageUrl = new NLipsum.Core.Word().ToString();
+            var title = new NLipsum.Core.Sentence().ToString()!;
+            var content = new NLipsum.Core.Paragraph().ToString()!;
+            var author = new NLipsum.Core.Word().ToString()!;
+            var imageUrl = new NLipsum.Core.Word().ToString()!;
 
             await this.Service.AddAsync(title, content, author, imageUrl);
 
@@ -70,9 +70,9 @@
             var blogPost = new BlogPost
             {
                 Title = "Test Title",
-                Content = new NLipsum.Core.Paragraph().ToString(),
-                Author = new NLipsum.Core.Word().ToString(),
-                ImageUrl = new NLipsum.Core.Word().ToString(),
+                Content = new NLipsum.Core.Paragraph().ToString()!,
+                Author = new NLipsum.Core.Word().ToString()!,
+                ImageUrl = new NLipsum.Core.Word().ToString()!,
             };
 
             await this.DbContext.BlogPosts.AddAsync(blogPost);

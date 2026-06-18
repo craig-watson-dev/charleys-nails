@@ -1,25 +1,24 @@
 ﻿namespace BeautyBooking.Web.ViewModels.Salons
 {
-
     /// <summary>
     /// View model representing a salon with full details for the salon listing and search pages.
     /// </summary>
     public class SalonViewModel
     {
         /// <summary>Gets or sets the unique salon id.</summary>
-        public string Id { get; set; }
+        public string Id { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the display name of the salon.</summary>
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the URL of the salon's representative image.</summary>
-        public string ImageUrl { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the name of the city where the salon is located.</summary>
-        public string CityName { get; set; }
+        public string CityName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the street address of the salon.</summary>
-        public string Address { get; set; }
+        public string Address { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the average star rating for the salon.</summary>
         public double Rating { get; set; }

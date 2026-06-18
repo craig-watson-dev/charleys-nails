@@ -43,10 +43,10 @@
             var newGuidId = Guid.NewGuid().ToString();
             await this.CreateSalonAsync(newGuidId);
 
-            var name = new NLipsum.Core.Sentence().ToString();
+            var name = new NLipsum.Core.Sentence().ToString()!;
             var city = "North Vancouver";
-            var address = new NLipsum.Core.Sentence().ToString();
-            var imageUrl = new NLipsum.Core.Word().ToString();
+            var address = new NLipsum.Core.Sentence().ToString()!;
+            var imageUrl = new NLipsum.Core.Word().ToString()!;
 
             await this.Service.AddAsync(name, city, address, imageUrl);
 
@@ -89,10 +89,10 @@
             var salon = new Salon
             {
                 Id = newGuidId,
-                Name = new NLipsum.Core.Sentence().ToString(),
+                Name = new NLipsum.Core.Sentence().ToString()!,
                 City = "North Vancouver",
-                Address = new NLipsum.Core.Sentence().ToString(),
-                ImageUrl = new NLipsum.Core.Word().ToString(),
+                Address = new NLipsum.Core.Sentence().ToString()!,
+                ImageUrl = new NLipsum.Core.Word().ToString()!,
                 Rating = 4,
                 RatersCount = 1,
             };

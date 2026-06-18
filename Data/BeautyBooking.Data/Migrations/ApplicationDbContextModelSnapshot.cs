@@ -89,12 +89,14 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("FirstName")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<string>("LastName")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
@@ -177,11 +179,7 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<DateTime?>("ModifiedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("SalonId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("ServiceId")
+                    b.Property<int>("SalonServiceId")
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
@@ -192,13 +190,11 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.HasIndex("ServiceId");
+                    b.HasIndex("SalonServiceId");
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("SalonId", "ServiceId");
-
-                    b.ToTable("Appointments", (string)null);
+                    b.ToTable("Appointments");
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.BlogPost", b =>
@@ -244,7 +240,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("BlogPosts", (string)null);
+                    b.ToTable("BlogPosts");
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
@@ -258,10 +254,12 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("City")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ContactEmail")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -287,9 +285,11 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("OwnerId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Phone")
+                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -305,16 +305,16 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Salons", (string)null);
+                    b.ToTable("Salons");
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.SalonService", b =>
                 {
-                    b.Property<string>("SalonId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("ServiceId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("Available")
                         .HasColumnType("bit");
@@ -325,9 +325,6 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<DateTime?>("DeletedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -337,13 +334,23 @@ namespace BeautyBooking.Data.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
-                    b.HasKey("SalonId", "ServiceId");
+                    b.Property<string>("SalonId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("IsDeleted");
 
                     b.HasIndex("ServiceId");
 
-                    b.ToTable("SalonServices", (string)null);
+                    b.HasIndex("SalonId", "ServiceId")
+                        .IsUnique();
+
+                    b.ToTable("SalonServices");
                 });
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Service", b =>
@@ -369,6 +376,7 @@ namespace BeautyBooking.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ImageUrl")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
@@ -386,7 +394,7 @@ namespace BeautyBooking.Data.Migrations
 
                     b.HasIndex("IsDeleted");
 
-                    b.ToTable("Services", (string)null);
+                    b.ToTable("Services");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -497,15 +505,9 @@ namespace BeautyBooking.Data.Migrations
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Appointment", b =>
                 {
-                    b.HasOne("BeautyBooking.Data.Models.Salon", "Salon")
+                    b.HasOne("BeautyBooking.Data.Models.SalonService", "SalonService")
                         .WithMany("Appointments")
-                        .HasForeignKey("SalonId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("BeautyBooking.Data.Models.Service", "Service")
-                        .WithMany("Appointments")
-                        .HasForeignKey("ServiceId")
+                        .HasForeignKey("SalonServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -515,17 +517,7 @@ namespace BeautyBooking.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("BeautyBooking.Data.Models.SalonService", "SalonService")
-                        .WithMany("Appointments")
-                        .HasForeignKey("SalonId", "ServiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Salon");
-
                     b.Navigation("SalonService");
-
-                    b.Navigation("Service");
 
                     b.Navigation("User");
                 });
@@ -534,7 +526,9 @@ namespace BeautyBooking.Data.Migrations
                 {
                     b.HasOne("BeautyBooking.Data.Models.ApplicationUser", "Owner")
                         .WithMany("Salons")
-                        .HasForeignKey("OwnerId");
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Owner");
                 });
@@ -624,8 +618,6 @@ namespace BeautyBooking.Data.Migrations
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Salon", b =>
                 {
-                    b.Navigation("Appointments");
-
                     b.Navigation("Services");
                 });
 
@@ -636,8 +628,6 @@ namespace BeautyBooking.Data.Migrations
 
             modelBuilder.Entity("BeautyBooking.Data.Models.Service", b =>
                 {
-                    b.Navigation("Appointments");
-
                     b.Navigation("Salons");
                 });
 #pragma warning restore 612, 618

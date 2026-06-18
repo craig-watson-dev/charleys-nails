@@ -7,12 +7,12 @@
     using BeautyBooking.Data.Repositories;
     using BeautyBooking.Services.Data.Appointments;
     using BeautyBooking.Services.Data.Availability;
-    using BeautyBooking.Services.Data.Tests.Fakes;
-    using BeautyBooking.Services.Data.Time;
     using BeautyBooking.Services.Data.BlogPosts;
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
+    using BeautyBooking.Services.Data.Tests.Fakes;
+    using BeautyBooking.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
 

@@ -14,9 +14,9 @@ namespace BeautyBooking.Web.ViewModels.Common.CustomValidationAttributes
         private const int MaxFileLengthInBytes = 1048576; // = (1 * 1024 * 1024) = 1 MB;
 
         /// <inheritdoc/>
-        public override bool IsValid(object value)
+        public override bool IsValid(object? value)
         {
-            IFormFile file = value as IFormFile;
+            IFormFile? file = value as IFormFile;
 
             if (file == null)
             {

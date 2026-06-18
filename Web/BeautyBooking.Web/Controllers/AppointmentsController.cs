@@ -12,7 +12,6 @@
     using BeautyBooking.Services.Data.Salons;
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Time;
-    using BeautyBooking.Services.DateTimeParser;
     using BeautyBooking.Services.Messaging;
     using BeautyBooking.Web.ViewModels.Appointments;
     using Microsoft.AspNetCore.Authorization;
@@ -28,7 +27,6 @@
     public class AppointmentsController : BaseController
     {
         private readonly UserManager<ApplicationUser> userManager;
-        private readonly IDateTimeParserService dateTimeParserService;
         private readonly ISalonsService salonsService;
         private readonly IAppointmentsService appointmentsService;
         private readonly ISalonServicesService salonServicesService;
@@ -43,7 +41,6 @@
         /// <param name="userManager">Manages user identity operations.</param>
         /// <param name="appointmentsService">Service for appointment data operations.</param>
         /// <param name="salonServicesService">Service for salon-service availability checks.</param>
-        /// <param name="dateTimeParserService">Service for parsing date and time strings.</param>
         /// <param name="salonsService">Service for rating salons.</param>
         /// <param name="availabilityService">Service for computing available appointment slots.</param>
         /// <param name="emailService">Service for sending transactional emails.</param>
@@ -52,7 +49,6 @@
             UserManager<ApplicationUser> userManager,
             IAppointmentsService appointmentsService,
             ISalonServicesService salonServicesService,
-            IDateTimeParserService dateTimeParserService,
             ISalonsService salonsService,
             IAvailabilityService availabilityService,
             IEmailService emailService,
@@ -62,7 +58,6 @@
             this.userManager = userManager;
             this.appointmentsService = appointmentsService;
             this.salonServicesService = salonServicesService;
-            this.dateTimeParserService = dateTimeParserService;
             this.salonsService = salonsService;
             this.availabilityService = availabilityService;
             this.emailService = emailService;
@@ -98,7 +93,7 @@
 
             var viewModel = new AppointmentsListViewModel
             {
-                Appointments = appointments,
+                Appointments = appointments.ToList(),
                 HasConfirmedUpcoming = confirmed != null,
                 MapEmbedSrc = mapEmbedSrc,
             };
@@ -137,7 +132,6 @@
         /// Returns available appointment start times for a given date and service as JSON.
         /// Each element has a <c>display</c> label ("4:00 PM") and a <c>value</c> string ("4:00PM")
         /// that round-trips through <see cref="ValidateTimeStringAttribute"/> and
-        /// <see cref="IDateTimeParserService.ConvertStrings"/> without loss.
         /// </summary>
         /// <param name="date">The calendar date in yyyy-MM-dd format.</param>
         /// <param name="serviceId">The id of the requested service.</param>
@@ -170,7 +164,7 @@
             DateTimeOffset dateTime;
             try
             {
-                dateTime = this.dateTimeParserService.ConvertStrings(input.Date, input.Time);
+                dateTime = DateTimeOffset.Parse($"{input.Date} {input.Time}");
             }
             catch (System.Exception)
             {

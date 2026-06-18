@@ -1,3 +1,4 @@
+// BeautyBooking.Data.Common.Models\BaseDeletableModel.cs //
 namespace BeautyBooking.Data.Common.Models
 {
     using System;

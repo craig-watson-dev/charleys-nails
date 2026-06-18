@@ -1,6 +1,6 @@
-﻿namespace BeautyBooking.Data.Common.Repositories
+﻿// BeautyBooking.Data.Common.Repositories\IAppRepository.cs //
+namespace BeautyBooking.Data.Common.Repositories
 {
-    // BeautyBooking.Data.Common.Repositories\IAppRepository.cs //
     using System;
     using System.Linq;
     using System.Threading.Tasks;

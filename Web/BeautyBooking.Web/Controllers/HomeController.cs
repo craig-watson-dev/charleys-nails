@@ -1,6 +1,7 @@
 ﻿namespace BeautyBooking.Web.Controllers
 {
     using System.Diagnostics;
+    using System.Linq;
     using System.Threading.Tasks;
 
     using BeautyBooking.Services.Data.BlogPosts;
@@ -37,7 +38,7 @@
         {
             var viewModel = new IndexViewModel
             {
-                AvailableServices = await this.salonServicesService.GetAvailableServicesAsync(),
+                AvailableServices = (await this.salonServicesService.GetAvailableServicesAsync()).ToList(),
             };
             return this.View(viewModel);
         }

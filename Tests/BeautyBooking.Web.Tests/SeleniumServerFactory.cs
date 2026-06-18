@@ -33,7 +33,7 @@
             this.process.Start();
         }
 
-        public string RootUri { get; set; } // Save this use by tests
+        public string RootUri { get; set; } = string.Empty; // Save this use by tests
 
         protected override TestServer CreateServer(IWebHostBuilder builder)
         {

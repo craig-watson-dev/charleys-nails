@@ -5,13 +5,12 @@ namespace BeautyBooking.Data.Models
     using System.Collections.Generic;
 
     using BeautyBooking.Data.Common.Models;
-
     using Microsoft.AspNetCore.Identity;
 
     /// <summary>
     /// Represents an application user, extending <see cref="IdentityUser"/> with audit info, soft deletion, and domain navigation properties.
     /// </summary>
-    public class ApplicationUser : IdentityUser, IAuditInfo, IDeletableEntity
+    public class ApplicationUser : IdentityUser, IDeletableEntity
     {
         /// <summary>
         /// Initializes a new instance of <see cref="ApplicationUser"/> with a generated GUID id and empty navigation collections.
@@ -39,10 +38,10 @@ namespace BeautyBooking.Data.Models
         public DateTime? DeletedOn { get; set; }
 
         /// <summary>Gets or sets the user's first name, or null for accounts created before this field was added.</summary>
-        public string FirstName { get; set; }
+        public string FirstName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the user's last name, or null for accounts created before this field was added.</summary>
-        public string LastName { get; set; }
+        public string LastName { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the roles assigned to this user.</summary>
         public virtual ICollection<IdentityUserRole<string>> Roles { get; set; }

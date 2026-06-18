@@ -22,7 +22,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
             this.ServiceProvider.GetRequiredService<IAvailabilityService>();
 
         // ── Group A: Empty day ────────────────────────────────────────────────
-
         [Fact]
         public async Task EmptyWeekday_30MinService_Returns8Slots()
         {
@@ -63,7 +62,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group B: Fully booked ─────────────────────────────────────────────
-
         [Fact]
         public async Task SingleApptCoversEntireDay_ReturnsEmpty()
         {
@@ -80,7 +78,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group C: Partial day ──────────────────────────────────────────────
-
         [Fact]
         public async Task OneApptAtOpen_BlocksFirstTwoSlots()
         {
@@ -126,7 +123,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group D: Start/end edge cases ─────────────────────────────────────
-
         [Fact]
         public async Task FirstSlotIsExactlyAtOpen_Weekday()
         {
@@ -163,7 +159,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group E: Nail art add-on ──────────────────────────────────────────
-
         [Fact]
         public async Task NailArt_ReducesAvailableSlots()
         {
@@ -200,7 +195,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group F: Duration overflows window ────────────────────────────────
-
         [Fact]
         public async Task ServiceLongerThanWeekdayWindow_ReturnsEmpty()
         {
@@ -224,7 +218,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group G: Weekday vs weekend hours ─────────────────────────────────
-
         [Fact]
         public async Task WeekdaySlots_StartAt4PMAndEndAt730PM()
         {
@@ -254,7 +247,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group H: Unknown service id ───────────────────────────────────────
-
         [Fact]
         public async Task UnknownServiceId_ReturnsEmpty()
         {
@@ -264,7 +256,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group I: Day boundary guard ───────────────────────────────────────
-
         [Fact]
         public async Task ApptOnDifferentDay_DoesNotAffectTodaysSlots()
         {
@@ -284,7 +275,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group J: Double-booking guard foundation ──────────────────────────
-
         [Fact]
         public async Task AfterBooking_SlotIsRemovedFromAvailableSlots()
         {
@@ -306,7 +296,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Group K: Past-date and today filtering ────────────────────────────
-
         [Fact]
         public async Task PastDate_ReturnsNoSlots()
         {
@@ -330,7 +319,6 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────
-
         private async Task<int> SeedServiceAsync(int durationMinutes)
         {
             var service = new Service
@@ -351,13 +339,23 @@ namespace BeautyBooking.Services.Data.Tests.UseInMemoryDatabase
             int serviceId,
             bool hasNailArt = false)
         {
+            var salonService = new SalonService
+            {
+                SalonId = Guid.NewGuid().ToString(),
+                ServiceId = serviceId,
+                Price = 50,
+                Available = true,
+            };
+
+            await this.DbContext.SalonServices.AddAsync(salonService);
+            await this.DbContext.SaveChangesAsync();
+
             var appointment = new Appointment
             {
                 Id = Guid.NewGuid().ToString(),
                 DateTime = dateTime,
                 UserId = Guid.NewGuid().ToString(),
-                SalonId = Guid.NewGuid().ToString(),
-                ServiceId = serviceId,
+                SalonServiceId = salonService.Id,
                 HasNailArt = hasNailArt,
                 Confirmed = true,
             };

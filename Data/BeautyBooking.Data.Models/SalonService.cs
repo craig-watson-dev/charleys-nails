@@ -21,16 +21,16 @@ namespace BeautyBooking.Data.Models
 
         /// <summary>Gets or sets the id of the salon offering the service.</summary>
         [Required]
-        public string SalonId { get; set; }
+        public string SalonId { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the salon offering the service.</summary>
-        public virtual Salon Salon { get; set; }
+        public virtual Salon Salon { get; set; } = null!;
 
         /// <summary>Gets or sets the id of the service being offered.</summary>
         public int ServiceId { get; set; }
 
         /// <summary>Gets or sets the service being offered.</summary>
-        public virtual Service Service { get; set; }
+        public virtual Service Service { get; set; } = null!;
 
         /// <summary>Gets or sets a value indicating whether this service is currently available at this salon.</summary>
         public bool Available { get; set; }

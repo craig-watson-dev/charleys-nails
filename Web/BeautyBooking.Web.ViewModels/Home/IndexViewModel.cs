@@ -8,6 +8,6 @@ namespace BeautyBooking.Web.ViewModels.Home
     public class IndexViewModel
     {
         /// <summary>Gets or sets the available services to display in the home page carousel.</summary>
-        public IEnumerable<IndexServiceViewModel> AvailableServices { get; set; }
+        public ICollection<IndexServiceViewModel> AvailableServices { get; set; } = new List<IndexServiceViewModel>();
     }
 }

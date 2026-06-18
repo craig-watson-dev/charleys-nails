@@ -8,6 +8,6 @@ namespace BeautyBooking.Web.ViewModels.Salons
     public class SalonsSimpleListViewModel
     {
         /// <summary>Gets or sets the collection of salons to display.</summary>
-        public IEnumerable<SalonSimpleViewModel> Salons { get; set; }
+        public IEnumerable<SalonSimpleViewModel> Salons { get; set; } = [];
     }
 }

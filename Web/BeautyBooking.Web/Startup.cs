@@ -17,7 +17,6 @@
     using BeautyBooking.Services.Data.SalonServicesServices;
     using BeautyBooking.Services.Data.Services;
     using BeautyBooking.Services.Data.Time;
-    using BeautyBooking.Services.DateTimeParser;
     using BeautyBooking.Services.Messaging;
     using BeautyBooking.Services.Messaging.Brevo;
     using Microsoft.AspNetCore.Builder;
@@ -73,6 +72,10 @@
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
             services.AddScoped<IDbQueryRunner, DbQueryRunner>();
 
+            // Application-specific repositories
+            services.AddScoped(typeof(IAppRepository<>), typeof(EfAppRepository<>));
+            services.AddScoped(typeof(ISoftDeleteRepository<>), typeof(EfSoftDeleteRepository<>));
+
             // // External Login Setups
             // services.AddAuthentication().AddFacebook(facebookOptions =>
             // {
@@ -113,7 +116,6 @@
             services.AddTransient<IAppointmentsService, AppointmentsService>();
             services.AddSingleton<ISystemClock, PacificClock>();
             services.AddTransient<IAvailabilityService, AvailabilityService>();
-            services.AddTransient<IDateTimeParserService, DateTimeParserService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

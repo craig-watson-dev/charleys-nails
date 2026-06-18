@@ -11,17 +11,19 @@
     {
         [MapProperty("User.Email", "UserEmail")]
         [MapProperty("User.FirstName", "UserFirstName")]
-        [MapProperty("Salon.Name", "SalonName")]
-        [MapProperty("Salon.City", "SalonCityName")]
-        [MapProperty("Salon.Address", "SalonAddress")]
-        [MapProperty("Service.Name", "ServiceName")]
-        [MapProperty("Service.DurationMinutes", "ServiceDurationMinutes")]
+        [MapProperty("SalonService.SalonId", "SalonId")]
+        [MapProperty("SalonService.Salon.Name", "SalonName")]
+        [MapProperty("SalonService.Salon.City", "SalonCityName")]
+        [MapProperty("SalonService.Salon.Address", "SalonAddress")]
+        [MapProperty("SalonService.ServiceId", "ServiceId")]
+        [MapProperty("SalonService.Service.Name", "ServiceName")]
+        [MapProperty("SalonService.Service.DurationMinutes", "ServiceDurationMinutes")]
         public static partial AppointmentViewModel ToViewModel(Appointment source);
 
-        [MapProperty("Salon.Name", "SalonName")]
-        [MapProperty("Salon.City", "SalonCityName")]
-        [MapProperty("Salon.Address", "SalonAddress")]
-        [MapProperty("Salon.ImageUrl", "SalonImageUrl")]
+        [MapProperty("SalonService.Salon.Name", "SalonName")]
+        [MapProperty("SalonService.Salon.City", "SalonCityName")]
+        [MapProperty("SalonService.Salon.Address", "SalonAddress")]
+        [MapProperty("SalonService.Salon.ImageUrl", "SalonImageUrl")]
         [MapperIgnoreTarget(nameof(AppointmentRatingViewModel.RateValue))]
         public static partial AppointmentRatingViewModel ToRatingViewModel(Appointment source);
 

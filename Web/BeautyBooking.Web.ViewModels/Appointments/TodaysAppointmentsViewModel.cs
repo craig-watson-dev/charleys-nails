@@ -12,6 +12,6 @@ namespace BeautyBooking.Web.ViewModels.Appointments
         public DateOnly SelectedDate { get; set; }
 
         /// <summary>Gets or sets the appointments booked for <see cref="SelectedDate"/>, ordered by start time.</summary>
-        public IEnumerable<AppointmentViewModel> Appointments { get; set; }
+        public ICollection<AppointmentViewModel> Appointments { get; set; } = new List<AppointmentViewModel>();
     }
 }

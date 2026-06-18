@@ -19,7 +19,6 @@ namespace BeautyBooking.Services.Data.Time
         /// Returns the current Pacific wall-clock time labeled as +00:00.
         /// The returned value is numerically equal to a Pacific local time but carries no real
         /// UTC offset — it matches how slot start times and stored appointments are encoded in
-        /// Phase 1 (see <c>DateTimeParserService.ConvertStrings</c> and
         /// <c>AvailabilityService.GetAvailableSlotsAsync</c>).
         /// </summary>
         public static DateTimeOffset NowFakeUtc()

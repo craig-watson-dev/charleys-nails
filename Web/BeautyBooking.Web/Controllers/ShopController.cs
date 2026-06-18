@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
-
 namespace BeautyBooking.Web.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
+
     public class ShopController : BaseController
     {
         public IActionResult Index()

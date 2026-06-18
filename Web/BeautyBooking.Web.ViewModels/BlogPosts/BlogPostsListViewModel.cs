@@ -8,6 +8,6 @@ namespace BeautyBooking.Web.ViewModels.BlogPosts
     public class BlogPostsListViewModel
     {
         /// <summary>Gets or sets the collection of blog posts to display.</summary>
-        public IEnumerable<BlogPostViewModel> BlogPosts { get; set; }
+        public IEnumerable<BlogPostViewModel> BlogPosts { get; set; } = new List<BlogPostViewModel>();
     }
 }

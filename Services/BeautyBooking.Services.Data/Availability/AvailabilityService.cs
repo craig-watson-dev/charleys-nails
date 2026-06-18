@@ -76,18 +76,19 @@ namespace BeautyBooking.Services.Data.Availability
 
             var existing = await this.appointmentsRepository
                 .All()
-                .Include(a => a.Service)
+                .Include(a => a.SalonService)
+                    .ThenInclude(ss => ss.Service)
                 .Where(a => a.DateTime >= dayStart && a.DateTime < dayEnd)
                 .ToListAsync();
 
             // Each existing appointment blocks a window: its start time through end + buffer.
             // The buffer protects the next customer; it is not applied to end-of-day fitting.
             var blocked = existing
-                .Where(a => a.Service != null)
+                .Where(a => a.SalonService != null && a.SalonService.Service != null)
                 .Select(a => (
                     start: a.DateTime,
                     end: a.DateTime.AddMinutes(
-                        a.Service.DurationMinutes
+                        a.SalonService.Service.DurationMinutes
                         + (a.HasNailArt ? NailArtMinutes : 0)
                         + BufferMinutes)))
                 .ToList();
@@ -120,7 +121,7 @@ namespace BeautyBooking.Services.Data.Availability
         /// Returns Charley's opening and closing times for the given day of week.
         /// Weekdays: 4 PM – 8 PM. Weekends: 10 AM – 6 PM.
         /// </summary>
-        private static (TimeOnly open, TimeOnly close) GetWorkingHours(DayOfWeek day)
+        private static (TimeOnly Open, TimeOnly Close) GetWorkingHours(DayOfWeek day)
             => day is DayOfWeek.Saturday or DayOfWeek.Sunday
                 ? (new TimeOnly(10, 0), new TimeOnly(18, 0))
                 : (new TimeOnly(16, 0), new TimeOnly(20, 0));
