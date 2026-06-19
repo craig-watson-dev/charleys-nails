@@ -5,31 +5,57 @@ namespace CharleysNails.Services.Data.Availability
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
     using CharleysNails.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
-    /// Computes available 30-minute appointment slots for a given date, honoring Charley's
-    /// working hours and subtracting existing bookings (plus their 10-minute cleanup buffer).
+    /// Computes available appointment slots for a given date by:
+    /// - applying Charley's working hours,
+    /// - generating candidate time slots,
+    /// - removing overlaps with existing bookings,
+    /// - and accounting for cleanup buffers and optional nail art duration.
     /// </summary>
     public class AvailabilityService : IAvailabilityService
     {
-        private const int SlotGranularityMinutes = 30;
-        private const int BufferMinutes = 10;
-        private const int NailArtMinutes = 30;
+        /// <summary>
+        /// Appointment slot grid interval in minutes.
+        /// Example: 4:00 PM, 4:30 PM, 5:00 PM, etc.
+        /// </summary>
+        private const int SlotGranularityMinutes =
+            GlobalConstants.AppointmentSettings.SlotGranularityMinutes;
+
+        /// <summary>
+        /// Cleanup/preparation buffer added after each appointment.
+        /// Prevents back-to-back scheduling collisions.
+        /// </summary>
+        private const int BufferMinutes =
+            GlobalConstants.AppointmentSettings.BufferMinutes;
+
+        /// <summary>
+        /// Additional duration added when nail art is requested.
+        /// </summary>
+        private const int NailArtMinutes =
+            GlobalConstants.AppointmentSettings.NailArtExtraDurationMinutes;
 
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
         private readonly IDeletableEntityRepository<Service> servicesRepository;
         private readonly ISystemClock clock;
 
         /// <summary>
-        /// Initializes a new instance of <see cref="AvailabilityService"/>.
+        /// Initializes a new instance of the <see cref="AvailabilityService"/> class.
         /// </summary>
-        /// <param name="appointmentsRepository">Repository for reading existing appointments.</param>
-        /// <param name="servicesRepository">Repository for looking up service durations.</param>
-        /// <param name="clock">Clock abstraction; injectable for deterministic testing.</param>
+        /// <param name="appointmentsRepository">
+        /// Repository used to query existing appointments.
+        /// </param>
+        /// <param name="servicesRepository">
+        /// Repository used to retrieve service durations.
+        /// </param>
+        /// <param name="clock">
+        /// Injectable clock abstraction for deterministic testing.
+        /// </param>
         public AvailabilityService(
             IDeletableEntityRepository<Appointment> appointmentsRepository,
             IDeletableEntityRepository<Service> servicesRepository,
@@ -47,11 +73,14 @@ namespace CharleysNails.Services.Data.Availability
             bool hasNailArt = false)
         {
             var todayLocal = DateOnly.FromDateTime(this.clock.NowFakeUtc().DateTime);
+
+            // Prevent booking appointments in the past.
             if (date < todayLocal)
             {
                 return Enumerable.Empty<DateTimeOffset>();
             }
 
+            // Retrieve the requested service to determine appointment duration.
             var service = await this.servicesRepository
                 .All()
                 .Where(s => s.Id == serviceId)
@@ -62,16 +91,35 @@ namespace CharleysNails.Services.Data.Availability
                 return Enumerable.Empty<DateTimeOffset>();
             }
 
-            var requestedDuration = service.DurationMinutes + (hasNailArt ? NailArtMinutes : 0);
+            // Total requested duration:
+            // base service duration + optional nail art duration.
+            var requestedDuration = service.DurationMinutes
+                + (hasNailArt ? NailArtMinutes : 0);
+
+            // Determine working hours for the selected day.
             var (open, close) = GetWorkingHours(date.DayOfWeek);
-            var candidates = GenerateCandidateSlots(open, close, requestedDuration);
+
+            // Generate all candidate appointment slots.
+            var candidates = GenerateCandidateSlots(
+                open,
+                close,
+                requestedDuration);
 
             if (candidates.Count == 0)
             {
                 return Enumerable.Empty<DateTimeOffset>();
             }
 
-            var dayStart = new DateTimeOffset(date.Year, date.Month, date.Day, 0, 0, 0, TimeSpan.Zero);
+            // Query all appointments occurring on the selected day.
+            var dayStart = new DateTimeOffset(
+                date.Year,
+                date.Month,
+                date.Day,
+                GlobalConstants.AppointmentSettings.DefaultMinute,
+                GlobalConstants.AppointmentSettings.DefaultMinute,
+                GlobalConstants.AppointmentSettings.DefaultSecond,
+                TimeSpan.Zero);
+
             var dayEnd = dayStart.AddDays(1);
 
             var existing = await this.appointmentsRepository
@@ -81,8 +129,13 @@ namespace CharleysNails.Services.Data.Availability
                 .Where(a => a.DateTime >= dayStart && a.DateTime < dayEnd)
                 .ToListAsync();
 
-            // Each existing appointment blocks a window: its start time through end + buffer.
-            // The buffer protects the next customer; it is not applied to end-of-day fitting.
+            // Convert appointments into blocked scheduling windows.
+            //
+            // Each blocked window includes:
+            // - appointment start time
+            // - service duration
+            // - optional nail art duration
+            // - cleanup buffer
             var blocked = existing
                 .Where(a => a.SalonService != null && a.SalonService.Service != null)
                 .Select(a => (
@@ -94,42 +147,78 @@ namespace CharleysNails.Services.Data.Availability
                 .ToList();
 
             var results = new List<DateTimeOffset>(candidates.Count);
+
+            // Remove candidate slots that overlap blocked windows.
             foreach (var slot in candidates)
             {
                 var slotStart = new DateTimeOffset(
-                    date.Year, date.Month, date.Day,
-                    slot.Hour, slot.Minute, 0,
+                    date.Year,
+                    date.Month,
+                    date.Day,
+                    slot.Hour,
+                    slot.Minute,
+                    GlobalConstants.AppointmentSettings.DefaultSecond,
                     TimeSpan.Zero);
+
                 var slotEnd = slotStart.AddMinutes(requestedDuration);
 
-                if (!blocked.Any(w => slotStart < w.end && slotEnd > w.start))
+                bool overlaps = blocked.Any(w =>
+                    slotStart < w.end &&
+                    slotEnd > w.start);
+
+                if (!overlaps)
                 {
                     results.Add(slotStart);
                 }
             }
 
+            // If checking today's availability,
+            // remove time slots that have already passed.
             if (date == todayLocal)
             {
                 var nowFakeUtc = this.clock.NowFakeUtc();
-                return results.Where(s => s > nowFakeUtc).ToList();
+
+                return results
+                    .Where(s => s > nowFakeUtc)
+                    .ToList();
             }
 
             return results;
         }
 
         /// <summary>
-        /// Returns Charley's opening and closing times for the given day of week.
-        /// Weekdays: 4 PM – 8 PM. Weekends: 10 AM – 6 PM.
+        /// Returns salon opening and closing times for the specified day.
+        ///
+        /// Weekdays:
+        /// 4:00 PM - 8:00 PM
+        ///
+        /// Weekends:
+        /// 10:00 AM - 6:00 PM.
         /// </summary>
         private static (TimeOnly Open, TimeOnly Close) GetWorkingHours(DayOfWeek day)
             => day is DayOfWeek.Saturday or DayOfWeek.Sunday
-                ? (new TimeOnly(10, 0), new TimeOnly(18, 0))
-                : (new TimeOnly(16, 0), new TimeOnly(20, 0));
+                ? (
+                    new TimeOnly(
+                        GlobalConstants.AppointmentSettings.WeekendOpeningHour,
+                        0),
+                    new TimeOnly(
+                        GlobalConstants.AppointmentSettings.WeekendClosingHour,
+                        0))
+                : (
+                    new TimeOnly(
+                        GlobalConstants.AppointmentSettings.WeekdayOpeningHour,
+                        0),
+                    new TimeOnly(
+                        GlobalConstants.AppointmentSettings.WeekdayClosingHour,
+                        0));
 
         /// <summary>
-        /// Generates candidate slot start times on a 30-minute grid between open and close,
-        /// including only slots where the full <paramref name="durationMinutes"/> fits by close.
-        /// Uses TimeSpan arithmetic to avoid TimeOnly midnight-wrap edge cases.
+        /// Generates candidate appointment slots using a fixed interval grid.
+        ///
+        /// Only slots where the full requested duration fits before closing
+        /// are included.
+        ///
+        /// TimeSpan arithmetic is used to avoid TimeOnly midnight-wrap issues.
         /// </summary>
         private static List<TimeOnly> GenerateCandidateSlots(
             TimeOnly open,
@@ -137,12 +226,15 @@ namespace CharleysNails.Services.Data.Availability
             int durationMinutes)
         {
             var slots = new List<TimeOnly>();
+
             var duration = TimeSpan.FromMinutes(durationMinutes);
+
             var current = open;
 
             while (current.ToTimeSpan() + duration <= close.ToTimeSpan())
             {
                 slots.Add(current);
+
                 current = current.AddMinutes(SlotGranularityMinutes);
             }
 

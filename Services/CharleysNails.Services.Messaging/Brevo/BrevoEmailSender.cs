@@ -1,3 +1,4 @@
+// CharleysNails.Services.Messaging.Brevo.BrevoEmailSender//
 namespace CharleysNails.Services.Messaging.Brevo
 {
     using System;
@@ -6,10 +7,10 @@ namespace CharleysNails.Services.Messaging.Brevo
     using System.Net.Http.Headers;
     using System.Text;
     using System.Text.Encodings.Web;
-    using System.Text.Json;
     using System.Text.Json.Nodes;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Web.ViewModels.Appointments;
     using Microsoft.AspNetCore.Identity.UI.Services;
@@ -21,7 +22,19 @@ namespace CharleysNails.Services.Messaging.Brevo
     /// </summary>
     public class BrevoEmailSender : IEmailSender, IEmailService
     {
+        /// <summary>
+        /// Brevo SMTP API endpoint used for all outgoing transactional email.
+        /// </summary>
         private const string BrevoSmtpUrl = "https://api.brevo.com/v3/smtp/email";
+
+        /// <summary>
+        /// Reusable email subject prefixes.
+        /// The application name is appended using GlobalConstants.SystemName.
+        /// </summary>
+        private const string ConfirmEmail = "Confirm your email - ";
+        private const string ResetPassword = "Reset your password - ";
+        private const string ConfirmNewEmail = "Confirm your new email - ";
+        private const string AppointmentConfirmed = "Your appointment is confirmed — ";
 
         private readonly HttpClient httpClient;
         private readonly BrevoSettings settings;
@@ -43,30 +56,37 @@ namespace CharleysNails.Services.Messaging.Brevo
         public Task SendEmailConfirmationAsync(ApplicationUser user, string callbackUrl)
             => this.SendCoreAsync(
                 user.Email!,
-                "Confirm your email — Charley's Nails",
+                $"{ConfirmEmail}{GlobalConstants.SystemName}",
                 BuildEmailConfirmationBody(user, callbackUrl));
 
         public Task SendPasswordResetAsync(ApplicationUser user, string callbackUrl)
             => this.SendCoreAsync(
                 user.Email!,
-                "Reset your password — Charley's Nails",
+                $"{ResetPassword}{GlobalConstants.SystemName}",
                 BuildPasswordResetBody(user, callbackUrl));
 
         public Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl)
             => this.SendCoreAsync(
                 newEmail,
-                "Confirm your new email — Charley's Nails",
+                $"{ConfirmNewEmail}{GlobalConstants.SystemName}",
                 BuildEmailChangeBody(user, newEmail, callbackUrl));
 
         public Task SendBookingConfirmationAsync(AppointmentViewModel appointment, string? userFirstName)
             => this.SendCoreAsync(
                 appointment.UserEmail!,
-                "Your appointment is confirmed — Charley's Nails",
+                $"{AppointmentConfirmed}{GlobalConstants.SystemName}",
                 BuildBookingConfirmationBody(appointment, userFirstName));
 
+        /// <summary>
+        /// Returns the preferred display name used in email greetings.
+        /// Falls back to the email username when no first name exists.
+        /// </summary>
         private static string GetGreetingName(ApplicationUser user)
             => GetGreetingNameFromParts(user.FirstName, user.Email!);
 
+        /// <summary>
+        /// Resolves a friendly greeting name from available user information.
+        /// </summary>
         private static string GetGreetingNameFromParts(string? firstName, string email)
         {
             if (!string.IsNullOrWhiteSpace(firstName))
@@ -78,6 +98,9 @@ namespace CharleysNails.Services.Messaging.Brevo
             return atIndex > 0 ? email[..atIndex] : email;
         }
 
+        /// <summary>
+        /// Builds the HTML body for account email confirmation.
+        /// </summary>
         private static string BuildEmailConfirmationBody(ApplicationUser user, string callbackUrl)
         {
             var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
@@ -86,7 +109,7 @@ namespace CharleysNails.Services.Messaging.Brevo
                 <!DOCTYPE html>
                 <html lang="en">
                 <body style="font-family:Arial,sans-serif;color:#333333;max-width:600px;margin:0 auto;padding:24px;">
-                  <h2 style="color:#d946a8;">Charley's Nails</h2>
+                  <h2 style="color:#d946a8;">{GlobalConstants.SystemName}</h2>
                   <p>Hi {encodedName},</p>
                   <p>Thanks for signing up! Click the button below to confirm your email address and activate your account.</p>
                   <p>
@@ -101,6 +124,12 @@ namespace CharleysNails.Services.Messaging.Brevo
                 """;
         }
 
+        /// TODO:
+        /// Move inline HTML email templates into dedicated template files.
+        /// Suggested future structure:
+        /// /Templates/Emails/ConfirmEmail.html
+        /// /Templates/Emails/PasswordReset.html
+        /// /Templates/Emails/BookingConfirmation.html
         private static string BuildPasswordResetBody(ApplicationUser user, string callbackUrl)
         {
             var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
@@ -109,7 +138,7 @@ namespace CharleysNails.Services.Messaging.Brevo
                 <!DOCTYPE html>
                 <html lang="en">
                 <body style="font-family:Arial,sans-serif;color:#333333;max-width:600px;margin:0 auto;padding:24px;">
-                  <h2 style="color:#d946a8;">Charley's Nails</h2>
+                  <h2 style="color:#d946a8;">{GlobalConstants.SystemName}</h2>
                   <p>Hi {encodedName},</p>
                   <p>We received a request to reset the password for your account. Click the button below to choose a new password.</p>
                   <p>
@@ -131,20 +160,20 @@ namespace CharleysNails.Services.Messaging.Brevo
             var serviceName = WebUtility.HtmlEncode(appointment.ServiceName ?? "your service");
             var date = appointment.DateTime.ToString("dddd, MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
             var time = appointment.DateTime.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
-            var totalMinutes = appointment.ServiceDurationMinutes + (appointment.HasNailArt ? 30 : 0);
-            var salonName = WebUtility.HtmlEncode(appointment.SalonName ?? "Charley's Nails");
+            var totalMinutes = appointment.ServiceDurationMinutes + (appointment.HasNailArt ? GlobalConstants.AppointmentSettings.NailArtExtraDurationMinutes : 0);
+            var salonName = WebUtility.HtmlEncode(appointment.SalonName ?? GlobalConstants.SystemName);
             var salonAddress = string.IsNullOrWhiteSpace(appointment.SalonAddress)
                 ? string.Empty
                 : $"<p style=\"margin:4px 0;\">{WebUtility.HtmlEncode(appointment.SalonAddress)}</p>";
             var nailArtLine = appointment.HasNailArt
-                ? "<p style=\"margin:4px 0;\"><em>Includes nail art add-on (+30 min)</em></p>"
+                ? $"<p style=\"margin:4px 0;\"><em>Includes nail art add-on (+{GlobalConstants.AppointmentSettings.NailArtExtraDurationMinutes} min)</em></p>"
                 : string.Empty;
 
             return $"""
                 <!DOCTYPE html>
                 <html lang="en">
                 <body style="font-family:Arial,sans-serif;color:#333333;max-width:600px;margin:0 auto;padding:24px;">
-                  <h2 style="color:#d946a8;">Charley's Nails</h2>
+                  <h2 style="color:#d946a8;">{GlobalConstants.SystemName}</h2>
                   <p>Hi {name},</p>
                   <p>Your appointment is confirmed. Here are the details:</p>
                   <div style="background-color:#fdf2f8;border-left:4px solid #d946a8;padding:16px 20px;margin:16px 0;border-radius:4px;">
@@ -172,7 +201,7 @@ namespace CharleysNails.Services.Messaging.Brevo
                 <!DOCTYPE html>
                 <html lang="en">
                 <body style="font-family:Arial,sans-serif;color:#333333;max-width:600px;margin:0 auto;padding:24px;">
-                  <h2 style="color:#d946a8;">Charley's Nails</h2>
+                  <h2 style="color:#d946a8;">{GlobalConstants.SystemName}</h2>
                   <p>Hi {encodedName},</p>
                   <p>We received a request to change the email address on your account to <strong>{encodedNewEmail}</strong>.</p>
                   <p>Click the button below to confirm this change.</p>
@@ -188,6 +217,9 @@ namespace CharleysNails.Services.Messaging.Brevo
                 """;
         }
 
+        /// <summary>
+        /// Sends a transactional email through the Brevo REST API.
+        /// </summary>
         private async Task SendCoreAsync(string toEmail, string subject, string htmlBody)
         {
             var payload = new JsonObject

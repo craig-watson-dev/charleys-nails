@@ -1,7 +1,7 @@
 # Email Setup — Charley's Nails
 
 Transactional email is sent via [Brevo](https://www.brevo.com) (free tier: 300 emails/day).
-The provider is isolated in `Services/BeautyBooking.Services.Messaging/Brevo/BrevoEmailSender.cs`.
+The provider is isolated in `Services/CharleysNails.Services.Messaging/Brevo/BrevoEmailSender.cs`.
 Swapping providers means replacing that one class and updating the DI registrations in `Startup.cs`.
 
 ---
@@ -50,7 +50,7 @@ The `SenderEmail` in `appsettings.json` must use this verified domain (e.g. `nor
 ### Development (User Secrets)
 
 ```bash
-cd Web/BeautyBooking.Web
+cd Web/CharleysNails.Web
 dotnet user-secrets init          # only needed once — adds a UserSecretsId to the .csproj
 dotnet user-secrets set "Brevo:ApiKey" "xkeysib-..."
 ```

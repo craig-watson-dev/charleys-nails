@@ -7,6 +7,7 @@ namespace CharleysNails.Services.Messaging.Tests
     using System.Threading;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Services.Messaging.Brevo;
     using CharleysNails.Web.ViewModels.Appointments;
@@ -19,9 +20,12 @@ namespace CharleysNails.Services.Messaging.Tests
     {
         private const string TestApiKey = "test-api-key";
         private const string TestSenderEmail = "sender@example.com";
-        private const string TestSenderName = "Charley's Nails";
         private const string TestCallbackUrl = "https://example.com/callback";
         private const string TestUserEmail = "user@example.com";
+        private const string ConfirmEmail = "Confirm your email - ";
+        private const string ResetPassword = "Reset your password - ";
+        private const string ConfirmNewEmail = "Confirm your new email - ";
+        private const string AppointmentConfirmed = "Your appointment is confirmed — ";
 
         [Fact]
         public async Task SendEmailConfirmationAsyncShouldPostToBrevoEndpointWithCorrectMethod()
@@ -56,9 +60,9 @@ namespace CharleysNails.Services.Messaging.Tests
 
             var root = ParseBody(calls[0].Body);
             Assert.Equal(TestSenderEmail, root.GetProperty("sender").GetProperty("email").GetString());
-            Assert.Equal(TestSenderName, root.GetProperty("sender").GetProperty("name").GetString());
+            Assert.Equal(GlobalConstants.SystemName, root.GetProperty("sender").GetProperty("name").GetString());
             Assert.Equal(TestUserEmail, root.GetProperty("to")[0].GetProperty("email").GetString());
-            Assert.Equal("Confirm your email — Charley's Nails", root.GetProperty("subject").GetString());
+            Assert.Equal($"{ConfirmEmail}{GlobalConstants.SystemName}", root.GetProperty("subject").GetString());
             Assert.Contains(TestCallbackUrl, root.GetProperty("htmlContent").GetString());
         }
 
@@ -71,7 +75,7 @@ namespace CharleysNails.Services.Messaging.Tests
 
             var root = ParseBody(calls[0].Body);
             Assert.Equal(TestUserEmail, root.GetProperty("to")[0].GetProperty("email").GetString());
-            Assert.Equal("Reset your password — Charley's Nails", root.GetProperty("subject").GetString());
+            Assert.Equal($"{ResetPassword}{GlobalConstants.SystemName}", root.GetProperty("subject").GetString());
             Assert.Contains(TestCallbackUrl, root.GetProperty("htmlContent").GetString());
         }
 
@@ -86,7 +90,7 @@ namespace CharleysNails.Services.Messaging.Tests
 
             var root = ParseBody(calls[0].Body);
             Assert.Equal(newEmail, root.GetProperty("to")[0].GetProperty("email").GetString());
-            Assert.Equal("Confirm your new email — Charley's Nails", root.GetProperty("subject").GetString());
+            Assert.Equal($"{ConfirmNewEmail}{GlobalConstants.SystemName}", root.GetProperty("subject").GetString());
             Assert.Contains(TestCallbackUrl, root.GetProperty("htmlContent").GetString());
         }
 
@@ -172,7 +176,7 @@ namespace CharleysNails.Services.Messaging.Tests
 
             var root = ParseBody(calls[0].Body);
             Assert.Equal(TestUserEmail, root.GetProperty("to")[0].GetProperty("email").GetString());
-            Assert.Equal("Your appointment is confirmed — Charley's Nails", root.GetProperty("subject").GetString());
+            Assert.Equal($"{AppointmentConfirmed}{GlobalConstants.SystemName}", root.GetProperty("subject").GetString());
             Assert.Contains("Gel manicure", root.GetProperty("htmlContent").GetString());
         }
 
@@ -277,7 +281,7 @@ namespace CharleysNails.Services.Messaging.Tests
             string serviceName = "Manicure",
             int serviceDurationMinutes = 30,
             bool hasNailArt = false,
-            string salonName = "Charley's Nails")
+            string salonName = GlobalConstants.SystemName)
             => new AppointmentViewModel
             {
                 UserEmail = email,
@@ -319,14 +323,14 @@ namespace CharleysNails.Services.Messaging.Tests
             {
                 ApiKey = TestApiKey,
                 SenderEmail = TestSenderEmail,
-                SenderName = TestSenderName,
+                SenderName = GlobalConstants.SystemName,
                 ReplyToEmail = replyToEmail,
             });
 
             return (new BrevoEmailSender(client, settings), calls);
         }
 
-        private static ApplicationUser UserWith(string firstName = null, string email = TestUserEmail)
+        private static ApplicationUser UserWith(string firstName = "", string email = TestUserEmail)
             => new ApplicationUser { FirstName = firstName, Email = email, UserName = email };
 
         private static JsonElement ParseBody(string json)

@@ -2,13 +2,7 @@
 namespace CharleysNails.Data.Common
 {
     /// <summary>
-    /// Centralized application constants used throughout the domain,
-    /// data, service, and presentation layers.
-    ///
-    /// This class stores shared validation constraints, error messages,
-    /// formatting rules, seeded data configuration, role names, and
-    /// static asset paths to ensure consistency and reduce magic values
-    /// across the application.
+    /// Centralized constants shared across the application.
     /// </summary>
     public static class GlobalConstants
     {
@@ -22,7 +16,7 @@ namespace CharleysNails.Data.Common
         public const string SalonManagerRoleName = "Manager";
 
         /// <summary>
-        /// Min/max length constraints used in model validation attributes.
+        /// Validation length constraints used by entities and input models.
         /// </summary>
         public static class DataValidations
         {
@@ -58,7 +52,7 @@ namespace CharleysNails.Data.Common
         }
 
         /// <summary>
-        /// Validation error messages displayed to the user.
+        /// User-facing validation error messages.
         /// </summary>
         public static class ErrorMessages
         {
@@ -80,33 +74,33 @@ namespace CharleysNails.Data.Common
             /// <summary>Validation message for an invalid address field.</summary>
             public const string Address = "Address must be between 5 and 100 characters.";
 
-            /// <summary>Validation message for an invalid image file.</summary>
+            /// <summary>Validation message for an invalid image upload.</summary>
             public const string Image = "Please select a JPG, JPEG or PNG image smaller than 1MB.";
 
             /// <summary>Validation message for an invalid appointment date/time.</summary>
             public const string DateTime = "Please select a valid DATE and TIME from the datepicker calendar on the left.";
 
-            /// <summary>Validation message for an invalid rating value.</summary>
+            /// <summary>Validation message for an invalid appointment rating.</summary>
             public const string Rating = "Please choose a valid number of stars from 1 to 5.";
         }
 
         /// <summary>
-        /// Format strings used when parsing and displaying dates and times.
+        /// Date and time display/parsing formats.
         /// </summary>
         public static class DateTimeFormats
         {
-            /// <summary>Date format string (dd-MM-yyyy).</summary>
+            /// <summary>Date format used by appointment forms.</summary>
             public const string DateFormat = "dd-MM-yyyy";
 
-            /// <summary>Time format string (h:mmtt).</summary>
+            /// <summary>Time format used by appointment forms.</summary>
             public const string TimeFormat = "h:mmtt";
 
-            /// <summary>Combined date and time format string.</summary>
+            /// <summary>Combined date/time format used by appointment forms.</summary>
             public const string DateTimeFormat = "dd-MM-yyyy h:mmtt";
         }
 
         /// <summary>
-        /// Paths to static images used throughout the application.
+        /// Static image paths used by seeded content and shared layout areas.
         /// </summary>
         public static class Images
         {
@@ -119,39 +113,87 @@ namespace CharleysNails.Data.Common
             /// <summary>Image displayed on the 404 error page.</summary>
             public const string Error404 = "/Images/404_mcjscs.jpg";
 
-            /// <summary>Blog post image — Summer Healthy Hair.</summary>
+            /// <summary>Blog post image for summer healthy hair content.</summary>
             public const string SummerHealthyHair = "/Images/Summer_Essentials_for_Healthy_Hair_lztxwm.jpg";
 
-            /// <summary>Blog post image — Make-Up.</summary>
+            /// <summary>Blog post image for make-up content.</summary>
             public const string MakeUp = "/Images/How_Often_Should_I_Change_My_Make-Up_n4a2mt.jpg";
 
-            /// <summary>Blog post image — Summer Beauty Tips.</summary>
+            /// <summary>Blog post image for summer beauty tips content.</summary>
             public const string SummerBeautyTips = "/Images/Summer_Beauty_Tips_ebdgqa.jpg";
 
-            /// <summary>Blog post image — Stressed Skin.</summary>
+            /// <summary>Blog post image for stressed skin content.</summary>
             public const string StressedSkin = "/Images/Saving_Stressed_Skin_xdcjam.jpg";
 
-            /// <summary>Hero image — gel polish.</summary>
+            /// <summary>Hero image for gel polish.</summary>
             public const string Nails = "/Images/Hero/hero1600-gel.jpg";
 
-            /// <summary>Hero image — gel removal.</summary>
+            /// <summary>Hero image for gel removal.</summary>
             public const string Nails1 = "/Images/Hero/hero1600-gelRemoval.jpg";
 
-            /// <summary>Hero image — classic manicure.</summary>
+            /// <summary>Hero image for classic manicure.</summary>
             public const string Nails2 = "/Images/Hero/hero1600-manicure.jpg";
 
-            /// <summary>Hero image — nail art signature.</summary>
+            /// <summary>Hero image for signature nail art.</summary>
             public const string Nails3 = "/Images/Hero/hero1600-nailArtSignature.jpg";
 
-            /// <summary>Hero image — nail art signature (alternate).</summary>
+            /// <summary>Alternate hero image for signature nail art.</summary>
             public const string Nails4 = "/Images/Hero/hero1600-nailArtSignature3.jpg";
 
-            /// <summary>Hero image — pedicure.</summary>
+            /// <summary>Hero image for pedicure.</summary>
             public const string Nails5 = "/Images/Hero/hero1600-pedicure.jpg";
         }
 
         /// <summary>
-        /// Number of records seeded per entity on first application run.
+        /// Core appointment scheduling rules.
+        /// </summary>
+        public static class AppointmentSettings
+        {
+            /// <summary>Interval between generated appointment slots in minutes.</summary>
+            public const int SlotGranularityMinutes = 30;
+
+            /// <summary>Cleanup/preparation time added after each appointment.</summary>
+            public const int BufferMinutes = 10;
+
+            /// <summary>Extra appointment duration added when nail art is requested.</summary>
+            public const int NailArtExtraDurationMinutes = 30;
+
+            /// <summary>Opening hour used for weekend schedules.</summary>
+            public const int WeekendOpeningHour = 10;
+
+            /// <summary>Closing hour used for weekend schedules.</summary>
+            public const int WeekendClosingHour = 18;
+
+            /// <summary>Opening hour used for weekday schedules.</summary>
+            public const int WeekdayOpeningHour = 16;
+
+            /// <summary>Closing hour used for weekday schedules.</summary>
+            public const int WeekdayClosingHour = 20;
+
+            /// <summary>Default minute component used when constructing time values.</summary>
+            public const int DefaultMinute = 0;
+
+            /// <summary>Default second component used when constructing time values.</summary>
+            public const int DefaultSecond = 0;
+
+            /// <summary>Expected number of available weekday slots for a standard appointment.</summary>
+            public const int WeekdayStandardSlotCount = 8;
+
+            /// <summary>Expected number of available weekend slots for a standard appointment.</summary>
+            public const int WeekendStandardSlotCount = 16;
+
+            /// <summary>Hour of the final available weekday standard slot.</summary>
+            public const int WeekdayLastStandardSlotHour = 19;
+
+            /// <summary>Hour of the final available weekend standard slot.</summary>
+            public const int WeekendLastStandardSlotHour = 17;
+
+            /// <summary>Minute of the final standard slot.</summary>
+            public const int LastStandardSlotMinute = 30;
+        }
+
+        /// <summary>
+        /// Seed data configuration used by application seeders.
         /// </summary>
         public static class SeededDataCounts
         {
@@ -167,11 +209,17 @@ namespace CharleysNails.Data.Common
             /// <summary>Number of salons seeded.</summary>
             public const int Salons = 1;
 
-            /// <summary>Number of appointments seeded.</summary>
+            /// <summary>Number of appointments seeded initially.</summary>
             public const int Appointments = 0;
 
-            /// <summary>Id prefix applied to every seeder-created salon record.</summary>
+            /// <summary>Id prefix applied to seeder-created salon records.</summary>
             public const string SeededSalonIdPrefix = "seeded";
+
+            /// <summary>Number of appointment slots used in seeded weekend schedules.</summary>
+            public const int WeekendAppointmentSlotCount = 16;
+
+            /// <summary>Number of appointment slots used in seeded weekday schedules.</summary>
+            public const int WeekdayAppointmentSlotCount = 8;
         }
     }
 }

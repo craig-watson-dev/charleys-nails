@@ -129,13 +129,13 @@
         }
 
         /// <summary>
-        /// Returns available appointment start times for a given date and service as JSON.
-        /// Each element has a <c>display</c> label ("4:00 PM") and a <c>value</c> string ("4:00PM")
-        /// that round-trips through <see cref="ValidateTimeStringAttribute"/> and
+        /// Gets available appointment slots for the selected date and service.
         /// </summary>
-        /// <param name="date">The calendar date in yyyy-MM-dd format.</param>
-        /// <param name="serviceId">The id of the requested service.</param>
-        /// <param name="hasNailArt">When true, includes the 30-minute nail art add-on in duration.</param>
+        /// <param name="date">Requested appointment date.</param>
+        /// <param name="serviceId">Selected service id.</param>
+        /// <param name="hasNailArt">
+        /// When true, includes the nail art add-on in the appointment duration.
+        /// </param>
         [HttpGet]
         public async Task<IActionResult> AvailableSlots(DateOnly date, int serviceId, bool hasNailArt = false)
         {

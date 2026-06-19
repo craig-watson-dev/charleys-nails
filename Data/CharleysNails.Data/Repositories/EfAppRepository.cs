@@ -10,7 +10,7 @@ namespace CharleysNails.Data.Repositories
 
     /// <summary>
     /// Generic Entity Framework Core repository implementation used throughout
-    /// the BeautyBooking application.
+    /// the CharleysNails application.
     ///
     /// Provides centralized database access logic for querying, creating,
     /// updating, deleting, and saving entities.

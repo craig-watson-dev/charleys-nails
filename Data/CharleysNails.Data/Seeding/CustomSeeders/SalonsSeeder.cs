@@ -36,7 +36,7 @@ namespace CharleysNails.Data.Seeding
                     new Salon
                     {
                         Id = GlobalConstants.SeededDataCounts.SeededSalonIdPrefix + Guid.NewGuid().ToString(),
-                        Name = "Charley's Nails",
+                        Name = GlobalConstants.SystemName,
                         City = "North Vancouver",
                         Address = "123 Example Street, V7L 0A1",
                         Phone = "604-555-0100",

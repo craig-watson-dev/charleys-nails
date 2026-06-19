@@ -1,11 +1,11 @@
 ﻿// CharleysNails.Web.ViewModels/SalonServices/SalonServiceInputModel.cs
-namespace CharleysNails.Web.ViewModels.SalonServices;
 
 using System.ComponentModel.DataAnnotations;
 
 using CharleysNails.Data.Common;
 using CharleysNails.Web.ViewModels.Common;
 
+namespace CharleysNails.Web.ViewModels.SalonServices;
 public class SalonServiceInputModel : BaseInputModel
 {
     public int Id { get; set; }

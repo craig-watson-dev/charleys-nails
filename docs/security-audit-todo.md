@@ -106,7 +106,7 @@ read manager email from config as well. Seeder identity check updated to `FindBy
 
 **Fresh-clone setup:** A new clone must run:
 ```
-dotnet user-secrets set "SeedAccounts:Password" "P@ssw0rd!" --project "Web\BeautyBooking.Web"
+dotnet user-secrets set "SeedAccounts:Password" "P@ssw0rd!" --project "Web\CharleysNails.Web"
 ```
 and must add the `SeedAccounts` email keys to `appsettings.Development.json`, or the
 seeders throw by design (loud `??` throw guard).

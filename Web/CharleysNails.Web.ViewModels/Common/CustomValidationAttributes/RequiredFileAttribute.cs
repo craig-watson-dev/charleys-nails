@@ -1,5 +1,4 @@
 // CharleysNails.Web.ViewModels/Common/CustomValidationAttributes/RequiredFileAttribute.cs
-namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes;
 
 using System;
 using System.Collections.Generic;
@@ -8,6 +7,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
+namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes;
 [AttributeUsage(AttributeTargets.Property)]
 public class RequiredFileAttribute : ValidationAttribute, IClientModelValidator
 {

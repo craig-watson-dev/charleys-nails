@@ -1,3 +1,4 @@
+// CharleysNails.Data.Models.Appointment //
 namespace CharleysNails.Data.Models
 {
     using System;
@@ -29,7 +30,10 @@ namespace CharleysNails.Data.Models
         /// <summary>Gets or sets whether the salon has confirmed or declined the appointment, or null if pending.</summary>
         public bool? Confirmed { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether gets or sets whether nail art was added to this appointment (+30 min to service duration).</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether nail art was added to this appointment.
+        /// Nail art adds extra time to the appointment duration.
+        /// </summary>
         public bool HasNailArt { get; set; }
 
         /// <summary>Gets or sets whether the user has already submitted a rating for this appointment's salon.</summary>

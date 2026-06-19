@@ -12,7 +12,7 @@ namespace CharleysNails.Data.Repositories.Common
     /// creating, updating, deleting, and saving entities.
     ///
     /// This repository is intentionally lightweight and streamlined for the
-    /// specific needs of the BeautyBooking application.
+    /// specific needs of the CharleysNails application.
     /// </summary>
     /// <typeparam name="TEntity">
     /// The entity type managed by the repository.

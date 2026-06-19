@@ -1,5 +1,4 @@
 // CharleysNails.Web.ViewModels/Common/BaseInputModel.cs
-namespace CharleysNails.Web.ViewModels.Common;
 
 using System.ComponentModel.DataAnnotations;
 
@@ -7,6 +6,7 @@ using CharleysNails.Data.Common;
 using CharleysNails.Web.ViewModels.Common.CustomValidationAttributes;
 using Microsoft.AspNetCore.Http;
 
+namespace CharleysNails.Web.ViewModels.Common;
 public abstract class BaseInputModel
 {
     [RequiredFile(ErrorMessage = "Please select an image.")]

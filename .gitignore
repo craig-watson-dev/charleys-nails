@@ -360,11 +360,11 @@ appsettings.Development.json
 *.min.js
 # BuildBundlerMinifier outputs — regenerated on every dotnet build, do not track
 # popper.min.js is a vendor file not produced by the build, keep it tracked
-!Web/BeautyBooking.Web/wwwroot/js/popper.min.js
+!Web/CharleysNails.Web/wwwroot/js/popper.min.js
 
 # Claude Code per-machine settings
 .claude/settings.local.json
 
 # Runtime image uploads (blog/salon AddImage) — keep the folder, ignore uploaded files
-Web/BeautyBooking.Web/wwwroot/Images/uploads/*
-!Web/BeautyBooking.Web/wwwroot/Images/uploads/.gitkeep
+Web/CharleysNails.Web/wwwroot/Images/uploads/*
+!Web/CharleysNails.Web/wwwroot/Images/uploads/.gitkeep

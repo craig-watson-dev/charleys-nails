@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <UserSecretsId>aspnet-BeautyBooking-BBB373B5-EF3F-4DBB-B8AA-7152CEC275BF</UserSecretsId>
+    <UserSecretsId>aspnet-CharleysNails-BBB373B5-EF3F-4DBB-B8AA-7152CEC275BF</UserSecretsId>
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
