@@ -1,27 +1,10 @@
-﻿// CharleysNails.Data.Common.Models\IAuditInfo.cs //
+﻿// CharleysNails.Data/Models/Common/IAuditInfo.cs
 namespace CharleysNails.Data.Models.Common
 {
     using System;
 
     /// <summary>
     /// Marks an entity as supporting automatic audit timestamps.
-    ///
-    /// Entities implementing this interface contain:
-    /// <list type="bullet">
-    /// <item>
-    /// <description>
-    /// <see cref="CreatedOn"/> — the UTC date and time the entity was created.
-    /// </description>
-    /// </item>
-    /// <item>
-    /// <description>
-    /// <see cref="ModifiedOn"/> — the UTC date and time the entity was last modified.
-    /// </description>
-    /// </item>
-    /// </list>
-    ///
-    /// The <see cref="ApplicationDbContext"/> uses this interface to
-    /// automatically apply audit timestamps during SaveChanges operations.
     /// </summary>
     public interface IAuditInfo
     {

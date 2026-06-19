@@ -28,7 +28,7 @@ namespace CharleysNails.Data.Seeding
             if (manager == null)
             {
                 throw new InvalidOperationException(
-                    "SalonsSeeder: manager account not found — AccountsSeeder must run first.");
+                    $"SalonsSeeder: {GlobalConstants.SalonManagerRoleName} account not found — AccountsSeeder must run first.");
             }
 
             var salons = new Salon[]

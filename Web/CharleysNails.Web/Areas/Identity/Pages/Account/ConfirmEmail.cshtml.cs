@@ -1,8 +1,5 @@
 ﻿namespace CharleysNails.Web.Areas.Identity.Pages.Account
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Text;
     using System.Threading.Tasks;
 

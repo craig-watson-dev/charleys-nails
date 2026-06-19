@@ -1,3 +1,4 @@
+// CharleysNails.Data.ApplicationDbContext //
 namespace CharleysNails.Data
 {
     using System;

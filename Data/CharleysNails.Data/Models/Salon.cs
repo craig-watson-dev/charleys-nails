@@ -1,63 +1,64 @@
+// Data/CharleysNails.Data/Models/Salon.cs
 namespace CharleysNails.Data.Models
 {
-    using System.Collections.Generic;
+    using System;
     using System.ComponentModel.DataAnnotations;
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models.Common;
 
     /// <summary>
-    /// Represents a nail salon that offers services and accepts appointment bookings.
+    /// Represents a nail salon location.
     /// </summary>
-    public class Salon : BaseDeletableModel<string>
+    public class Salon : BaseModel<int>, IDeletableEntity
     {
         /// <summary>
-        /// Initializes a new instance of <see cref="Salon"/> with empty navigation collections.
+        /// Gets or sets the salon name.
         /// </summary>
-        public Salon()
-        {
-            this.Services = new HashSet<SalonService>();
-        }
-
-        /// <summary>Gets or sets the salon name (max 40 characters).</summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.NameMaxLength)]
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the URL of the salon's image.</summary>
-        [Required]
-        public string ImageUrl { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the id of the user who owns this salon, or null if unassigned.</summary>
-        public string OwnerId { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the user who owns this salon.</summary>
-        public virtual ApplicationUser Owner { get; set; } = null!;
-
-        /// <summary>Gets or sets the city where this salon is located.</summary>
-        [MaxLength(100)]
-        public string City { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the street address of this salon (max 100 characters).</summary>
+        /// <summary>
+        /// Gets or sets the salon street address.
+        /// </summary>
         [Required]
         [MaxLength(GlobalConstants.DataValidations.AddressMaxLength)]
         public string Address { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the phone number for this salon.</summary>
-        [MaxLength(20)]
+        /// <summary>
+        /// Gets or sets the city where the salon is located.
+        /// </summary>
+        [MaxLength(GlobalConstants.DataValidations.CityMaxLength)]
+        public string City { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the salon contact phone number.
+        /// </summary>
+        [MaxLength(GlobalConstants.DataValidations.PhoneMaxLength)]
         public string Phone { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the contact email for this salon.</summary>
-        [MaxLength(100)]
+        /// <summary>
+        /// Gets or sets the salon contact email address.
+        /// </summary>
+        [MaxLength(GlobalConstants.DataValidations.EmailMaxLength)]
         public string ContactEmail { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the cumulative average rating of this salon.</summary>
-        public double Rating { get; set; }
+        /// <summary>
+        /// Gets or sets the salon image URL.
+        /// </summary>
+        [Required]
+        public string ImageUrl { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the total number of users who have submitted a rating.</summary>
-        public int RatersCount { get; set; }
+        /// <summary>
+        /// Gets or sets a value indicating whether the salon has been soft-deleted.
+        /// </summary>
+        public bool IsDeleted { get; set; }
 
-        /// <summary>Gets or sets the services offered by this salon.</summary>
-        public virtual ICollection<SalonService> Services { get; set; }
+        /// <summary>
+        /// Gets or sets the UTC date and time when the salon was soft-deleted,
+        /// or null if the salon has not been deleted.
+        /// </summary>
+        public DateTime? DeletedOn { get; set; }
     }
 }

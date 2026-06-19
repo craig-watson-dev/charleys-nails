@@ -1,11 +1,12 @@
 // CharleysNails.Web.ViewModels/BlogPosts/BlogPostInputModel.cs
 
+namespace CharleysNails.Web.ViewModels.BlogPosts;
+
 using System.ComponentModel.DataAnnotations;
 
 using CharleysNails.Data.Common;
 using CharleysNails.Web.ViewModels.Common;
 
-namespace CharleysNails.Web.ViewModels.BlogPosts;
 public class BlogPostInputModel : BaseInputModel
 {
     [Required]

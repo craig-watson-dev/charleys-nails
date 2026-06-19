@@ -1,3 +1,4 @@
+// CharleysNails.Data.Configurations.SalonServiceConfiguration //
 namespace CharleysNails.Data.Configurations
 {
     using CharleysNails.Data.Models;

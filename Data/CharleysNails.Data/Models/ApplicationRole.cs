@@ -1,4 +1,4 @@
-// ReSharper disable VirtualMemberCallInConstructor
+// CharleysNails.Data/Models/ApplicationRole.cs
 namespace CharleysNails.Data.Models
 {
     using System;
@@ -7,12 +7,12 @@ namespace CharleysNails.Data.Models
     using Microsoft.AspNetCore.Identity;
 
     /// <summary>
-    /// Represents an application role, extending <see cref="IdentityRole"/> with audit and soft-delete support.
+    /// Represents the authorization role with audit and soft-delete support.
     /// </summary>
-    public class ApplicationRole : IdentityRole, IDeletableEntity
+    public class ApplicationRole : IdentityRole, IAuditInfo, IDeletableEntity
     {
         /// <summary>
-        /// Initializes a new instance of <see cref="ApplicationRole"/> with no name.
+        /// Initializes a new instance of the <see cref="ApplicationRole"/> class.
         /// </summary>
         public ApplicationRole()
             : this(string.Empty)
@@ -20,25 +20,32 @@ namespace CharleysNails.Data.Models
         }
 
         /// <summary>
-        /// Initializes a new instance of <see cref="ApplicationRole"/> with the given name and a generated GUID id.
+        /// Initializes a new instance of the <see cref="ApplicationRole"/> class with the given role name.
         /// </summary>
         /// <param name="name">The role name.</param>
         public ApplicationRole(string name)
             : base(name)
         {
-            this.Id = Guid.NewGuid().ToString();
         }
 
-        /// <summary>Gets or sets the UTC date and time when the role was created.</summary>
+        /// <summary>
+        /// Gets or sets the UTC date and time when the role was created.
+        /// </summary>
         public DateTime CreatedOn { get; set; }
 
-        /// <summary>Gets or sets the UTC date and time when the role was last modified, or null if never modified.</summary>
+        /// <summary>
+        /// Gets or sets the UTC date and time when the role was last modified, or null if never modified.
+        /// </summary>
         public DateTime? ModifiedOn { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the role has been soft-deleted.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the role has been soft-deleted.
+        /// </summary>
         public bool IsDeleted { get; set; }
 
-        /// <summary>Gets or sets the UTC date and time when the role was soft-deleted, or null if not deleted.</summary>
+        /// <summary>
+        /// Gets or sets the UTC date and time when the role was soft-deleted, or null if not deleted.
+        /// </summary>
         public DateTime? DeletedOn { get; set; }
     }
 }
