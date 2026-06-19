@@ -41,3 +41,9 @@ Implementation requirements:
 ## Salon-portion sequencing
 1. Add image-upload + Admin-only field gating to Staff Salons Edit (UI + server-side role enforcement). The capability gain, done FIRST.
 2. THEN delete the entire Admin SalonsController + its Salons views (Index, AddSalon, EditSalon) as multi-salon cruft — after verifying zero live inbound nav references.
+
+## TO VERIFY once Web project is reloaded
+Confirm the connection string is read independently by both paths rather than one depending on the other:
+- Runtime path: Web's Program.cs / DI registration (AddDbContext) reading configuration normally.
+- Design-time path: Data/CharleysNails.Data/DesignTimeDbContextFactory.cs reading via AddUserSecrets<T>() for `dotnet ef` tooling.
+Both should resolve to the same secrets.json connection string value, but neither should be wired through the other.
