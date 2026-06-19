@@ -1,3 +1,4 @@
+// Web/CharleysNails.Web.ViewModels/Common/CustomValidationAttributes/ValidateDateStringAttribute.cs
 namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
 {
     using System;
@@ -7,7 +8,8 @@ namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
     using CharleysNails.Data.Common;
 
     /// <summary>
-    /// Validates that a string value is a non-empty date in the expected format and is not in the past.
+    /// Validates that a string value contains a valid date
+    /// in the expected application date format and is not in the past.
     /// </summary>
     public class ValidateDateStringAttribute : RequiredAttribute
     {
@@ -16,33 +18,30 @@ namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
         {
             var dateString = value as string;
 
-            if (string.IsNullOrEmpty(dateString))
+            if (string.IsNullOrWhiteSpace(dateString))
             {
                 return false;
             }
 
-            DateTime dt;
-            bool parsed = DateTime.TryParseExact(
-                            dateString,
-                            GlobalConstants.DateTimeFormats.DateFormat,
-                            CultureInfo.InvariantCulture,
-                            style: DateTimeStyles.AssumeUniversal,
-                            result: out dt);
+            var parsed = DateTime.TryParseExact(
+                dateString,
+                GlobalConstants.DateTimeFormats.DateFormat,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal,
+                out var parsedDate);
+
             if (!parsed)
             {
                 return false;
             }
 
-            // Phase 1 shortcut: UTC-arithmetic floor with a 1-day buffer so a same-day local date
-            // is never falsely rejected by UTC rollover (e.g. Pacific evening = UTC tomorrow).
-            // Works on both a Pacific dev machine and a UTC Azure server.
-            // Proper client-local date validation belongs in Phase 2 with timezone support.
-            if (dt < DateTime.UtcNow.Date.AddDays(-1))
-            {
-                return false;
-            }
-
-            return true;
+            // Phase 1 validation:
+            // Uses UTC date comparison with a one-day tolerance buffer to avoid
+            // false negatives caused by timezone rollover differences between
+            // local development environments and UTC-hosted production servers.
+            //
+            // Proper timezone-aware validation can be implemented later if needed.
+            return parsedDate >= DateTime.UtcNow.Date.AddDays(-1);
         }
     }
 }

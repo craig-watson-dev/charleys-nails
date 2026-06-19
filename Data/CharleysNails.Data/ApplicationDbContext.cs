@@ -1,4 +1,4 @@
-// CharleysNails.Data.ApplicationDbContext //
+// Data/CharleysNails.Data/ApplicationDbContext.cs
 namespace CharleysNails.Data
 {
     using System;
@@ -21,10 +21,12 @@ namespace CharleysNails.Data
         private static readonly MethodInfo SetIsDeletedQueryFilterMethod =
             typeof(ApplicationDbContext).GetMethod(
                 nameof(SetIsDeletedQueryFilter),
-                BindingFlags.NonPublic | BindingFlags.Static);
+                BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new InvalidOperationException(
+                $"Could not find method {nameof(SetIsDeletedQueryFilter)}.");
 
         /// <summary>
-        /// Initializes a new instance of <see cref="ApplicationDbContext"/> with the given options.
+        /// Initializes a new instance of the <see cref="ApplicationDbContext"/> class.
         /// </summary>
         /// <param name="options">EF Core context configuration options.</param>
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -32,20 +34,35 @@ namespace CharleysNails.Data
         {
         }
 
-        /// <summary>Gets or sets the blog posts table.</summary>
-        public DbSet<BlogPost> BlogPosts { get; set; }
+        /// <summary>
+        /// Gets or sets the appointment ratings table.
+        /// </summary>
+        public DbSet<AppointmentRating> AppointmentRatings { get; set; } = null!;
 
-        /// <summary>Gets or sets the nail services table.</summary>
-        public DbSet<Service> Services { get; set; }
+        /// <summary>
+        /// Gets or sets the appointment statuses table.
+        /// </summary>
+        public DbSet<AppointmentStatus> AppointmentStatuses { get; set; } = null!;
 
-        /// <summary>Gets or sets the salons table.</summary>
-        public DbSet<Salon> Salons { get; set; }
+        /// <summary>
+        /// Gets or sets the appointments table.
+        /// </summary>
+        public DbSet<Appointment> Appointments { get; set; } = null!;
 
-        /// <summary>Gets or sets the salon-service join table.</summary>
-        public DbSet<SalonService> SalonServices { get; set; }
+        /// <summary>
+        /// Gets or sets the blog posts table.
+        /// </summary>
+        public DbSet<BlogPost> BlogPosts { get; set; } = null!;
 
-        /// <summary>Gets or sets the appointments table.</summary>
-        public DbSet<Appointment> Appointments { get; set; }
+        /// <summary>
+        /// Gets or sets the salons table.
+        /// </summary>
+        public DbSet<Salon> Salons { get; set; } = null!;
+
+        /// <summary>
+        /// Gets or sets the nail services table.
+        /// </summary>
+        public DbSet<Service> Services { get; set; } = null!;
 
         /// <inheritdoc/>
         public override int SaveChanges() => this.SaveChanges(true);
@@ -73,27 +90,29 @@ namespace CharleysNails.Data
         /// <inheritdoc/>
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            // Needed for Identity models configuration
+            // Needed for Identity models configuration.
             base.OnModelCreating(builder);
 
-            this.ConfigureUserIdentityRelations(builder);
+            ConfigureEntityRelations(builder);
 
             EntityIndexesConfiguration.Configure(builder);
 
             var entityTypes = builder.Model.GetEntityTypes().ToList();
 
-            // Set global query filter for not deleted entities only
+            // Set global query filter for non-deleted entities only.
             var deletableEntityTypes = entityTypes
                 .Where(et => et.ClrType != null && typeof(IDeletableEntity).IsAssignableFrom(et.ClrType));
+
             foreach (var deletableEntityType in deletableEntityTypes)
             {
                 var method = SetIsDeletedQueryFilterMethod.MakeGenericMethod(deletableEntityType.ClrType);
                 method.Invoke(null, new object[] { builder });
             }
 
-            // Disable cascade delete
+            // Disable cascade delete.
             var foreignKeys = entityTypes
                 .SelectMany(e => e.GetForeignKeys().Where(f => f.DeleteBehavior == DeleteBehavior.Cascade));
+
             foreach (var foreignKey in foreignKeys)
             {
                 foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
@@ -106,9 +125,8 @@ namespace CharleysNails.Data
             builder.Entity<T>().HasQueryFilter(e => !e.IsDeleted);
         }
 
-        // Applies configurations
-        private void ConfigureUserIdentityRelations(ModelBuilder builder)
-             => builder.ApplyConfigurationsFromAssembly(this.GetType().Assembly);
+        private static void ConfigureEntityRelations(ModelBuilder builder)
+            => builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
         private void ApplyAuditInfoRules()
         {
@@ -121,6 +139,7 @@ namespace CharleysNails.Data
             foreach (var entry in changedEntries)
             {
                 var entity = (IAuditInfo)entry.Entity;
+
                 if (entry.State == EntityState.Added && entity.CreatedOn == default)
                 {
                     entity.CreatedOn = DateTime.UtcNow;

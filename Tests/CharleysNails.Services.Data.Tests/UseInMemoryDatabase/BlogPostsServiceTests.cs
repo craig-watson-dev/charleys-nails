@@ -1,4 +1,6 @@
-﻿namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
+﻿// Tests/CharleysNails.Services.Data.Tests/UseInMemoryDatabase/BlogPostsServiceTests.cs //
+
+namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 {
     using System.Linq;
     using System.Threading.Tasks;
@@ -9,19 +11,17 @@
     using Microsoft.Extensions.DependencyInjection;
     using Xunit;
 
+    /// <summary>
+    /// Tests blog post service behavior using EF InMemory.
+    /// </summary>
     public class BlogPostsServiceTests : BaseServiceTests
     {
-        private IBlogPostsService Service => this.ServiceProvider.GetRequiredService<IBlogPostsService>();
+        private IBlogPostsService Service =>
+            this.ServiceProvider.GetRequiredService<IBlogPostsService>();
 
         /*
-        TODO: Task<IEnumerable<T>> GetAllAsync<T>(int? count = null);
-
-        TODO: Task<IEnumerable<T>> GetAllWithPagingAsync<T>(
-            int? filterPostId,
-            int pageSize,
-            int pageIndex);
-
-        TODO: Task<T> GetByIdAsync<T>(int id);
+         * These tests verify blog post read/count behavior.
+         * Pagination counts should exclude soft-deleted records.
          */
 
         [Fact]
@@ -31,24 +31,34 @@
             await this.CreateBlogPostAsync();
             await this.CreateBlogPostAsync();
 
-            var expected = this.DbContext.BlogPosts.Where(x => !x.IsDeleted).ToArray().Count();
+            var expected = await this.DbContext.BlogPosts
+                .Where(x => !x.IsDeleted)
+                .CountAsync();
+
             var actual = await this.Service.GetCountForPaginationAsync(null);
+
             Assert.Equal(expected, actual);
         }
+
+        /*
+         * These tests verify blog post command behavior.
+         * The service should correctly create and soft-delete blog posts.
+         */
 
         [Fact]
         public async Task AddAsyncShouldAddCorrectly()
         {
             await this.CreateBlogPostAsync();
 
-            var title = new NLipsum.Core.Sentence().ToString()!;
-            var content = new NLipsum.Core.Paragraph().ToString()!;
-            var author = new NLipsum.Core.Word().ToString()!;
-            var imageUrl = new NLipsum.Core.Word().ToString()!;
+            var title = "New Blog Post";
+            var content = "This is the body content for a new test blog post.";
+            var authorId = "test-author-id";
+            var imageUrl = "/images/blog/test-post.jpg";
 
-            await this.Service.AddAsync(title, content, author, imageUrl);
+            await this.Service.AddAsync(title, content, authorId, imageUrl);
 
             var blogPostsCount = await this.DbContext.BlogPosts.CountAsync();
+
             Assert.Equal(2, blogPostsCount);
         }
 
@@ -59,25 +69,39 @@
 
             await this.Service.DeleteAsync(blogPost.Id);
 
-            var blogPostsCount = this.DbContext.BlogPosts.Where(x => !x.IsDeleted).ToArray().Count();
-            var deletedBlogPost = await this.DbContext.BlogPosts.FirstOrDefaultAsync(x => x.Id == blogPost.Id);
-            Assert.Equal(0, blogPostsCount);
-            Assert.Null(deletedBlogPost);
+            var activeBlogPostsCount = await this.DbContext.BlogPosts
+                .Where(x => !x.IsDeleted)
+                .CountAsync();
+
+            var deletedBlogPost = await this.DbContext.BlogPosts
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(x => x.Id == blogPost.Id);
+
+            Assert.Equal(0, activeBlogPostsCount);
+            Assert.NotNull(deletedBlogPost);
+            Assert.True(deletedBlogPost.IsDeleted);
         }
+
+        /*
+         * Test helper for creating valid blog post records.
+         */
 
         private async Task<BlogPost> CreateBlogPostAsync()
         {
             var blogPost = new BlogPost
             {
-                Title = "Test Title",
-                Content = new NLipsum.Core.Paragraph().ToString()!,
-                Author = new NLipsum.Core.Word().ToString()!,
-                ImageUrl = new NLipsum.Core.Word().ToString()!,
+                Title = "Test Blog Post",
+                Slug = "test-blog-post",
+                Content = "This is test blog post content.",
+                AuthorId = "test-author-id",
+                ImageUrl = "/images/blog/test-blog-post.jpg",
             };
 
             await this.DbContext.BlogPosts.AddAsync(blogPost);
             await this.DbContext.SaveChangesAsync();
-            this.DbContext.Entry<BlogPost>(blogPost).State = EntityState.Detached;
+
+            this.DbContext.Entry(blogPost).State = EntityState.Detached;
+
             return blogPost;
         }
     }

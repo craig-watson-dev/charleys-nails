@@ -1,4 +1,5 @@
-namespace CharleysNails.Data.Seeding
+﻿// Data/CharleysNails.Data/Seeding/CustomSeeders/BlogPostsSeeder.cs
+namespace CharleysNails.Data.Seeding.CustomSeeders
 {
     using System;
     using System.Linq;
@@ -6,12 +7,16 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using Microsoft.EntityFrameworkCore;
 
     /// <summary>
     /// Seeds the initial blog posts if none exist in the database.
     /// </summary>
     public class BlogPostsSeeder : ISeeder
     {
+        private const string BlogAuthorEmail = "admin@example.com";
+
         /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
@@ -20,12 +25,25 @@ namespace CharleysNails.Data.Seeding
                 return;
             }
 
+            var authorId = await dbContext.Users
+                .Where(u => u.Email == BlogAuthorEmail)
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
+
+            if (authorId == null)
+            {
+                throw new InvalidOperationException(
+                    "BlogPostsSeeder: seeded blog author account was not found.");
+            }
+
+            var publishedOn = DateTime.UtcNow;
+
             var blogPosts = new BlogPost[]
+            {
+                new BlogPost
                 {
-                    new BlogPost // Id = 1
-                    {
-                        Title = "Saving Stressed Skin",
-                        Content = @"We hear it all the time, stress is the leading factor of disease within the body…and the skin is no different. As our largest organ, it's paramount we learn how to keep damage in check during anxiety-ridden times, especially if your face is the place that's showing signs of stress.
+                    AuthorId = authorId,
+                    Content = @"We hear it all the time, stress is the leading factor of disease within the body…and the skin is no different. As our largest organ, it's paramount we learn how to keep damage in check during anxiety-ridden times, especially if your face is the place that's showing signs of stress.
 
 Wrinkles
 
@@ -40,13 +58,15 @@ Tomorrow's to-do list can weigh on your mind, keeping you from getting enough be
 The Solution: Get at least eight hours of sleep. Since the light from your smartphone's screen simulates sunlight, shut off any electronic devices an hour before you go to sleep. Use your downtime to enjoy a cup of caffeine-free chamomile tea to help calm and relax you before bed. If you still wake up with puffy eyes in the morning, hold the back of a cold spoon (pop it in the fridge) up to your under-eye area and massage it from the inner to the outer corner of your eye to jumpstart the fluid's drainage. Then, apply concealer in an inverted triangle under your eye. The brightness will start slightly below your nostrils and build toward your eye, concealing the puffiness.
 
 In today's world, stress seems inevitable, yet, there are simple solutions that can make all the difference in showing a face that appears to have just returned from a relaxing vacation.",
-                        Author = "Elizabeth Scarcella",
-                        ImageUrl = GlobalConstants.Images.StressedSkin,
-                    },
-                    new BlogPost // Id = 2
-                    {
-                        Title = "Summer Beauty Tips",
-                        Content = @"Use non-comedogenic products. Non-comedogenic beauty products are designed not to clog pores which can lead to irritation and blemishes. This is important to remember for sunscreens, but may impact you more if you moisturize often and are prone to acne – especially in the summer. Hot and humid weather leads to sweat which takes a longer time to evaporate off your skin. Combining that with oily products isn't exactly a party for your pores. Go the oil-free or non-comedogenic route to ward off pimples.
+                    ImageUrl = GlobalConstants.Images.StressedSkin,
+                    PublishedOn = publishedOn,
+                    Slug = "saving-stressed-skin",
+                    Title = "Saving Stressed Skin",
+                },
+                new BlogPost
+                {
+                    AuthorId = authorId,
+                    Content = @"Use non-comedogenic products. Non-comedogenic beauty products are designed not to clog pores which can lead to irritation and blemishes. This is important to remember for sunscreens, but may impact you more if you moisturize often and are prone to acne – especially in the summer. Hot and humid weather leads to sweat which takes a longer time to evaporate off your skin. Combining that with oily products isn't exactly a party for your pores. Go the oil-free or non-comedogenic route to ward off pimples.
 
 Stay moisturized with good clean/organic products. A faithful moisturizing routine can do so many beneficial things for your complexion. Your skin is a barrier that protects you from environmental factors like pollution, bacteria and moisture loss, and keeping it moisturized helps keep that barrier working properly. Dry skin is unhappy, damage-prone skin, so apply a light moisturizer to protect it from summertime drying agents like sunburn, salt and chlorine.
 
@@ -57,13 +77,15 @@ Aloe can be your new best friend during the summer. It is a known anti-inflammat
 Invest in moisturizers that work on wet skin when best absorbed. Don't skip the after-bathing rehydration! Many brands now make body washes that provide hydration via their oil ingredients with many that you apply even before you towel off.
 
 Buy quality sunscreens. Look beyond the SPF and buy quality sunscreens with safe ingredients. Reapply every hour or so, and if you take a dip in the water, reapply when you get out. Water attracts the sun (like snow), creating a glare that can cause sunburns.",
-                        Author = "Michele McDonough",
-                        ImageUrl = GlobalConstants.Images.SummerBeautyTips,
-                    },
-                    new BlogPost // Id = 3
-                    {
-                        Title = "How Often Should I Change My Make-Up?",
-                        Content = @"To maintain that healthy facial glow, here are some helpful facts about the shelf life for your cosmetic products.
+                    ImageUrl = GlobalConstants.Images.SummerBeautyTips,
+                    PublishedOn = publishedOn,
+                    Slug = "summer-beauty-tips",
+                    Title = "Summer Beauty Tips",
+                },
+                new BlogPost
+                {
+                    AuthorId = authorId,
+                    Content = @"To maintain that healthy facial glow, here are some helpful facts about the shelf life for your cosmetic products.
 
 Mascara should be replaced every three months, as its liquid consistency and exposure to air every time it is opened make it more vulnerable to bacteria. Its proximity to your eye area can lead to possible infections. If you end up with conjunctivitis, commonly called ""pink eye"" or any other eye infections, it's best to throw your mascara away immediately! Also, be cautious when sharing your mascara with others; it is not recommended.
 
@@ -78,13 +100,15 @@ If you notice a change in color in your nail polish or even a bad smell, it's ti
 Powder, blush, bronzer or eyeshadow can last for two years, with proper care. And don't forget to clean your brushes often!
 
 Heat destroys the shelf life of your favorite products, so a trick of the trade for desert dwellers is to find a handy little make-up tote and refrigerate your make-up. The bonus of refrigeration is the refreshing coolness during application!",
-                        Author = "Michele McDonough",
-                        ImageUrl = GlobalConstants.Images.MakeUp,
-                    },
-                    new BlogPost // Id = 4
-                    {
-                        Title = "Summer Essentials for Healthy Hair",
-                        Content = @"Sun, hot dry air, chlorine and salty water…we sure do torture our hair throughout the summer months. It's no wonder we complain about split ends, oily scalps and dull, lifeless locks. However, with the help of a few essentials, you have a good shot at keeping your hair healthy all summer long.
+                    ImageUrl = GlobalConstants.Images.MakeUp,
+                    PublishedOn = publishedOn,
+                    Slug = "how-often-should-i-change-my-make-up",
+                    Title = "How Often Should I Change My Make-Up?",
+                },
+                new BlogPost
+                {
+                    AuthorId = authorId,
+                    Content = @"Sun, hot dry air, chlorine and salty water…we sure do torture our hair throughout the summer months. It's no wonder we complain about split ends, oily scalps and dull, lifeless locks. However, with the help of a few essentials, you have a good shot at keeping your hair healthy all summer long.
 
 Trim Your Tresses. Summer seems like the most hassle-free time to grow your hair as you find yourself in messy buns and braids as opposed to a coifed up-do or a sleek blow-out. Yet, it is essential to cut the split ends before they become worse. Desert heat dries everything out – including the shaft of our hair. As hair grows, it continues to split up the shaft causing more damage and the inevitable need to lop off even more than you initially wanted. Book yourself an appointment now, and dust your ends.
 
@@ -101,17 +125,15 @@ Water Thyself.  Like all living things, we need water to exist. It cannot be ove
 Regardless of how you tame your mane, the most important factor in achieving healthy summer hair is spending your days thinking happy thoughts, creating a sense of calm and peace within, and inspiring others to do the same.
 
 Cheers to happy, healthy hair!",
-                        Author = "Elizabeth Scarcella",
-                        ImageUrl = GlobalConstants.Images.SummerHealthyHair,
-                    },
-                };
+                    ImageUrl = GlobalConstants.Images.SummerHealthyHair,
+                    PublishedOn = publishedOn,
+                    Slug = "summer-essentials-for-healthy-hair",
+                    Title = "Summer Essentials for Healthy Hair",
+                },
+            };
 
-            // Need them in particular order
-            foreach (var blogPost in blogPosts)
-            {
-                await dbContext.AddAsync(blogPost);
-                await dbContext.SaveChangesAsync();
-            }
+            await dbContext.BlogPosts.AddRangeAsync(blogPosts);
+            await dbContext.SaveChangesAsync();
         }
     }
 }

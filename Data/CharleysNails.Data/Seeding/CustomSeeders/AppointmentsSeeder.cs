@@ -1,4 +1,4 @@
-// CharleysNails.Data.Seeding.AppointmentsSeeder //
+// Data/CharleysNails.Data/Seeding/CustomSeeders/AppointmentsSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -8,41 +8,36 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Data.Seeding.CustomSeeders.Common;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
-    /// Seeds realistic appointments for the seeded customer accounts.
-    /// Appointments reference SalonServiceId because SalonService identifies
-    /// the salon-service pairing, price, and availability.
+    /// Seeds historical and upcoming appointments for the seeded customer accounts.
     /// </summary>
     public class AppointmentsSeeder : ISeeder
     {
-        private const int RequiredCustomerCount = 3;
-        private const int RequiredSalonServiceCount = 4;
-        private const int WeeksToSeed = 50;
-        private const int DaysPerWeek = 7;
         private const int AppointmentsPerSeededWeek = 3;
-        private const int WeekendSlotPatternMultiplier = 2;
-        private const int WeekdaySlotPatternMultiplier = 7;
-        private const int HalfHourSlotsPerHour = 2;
-        private const int MinuteZero = 0;
-        private const int SecondZero = 0;
-        private const int AppointmentConfirmedModulo = 5;
-        private const int AppointmentNailArtRemainder = 2;
-        private const int ServiceCycleModulo = 10;
         private const int CustomerCycleModulo = 3;
-        private const int SeedAnchorYear = 2026;
-        private const int SeedAnchorMonth = 5;
+        private const int DaysBackForHistoricalSeedData = 350;
+        private const int DaysPerWeek = 7;
+        private const int FutureAppointmentHour = 17;
+        private const int HalfHourSlotsPerHour = 2;
+        private const int HistoricalStatusCycleModulo = 10;
+        private const int MinuteZero = 0;
+        private const int NailArtModulo = 5;
+        private const int NailArtRemainder = 2;
+        private const int RequiredCustomerCount = 3;
+        private const int RequiredServiceCount = 4;
+        private const int RequiredStatusCount = 5;
+        private const int SecondZero = 0;
         private const int SeedAnchorDay = 26;
         private const int SeedAnchorHour = 20;
-        private const int DaysBackForHistoricalSeedData = 350;
-        private const int FutureAppointmentHour = 17;
-
-        private static readonly int[] ServiceCycle = { 0, 0, 0, 0, 1, 1, 1, 2, 2, 3 };
-
-        private static readonly int[] SeededDayOffsets = { 2, 4, 6 };
-
-        private static readonly int[] UpcomingDayOffsets = { 7, 14, 21, 28 };
+        private const int SeedAnchorMonth = 5;
+        private const int SeedAnchorYear = 2026;
+        private const int ServiceCycleModulo = 10;
+        private const int WeekdaySlotPatternMultiplier = 7;
+        private const int WeeksToSeed = 50;
+        private const int WeekendSlotPatternMultiplier = 2;
 
         private static readonly string[] CustomerEmails =
         {
@@ -50,6 +45,34 @@ namespace CharleysNails.Data.Seeding
             "casey.customer@example.com",
             "jordan.lee@example.com",
         };
+
+        private static readonly string[] HistoricalStatusCycle =
+        {
+            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.Confirmed,
+            GlobalConstants.AppointmentStatuses.Cancelled,
+            GlobalConstants.AppointmentStatuses.Declined,
+            GlobalConstants.AppointmentStatuses.Completed,
+        };
+
+        private static readonly int[] SeededDayOffsets = { 2, 4, 6 };
+
+        private static readonly int[] ServiceCycle = { 0, 0, 0, 0, 1, 1, 1, 2, 2, 3 };
+
+        private static readonly string[] UpcomingStatusCycle =
+        {
+            GlobalConstants.AppointmentStatuses.Pending,
+            GlobalConstants.AppointmentStatuses.Confirmed,
+            GlobalConstants.AppointmentStatuses.Pending,
+            GlobalConstants.AppointmentStatuses.Confirmed,
+        };
+
+        private static readonly int[] UpcomingDayOffsets = { 7, 14, 21, 28 };
 
         /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
@@ -59,38 +82,35 @@ namespace CharleysNails.Data.Seeding
                 return;
             }
 
-            var salonId = await dbContext.Salons
-                .Where(x => x.Id.StartsWith(GlobalConstants.SeededDataCounts.SeededSalonIdPrefix))
-                .Select(x => x.Id)
-                .FirstOrDefaultAsync();
-
-            if (salonId == null)
-            {
-                throw new InvalidOperationException(
-                    "AppointmentsSeeder: no seeded salon found — SalonsSeeder must run first.");
-            }
-
             var userIdByEmail = await dbContext.Users
-                .Where(x => CustomerEmails.Contains(x.Email))
-                .ToDictionaryAsync(x => x.Email, x => x.Id);
+                .Where(x => x.Email != null && CustomerEmails.Contains(x.Email))
+                .ToDictionaryAsync(x => x.Email!, x => x.Id);
 
             if (userIdByEmail.Count < RequiredCustomerCount)
             {
                 throw new InvalidOperationException(
-                    "AppointmentsSeeder: one or more seeded customer accounts not found — AccountsSeeder must run first.");
+                    "AppointmentsSeeder: one or more seeded customer accounts were not found.");
             }
 
-            var salonServiceIds = await dbContext.SalonServices
-                .Where(x => x.SalonId == salonId)
-                .OrderBy(x => x.ServiceId)
+            var serviceIds = await dbContext.Services
+                .OrderBy(x => x.Id)
                 .Select(x => x.Id)
-                .Take(RequiredSalonServiceCount)
+                .Take(RequiredServiceCount)
                 .ToListAsync();
 
-            if (salonServiceIds.Count < RequiredSalonServiceCount)
+            if (serviceIds.Count < RequiredServiceCount)
             {
                 throw new InvalidOperationException(
-                    "AppointmentsSeeder: fewer than required salon services found — SalonServicesSeeder must run first.");
+                    "AppointmentsSeeder: insufficient seeded services found.");
+            }
+
+            var statusIdsByName = await dbContext.AppointmentStatuses
+                .ToDictionaryAsync(x => x.Name, x => x.Id);
+
+            if (statusIdsByName.Count < RequiredStatusCount)
+            {
+                throw new InvalidOperationException(
+                    "AppointmentsSeeder: required appointment statuses were not found.");
             }
 
             var customers = new[]
@@ -121,62 +141,65 @@ namespace CharleysNails.Data.Seeding
                 for (var slot = 0; slot < AppointmentsPerSeededWeek; slot++)
                 {
                     var appointmentDay = weekBase.AddDays(SeededDayOffsets[slot]);
-                    var appointmentTime = BuildSeededAppointmentTime(appointmentDay, week, slot);
+                    var statusName = HistoricalStatusCycle[appointmentIndex % HistoricalStatusCycleModulo];
 
                     appointments.Add(new Appointment
                     {
-                        Id = Guid.NewGuid().ToString(),
-                        DateTime = appointmentTime,
+                        AppointmentStatusId = statusIdsByName[statusName],
+                        HasNailArt = appointmentIndex % NailArtModulo == NailArtRemainder,
+                        ScheduledFor = BuildSeededAppointmentTime(appointmentDay, week, slot),
+                        ServiceId = serviceIds[ServiceCycle[appointmentIndex % ServiceCycleModulo]],
                         UserId = customers[appointmentIndex % CustomerCycleModulo],
-                        SalonServiceId = salonServiceIds[ServiceCycle[appointmentIndex % ServiceCycleModulo]],
-                        Confirmed = true,
-                        HasNailArt = appointmentIndex % AppointmentConfirmedModulo == AppointmentNailArtRemainder,
-                        IsSalonRatedByTheUser = false,
                     });
 
                     appointmentIndex++;
                 }
             }
 
-            foreach (var daysAhead in UpcomingDayOffsets)
+            for (var index = 0; index < UpcomingDayOffsets.Length; index++)
             {
-                var future = anchor.AddDays(daysAhead);
-
-                var appointmentTime = new DateTimeOffset(
-                    future.Year,
-                    future.Month,
-                    future.Day,
-                    FutureAppointmentHour,
-                    MinuteZero,
-                    SecondZero,
-                    TimeSpan.Zero);
+                var future = anchor.AddDays(UpcomingDayOffsets[index]);
+                var statusName = UpcomingStatusCycle[index];
 
                 appointments.Add(new Appointment
                 {
-                    Id = Guid.NewGuid().ToString(),
-                    DateTime = appointmentTime,
+                    AppointmentStatusId = statusIdsByName[statusName],
+                    HasNailArt = index % 2 == 0,
+                    ScheduledFor = new DateTimeOffset(
+                        future.Year,
+                        future.Month,
+                        future.Day,
+                        FutureAppointmentHour,
+                        MinuteZero,
+                        SecondZero,
+                        TimeSpan.Zero),
+                    ServiceId = serviceIds[ServiceCycle[appointmentIndex % ServiceCycleModulo]],
                     UserId = customers[appointmentIndex % CustomerCycleModulo],
-                    SalonServiceId = salonServiceIds[ServiceCycle[appointmentIndex % ServiceCycleModulo]],
-                    Confirmed = null,
-                    HasNailArt = false,
-                    IsSalonRatedByTheUser = false,
                 });
 
                 appointmentIndex++;
             }
 
-            await dbContext.AddRangeAsync(appointments);
+            await dbContext.Appointments.AddRangeAsync(appointments);
         }
 
-        private static DateTimeOffset BuildSeededAppointmentTime(DateTimeOffset appointmentDay, int week, int slot)
+        /// <summary>
+        /// Builds a seeded appointment time using weekday and weekend scheduling patterns.
+        /// </summary>
+        private static DateTimeOffset BuildSeededAppointmentTime(
+            DateTimeOffset appointmentDay,
+            int week,
+            int slot)
         {
-            var isWeekend = appointmentDay.DayOfWeek == DayOfWeek.Saturday
-                            || appointmentDay.DayOfWeek == DayOfWeek.Sunday;
+            var isWeekend =
+                appointmentDay.DayOfWeek == DayOfWeek.Saturday ||
+                appointmentDay.DayOfWeek == DayOfWeek.Sunday;
 
             if (isWeekend)
             {
-                var slotIndex = ((week * WeekendSlotPatternMultiplier) + slot)
-                                % GlobalConstants.SeededDataCounts.WeekendAppointmentSlotCount;
+                var slotIndex =
+                    ((week * WeekendSlotPatternMultiplier) + slot) %
+                    GlobalConstants.SeededDataCounts.WeekendAppointmentSlotCount;
 
                 return BuildAppointmentTime(
                     appointmentDay,
@@ -184,8 +207,9 @@ namespace CharleysNails.Data.Seeding
                     slotIndex);
             }
 
-            var weekdaySlotIndex = (week + (slot * WeekdaySlotPatternMultiplier))
-                                   % GlobalConstants.SeededDataCounts.WeekdayAppointmentSlotCount;
+            var weekdaySlotIndex =
+                (week + (slot * WeekdaySlotPatternMultiplier)) %
+                GlobalConstants.SeededDataCounts.WeekdayAppointmentSlotCount;
 
             return BuildAppointmentTime(
                 appointmentDay,
@@ -193,6 +217,9 @@ namespace CharleysNails.Data.Seeding
                 weekdaySlotIndex);
         }
 
+        /// <summary>
+        /// Builds an appointment time from a day, opening hour, and slot index.
+        /// </summary>
         private static DateTimeOffset BuildAppointmentTime(
             DateTimeOffset appointmentDay,
             int openingHour,

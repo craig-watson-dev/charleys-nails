@@ -11,7 +11,6 @@
     using CharleysNails.Services.Data.Availability;
     using CharleysNails.Services.Data.BlogPosts;
     using CharleysNails.Services.Data.Salons;
-    using CharleysNails.Services.Data.SalonServicesServices;
     using CharleysNails.Services.Data.Services;
     using CharleysNails.Services.Data.Time;
     using CharleysNails.Services.Messaging;
@@ -100,7 +99,7 @@
             services.AddTransient<IBlogPostsService, BlogPostsService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<ISalonsService, SalonsService>();
-            services.AddTransient<ISalonServicesService, SalonServicesService>();
+            //services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
             services.AddSingleton<ISystemClock, PacificClock>();
             services.AddTransient<IAvailabilityService, AvailabilityService>();

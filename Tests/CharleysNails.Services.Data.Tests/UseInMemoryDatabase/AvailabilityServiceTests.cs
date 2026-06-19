@@ -1,4 +1,5 @@
-// CharleysNails.Services.Data.Tests.UseInMemoryDatabase.AvailabilityServiceTests //
+// Tests/CharleysNails.Services.Data.Tests/UseInMemoryDatabase/AvailabilityServiceTests.cs //
+
 namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 {
     using System;
@@ -20,6 +21,12 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
         private IAvailabilityService Service =>
             this.ServiceProvider.GetRequiredService<IAvailabilityService>();
+
+        /*
+         * These tests verify empty-day availability.
+         * Availability is now based directly on Services and Appointments.
+         * The removed SalonService join entity is no longer part of the test setup.
+         */
 
         [Fact]
         public async Task EmptyWeekday_30MinService_Returns8Slots()
@@ -68,6 +75,11 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour), slots[0]);
             Assert.Equal(CreateDateTime(Monday, 18, 30), slots[^1]);
         }
+
+        /*
+         * These tests verify that existing appointments block availability correctly.
+         * Existing appointments now reference ServiceId directly.
+         */
 
         [Fact]
         public async Task SingleApptCoversEntireDay_ReturnsEmpty()
@@ -128,6 +140,10 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Contains(CreateDateTime(Monday, 18, 30), slots);
         }
 
+        /*
+         * These tests verify service-duration boundary behavior.
+         */
+
         [Fact]
         public async Task FirstSlotIsExactlyAtOpen_Weekday()
         {
@@ -161,6 +177,31 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             Assert.Empty(slots);
         }
+
+        [Fact]
+        public async Task ServiceLongerThanWeekdayWindow_ReturnsEmpty()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 300);
+
+            var slots = await this.Service.GetAvailableSlotsAsync(Monday, serviceId);
+
+            Assert.Empty(slots);
+        }
+
+        [Fact]
+        public async Task ServiceLongerThanWeekendWindow_ReturnsEmpty()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 500);
+
+            var slots = await this.Service.GetAvailableSlotsAsync(Saturday, serviceId);
+
+            Assert.Empty(slots);
+        }
+
+        /*
+         * These tests verify nail-art duration behavior.
+         * Nail art is stored directly on Appointment.HasNailArt.
+         */
 
         [Fact]
         public async Task NailArt_ReducesAvailableSlots()
@@ -204,25 +245,9 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 slots[^1]);
         }
 
-        [Fact]
-        public async Task ServiceLongerThanWeekdayWindow_ReturnsEmpty()
-        {
-            var serviceId = await this.SeedServiceAsync(durationMinutes: 300);
-
-            var slots = await this.Service.GetAvailableSlotsAsync(Monday, serviceId);
-
-            Assert.Empty(slots);
-        }
-
-        [Fact]
-        public async Task ServiceLongerThanWeekendWindow_ReturnsEmpty()
-        {
-            var serviceId = await this.SeedServiceAsync(durationMinutes: 500);
-
-            var slots = await this.Service.GetAvailableSlotsAsync(Saturday, serviceId);
-
-            Assert.Empty(slots);
-        }
+        /*
+         * These tests verify configured business-hour windows.
+         */
 
         [Fact]
         public async Task WeekdaySlots_StartAt4PMAndEndAt730PM()
@@ -253,6 +278,10 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(GlobalConstants.AppointmentSettings.WeekendLastStandardSlotHour, slots.Last().Hour);
             Assert.Equal(GlobalConstants.AppointmentSettings.LastStandardSlotMinute, slots.Last().Minute);
         }
+
+        /*
+         * These tests verify special availability cases.
+         */
 
         [Fact]
         public async Task UnknownServiceId_ReturnsEmpty()
@@ -322,8 +351,12 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var slots = (await this.Service.GetAvailableSlotsAsync(today, serviceId)).ToList();
 
-            Assert.All(slots, s => Assert.True(s > fakeClock.NowFakeUtc()));
+            Assert.All(slots, slot => Assert.True(slot > fakeClock.NowFakeUtc()));
         }
+
+        /*
+         * Test helpers.
+         */
 
         private static DateTimeOffset CreateDateTime(
             DateOnly date,
@@ -356,29 +389,18 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         }
 
         private async Task SeedAppointmentAsync(
-            DateTimeOffset dateTime,
+            DateTimeOffset scheduledFor,
             int serviceId,
-            bool hasNailArt = false)
+            bool hasNailArt = false,
+            int appointmentStatusId = 1)
         {
-            var salonService = new SalonService
-            {
-                SalonId = Guid.NewGuid().ToString(),
-                ServiceId = serviceId,
-                Price = 50,
-                Available = true,
-            };
-
-            await this.DbContext.SalonServices.AddAsync(salonService);
-            await this.DbContext.SaveChangesAsync();
-
             var appointment = new Appointment
             {
-                Id = Guid.NewGuid().ToString(),
-                DateTime = dateTime,
+                ScheduledFor = scheduledFor,
                 UserId = Guid.NewGuid().ToString(),
-                SalonServiceId = salonService.Id,
+                ServiceId = serviceId,
                 HasNailArt = hasNailArt,
-                Confirmed = true,
+                AppointmentStatusId = appointmentStatusId,
             };
 
             await this.DbContext.Appointments.AddAsync(appointment);

@@ -1,4 +1,5 @@
-﻿namespace CharleysNails.Services.Data.Appointments
+﻿// Services/CharleysNails.Services.Data/Appointments/AppointmentsService.cs
+namespace CharleysNails.Services.Data.Appointments
 {
     using System;
     using System.Collections.Generic;
@@ -6,6 +7,7 @@
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
     using CharleysNails.Services.Mapping.Mappers;
@@ -19,229 +21,315 @@
     public class AppointmentsService : IAppointmentsService
     {
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
-        private readonly IDeletableEntityRepository<SalonService> salonServicesRepository;
+        private readonly IRepository<AppointmentRating> appointmentRatingsRepository;
 
         /// <summary>
-        /// Initializes a new instance of <see cref="AppointmentsService"/>.
+        /// Initializes a new instance of the
+        /// <see cref="AppointmentsService"/> class.
         /// </summary>
-        /// <param name="appointmentsRepository">The repository used to access appointment data.</param>
-        /// <param name="salonServicesRepository">The repository used to access salon-service data.</param>
+        /// <param name="appointmentsRepository">
+        /// The appointments repository.
+        /// </param>
+        /// <param name="appointmentRatingsRepository">
+        /// The appointment ratings repository.
+        /// </param>
         public AppointmentsService(
             IDeletableEntityRepository<Appointment> appointmentsRepository,
-            IDeletableEntityRepository<SalonService> salonServicesRepository)
+            IRepository<AppointmentRating> appointmentRatingsRepository)
         {
             this.appointmentsRepository = appointmentsRepository;
-            this.salonServicesRepository = salonServicesRepository;
+            this.appointmentRatingsRepository = appointmentRatingsRepository;
         }
 
         /// <inheritdoc/>
-        public async Task<AppointmentViewModel> GetByIdAsync(string id) =>
-            await AppointmentMapper.ProjectToViewModels(
-                this.appointmentsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
-
-        /// <inheritdoc/>
-        public async Task<bool> IsOwnedByAsync(string id, string userId) =>
-            await this.appointmentsRepository.AllAsNoTracking()
-                .Where(x => x.Id == id && x.UserId == userId)
-                .AnyAsync();
-
-        /// <inheritdoc/>
-        public async Task<AppointmentRatingViewModel> GetByIdAsRatingAsync(string id) =>
-            await AppointmentMapper.ProjectToRatingViewModels(
-                this.appointmentsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetAllAsync() =>
-            await AppointmentMapper.ProjectToViewModels(
-                this.appointmentsRepository.All()
-                    .OrderByDescending(x => x.DateTime)).ToListAsync();
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetAllBySalonAsync(string salonId) =>
-            await AppointmentMapper.ProjectToViewModels(
-                this.appointmentsRepository.All()
-                    .Where(x => x.SalonService.SalonId == salonId)
-                    .OrderByDescending(x => x.DateTime)).ToListAsync();
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId)
+        public async Task<int> AddAsync(
+            string userId,
+            int serviceId,
+            DateTimeOffset scheduledFor,
+            bool hasNailArt = false)
         {
-            var todayUtc = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
-            return await AppointmentMapper.ProjectToViewModels(
-                this.appointmentsRepository.All()
-                    .Where(x => x.UserId == userId && x.DateTime >= todayUtc)
-                    .OrderBy(x => x.DateTime)).ToListAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId)
-        {
-            var todayUtc = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
-            return await AppointmentMapper.ProjectToViewModels(
-                this.appointmentsRepository.All()
-                    .Where(x => x.UserId == userId
-                            && x.DateTime < todayUtc
-                            && x.Confirmed == true)
-                    .OrderBy(x => x.DateTime)).ToListAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<AppointmentViewModel>> GetForDateAsync(DateOnly date)
-        {
-            var start = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-            var end = start.AddDays(1);
-            return await AppointmentMapper.ProjectToViewModels(
-                this.appointmentsRepository.All()
-                    .Where(x => x.DateTime >= start && x.DateTime < end)
-                    .OrderBy(x => x.DateTime)).ToListAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime, bool hasNailArt = false)
-        {
-            var salonServiceId = await this.salonServicesRepository.AllAsNoTracking()
-                .Where(x => x.SalonId == salonId && x.ServiceId == serviceId)
+            var pendingStatusId = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Select(x => x.AppointmentStatus)
+                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Pending)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync();
 
-            if (salonServiceId == 0)
+            if (pendingStatusId == default)
             {
                 throw new InvalidOperationException(
-                    $"SalonService was not found for salon '{salonId}' and service '{serviceId}'.");
+                    "Pending appointment status was not found.");
             }
 
-            var id = Guid.NewGuid().ToString();
-            await this.appointmentsRepository.AddAsync(new Appointment
+            var appointment = new Appointment
             {
-                Id = id,
-                DateTime = dateTime,
+                ScheduledFor = scheduledFor,
                 UserId = userId,
-                SalonServiceId = salonServiceId,
-                Confirmed = null,
+                ServiceId = serviceId,
+                AppointmentStatusId = pendingStatusId,
                 HasNailArt = hasNailArt,
-            });
+            };
+
+            await this.appointmentsRepository.AddAsync(appointment);
             await this.appointmentsRepository.SaveChangesAsync();
-            return id;
+
+            return appointment.Id;
         }
 
         /// <inheritdoc/>
-        public async Task DeleteAsync(string id)
+        public async Task ConfirmAsync(int id)
         {
-            var appointment =
-                await this.appointmentsRepository
-                .AllAsNoTracking()
-                .Where(x => x.Id == id)
-                .FirstOrDefaultAsync();
-            if (appointment is null)
+            await this.UpdateStatusAsync(
+                id,
+                GlobalConstants.AppointmentStatuses.Confirmed);
+        }
+
+        /// <inheritdoc/>
+        public async Task DeclineAsync(int id)
+        {
+            await this.UpdateStatusAsync(
+                id,
+                GlobalConstants.AppointmentStatuses.Declined);
+        }
+
+        /// <inheritdoc/>
+        public async Task DeleteAsync(int id)
+        {
+            var appointment = await this.appointmentsRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (appointment == null)
             {
-                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
+                throw new InvalidOperationException(
+                    $"Appointment with id '{id}' was not found.");
             }
 
             this.appointmentsRepository.Delete(appointment);
+
             await this.appointmentsRepository.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
-        public async Task ConfirmAsync(string id)
-        {
-            var appointment =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.Id == id)
-                .FirstOrDefaultAsync();
-            if (appointment is null)
-            {
-                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
-            }
-
-            appointment.Confirmed = true;
-            await this.appointmentsRepository.SaveChangesAsync();
-        }
+        public async Task<IEnumerable<AppointmentViewModel>> GetAllAsync()
+            => await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .OrderByDescending(x => x.ScheduledFor))
+                .ToListAsync();
 
         /// <inheritdoc/>
-        public async Task DeclineAsync(string id)
-        {
-            var appointment =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.Id == id)
+        public async Task<AppointmentViewModel?> GetByIdAsync(int id)
+            => await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x => x.Id == id))
                 .FirstOrDefaultAsync();
-            if (appointment is null)
-            {
-                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
-            }
 
-            appointment.Confirmed = false;
-            await this.appointmentsRepository.SaveChangesAsync();
-        }
+        /// <inheritdoc/>
+        public async Task<AppointmentRatingViewModel?> GetByIdAsRatingAsync(int id)
+            => await AppointmentMapper.ProjectToRatingViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x => x.Id == id))
+                .FirstOrDefaultAsync();
 
         /// <inheritdoc/>
         public async Task<DashboardViewModel> GetDashboardDataAsync()
         {
             var now = DateTime.UtcNow;
-            var currentMonthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+
+            var currentMonthStart = new DateTimeOffset(
+                now.Year,
+                now.Month,
+                1,
+                0,
+                0,
+                0,
+                TimeSpan.Zero);
+
             var rangeStart = currentMonthStart.AddMonths(-11);
             var nextMonthStart = currentMonthStart.AddMonths(1);
-            var nowOffset = new DateTimeOffset(now, TimeSpan.Zero);
 
-            var confirmed = await this.appointmentsRepository.AllAsNoTracking()
-                .Where(x => x.DateTime >= rangeStart && x.DateTime < nextMonthStart && x.Confirmed == true)
-                .Select(x => new { x.DateTime, Price = x.SalonService.Price })
+            var confirmedAppointments = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Where(x =>
+                    x.ScheduledFor >= rangeStart &&
+                    x.ScheduledFor < nextMonthStart &&
+                    x.AppointmentStatus.Name ==
+                    GlobalConstants.AppointmentStatuses.Confirmed)
+                .Select(x => new
+                {
+                    x.ScheduledFor,
+                })
                 .ToListAsync();
 
-            var currentMonthServiceNames = await this.appointmentsRepository.AllAsNoTracking()
-                .Where(x => x.DateTime >= currentMonthStart && x.DateTime < nextMonthStart)
-                .Select(x => x.SalonService.Service.Name)
+            var currentMonthServices = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Where(x =>
+                    x.ScheduledFor >= currentMonthStart &&
+                    x.ScheduledFor < nextMonthStart)
+                .Select(x => x.Service.Name)
                 .ToListAsync();
 
-            var pendingCount = await this.appointmentsRepository.AllAsNoTracking()
-                .CountAsync(x => x.Confirmed == null && x.DateTime > nowOffset);
+            var pendingAppointmentsCount = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .CountAsync(x =>
+                    x.AppointmentStatus.Name ==
+                    GlobalConstants.AppointmentStatuses.Pending);
 
             var monthLabels = new List<string>();
             var appointmentsByMonth = new List<int>();
-            var revenueByMonth = new List<decimal>();
 
-            for (int i = -11; i <= 0; i++)
+            for (var i = -11; i <= 0; i++)
             {
                 var monthStart = currentMonthStart.AddMonths(i);
                 var monthEnd = monthStart.AddMonths(1);
-                monthLabels.Add(monthStart.ToString("MMM yyyy", CultureInfo.InvariantCulture));
-                appointmentsByMonth.Add(confirmed.Count(a => a.DateTime >= monthStart && a.DateTime < monthEnd));
-                revenueByMonth.Add(confirmed
-                    .Where(a => a.DateTime >= monthStart && a.DateTime < monthEnd)
-                    .Sum(a => a.Price));
+
+                monthLabels.Add(
+                    monthStart.ToString(
+                        "MMM yyyy",
+                        CultureInfo.InvariantCulture));
+
+                appointmentsByMonth.Add(
+                    confirmedAppointments.Count(x =>
+                        x.ScheduledFor >= monthStart &&
+                        x.ScheduledFor < monthEnd));
             }
 
-            var serviceGroups = currentMonthServiceNames
-                .GroupBy(name => name)
-                .OrderBy(g => g.Key)
+            var serviceGroups = currentMonthServices
+                .GroupBy(x => x)
+                .OrderBy(x => x.Key)
                 .ToList();
 
             return new DashboardViewModel
             {
                 MonthLabels = monthLabels,
                 AppointmentsByMonth = appointmentsByMonth,
-                RevenueByMonth = revenueByMonth,
-                ServiceLabels = serviceGroups.Select(g => g.Key).ToList(),
-                ServiceCountsByMonth = serviceGroups.Select(g => g.Count()).ToList(),
-                PendingAppointmentsCount = pendingCount,
+                RevenueByMonth = new List<decimal>(),
+                ServiceLabels = serviceGroups
+                    .Select(x => x.Key)
+                    .ToList(),
+                ServiceCountsByMonth = serviceGroups
+                    .Select(x => x.Count())
+                    .ToList(),
+                PendingAppointmentsCount = pendingAppointmentsCount,
             };
         }
 
         /// <inheritdoc/>
-        public async Task RateAppointmentAsync(string id)
+        public async Task<IEnumerable<AppointmentViewModel>> GetForDateAsync(
+            DateOnly date)
         {
-            var appointment =
-                await this.appointmentsRepository
-                .All()
-                .Where(x => x.Id == id)
-                .FirstOrDefaultAsync();
-            if (appointment is null)
+            var start = new DateTimeOffset(
+                date.ToDateTime(TimeOnly.MinValue),
+                TimeSpan.Zero);
+
+            var end = start.AddDays(1);
+
+            return await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x =>
+                            x.ScheduledFor >= start &&
+                            x.ScheduledFor < end)
+                        .OrderBy(x => x.ScheduledFor))
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentViewModel>>
+            GetPastByUserAsync(string userId)
+        {
+            var now = DateTimeOffset.UtcNow;
+
+            return await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x =>
+                            x.UserId == userId &&
+                            x.ScheduledFor < now)
+                        .OrderByDescending(x => x.ScheduledFor))
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentViewModel>>
+            GetUpcomingByUserAsync(string userId)
+        {
+            var now = DateTimeOffset.UtcNow;
+
+            return await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x =>
+                            x.UserId == userId &&
+                            x.ScheduledFor >= now)
+                        .OrderBy(x => x.ScheduledFor))
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<bool> IsOwnedByAsync(int id, string userId)
+            => await this.appointmentsRepository
+                .AllAsNoTracking()
+                .AnyAsync(x =>
+                    x.Id == id &&
+                    x.UserId == userId);
+
+        /// <inheritdoc/>
+        public async Task RateAppointmentAsync(int id, int rateValue)
+        {
+            var existingRating = await this.appointmentRatingsRepository
+                .AllAsNoTracking()
+                .AnyAsync(x => x.AppointmentId == id);
+
+            if (existingRating)
             {
-                throw new InvalidOperationException($"Appointment with id '{id}' was not found.");
+                throw new InvalidOperationException(
+                    "This appointment has already been rated.");
             }
 
-            appointment.IsSalonRatedByTheUser = true;
+            var rating = new AppointmentRating
+            {
+                AppointmentId = id,
+                RatingValue = (byte)rateValue,
+            };
+
+            await this.appointmentRatingsRepository.AddAsync(rating);
+
+            await this.appointmentRatingsRepository.SaveChangesAsync();
+        }
+
+        private async Task UpdateStatusAsync(
+            int appointmentId,
+            string statusName)
+        {
+            var appointment = await this.appointmentsRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.Id == appointmentId);
+
+            if (appointment == null)
+            {
+                throw new InvalidOperationException(
+                    $"Appointment with id '{appointmentId}' was not found.");
+            }
+
+            var statusId = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Select(x => x.AppointmentStatus)
+                .Where(x => x.Name == statusName)
+                .Select(x => x.Id)
+                .FirstOrDefaultAsync();
+
+            if (statusId == default)
+            {
+                throw new InvalidOperationException(
+                    $"Appointment status '{statusName}' was not found.");
+            }
+
+            appointment.AppointmentStatusId = statusId;
+
             await this.appointmentsRepository.SaveChangesAsync();
         }
     }

@@ -49,7 +49,6 @@
     <ProjectReference Include="..\..\Data\CharleysNails.Data\CharleysNails.Data.csproj" />
     <ProjectReference Include="..\..\Services\CharleysNails.Services.Data\CharleysNails.Services.Data.csproj" />
     <ProjectReference Include="..\..\Services\CharleysNails.Services.Messaging\CharleysNails.Services.Messaging.csproj" />
-    <ProjectReference Include="..\..\Services\CharleysNails.Services\CharleysNails.Services.csproj" />
     <ProjectReference Include="..\CharleysNails.Web.Infrastructure\CharleysNails.Web.Infrastructure.csproj" />
     <ProjectReference Include="..\CharleysNails.Web.ViewModels\CharleysNails.Web.ViewModels.csproj" />
   </ItemGroup>

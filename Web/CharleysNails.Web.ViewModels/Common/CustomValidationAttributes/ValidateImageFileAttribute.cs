@@ -1,3 +1,4 @@
+// Web/CharleysNails.Web.ViewModels/Common/CustomValidationAttributes/ValidateImageFileAttribute.cs
 namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
 {
     using System.ComponentModel.DataAnnotations;
@@ -5,19 +6,20 @@ namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
     using Microsoft.AspNetCore.Http;
 
     /// <summary>
-    /// Validates an uploaded file WHEN PROVIDED: accepted types are JPG, JPEG, or PNG,
-    /// and the file must be no larger than 1 MB. A null value is treated as valid — use a
-    /// separate <see cref="RequiredAttribute"/> when the image is mandatory.
+    /// Validates an uploaded image file when provided.
+    /// Accepted file types are JPG, JPEG, and PNG,
+    /// and the maximum file size is 1 MB.
     /// </summary>
     public class ValidateImageFileAttribute : ValidationAttribute
     {
-        private const int MaxFileLengthInBytes = 1048576; // = (1 * 1024 * 1024) = 1 MB;
+        private const int MaxFileLengthInBytes = 1 * 1024 * 1024;
 
         /// <inheritdoc/>
         public override bool IsValid(object? value)
         {
-            IFormFile? file = value as IFormFile;
+            var file = value as IFormFile;
 
+            // File uploads are optional unless combined with RequiredAttribute.
             if (file == null)
             {
                 return true;
@@ -28,16 +30,11 @@ namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
                 return false;
             }
 
-            var contentType = file.ContentType.ToLower();
+            var contentType = file.ContentType.ToLowerInvariant();
 
-            if (contentType != "image/jpg"
-                && contentType != "image/jpeg"
-                && contentType != "image/png")
-            {
-                return false;
-            }
-
-            return true;
+            return contentType == "image/jpg"
+                   || contentType == "image/jpeg"
+                   || contentType == "image/png";
         }
     }
 }

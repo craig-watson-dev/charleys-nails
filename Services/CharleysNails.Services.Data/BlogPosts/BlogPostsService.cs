@@ -1,5 +1,7 @@
-﻿namespace CharleysNails.Services.Data.BlogPosts
+﻿// Services/CharleysNails.Services.Data/BlogPosts/BlogPostsService.cs
+namespace CharleysNails.Services.Data.BlogPosts
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -11,96 +13,143 @@
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
-    /// Provides data access operations for blog posts.
+    /// Provides data operations for blog posts.
     /// </summary>
     public class BlogPostsService : IBlogPostsService
     {
         private readonly IDeletableEntityRepository<BlogPost> blogPostsRepository;
 
         /// <summary>
-        /// Initializes a new instance of <see cref="BlogPostsService"/>.
+        /// Initializes a new instance of the <see cref="BlogPostsService"/> class.
         /// </summary>
-        /// <param name="blogPostsRepository">The repository used to access blog post data.</param>
-        public BlogPostsService(IDeletableEntityRepository<BlogPost> blogPostsRepository)
+        /// <param name="blogPostsRepository">
+        /// The blog posts repository.
+        /// </param>
+        public BlogPostsService(
+            IDeletableEntityRepository<BlogPost> blogPostsRepository)
         {
             this.blogPostsRepository = blogPostsRepository;
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<BlogPostViewModel>> GetAllAsync(int? count = null)
+        public async Task AddAsync(
+            string title,
+            string content,
+            string authorId,
+            string imageUrl)
         {
-            IQueryable<BlogPost> query =
-                this.blogPostsRepository
-                .All()
-                .OrderByDescending(x => x.CreatedOn);
-            if (count.HasValue)
+            var blogPost = new BlogPost
             {
-                query = query.Take(count.Value);
-            }
-
-            return await BlogPostMapper.ProjectToViewModels(query).ToListAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<BlogPostViewModel>> GetAllWithPagingAsync(
-            int? filterPostId,
-            int pageSize,
-            int pageIndex)
-        {
-            IQueryable<BlogPost> query =
-                this.blogPostsRepository
-                .AllAsNoTracking()
-                .OrderByDescending(x => x.CreatedOn);
-
-            if (filterPostId != null)
-            {
-                query = query.Where(x => x.Id == filterPostId);
-            }
-
-            return await BlogPostMapper.ProjectToViewModels(
-                query.Skip((pageIndex - 1) * pageSize).Take(pageSize)).ToListAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<int> GetCountForPaginationAsync(int? filterPostId)
-        {
-            IQueryable<BlogPost> query = this.blogPostsRepository.AllAsNoTracking();
-            if (filterPostId != null)
-            {
-                query = query.Where(x => x.Id == filterPostId);
-            }
-
-            return await query.CountAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<BlogPostViewModel> GetByIdAsync(int id) =>
-            await BlogPostMapper.ProjectToViewModels(
-                this.blogPostsRepository.All().Where(x => x.Id == id)).FirstOrDefaultAsync();
-
-        /// <inheritdoc/>
-        public async Task AddAsync(string title, string content, string author, string imageUrl)
-        {
-            await this.blogPostsRepository.AddAsync(new BlogPost
-            {
-                Title = title,
+                AuthorId = authorId,
                 Content = content,
-                Author = author,
                 ImageUrl = imageUrl,
-            });
+                PublishedOn = DateTime.UtcNow,
+                Slug = CreateSlug(title),
+                Title = title,
+            };
+
+            await this.blogPostsRepository.AddAsync(blogPost);
             await this.blogPostsRepository.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
         public async Task DeleteAsync(int id)
         {
-            var blogPost =
-                await this.blogPostsRepository
-                .AllAsNoTracking()
-                .Where(x => x.Id == id)
-                .FirstOrDefaultAsync();
+            var blogPost = await this.blogPostsRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (blogPost == null)
+            {
+                throw new InvalidOperationException(
+                    $"Blog post with id '{id}' was not found.");
+            }
+
             this.blogPostsRepository.Delete(blogPost);
+
             await this.blogPostsRepository.SaveChangesAsync();
         }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<BlogPostViewModel>> GetAllAsync(
+            int? count = null)
+        {
+            var query = this.blogPostsRepository
+                .AllAsNoTracking()
+                .OrderByDescending(x => x.PublishedOn)
+                .AsQueryable();
+
+            if (count.HasValue)
+            {
+                query = query.Take(count.Value);
+            }
+
+            return await BlogPostMapper
+                .ProjectToViewModels(query)
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<BlogPostViewModel>>
+            GetAllWithPagingAsync(
+                int? filterPostId,
+                int pageSize,
+                int pageIndex)
+        {
+            var query = this.blogPostsRepository
+                .AllAsNoTracking()
+                .OrderByDescending(x => x.PublishedOn)
+                .AsQueryable();
+
+            if (filterPostId.HasValue)
+            {
+                query = query.Where(x => x.Id == filterPostId.Value);
+            }
+
+            var pagedQuery = query
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize);
+
+            return await BlogPostMapper
+                .ProjectToViewModels(pagedQuery)
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<BlogPostViewModel?> GetByIdAsync(int id)
+            => await BlogPostMapper
+                .ProjectToViewModels(
+                    this.blogPostsRepository
+                        .AllAsNoTracking()
+                        .Where(x => x.Id == id))
+                .FirstOrDefaultAsync();
+
+        /// <inheritdoc/>
+        public async Task<int> GetCountForPaginationAsync(int? filterPostId)
+        {
+            var query = this.blogPostsRepository
+                .AllAsNoTracking()
+                .AsQueryable();
+
+            if (filterPostId.HasValue)
+            {
+                query = query.Where(x => x.Id == filterPostId.Value);
+            }
+
+            return await query.CountAsync();
+        }
+
+        /// <summary>
+        /// Creates a URL-friendly slug from a blog post title.
+        /// </summary>
+        private static string CreateSlug(string title)
+            => title
+                .Trim()
+                .ToLowerInvariant()
+                .Replace(" ", "-")
+                .Replace("?", string.Empty)
+                .Replace(".", string.Empty)
+                .Replace(",", string.Empty)
+                .Replace("'", string.Empty);
     }
 }

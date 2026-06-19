@@ -1,4 +1,6 @@
-﻿namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
+﻿// Tests/CharleysNails.Services.Data.Tests/UseInMemoryDatabase/BaseServiceTests.cs //
+
+namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 {
     using System;
 
@@ -9,15 +11,19 @@
     using CharleysNails.Services.Data.Availability;
     using CharleysNails.Services.Data.BlogPosts;
     using CharleysNails.Services.Data.Salons;
-    using CharleysNails.Services.Data.SalonServicesServices;
     using CharleysNails.Services.Data.Services;
     using CharleysNails.Services.Data.Tests.Fakes;
     using CharleysNails.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
 
+    /// <summary>
+    /// Base class for service-layer integration tests using EF InMemory.
+    /// </summary>
     public abstract class BaseServiceTests : IDisposable
     {
+        private bool disposed;
+
         protected BaseServiceTests()
         {
             var services = this.SetServices();
@@ -26,14 +32,35 @@
             this.DbContext = this.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         }
 
-        protected IServiceProvider ServiceProvider { get; set; }
+        protected IServiceProvider ServiceProvider { get; }
 
-        protected ApplicationDbContext DbContext { get; set; }
+        protected ApplicationDbContext DbContext { get; }
 
         public void Dispose()
         {
-            this.DbContext.Database.EnsureDeleted();
-            this.SetServices();
+            this.Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (this.disposed)
+            {
+                return;
+            }
+
+            if (disposing)
+            {
+                this.DbContext.Database.EnsureDeleted();
+                this.DbContext.Dispose();
+
+                if (this.ServiceProvider is IDisposable disposableServiceProvider)
+                {
+                    disposableServiceProvider.Dispose();
+                }
+            }
+
+            this.disposed = true;
         }
 
         private ServiceCollection SetServices()
@@ -43,18 +70,42 @@
             services.AddDbContext<ApplicationDbContext>(
                 options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
-            // Data repositories
-            services.AddScoped(typeof(IDeletableEntityRepository<>), typeof(EfDeletableEntityRepository<>));
-            services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+            /*
+             * Data repositories.
+             */
 
-            // Application services
+            services.AddScoped(
+                typeof(IDeletableEntityRepository<>),
+                typeof(EfDeletableEntityRepository<>));
+
+            services.AddScoped(
+                typeof(IRepository<>),
+                typeof(EfRepository<>));
+
+            /*
+             * Application services.
+             */
+
             services.AddTransient<IBlogPostsService, BlogPostsService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<ISalonsService, SalonsService>();
-            services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
-            services.AddSingleton<ISystemClock>(new FakeClock(new DateTimeOffset(2026, 5, 22, 0, 0, 0, TimeSpan.Zero)));
             services.AddTransient<IAvailabilityService, AvailabilityService>();
+
+            /*
+             * Test clock.
+             */
+
+            services.AddSingleton<ISystemClock>(
+                new FakeClock(
+                    new DateTimeOffset(
+                        2026,
+                        5,
+                        22,
+                        0,
+                        0,
+                        0,
+                        TimeSpan.Zero)));
 
             return services;
         }

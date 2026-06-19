@@ -1,14 +1,20 @@
-﻿namespace CharleysNails.Web.ViewModels.Salons
+﻿// Web/CharleysNails.Web.ViewModels/Salons/SalonSimpleViewModel.cs
+namespace CharleysNails.Web.ViewModels.Salons
 {
     /// <summary>
-    /// Lightweight salon view model used in dropdowns and simple selection lists.
+    /// Lightweight view model representing a salon in dropdowns
+    /// and simple selection lists.
     /// </summary>
     public class SalonSimpleViewModel
     {
-        /// <summary>Gets or sets the unique salon id.</summary>
-        public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the salon id.
+        /// </summary>
+        public int Id { get; set; }
 
-        /// <summary>Gets or sets the display name of the salon.</summary>
+        /// <summary>
+        /// Gets or sets the salon display name.
+        /// </summary>
         public string Name { get; set; } = string.Empty;
     }
 }

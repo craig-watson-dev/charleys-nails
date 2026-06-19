@@ -1,3 +1,4 @@
+// Data/CharleysNails.Data/Seeding/CustomSeeders/AccountsSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -5,49 +6,98 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Data.Seeding.CustomSeeders.Common;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
-    /// Seeds the default administrator, salon manager, and regular user accounts if they do not already exist.
-    /// Idempotent: safe to run on every startup. Patches any existing unconfirmed account rather than skipping it.
+    /// Seeds the application's default user accounts and roles.
     /// </summary>
     public class AccountsSeeder : ISeeder
     {
         /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
+            var configuration = serviceProvider.GetRequiredService<IConfiguration>();
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var config = serviceProvider.GetRequiredService<IConfiguration>();
 
-            var password = config["SeedAccounts:Password"] ?? throw new InvalidOperationException("SeedAccounts:Password is not configured. Set it via: dotnet user-secrets set \"SeedAccounts:Password\" \"<password>\"");
+            var password = configuration["SeedAccounts:Password"]
+                ?? throw new InvalidOperationException(
+                    "SeedAccounts:Password is not configured.");
 
-            // Demo accounts
-            await CreateUser(userManager, "admin@example.com",           password, GlobalConstants.AdministratorRoleName, "Alex",   "Admin", "604 555 0100");
-            await CreateUser(userManager, "jordan.lee@example.com",         password, firstName: "Jordan",  lastName: "Lee",  phoneNumber: "604 555 0104");
-            await CreateUser(userManager, "manager@example.com",        password, GlobalConstants.SalonManagerRoleName,  "Morgan", "Manager", "604 555 0101");
-            await CreateUser(userManager, "sam.patel@example.com",             password, firstName: "Sam",    lastName: "Patel", phoneNumber: "604 555 0105");
-            await CreateUser(userManager, "casey.customer@example.com",           password, firstName: "Casey",    lastName: "Customer", phoneNumber: "604 555 0103");
+            // Demo accounts.
+            await CreateUserAsync(
+                userManager,
+                "manager@example.com",
+                password,
+                GlobalConstants.SalonManagerRoleName,
+                "Morgan",
+                "Manager",
+                "604 555 0101");
+
+            await CreateUserAsync(
+                userManager,
+                "casey.customer@example.com",
+                password,
+                firstName: "Casey",
+                lastName: "Customer",
+                phoneNumber: "604 555 0103");
+
+            await CreateUserAsync(
+                userManager,
+                "admin@example.com",
+                password,
+                GlobalConstants.AdministratorRoleName,
+                "Alex",
+                "Admin",
+                "604 555 0100");
+
+            await CreateUserAsync(
+                userManager,
+                "jordan.lee@example.com",
+                password,
+                firstName: "Jordan",
+                lastName: "Lee",
+                phoneNumber: "604 555 0104");
+
+            await CreateUserAsync(
+                userManager,
+                "sam.patel@example.com",
+                password,
+                firstName: "Sam",
+                lastName: "Patel",
+                phoneNumber: "604 555 0105");
         }
 
-        private static async Task CreateUser(
+        /// <summary>
+        /// Creates a seeded application user if the account does not already exist.
+        /// </summary>
+        /// <param name="userManager">The ASP.NET Core Identity user manager.</param>
+        /// <param name="email">The user's email address.</param>
+        /// <param name="password">The seeded account password.</param>
+        /// <param name="roleName">The optional role assigned to the user.</param>
+        /// <param name="firstName">The user's first name.</param>
+        /// <param name="lastName">The user's last name.</param>
+        /// <param name="phoneNumber">The user's phone number.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        private static async Task CreateUserAsync(
             UserManager<ApplicationUser> userManager,
             string email,
             string password,
-            string roleName = null,
+            string? roleName = null,
             string firstName = "",
             string lastName = "",
             string phoneNumber = "")
         {
-            var existing = await userManager.FindByEmailAsync(email);
+            var existingUser = await userManager.FindByEmailAsync(email);
 
-            if (existing != null)
+            if (existingUser != null)
             {
-                if (!existing.EmailConfirmed)
+                if (!existingUser.EmailConfirmed)
                 {
-                    existing.EmailConfirmed = true;
-                    await userManager.UpdateAsync(existing);
+                    existingUser.EmailConfirmed = true;
+                    await userManager.UpdateAsync(existingUser);
                 }
 
                 return;
@@ -55,12 +105,12 @@ namespace CharleysNails.Data.Seeding
 
             var user = new ApplicationUser
             {
-                UserName = email,
                 Email = email,
                 EmailConfirmed = true,
                 FirstName = firstName,
                 LastName = lastName,
                 PhoneNumber = phoneNumber,
+                UserName = email,
             };
 
             var result = await userManager.CreateAsync(user, password);

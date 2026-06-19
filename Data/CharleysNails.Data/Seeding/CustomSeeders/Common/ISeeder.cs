@@ -1,4 +1,4 @@
-namespace CharleysNails.Data.Seeding
+namespace CharleysNails.Data.Seeding.CustomSeeders.Common
 {
     using System;
     using System.Threading.Tasks;

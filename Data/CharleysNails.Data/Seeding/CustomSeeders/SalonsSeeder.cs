@@ -1,3 +1,4 @@
+// Data/CharleysNails.Data/Seeding/CustomSeeders/SalonsSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -6,8 +7,7 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using Microsoft.AspNetCore.Identity;
-    using Microsoft.Extensions.DependencyInjection;
+    using CharleysNails.Data.Seeding.CustomSeeders.Common;
 
     /// <summary>
     /// Seeds the initial salon records if none exist in the database.
@@ -22,33 +22,20 @@ namespace CharleysNails.Data.Seeding
                 return;
             }
 
-            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var manager = await userManager.FindByEmailAsync("manager@example.com");
-
-            if (manager == null)
-            {
-                throw new InvalidOperationException(
-                    $"SalonsSeeder: {GlobalConstants.SalonManagerRoleName} account not found — AccountsSeeder must run first.");
-            }
-
             var salons = new Salon[]
+            {
+                new Salon
                 {
-                    new Salon
-                    {
-                        Id = GlobalConstants.SeededDataCounts.SeededSalonIdPrefix + Guid.NewGuid().ToString(),
-                        Name = GlobalConstants.SystemName,
-                        City = "North Vancouver",
-                        Address = "123 Example Street, V7L 0A1",
-                        Phone = "604-555-0100",
-                        ContactEmail = "hello@example.com",
-                        ImageUrl = "/Images/Hero/hero1600-nailArtSignature3.jpg",
-                        Rating = 0.0,
-                        RatersCount = 0,
-                        OwnerId = manager.Id,
-                    },
-                };
+                    Address = "123 Example Street, V7L 0A1",
+                    City = "North Vancouver",
+                    ContactEmail = "hello@example.com",
+                    ImageUrl = GlobalConstants.Images.Nails4,
+                    Name = GlobalConstants.SystemName,
+                    Phone = "604-555-0100",
+                },
+            };
 
-            await dbContext.AddRangeAsync(salons);
+            await dbContext.Salons.AddRangeAsync(salons);
         }
     }
 }
