@@ -7,6 +7,10 @@ namespace CharleysNails.Data.Models.Common
     /// <summary>
     /// Base class for all entities, providing a primary key and audit timestamps.
     /// </summary>
+    /// <remarks>
+    /// Entities that support soft deletion should inherit <see cref="BaseDeletableModel{TKey}"/>
+    /// instead. This base is for audited entities that are not soft-deletable.
+    /// </remarks>
     /// <typeparam name="TKey">
     /// The type of the entity primary key.
     /// </typeparam>

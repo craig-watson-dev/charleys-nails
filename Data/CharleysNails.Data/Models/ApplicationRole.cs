@@ -7,8 +7,13 @@ namespace CharleysNails.Data.Models
     using Microsoft.AspNetCore.Identity;
 
     /// <summary>
-    /// Represents the authorization role with audit and soft-delete support.
+    /// Represents an authorization role with audit and soft-delete support.
     /// </summary>
+    /// <remarks>
+    /// The audit and soft-delete properties are implemented directly on this class
+    /// rather than inherited from <see cref="BaseDeletableModel{TKey}"/>, because the
+    /// class must inherit <see cref="IdentityRole"/> and C# permits only one base class.
+    /// </remarks>
     public class ApplicationRole : IdentityRole, IAuditInfo, IDeletableEntity
     {
         /// <summary>

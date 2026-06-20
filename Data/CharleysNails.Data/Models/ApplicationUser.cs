@@ -11,16 +11,13 @@ namespace CharleysNails.Data.Models
     /// Represents an application user with Identity support, audit information,
     /// soft deletion, and domain navigation properties.
     /// </summary>
+    /// <remarks>
+    /// The audit and soft-delete properties are implemented directly on this class
+    /// rather than inherited from <see cref="BaseDeletableModel{TKey}"/>, because the
+    /// class must inherit <see cref="IdentityUser"/> and C# permits only one base class.
+    /// </remarks>
     public class ApplicationUser : IdentityUser, IAuditInfo, IDeletableEntity
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ApplicationUser"/> class.
-        /// </summary>
-        public ApplicationUser()
-        {
-            this.Id = Guid.NewGuid().ToString();
-        }
-
         /// <summary>
         /// Gets or sets the user's first name.
         /// </summary>
