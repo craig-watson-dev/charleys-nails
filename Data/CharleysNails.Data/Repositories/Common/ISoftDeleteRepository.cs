@@ -2,7 +2,6 @@
 namespace CharleysNails.Data.Repositories.Common
 {
     using System.Linq;
-    using System.Threading.Tasks;
 
     using CharleysNails.Data.Models.Common;
 
@@ -35,17 +34,6 @@ namespace CharleysNails.Data.Repositories.Common
         /// Improves performance for read-only queries.
         /// </summary>
         IQueryable<TEntity> AllAsNoTrackingWithDeleted();
-
-        /// <summary>
-        /// Retrieves a single entity by primary key, including soft-deleted records.
-        /// </summary>
-        /// <param name="id">
-        /// The primary key value(s) of the entity.
-        /// </param>
-        /// <returns>
-        /// The matching entity, or null if not found.
-        /// </returns>
-        Task<TEntity> GetByIdWithDeletedAsync(params object[] id);
 
         /// <summary>
         /// Permanently removes an entity from the database.

@@ -14,6 +14,10 @@ namespace CharleysNails.Data.Configurations
         public void Configure(EntityTypeBuilder<Appointment> appointment)
         {
             appointment
+                .Property(a => a.PriceAtBooking)
+                .HasPrecision(6, 2);
+
+            appointment
                 .HasOne(a => a.AppointmentStatus)
                 .WithMany(s => s.Appointments)
                 .HasForeignKey(a => a.AppointmentStatusId);

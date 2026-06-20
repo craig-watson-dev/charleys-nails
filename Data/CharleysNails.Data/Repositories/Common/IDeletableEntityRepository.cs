@@ -2,7 +2,6 @@
 namespace CharleysNails.Data.Repositories.Common
 {
     using System.Linq;
-    using System.Threading.Tasks;
 
     using CharleysNails.Data.Models.Common;
 
@@ -19,13 +18,6 @@ namespace CharleysNails.Data.Repositories.Common
 
         /// <summary>Returns a queryable set of all entities including soft-deleted ones, without change tracking.</summary>
         IQueryable<TEntity> AllAsNoTrackingWithDeleted();
-
-        /// <summary>
-        /// Retrieves an entity by its primary key, including soft-deleted records.
-        /// </summary>
-        /// <param name="id">The primary key value(s) to search for.</param>
-        /// <returns>The matching entity, or null if not found.</returns>
-        Task<TEntity> GetByIdWithDeletedAsync(params object[] id);
 
         /// <summary>
         /// Permanently removes the entity from the database (bypasses soft deletion).

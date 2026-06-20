@@ -2,7 +2,6 @@ namespace CharleysNails.Data.Repositories
 {
     using System;
     using System.Linq;
-    using System.Threading.Tasks;
 
     using CharleysNails.Data.Models.Common;
     using CharleysNails.Data.Repositories.Common;
@@ -36,13 +35,6 @@ namespace CharleysNails.Data.Repositories
 
         /// <inheritdoc/>
         public IQueryable<TEntity> AllAsNoTrackingWithDeleted() => base.AllAsNoTracking().IgnoreQueryFilters();
-
-        /// <inheritdoc/>
-        public Task<TEntity> GetByIdWithDeletedAsync(params object[] id)
-        {
-            var getByIdPredicate = EfExpressionHelper.BuildByIdPredicate<TEntity>(this.Context, id);
-            return this.AllWithDeleted().FirstOrDefaultAsync(getByIdPredicate);
-        }
 
         /// <inheritdoc/>
         public void HardDelete(TEntity entity) => base.Delete(entity);

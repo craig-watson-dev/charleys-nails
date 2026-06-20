@@ -47,3 +47,7 @@ Confirm the connection string is read independently by both paths rather than on
 - Runtime path: Web's Program.cs / DI registration (AddDbContext) reading configuration normally.
 - Design-time path: Data/CharleysNails.Data/DesignTimeDbContextFactory.cs reading via AddUserSecrets<T>() for `dotnet ef` tooling.
 Both should resolve to the same secrets.json connection string value, but neither should be wired through the other.
+
+## Schema-decisions doc — entries to write later
+- AppointmentStatuses deliberately OMITS soft-delete (IsDeleted/DeletedOn): it is a fixed, closed lookup table of five permanent rows that application logic depends on, not user-deletable content. Soft-deleting a status row would orphan every appointment pointing at it via the global query filter. The absence of these columns is an intentional decision, not an oversight.
+- AppointmentStatuses also deliberately carries NO audit timestamps (CreatedOn/ModifiedOn) and inherits no base class: it is a pure static reference table, seeded once, never user-edited. Bare-by-design.

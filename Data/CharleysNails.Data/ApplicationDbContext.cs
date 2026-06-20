@@ -7,6 +7,7 @@ namespace CharleysNails.Data
     using System.Threading;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Configurations;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Models.Common;
     using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
