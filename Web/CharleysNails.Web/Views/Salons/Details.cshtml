@@ -1,4 +1,5 @@
-﻿@model CharleysNails.Web.ViewModels.Salons.SalonWithServicesViewModel
+﻿@* TODO(web-rework): re-add Services collection + service-level rating aggregate to SalonWithServicesViewModel and restore this page. Stubbed to compile for seeding. *@
+@model CharleysNails.Web.ViewModels.Salons.SalonWithServicesViewModel
 @using Microsoft.AspNetCore.Identity
 @using CharleysNails.Data.Models
 @inject SignInManager<ApplicationUser> SignInManager
@@ -13,6 +14,7 @@
             <div class="infoContent">
                 <div class="infoTitle">@Model.Name</div>
                 <div class="infoText">City: <strong>@Model.CityName</strong></div>
+                @* TODO(web-rework): salon-level rating removed during Data reconcile (ratings are now per-Service). Restore with service-level aggregate.
                 <div class="infoText">
                     Rating: &nbsp;&nbsp;
                     <span class="star-rating">
@@ -25,6 +27,7 @@
                     </span>
                     <span>&nbsp; ( @Model.Rating.ToString("F") / 5.00 ) from @Model.RatersCount votes</span>
                 </div>
+                *@
             </div>
         </div>
     </div>
@@ -32,6 +35,7 @@
     <div class="col-lg-8">
         <h2>Services:</h2>
         <div class="row tileRow">
+            @* TODO(web-rework): Model.Services removed during Data reconcile. Restore services grid once SalonWithServicesViewModel re-exposes a Services collection.
             @foreach (var service in Model.Services.Where(x => x.Available == true))
             {
                 <div class="col-lg-6 col-md-6">
@@ -84,6 +88,7 @@
                     }
                 </div>
             }
+            *@
         </div>
     </div>
 </div>

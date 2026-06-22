@@ -3,6 +3,7 @@
     using System;
 
     using CharleysNails.Data;
+    using CharleysNails.Data.Configurations;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories;
     using CharleysNails.Data.Repositories.Common;

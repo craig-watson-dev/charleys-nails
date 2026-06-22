@@ -11,7 +11,6 @@
         <thead class="thead-light">
             <tr>
                 <th scope="col">Date and Time</th>
-                <th scope="col">Salon</th>
                 <th scope="col">Service</th>
                 <th scope="col">Rate Experience</th>
                 <th scope="col">Book Again</th>
@@ -21,24 +20,16 @@
             @foreach (var appointment in this.Model.Appointments)
             {
                 <tr>
-                    <th scope="row">@appointment.DateTime.ToString("f")</th>
-                    <td>@appointment.SalonName</td>
+                    <th scope="row">@appointment.ScheduledFor.ToString("f")</th>
                     <td>@appointment.ServiceName</td>
                     <td>
-                        @if (appointment.IsSalonRatedByTheUser == true)
-                        {
-                            <p>Already Rated!</p>
-                        }
-                        else
-                        {
-                            <a class="btn btn-brand-confirm btn-sm"
-                               asp-area="" asp-controller="Appointments" asp-action="RatePastAppointment" asp-route-id="@appointment.Id">
-                                Rate Experience
-                            </a>
-                        }
+                        <a class="btn btn-brand-confirm btn-sm"
+                           asp-area="" asp-controller="Appointments" asp-action="RatePastAppointment" asp-route-id="@appointment.Id">
+                            Rate Experience
+                        </a>
                     </td>
                     <td>
-                        <a class="btn btn-brand-info btn-sm" asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment" asp-route-salonId="@appointment.SalonId" asp-route-serviceId="@appointment.ServiceId">book again</a>
+                        <a class="btn btn-brand-info btn-sm" asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment" asp-route-serviceId="@appointment.ServiceId">book again</a>
                     </td>
                 </tr>
             }

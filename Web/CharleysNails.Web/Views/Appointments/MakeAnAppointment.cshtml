@@ -27,14 +27,13 @@
 
         <div class="col-lg-6">
             <div>
-                @await Component.InvokeAsync("SalonServiceDetails", new { Model.SalonId, Model.ServiceId })
+                @await Component.InvokeAsync("SalonServiceDetails", new { Model.ServiceId })
             </div>
             @if (TempData["BookingError"] != null)
             {
                 <div class="alert alert-danger" role="alert">@TempData["BookingError"]</div>
             }
             <form method="post" enctype="multipart/form-data">
-                <input asp-for="@Model.SalonId" value="@Model.SalonId" class="form-control" hidden>
                 <input asp-for="@Model.ServiceId" value="@Model.ServiceId" class="form-control" hidden>
                 <div class="form-group row">
                     <label class="col-sm-2 col-form-label">Date</label>
