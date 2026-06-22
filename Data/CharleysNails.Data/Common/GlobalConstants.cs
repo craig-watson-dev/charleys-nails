@@ -22,6 +22,11 @@ namespace CharleysNails.Data.Common
         public const string SystemName = "Charley's Nails";
 
         /// <summary>
+        /// Gets the role name assigned to regular users.
+        /// </summary>
+        public const string UserRoleName = "User";
+
+        /// <summary>
         /// Contains core appointment scheduling rules.
         /// </summary>
         public static class AppointmentSettings
@@ -95,6 +100,37 @@ namespace CharleysNails.Data.Common
             /// Gets the hour of the final available weekend standard slot.
             /// </summary>
             public const int WeekendLastStandardSlotHour = 17;
+        }
+
+        /// <summary>
+        /// Contains appointment workflow status names.
+        /// </summary>
+        public static class AppointmentStatuses
+        {
+            /// <summary>
+            /// Gets the cancelled appointment status name.
+            /// </summary>
+            public const string Cancelled = "Cancelled";
+
+            /// <summary>
+            /// Gets the completed appointment status name.
+            /// </summary>
+            public const string Completed = "Completed";
+
+            /// <summary>
+            /// Gets the confirmed appointment status name.
+            /// </summary>
+            public const string Confirmed = "Confirmed";
+
+            /// <summary>
+            /// Gets the declined appointment status name.
+            /// </summary>
+            public const string Declined = "Declined";
+
+            /// <summary>
+            /// Gets the pending appointment status name.
+            /// </summary>
+            public const string Pending = "Pending";
         }
 
         /// <summary>
@@ -301,9 +337,9 @@ namespace CharleysNails.Data.Common
             public const string Nails2 = "/Images/Hero/hero1600-manicure.jpg";
 
             /// <summary>
-            /// Gets the hero image for signature nail art.
+            /// Gets the card image for the gel pedicure service.
             /// </summary>
-            public const string Nails3 = "/Images/Hero/hero1600-nailArtSignature.jpg";
+            public const string GelPedicure = "/Images/Card/card1200-gelPedicure.jpeg";
 
             /// <summary>
             /// Gets the alternate hero image for signature nail art.

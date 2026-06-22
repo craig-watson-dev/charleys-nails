@@ -3,30 +3,72 @@ namespace CharleysNails.Services.Data.Time
     using System;
 
     /// <summary>
-    /// Returns the current Pacific wall-clock time encoded as fake-UTC (offset +00:00),
-    /// matching the Phase 1 convention used by slot construction and appointment storage.
+    /// Provides the current Pacific wall-clock time encoded as UTC (+00:00).
     /// </summary>
+    /// <remarks>
+    /// This application currently stores appointment times using a Phase 1
+    /// "fake UTC" convention:
+    ///
+    /// - Pacific local times are converted into a <see cref="DateTimeOffset"/>
+    ///   with a zero UTC offset.
+    /// - The numeric wall-clock time is preserved.
+    /// - No real timezone conversion is performed.
+    ///
+    /// Example:
+    ///
+    /// 4:00 PM Pacific is stored as:
+    ///
+    /// 2026-06-18T16:00:00+00:00
+    ///
+    /// rather than the real UTC equivalent:
+    ///
+    /// 2026-06-18T23:00:00+00:00
+    ///
+    /// This temporary strategy keeps scheduling logic consistent between:
+    ///
+    /// - local development environments,
+    /// - Azure hosting,
+    /// - and SQLite/SQL Server storage.
+    ///
+    /// A future Phase 2 migration should replace this with proper timezone-aware storage.
+    /// </remarks>
     public class PacificClock : ISystemClock
     {
-        // Try the IANA id first — works on Linux and on .NET 6+ Windows (bundled ICU).
-        // Fall back to the Windows registry id for stripped-down containers without tzdata.
+        /// <summary>
+        /// Pacific timezone definition.
+        /// </summary>
+        /// <remarks>
+        /// Uses the IANA timezone id first for Linux and modern .NET environments,
+        /// then falls back to the Windows registry timezone id.
+        /// </remarks>
         private static readonly TimeZoneInfo PacificZone =
-            TimeZoneInfo.TryFindSystemTimeZoneById("America/Vancouver", out var tz)
-                ? tz
-                : TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time");
+            TimeZoneInfo.TryFindSystemTimeZoneById(
+                "America/Vancouver",
+                out var timezone)
+                    ? timezone
+                    : TimeZoneInfo.FindSystemTimeZoneById(
+                        "Pacific Standard Time");
 
         /// <summary>
-        /// Returns the current Pacific wall-clock time labeled as +00:00.
-        /// The returned value is numerically equal to a Pacific local time but carries no real
-        /// UTC offset — it matches how slot start times and stored appointments are encoded in
-        /// <c>AvailabilityService.GetAvailableSlotsAsync</c>).
+        /// Gets the current Pacific wall-clock time encoded as fake UTC.
         /// </summary>
+        /// <returns>
+        /// A Pacific local time represented with a UTC (+00:00) offset.
+        /// </returns>
         public static DateTimeOffset NowFakeUtc()
         {
-            var nowPacific = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, PacificZone);
-            return new DateTimeOffset(nowPacific.DateTime, TimeSpan.Zero);
+            var nowPacific =
+                TimeZoneInfo.ConvertTime(
+                    DateTimeOffset.UtcNow,
+                    PacificZone);
+
+            return new DateTimeOffset(
+                nowPacific.DateTime,
+                TimeSpan.Zero);
         }
 
-        DateTimeOffset ISystemClock.NowFakeUtc() => NowFakeUtc();
+        /// <inheritdoc/>
+        DateTimeOffset ISystemClock.NowFakeUtc()
+            => NowFakeUtc();
     }
 }

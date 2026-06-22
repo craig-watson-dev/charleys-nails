@@ -1,14 +1,18 @@
-namespace CharleysNails.Data
+// Data/CharleysNails.Data/Configurations/IdentityOptionsProvider.cs
+namespace CharleysNails.Data.Configurations
 {
     using Microsoft.AspNetCore.Identity;
 
     /// <summary>
-    /// Configures relaxed ASP.NET Core Identity password requirements suitable for development and demo use.
+    /// Configures the application's ASP.NET Core Identity password and sign-in policy.
     /// </summary>
     public static class IdentityOptionsProvider
     {
         /// <summary>
-        /// Applies password policy options: no digit, case, or special-character requirements; minimum length of 6.
+        /// Applies the Identity password and sign-in rules: passwords must contain a digit,
+        /// a lowercase letter, an uppercase letter, and a non-alphanumeric character, be at
+        /// least eight characters long, and include at least one unique character. Sign-in
+        /// requires a confirmed account.
         /// </summary>
         /// <param name="options">The <see cref="IdentityOptions"/> to configure.</param>
         public static void GetIdentityOptions(IdentityOptions options)
@@ -18,7 +22,7 @@ namespace CharleysNails.Data
             options.Password.RequireUppercase = true;
             options.Password.RequireNonAlphanumeric = true;
             options.Password.RequiredLength = 8;
-            options.Password.RequiredUniqueChars = 4;
+            options.Password.RequiredUniqueChars = 1;
             options.SignIn.RequireConfirmedAccount = true;
         }
     }

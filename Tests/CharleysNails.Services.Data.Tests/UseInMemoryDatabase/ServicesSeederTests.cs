@@ -1,19 +1,32 @@
+// Tests/CharleysNails.Services.Data.Tests/UseInMemoryDatabase/ServicesSeederTests.cs //
+
 namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 {
     using System.Linq;
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Seeding;
+    using Microsoft.EntityFrameworkCore;
     using Xunit;
 
+    /// <summary>
+    /// Tests the service data seeder using EF InMemory.
+    /// </summary>
     public class ServicesSeederTests : BaseServiceTests
     {
+        /*
+         * These tests verify that the services seeder creates the expected
+         * baseline service catalog and remains safe to run multiple times.
+         */
+
         [Fact]
         public async Task SeedAsyncShouldAddExactlyFourServices()
         {
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
 
-            Assert.Equal(4, this.DbContext.Services.Count());
+            var count = await this.DbContext.Services.CountAsync();
+
+            Assert.Equal(4, count);
         }
 
         [Fact]
@@ -21,8 +34,14 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         {
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
 
-            var names = this.DbContext.Services.Select(s => s.Name).OrderBy(n => n).ToArray();
-            Assert.Equal(new[] { "Gel Manicure", "Gel Pedicure", "Manicure", "Pedicure" }, names);
+            var names = await this.DbContext.Services
+                .Select(s => s.Name)
+                .OrderBy(name => name)
+                .ToArrayAsync();
+
+            Assert.Equal(
+                new[] { "Gel Manicure", "Gel Pedicure", "Manicure", "Pedicure" },
+                names);
         }
 
         [Fact]
@@ -30,10 +49,11 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         {
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
 
-            var durations = this.DbContext.Services
-                .OrderBy(s => s.DurationMinutes)
-                .Select(s => s.DurationMinutes)
-                .ToArray();
+            var durations = await this.DbContext.Services
+                .OrderBy(service => service.DurationMinutes)
+                .Select(service => service.DurationMinutes)
+                .ToArrayAsync();
+
             Assert.Equal(new[] { 30, 45, 60, 90 }, durations);
         }
 
@@ -41,10 +61,13 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         public async Task SeedAsyncShouldBeIdempotent()
         {
             var seeder = new ServicesSeeder();
+
             await seeder.SeedAsync(this.DbContext, this.ServiceProvider);
             await seeder.SeedAsync(this.DbContext, this.ServiceProvider);
 
-            Assert.Equal(4, this.DbContext.Services.Count());
+            var count = await this.DbContext.Services.CountAsync();
+
+            Assert.Equal(4, count);
         }
     }
 }

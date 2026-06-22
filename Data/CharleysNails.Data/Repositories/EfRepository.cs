@@ -1,3 +1,4 @@
+// Data/CharleysNails.Data/Repositories/EfRepository.cs
 namespace CharleysNails.Data.Repositories
 {
     using System;
@@ -8,27 +9,31 @@ namespace CharleysNails.Data.Repositories
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
-    /// Generic EF Core repository providing basic CRUD operations for any entity type.
+    /// Generic EF Core repository providing basic data-access operations for any entity type.
     /// </summary>
     /// <typeparam name="TEntity">The entity type managed by this repository.</typeparam>
     public class EfRepository<TEntity> : IRepository<TEntity>
         where TEntity : class
     {
         /// <summary>
-        /// Initializes a new instance of <see cref="EfRepository{TEntity}"/>.
+        /// Initializes a new instance of the <see cref="EfRepository{TEntity}"/> class.
         /// </summary>
-        /// <param name="context">The database context to use.</param>
+        /// <param name="context">The application database context to use.</param>
         public EfRepository(ApplicationDbContext context)
         {
             this.Context = context ?? throw new ArgumentNullException(nameof(context));
             this.DbSet = this.Context.Set<TEntity>();
         }
 
-        /// <summary>Gets or sets the EF Core DbSet for <typeparamref name="TEntity"/>.</summary>
-        protected DbSet<TEntity> DbSet { get; set; }
+        /// <summary>
+        /// Gets the EF Core set for <typeparamref name="TEntity"/>.
+        /// </summary>
+        protected DbSet<TEntity> DbSet { get; }
 
-        /// <summary>Gets or sets the underlying application database context.</summary>
-        protected ApplicationDbContext Context { get; set; }
+        /// <summary>
+        /// Gets the underlying application database context.
+        /// </summary>
+        protected ApplicationDbContext Context { get; }
 
         /// <inheritdoc/>
         public virtual IQueryable<TEntity> All() => this.DbSet;
@@ -56,24 +61,5 @@ namespace CharleysNails.Data.Repositories
 
         /// <inheritdoc/>
         public Task<int> SaveChangesAsync() => this.Context.SaveChangesAsync();
-
-        /// <inheritdoc/>
-        public void Dispose()
-        {
-            this.Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        /// <summary>
-        /// Releases the managed context when <paramref name="disposing"/> is <c>true</c>.
-        /// </summary>
-        /// <param name="disposing">Whether managed resources should be released.</param>
-        protected virtual void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                this.Context?.Dispose();
-            }
-        }
     }
 }

@@ -3,6 +3,7 @@
     using System;
 
     using CharleysNails.Data;
+    using CharleysNails.Data.Configurations;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories;
     using CharleysNails.Data.Repositories.Common;
@@ -11,7 +12,6 @@
     using CharleysNails.Services.Data.Availability;
     using CharleysNails.Services.Data.BlogPosts;
     using CharleysNails.Services.Data.Salons;
-    using CharleysNails.Services.Data.SalonServicesServices;
     using CharleysNails.Services.Data.Services;
     using CharleysNails.Services.Data.Time;
     using CharleysNails.Services.Messaging;
@@ -67,10 +67,6 @@
             services.AddScoped(typeof(IDeletableEntityRepository<>), typeof(EfDeletableEntityRepository<>));
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
 
-            // Application-specific repositories
-            services.AddScoped(typeof(IAppRepository<>), typeof(EfAppRepository<>));
-            services.AddScoped(typeof(ISoftDeleteRepository<>), typeof(EfSoftDeleteRepository<>));
-
             // Email services
             var brevoApiKey = this.configuration["Brevo:ApiKey"];
             if (string.IsNullOrWhiteSpace(brevoApiKey))
@@ -100,7 +96,7 @@
             services.AddTransient<IBlogPostsService, BlogPostsService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<ISalonsService, SalonsService>();
-            services.AddTransient<ISalonServicesService, SalonServicesService>();
+            //services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
             services.AddSingleton<ISystemClock, PacificClock>();
             services.AddTransient<IAvailabilityService, AvailabilityService>();

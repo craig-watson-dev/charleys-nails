@@ -1,3 +1,4 @@
+// Web/CharleysNails.Web.ViewModels/Common/CustomValidationAttributes/ValidateTimeStringAttribute.cs
 namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
 {
     using System;
@@ -7,7 +8,8 @@ namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
     using CharleysNails.Data.Common;
 
     /// <summary>
-    /// Validates that a string value is a non-empty time in the expected format.
+    /// Validates that a string value contains a valid time
+    /// in the expected application time format.
     /// </summary>
     public class ValidateTimeStringAttribute : RequiredAttribute
     {
@@ -16,23 +18,17 @@ namespace CharleysNails.Web.ViewModels.Common.CustomValidationAttributes
         {
             var timeString = value as string;
 
-            if (string.IsNullOrEmpty(timeString))
+            if (string.IsNullOrWhiteSpace(timeString))
             {
                 return false;
             }
 
-            bool parsed = DateTime.TryParseExact(
-                            timeString,
-                            GlobalConstants.DateTimeFormats.TimeFormat,
-                            CultureInfo.InvariantCulture,
-                            style: DateTimeStyles.AssumeUniversal,
-                            result: out _);
-            if (!parsed)
-            {
-                return false;
-            }
-
-            return true;
+            return DateTime.TryParseExact(
+                timeString,
+                GlobalConstants.DateTimeFormats.TimeFormat,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal,
+                out _);
         }
     }
 }

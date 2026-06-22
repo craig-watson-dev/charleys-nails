@@ -10,7 +10,7 @@ namespace CharleysNails.Data.Models
     /// <summary>
     /// Represents a blog post published through the application.
     /// </summary>
-    public class BlogPost : BaseModel<int>, IDeletableEntity
+    public class BlogPost : BaseDeletableModel<int>
     {
         /// <summary>
         /// Gets or sets the blog post title.
@@ -49,17 +49,6 @@ namespace CharleysNails.Data.Models
         /// </summary>
         [Required]
         public string AuthorId { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the blog post has been soft-deleted.
-        /// </summary>
-        public bool IsDeleted { get; set; }
-
-        /// <summary>
-        /// Gets or sets the UTC date and time when the blog post was soft-deleted,
-        /// or null if the blog post has not been deleted.
-        /// </summary>
-        public DateTime? DeletedOn { get; set; }
 
         /// <summary>
         /// Gets or sets the user who authored the blog post.

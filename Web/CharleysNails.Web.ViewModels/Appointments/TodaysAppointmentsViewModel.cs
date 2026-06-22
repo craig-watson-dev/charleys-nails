@@ -1,17 +1,24 @@
+// Web/CharleysNails.Web.ViewModels/Appointments/TodaysAppointmentsViewModel.cs
 namespace CharleysNails.Web.ViewModels.Appointments
 {
     using System;
     using System.Collections.Generic;
 
     /// <summary>
-    /// View model for the admin "today's appointments" page.
+    /// View model containing appointment data for the administration
+    /// "Today's Appointments" page.
     /// </summary>
     public class TodaysAppointmentsViewModel
     {
-        /// <summary>Gets or sets the date being displayed.</summary>
-        public DateOnly SelectedDate { get; set; }
+        /// <summary>
+        /// Gets or sets the appointments scheduled for the selected date.
+        /// </summary>
+        public ICollection<AppointmentViewModel> Appointments { get; set; } =
+            new List<AppointmentViewModel>();
 
-        /// <summary>Gets or sets the appointments booked for <see cref="SelectedDate"/>, ordered by start time.</summary>
-        public ICollection<AppointmentViewModel> Appointments { get; set; } = new List<AppointmentViewModel>();
+        /// <summary>
+        /// Gets or sets the selected appointment date.
+        /// </summary>
+        public DateOnly SelectedDate { get; set; }
     }
 }

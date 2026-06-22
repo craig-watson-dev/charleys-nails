@@ -9,7 +9,7 @@ namespace CharleysNails.Data.Models
     /// <summary>
     /// Represents a booking appointment made by a user for a specific service.
     /// </summary>
-    public class Appointment : BaseModel<int>, IDeletableEntity
+    public class Appointment : BaseDeletableModel<int>
     {
         /// <summary>
         /// Gets or sets the scheduled appointment date and time.
@@ -23,15 +23,11 @@ namespace CharleysNails.Data.Models
         public bool HasNailArt { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the appointment has been soft-deleted.
+        /// Gets or sets the price charged for the service at the time of booking.
+        /// Captured as a historical snapshot so later catalogue price changes do not
+        /// alter the recorded cost of past appointments.
         /// </summary>
-        public bool IsDeleted { get; set; }
-
-        /// <summary>
-        /// Gets or sets the UTC date and time when the appointment was soft-deleted,
-        /// or null if the appointment has not been deleted.
-        /// </summary>
-        public DateTime? DeletedOn { get; set; }
+        public decimal PriceAtBooking { get; set; }
 
         /// <summary>
         /// Gets or sets the id of the user who booked the appointment.

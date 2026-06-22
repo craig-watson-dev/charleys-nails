@@ -1,23 +1,29 @@
+// Web/CharleysNails.Web.ViewModels/Home/IndexServiceViewModel.cs
 namespace CharleysNails.Web.ViewModels.Home
 {
     /// <summary>
-    /// Carousel item view model for an available service on the home page.
+    /// View model representing a featured service displayed on the home page.
     /// </summary>
     public class IndexServiceViewModel
     {
-        /// <summary>Gets or sets the id of the salon offering this service.</summary>
-        public string SalonId { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the id of the service.</summary>
-        public int ServiceId { get; set; }
-
-        /// <summary>Gets or sets the display name of the service.</summary>
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the short description of the service.</summary>
+        /// <summary>
+        /// Gets or sets the service description.
+        /// </summary>
         public string Description { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the URL of the service's representative image.</summary>
+        /// <summary>
+        /// Gets or sets the service image URL.
+        /// </summary>
         public string ImageUrl { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the service display name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the service id.
+        /// </summary>
+        public int ServiceId { get; set; }
     }
 }

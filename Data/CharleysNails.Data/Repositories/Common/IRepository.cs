@@ -1,27 +1,33 @@
-// CharleysNails.Data.Common\Repositories\IRepository.cs //
+// Data/CharleysNails.Data/Repositories/Common/IRepository.cs
 namespace CharleysNails.Data.Repositories.Common
 {
-    using System;
     using System.Linq;
     using System.Threading.Tasks;
 
     /// <summary>
-    /// Generic repository interface providing basic CRUD operations for an entity type.
+    /// Generic repository contract providing basic data-access operations for an entity type.
     /// </summary>
     /// <typeparam name="TEntity">The entity type managed by this repository.</typeparam>
-    public interface IRepository<TEntity> : IDisposable
+    public interface IRepository<TEntity>
         where TEntity : class
     {
-        /// <summary>Returns a queryable set of all non-deleted entities with change tracking enabled.</summary>
+        /// <summary>
+        /// Returns all non-deleted entities as a queryable with change tracking enabled.
+        /// </summary>
+        /// <returns>A tracked queryable of the entity set.</returns>
         IQueryable<TEntity> All();
 
-        /// <summary>Returns a queryable set of all non-deleted entities without change tracking.</summary>
+        /// <summary>
+        /// Returns all non-deleted entities as a queryable without change tracking.
+        /// </summary>
+        /// <returns>An untracked queryable of the entity set, suitable for read-only queries.</returns>
         IQueryable<TEntity> AllAsNoTracking();
 
         /// <summary>
-        /// Adds a new entity to the repository asynchronously.
+        /// Adds a new entity to the underlying set.
         /// </summary>
         /// <param name="entity">The entity to add.</param>
+        /// <returns>A task that represents the asynchronous add operation.</returns>
         Task AddAsync(TEntity entity);
 
         /// <summary>
@@ -31,7 +37,7 @@ namespace CharleysNails.Data.Repositories.Common
         void Update(TEntity entity);
 
         /// <summary>
-        /// Soft-deletes the given entity.
+        /// Removes the given entity from the underlying set.
         /// </summary>
         /// <param name="entity">The entity to delete.</param>
         void Delete(TEntity entity);

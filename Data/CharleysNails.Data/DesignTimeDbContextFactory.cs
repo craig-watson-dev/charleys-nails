@@ -1,3 +1,4 @@
+// Data/CharleysNails.Data/DesignTimeDbContextFactory.cs
 namespace CharleysNails.Data
 {
     using System.IO;
@@ -7,8 +8,9 @@ namespace CharleysNails.Data
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
-    /// Creates an <see cref="ApplicationDbContext"/> at design time (e.g., for EF Core migrations)
-    /// by reading the connection string from <c>appsettings.json</c> in the current directory.
+    /// Creates an <see cref="ApplicationDbContext"/> at design time (for example, when EF Core
+    /// migration commands run), reading the connection string from <c>appsettings.json</c> in
+    /// the current directory.
     /// </summary>
     public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
     {

@@ -1,57 +1,58 @@
-﻿// CharleysNails.Services.Data.Salons.IServicesService.cs//
+﻿// Services/CharleysNails.Services.Data/Services/IServicesService.cs
 namespace CharleysNails.Services.Data.Services
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
+    using CharleysNails.Web.ViewModels.Home;
     using CharleysNails.Web.ViewModels.SalonServices;
 
     /// <summary>
-    /// Defines operations for retrieving, adding, and deleting nail services.
+    /// Defines service data operations used by the application.
     /// </summary>
     public interface IServicesService
     {
         /// <summary>
-        /// Returns the ids of all active services.
+        /// Creates a new nail service.
         /// </summary>
-        /// <returns>A collection of all service ids.</returns>
+        Task<int> AddAsync(
+            string name,
+            string description,
+            int durationMinutes,
+            string imageUrl);
+
+        /// <summary>
+        /// Soft-deletes the service with the specified id.
+        /// </summary>
+        Task DeleteAsync(int id);
+
+        /// <summary>
+        /// Gets all active service ids.
+        /// </summary>
         Task<IEnumerable<int>> GetAllIdsAsync();
 
         /// <summary>
-        /// Creates and persists a new service, returning its generated id.
+        /// Gets services displayed on the home page.
         /// </summary>
-        /// <param name="name">The service name.</param>
-        /// <param name="description">A description of the service.</param>
-        /// <returns>The id of the newly created service.</returns>
-        Task<int> AddAsync(string name, string description, int durationMinutes, string imageUrl);
+        Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync();
 
         /// <summary>
-        /// Updates the editable fields of the service with the given id.
+        /// Gets a service edit model by id.
         /// </summary>
-        /// <param name="id">The service id.</param>
-        /// <param name="name">The new service name.</param>
-        /// <param name="description">The new service description.</param>
-        /// <param name="durationMinutes">The new service duration in minutes.</param>
-        Task UpdateAsync(int id, string name, string description, int durationMinutes);
+        Task<SalonServiceInputModel?> GetForEditAsync(int id);
 
         /// <summary>
-        /// Returns the service projected for editing, including the per-salon price.
+        /// Updates an existing nail service.
         /// </summary>
-        /// <param name="salonId">The salon id used to look up the price.</param>
-        /// <param name="serviceId">The service id.</param>
-        Task<SalonServiceInputModel> GetForEditAsync(string salonId, int serviceId);
+        Task UpdateAsync(
+            int id,
+            string name,
+            string description,
+            int durationMinutes);
 
         /// <summary>
-        /// Updates the image URL of the service with the given id.
+        /// Updates the image URL for an existing service.
         /// </summary>
-        /// <param name="id">The service id.</param>
-        /// <param name="imageUrl">The new image URL.</param>
         Task UpdateImageAsync(int id, string imageUrl);
-
-        /// <summary>
-        /// Soft-deletes the service with the given id.
-        /// </summary>
-        /// <param name="id">The service id.</param>
-        Task DeleteAsync(int id);
     }
 }

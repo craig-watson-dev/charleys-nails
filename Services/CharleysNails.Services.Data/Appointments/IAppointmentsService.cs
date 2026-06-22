@@ -1,4 +1,5 @@
-﻿namespace CharleysNails.Services.Data.Appointments
+﻿// Services/CharleysNails.Services.Data/Appointments/IAppointmentsService.cs
+namespace CharleysNails.Services.Data.Appointments
 {
     using System;
     using System.Collections.Generic;
@@ -8,106 +9,102 @@
     using CharleysNails.Web.ViewModels.Appointments;
 
     /// <summary>
-    /// Defines operations for managing appointments including creation, retrieval, confirmation, and rating.
+    /// Defines appointment data operations used by the application.
     /// </summary>
     public interface IAppointmentsService
     {
         /// <summary>
-        /// Returns a single appointment projected as <see cref="AppointmentViewModel"/>.
+        /// Creates a new appointment in the Pending status.
         /// </summary>
-        /// <param name="id">The appointment id.</param>
-        /// <returns>The projected appointment, or null if not found.</returns>
-        Task<AppointmentViewModel> GetByIdAsync(string id);
+        /// <param name="userId">The id of the user the appointment belongs to.</param>
+        /// <param name="serviceId">The id of the booked service.</param>
+        /// <param name="scheduledFor">The date and time the appointment is scheduled for.</param>
+        /// <param name="hasNailArt">Whether the appointment includes nail art.</param>
+        /// <returns>The id of the newly created appointment.</returns>
+        Task<int> AddAsync(string userId, int serviceId, DateTimeOffset scheduledFor, bool hasNailArt = false);
 
         /// <summary>
-        /// Returns true if the appointment with <paramref name="id"/> is owned by <paramref name="userId"/>.
-        /// Uses a single scalar query; does not fetch the full entity.
+        /// Sets the given appointment's status to Confirmed.
         /// </summary>
-        /// <param name="id">The appointment id.</param>
-        /// <param name="userId">The id of the user to check ownership against.</param>
-        Task<bool> IsOwnedByAsync(string id, string userId);
+        /// <param name="id">The id of the appointment to confirm.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        Task ConfirmAsync(int id);
 
         /// <summary>
-        /// Returns a single appointment projected as <see cref="AppointmentRatingViewModel"/>.
+        /// Sets the given appointment's status to Declined.
         /// </summary>
-        /// <param name="id">The appointment id.</param>
-        /// <returns>The projected appointment, or null if not found.</returns>
-        Task<AppointmentRatingViewModel> GetByIdAsRatingAsync(string id);
+        /// <param name="id">The id of the appointment to decline.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        Task DeclineAsync(int id);
 
         /// <summary>
-        /// Returns all appointments ordered by most recent date.
+        /// Soft-deletes the given appointment.
         /// </summary>
-        /// <returns>A collection of projected appointments.</returns>
+        /// <param name="id">The id of the appointment to delete.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        Task DeleteAsync(int id);
+
+        /// <summary>
+        /// Gets all appointments, ordered by most recent first.
+        /// </summary>
+        /// <returns>A collection of appointment view models.</returns>
         Task<IEnumerable<AppointmentViewModel>> GetAllAsync();
 
         /// <summary>
-        /// Returns all appointments for a specific salon ordered by most recent date.
+        /// Gets a single appointment by its id.
         /// </summary>
-        /// <param name="salonId">The salon id to filter by.</param>
-        /// <returns>A collection of projected appointments for that salon.</returns>
-        Task<IEnumerable<AppointmentViewModel>> GetAllBySalonAsync(string salonId);
+        /// <param name="id">The id of the appointment.</param>
+        /// <returns>The matching appointment view model, or null if not found.</returns>
+        Task<AppointmentViewModel?> GetByIdAsync(int id);
 
         /// <summary>
-        /// Returns upcoming confirmed appointments for a user, ordered by soonest first.
+        /// Gets a single appointment by its id, projected as a rating view model.
         /// </summary>
-        /// <param name="userId">The user id to filter by.</param>
-        /// <returns>A collection of future projected appointments.</returns>
-        Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId);
+        /// <param name="id">The id of the appointment.</param>
+        /// <returns>The matching rating view model, or null if not found.</returns>
+        Task<AppointmentRatingViewModel?> GetByIdAsRatingAsync(int id);
 
         /// <summary>
-        /// Returns past confirmed appointments for a user, ordered by soonest first.
+        /// Gets the aggregated data used to populate the staff dashboard.
         /// </summary>
-        /// <param name="userId">The user id to filter by.</param>
-        /// <returns>A collection of past projected appointments.</returns>
-        Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId);
+        /// <returns>The dashboard view model.</returns>
+        Task<DashboardViewModel> GetDashboardDataAsync();
 
         /// <summary>
-        /// Returns all appointments for a given calendar date, ordered by start time ascending.
+        /// Gets all appointments scheduled on the given date.
         /// </summary>
-        /// <param name="date">The local date to query.</param>
-        /// <returns>A collection of projected appointments that start on <paramref name="date"/>.</returns>
+        /// <param name="date">The date to filter appointments by.</param>
+        /// <returns>A collection of appointment view models for that date.</returns>
         Task<IEnumerable<AppointmentViewModel>> GetForDateAsync(DateOnly date);
 
         /// <summary>
-        /// Creates and persists a new appointment with a generated GUID id.
+        /// Gets a user's past appointments, ordered by most recent first.
         /// </summary>
-        /// <param name="userId">The id of the user booking the appointment.</param>
-        /// <param name="salonId">The id of the salon.</param>
-        /// <param name="serviceId">The id of the nail service.</param>
-        /// <param name="dateTime">The scheduled date and time.</param>
-        /// <param name="hasNailArt">Whether the nail art add-on service was requested.</param>
-        /// <returns>The id of the newly created appointment.</returns>
-        Task<string> AddAsync(string userId, string salonId, int serviceId, DateTimeOffset dateTime, bool hasNailArt = false);
+        /// <param name="userId">The id of the user.</param>
+        /// <returns>A collection of the user's past appointment view models.</returns>
+        Task<IEnumerable<AppointmentViewModel>> GetPastByUserAsync(string userId);
 
         /// <summary>
-        /// Soft-deletes the appointment with the given id.
+        /// Gets a user's upcoming appointments, ordered by soonest first.
         /// </summary>
-        /// <param name="id">The appointment id.</param>
-        Task DeleteAsync(string id);
+        /// <param name="userId">The id of the user.</param>
+        /// <returns>A collection of the user's upcoming appointment view models.</returns>
+        Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId);
 
         /// <summary>
-        /// Marks the appointment as confirmed.
+        /// Determines whether the given appointment belongs to the given user.
         /// </summary>
-        /// <param name="id">The appointment id.</param>
-        Task ConfirmAsync(string id);
+        /// <param name="id">The id of the appointment.</param>
+        /// <param name="userId">The id of the user.</param>
+        /// <returns>True if the appointment belongs to the user; otherwise false.</returns>
+        Task<bool> IsOwnedByAsync(int id, string userId);
 
         /// <summary>
-        /// Marks the appointment as declined (sets Confirmed to false).
+        /// Records a rating for the given appointment.
         /// </summary>
-        /// <param name="id">The appointment id.</param>
-        Task DeclineAsync(string id);
-
-        /// <summary>
-        /// Marks the salon as rated by the user for the given appointment.
-        /// </summary>
-        /// <param name="id">The appointment id.</param>
-        Task RateAppointmentAsync(string id);
-
-        /// <summary>
-        /// Returns aggregated data for the admin dashboard: bookings and revenue
-        /// per month for the last 12 months, service breakdown for the current month,
-        /// and a count of pending (unconfirmed) future appointments.
-        /// </summary>
-        Task<DashboardViewModel> GetDashboardDataAsync();
+        /// <param name="id">The id of the appointment being rated.</param>
+        /// <param name="rateValue">The rating value to record.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        Task RateAppointmentAsync(int id, int rateValue);
     }
 }

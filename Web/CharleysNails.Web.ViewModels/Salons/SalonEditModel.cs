@@ -1,39 +1,64 @@
+// Web/CharleysNails.Web.ViewModels/Salons/SalonEditModel.cs
 namespace CharleysNails.Web.ViewModels.Salons
 {
     using System.ComponentModel.DataAnnotations;
 
+    using CharleysNails.Data.Common;
+    using CharleysNails.Web.ViewModels.Common.CustomValidationAttributes;
     using Microsoft.AspNetCore.Http;
 
     /// <summary>
-    /// Form input model for editing an existing salon's contact details.
+    /// Input model used when editing an existing salon.
     /// </summary>
     public class SalonEditModel
     {
-        /// <summary>Gets or sets the salon id.</summary>
-        public string Id { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the salon name.</summary>
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the city.</summary>
-        [MaxLength(100)]
-        public string City { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the street address.</summary>
+        /// <summary>
+        /// Gets or sets the salon street address.
+        /// </summary>
+        [Required]
+        [MaxLength(GlobalConstants.DataValidations.AddressMaxLength)]
         public string Address { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the phone number for the salon.</summary>
-        [MaxLength(20)]
-        public string Phone { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the salon city.
+        /// </summary>
+        [MaxLength(GlobalConstants.DataValidations.CityMaxLength)]
+        public string City { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the contact email for the salon.</summary>
-        [MaxLength(100)]
+        /// <summary>
+        /// Gets or sets the salon contact email address.
+        /// </summary>
+        [MaxLength(GlobalConstants.DataValidations.EmailMaxLength)]
         public string ContactEmail { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the current stored image URL (used to preserve the image when no new file is uploaded).</summary>
+        /// <summary>
+        /// Gets or sets the uploaded replacement image file.
+        /// </summary>
+        [DataType(DataType.Upload)]
+        [ValidateImageFile(ErrorMessage = GlobalConstants.ErrorMessages.Image)]
+        public IFormFile? Image { get; set; }
+
+        /// <summary>
+        /// Gets or sets the current salon image URL.
+        /// </summary>
         public string ImageUrl { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets an optional replacement image file (Admin-only; JPG or PNG, max 1 MB).</summary>
-        public IFormFile Image { get; set; }
+        /// <summary>
+        /// Gets or sets the salon id.
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the salon name.
+        /// </summary>
+        [Required]
+        [MaxLength(GlobalConstants.DataValidations.NameMaxLength)]
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the salon phone number.
+        /// </summary>
+        [MaxLength(GlobalConstants.DataValidations.PhoneMaxLength)]
+        public string Phone { get; set; } = string.Empty;
     }
 }

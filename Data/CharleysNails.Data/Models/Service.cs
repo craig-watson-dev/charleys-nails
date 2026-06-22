@@ -1,7 +1,6 @@
 // Data/CharleysNails.Data/Models/Service.cs
 namespace CharleysNails.Data.Models
 {
-    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 
@@ -11,7 +10,7 @@ namespace CharleysNails.Data.Models
     /// <summary>
     /// Represents a service offered by the salon.
     /// </summary>
-    public class Service : BaseModel<int>, IDeletableEntity
+    public class Service : BaseDeletableModel<int>
     {
         /// <summary>
         /// Gets or sets the service name.
@@ -26,6 +25,11 @@ namespace CharleysNails.Data.Models
         [Required]
         [MaxLength(GlobalConstants.DataValidations.DescriptionMaxLength)]
         public string Description { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the price charged for this service.
+        /// </summary>
+        public decimal Price { get; set; }
 
         /// <summary>
         /// Gets or sets the service duration in minutes.
@@ -48,15 +52,9 @@ namespace CharleysNails.Data.Models
         public string ImageUrl { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the service has been soft-deleted.
+        /// Gets or sets a value indicating whether the service is currently available to book.
         /// </summary>
-        public bool IsDeleted { get; set; }
-
-        /// <summary>
-        /// Gets or sets the UTC date and time when the service was soft-deleted,
-        /// or null if the service has not been deleted.
-        /// </summary>
-        public DateTime? DeletedOn { get; set; }
+        public bool IsAvailable { get; set; }
 
         /// <summary>
         /// Gets or sets the appointments associated with this service.

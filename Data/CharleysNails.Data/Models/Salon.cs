@@ -1,7 +1,6 @@
 // Data/CharleysNails.Data/Models/Salon.cs
 namespace CharleysNails.Data.Models
 {
-    using System;
     using System.ComponentModel.DataAnnotations;
 
     using CharleysNails.Data.Common;
@@ -10,7 +9,7 @@ namespace CharleysNails.Data.Models
     /// <summary>
     /// Represents a nail salon location.
     /// </summary>
-    public class Salon : BaseModel<int>, IDeletableEntity
+    public class Salon : BaseDeletableModel<int>
     {
         /// <summary>
         /// Gets or sets the salon name.
@@ -29,18 +28,21 @@ namespace CharleysNails.Data.Models
         /// <summary>
         /// Gets or sets the city where the salon is located.
         /// </summary>
+        [Required]
         [MaxLength(GlobalConstants.DataValidations.CityMaxLength)]
         public string City { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the salon contact phone number.
         /// </summary>
+        [Required]
         [MaxLength(GlobalConstants.DataValidations.PhoneMaxLength)]
         public string Phone { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the salon contact email address.
         /// </summary>
+        [Required]
         [MaxLength(GlobalConstants.DataValidations.EmailMaxLength)]
         public string ContactEmail { get; set; } = string.Empty;
 
@@ -49,16 +51,5 @@ namespace CharleysNails.Data.Models
         /// </summary>
         [Required]
         public string ImageUrl { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the salon has been soft-deleted.
-        /// </summary>
-        public bool IsDeleted { get; set; }
-
-        /// <summary>
-        /// Gets or sets the UTC date and time when the salon was soft-deleted,
-        /// or null if the salon has not been deleted.
-        /// </summary>
-        public DateTime? DeletedOn { get; set; }
     }
 }
