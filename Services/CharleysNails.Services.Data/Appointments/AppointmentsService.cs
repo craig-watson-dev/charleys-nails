@@ -10,6 +10,7 @@ namespace CharleysNails.Services.Data.Appointments
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
+    using CharleysNails.Services.Data.Time;
     using CharleysNails.Services.Mapping.Mappers;
     using CharleysNails.Web.ViewModels.Administration;
     using CharleysNails.Web.ViewModels.Appointments;
@@ -23,6 +24,7 @@ namespace CharleysNails.Services.Data.Appointments
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
         private readonly IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository;
         private readonly IRepository<AppointmentStatus> appointmentStatusesRepository;
+        private readonly ISystemClock clock;
 
         /// <summary>
         /// Initializes a new instance of the
@@ -37,14 +39,19 @@ namespace CharleysNails.Services.Data.Appointments
         /// <param name="appointmentStatusesRepository">
         /// The appointment statuses lookup repository.
         /// </param>
+        /// <param name="clock">
+        /// The system clock abstraction for resolving the current time.
+        /// </param>
         public AppointmentsService(
-                    IDeletableEntityRepository<Appointment> appointmentsRepository,
-                    IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository,
-                    IRepository<AppointmentStatus> appointmentStatusesRepository)
+            IDeletableEntityRepository<Appointment> appointmentsRepository,
+            IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository,
+            IRepository<AppointmentStatus> appointmentStatusesRepository,
+            ISystemClock clock)
         {
             this.appointmentsRepository = appointmentsRepository;
             this.appointmentRatingsRepository = appointmentRatingsRepository;
             this.appointmentStatusesRepository = appointmentStatusesRepository;
+            this.clock = clock;
         }
 
         /// <inheritdoc/>
@@ -142,7 +149,7 @@ namespace CharleysNails.Services.Data.Appointments
         /// <inheritdoc/>
         public async Task<DashboardViewModel> GetDashboardDataAsync()
         {
-            var now = DateTime.UtcNow;
+            var now = this.clock.NowFakeUtc();
 
             var currentMonthStart = new DateTimeOffset(
                 now.Year,
@@ -246,7 +253,7 @@ namespace CharleysNails.Services.Data.Appointments
         public async Task<IEnumerable<AppointmentViewModel>>
             GetPastByUserAsync(string userId)
         {
-            var now = DateTimeOffset.UtcNow;
+            var now = this.clock.NowFakeUtc();
 
             return await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
@@ -262,7 +269,7 @@ namespace CharleysNails.Services.Data.Appointments
         public async Task<IEnumerable<AppointmentViewModel>>
             GetUpcomingByUserAsync(string userId)
         {
-            var now = DateTimeOffset.UtcNow;
+            var now = this.clock.NowFakeUtc();
 
             return await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
