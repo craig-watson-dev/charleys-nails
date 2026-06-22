@@ -21,8 +21,7 @@ namespace CharleysNails.Services.Data.Appointments
     public class AppointmentsService : IAppointmentsService
     {
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
-        private readonly IRepository<AppointmentRating> appointmentRatingsRepository;
-
+        private readonly IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository;
         /// <summary>
         /// Initializes a new instance of the
         /// <see cref="AppointmentsService"/> class.
@@ -35,7 +34,7 @@ namespace CharleysNails.Services.Data.Appointments
         /// </param>
         public AppointmentsService(
             IDeletableEntityRepository<Appointment> appointmentsRepository,
-            IRepository<AppointmentRating> appointmentRatingsRepository)
+            IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository)
         {
             this.appointmentsRepository = appointmentsRepository;
             this.appointmentRatingsRepository = appointmentRatingsRepository;
