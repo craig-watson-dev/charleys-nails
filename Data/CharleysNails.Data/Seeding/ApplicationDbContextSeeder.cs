@@ -5,8 +5,7 @@ namespace CharleysNails.Data.Seeding
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    using CharleysNails.Data.Seeding.CustomSeeders;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
 

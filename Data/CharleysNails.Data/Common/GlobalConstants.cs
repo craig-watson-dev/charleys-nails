@@ -337,9 +337,9 @@ namespace CharleysNails.Data.Common
             public const string Nails2 = "/Images/Hero/hero1600-manicure.jpg";
 
             /// <summary>
-            /// Gets the hero image for signature nail art.
+            /// Gets the card image for the gel pedicure service.
             /// </summary>
-            public const string Nails3 = "/Images/Hero/hero1600-nailArtSignature.jpg";
+            public const string GelPedicure = "/Images/Card/card1200-gelPedicure.jpeg";
 
             /// <summary>
             /// Gets the alternate hero image for signature nail art.

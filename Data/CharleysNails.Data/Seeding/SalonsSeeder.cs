@@ -1,4 +1,4 @@
-// Data/CharleysNails.Data/Seeding/CustomSeeders/SalonsSeeder.cs
+// Data/CharleysNails.Data/Seeding/SalonsSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -7,7 +7,7 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
 
     /// <summary>
     /// Seeds the initial salon records if none exist in the database.

@@ -1,4 +1,4 @@
-// Data/CharleysNails.Data/Seeding/CustomSeeders/ServicesSeeder.cs
+// Data/CharleysNails.Data/Seeding/ServicesSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -7,7 +7,7 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
 
     /// <summary>
     /// Seeds the default nail services available in the application.
@@ -31,6 +31,7 @@ namespace CharleysNails.Data.Seeding
                     DurationMinutes = 30,
                     ImageUrl = GlobalConstants.Images.Nails2,
                     Name = "Manicure",
+                    Price = 40.00m,
                     ReviewCount = 0,
                 },
                 new Service
@@ -40,6 +41,7 @@ namespace CharleysNails.Data.Seeding
                     DurationMinutes = 45,
                     ImageUrl = GlobalConstants.Images.Nails,
                     Name = "Gel Manicure",
+                    Price = 55.00m,
                     ReviewCount = 0,
                 },
                 new Service
@@ -49,6 +51,7 @@ namespace CharleysNails.Data.Seeding
                     DurationMinutes = 60,
                     ImageUrl = GlobalConstants.Images.Nails5,
                     Name = "Pedicure",
+                    Price = 60.00m,
                     ReviewCount = 0,
                 },
                 new Service
@@ -56,8 +59,9 @@ namespace CharleysNails.Data.Seeding
                     AverageRating = 0.00m,
                     Description = "All the benefits of our classic pedicure paired with professional-grade gel polish cured under UV light. Enjoy a chip-free, high-gloss finish that lasts up to three weeks.",
                     DurationMinutes = 90,
-                    ImageUrl = "/Images/Card/card1200-gelPedicure.jpeg",
+                    ImageUrl = GlobalConstants.Images.GelPedicure,
                     Name = "Gel Pedicure",
+                    Price = 85.00m,
                     ReviewCount = 0,
                 },
             };

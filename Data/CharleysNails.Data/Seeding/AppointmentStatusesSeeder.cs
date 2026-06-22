@@ -1,4 +1,4 @@
-﻿// Data/CharleysNails.Data/Seeding/CustomSeeders/AppointmentStatusesSeeder.cs
+﻿// Data/CharleysNails.Data/Seeding/AppointmentStatusesSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -7,7 +7,7 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
 
     /// <summary>
     /// Seeds the default appointment workflow statuses used by the application.

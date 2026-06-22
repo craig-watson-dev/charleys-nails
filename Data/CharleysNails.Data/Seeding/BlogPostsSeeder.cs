@@ -1,5 +1,5 @@
-﻿// Data/CharleysNails.Data/Seeding/CustomSeeders/BlogPostsSeeder.cs
-namespace CharleysNails.Data.Seeding.CustomSeeders
+﻿// Data/CharleysNails.Data/Seeding/BlogPostsSeeder.cs
+namespace CharleysNails.Data.Seeding
 {
     using System;
     using System.Linq;
@@ -7,7 +7,7 @@ namespace CharleysNails.Data.Seeding.CustomSeeders
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -59,7 +59,7 @@ The Solution: Get at least eight hours of sleep. Since the light from your smart
 
 In today's world, stress seems inevitable, yet, there are simple solutions that can make all the difference in showing a face that appears to have just returned from a relaxing vacation.",
                     ImageUrl = GlobalConstants.Images.StressedSkin,
-                    PublishedOn = publishedOn,
+                    PublishedOn = publishedOn.AddDays(-45),
                     Slug = "saving-stressed-skin",
                     Title = "Saving Stressed Skin",
                 },
@@ -78,7 +78,7 @@ Invest in moisturizers that work on wet skin when best absorbed. Don't skip the 
 
 Buy quality sunscreens. Look beyond the SPF and buy quality sunscreens with safe ingredients. Reapply every hour or so, and if you take a dip in the water, reapply when you get out. Water attracts the sun (like snow), creating a glare that can cause sunburns.",
                     ImageUrl = GlobalConstants.Images.SummerBeautyTips,
-                    PublishedOn = publishedOn,
+                    PublishedOn = publishedOn.AddDays(-30),
                     Slug = "summer-beauty-tips",
                     Title = "Summer Beauty Tips",
                 },
@@ -101,7 +101,7 @@ Powder, blush, bronzer or eyeshadow can last for two years, with proper care. An
 
 Heat destroys the shelf life of your favorite products, so a trick of the trade for desert dwellers is to find a handy little make-up tote and refrigerate your make-up. The bonus of refrigeration is the refreshing coolness during application!",
                     ImageUrl = GlobalConstants.Images.MakeUp,
-                    PublishedOn = publishedOn,
+                    PublishedOn = publishedOn.AddDays(-14),
                     Slug = "how-often-should-i-change-my-make-up",
                     Title = "How Often Should I Change My Make-Up?",
                 },
@@ -126,7 +126,7 @@ Regardless of how you tame your mane, the most important factor in achieving hea
 
 Cheers to happy, healthy hair!",
                     ImageUrl = GlobalConstants.Images.SummerHealthyHair,
-                    PublishedOn = publishedOn,
+                    PublishedOn = publishedOn.AddDays(-3),
                     Slug = "summer-essentials-for-healthy-hair",
                     Title = "Summer Essentials for Healthy Hair",
                 },

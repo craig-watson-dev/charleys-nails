@@ -1,4 +1,4 @@
-// Data/CharleysNails.Data/Seeding/CustomSeeders/AppointmentsSeeder.cs
+// Data/CharleysNails.Data/Seeding/AppointmentsSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -8,7 +8,7 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
     using Microsoft.EntityFrameworkCore;
 
     /// <summary>
@@ -92,13 +92,13 @@ namespace CharleysNails.Data.Seeding
                     "AppointmentsSeeder: one or more seeded customer accounts were not found.");
             }
 
-            var serviceIds = await dbContext.Services
+            var services = await dbContext.Services
                 .OrderBy(x => x.Id)
-                .Select(x => x.Id)
+                .Select(x => new { x.Id, x.Price })
                 .Take(RequiredServiceCount)
                 .ToListAsync();
 
-            if (serviceIds.Count < RequiredServiceCount)
+            if (services.Count < RequiredServiceCount)
             {
                 throw new InvalidOperationException(
                     "AppointmentsSeeder: insufficient seeded services found.");
@@ -142,13 +142,15 @@ namespace CharleysNails.Data.Seeding
                 {
                     var appointmentDay = weekBase.AddDays(SeededDayOffsets[slot]);
                     var statusName = HistoricalStatusCycle[appointmentIndex % HistoricalStatusCycleModulo];
+                    var service = services[ServiceCycle[appointmentIndex % ServiceCycleModulo]];
 
                     appointments.Add(new Appointment
                     {
                         AppointmentStatusId = statusIdsByName[statusName],
                         HasNailArt = appointmentIndex % NailArtModulo == NailArtRemainder,
+                        PriceAtBooking = service.Price,
                         ScheduledFor = BuildSeededAppointmentTime(appointmentDay, week, slot),
-                        ServiceId = serviceIds[ServiceCycle[appointmentIndex % ServiceCycleModulo]],
+                        ServiceId = service.Id,
                         UserId = customers[appointmentIndex % CustomerCycleModulo],
                     });
 
@@ -160,11 +162,13 @@ namespace CharleysNails.Data.Seeding
             {
                 var future = anchor.AddDays(UpcomingDayOffsets[index]);
                 var statusName = UpcomingStatusCycle[index];
+                var service = services[ServiceCycle[appointmentIndex % ServiceCycleModulo]];
 
                 appointments.Add(new Appointment
                 {
                     AppointmentStatusId = statusIdsByName[statusName],
                     HasNailArt = index % 2 == 0,
+                    PriceAtBooking = service.Price,
                     ScheduledFor = new DateTimeOffset(
                         future.Year,
                         future.Month,
@@ -173,7 +177,7 @@ namespace CharleysNails.Data.Seeding
                         MinuteZero,
                         SecondZero,
                         TimeSpan.Zero),
-                    ServiceId = serviceIds[ServiceCycle[appointmentIndex % ServiceCycleModulo]],
+                    ServiceId = service.Id,
                     UserId = customers[appointmentIndex % CustomerCycleModulo],
                 });
 
@@ -224,7 +228,7 @@ namespace CharleysNails.Data.Seeding
             DateTimeOffset appointmentDay,
             int openingHour,
             int slotIndex)
-            => new (
+            => new(
                 appointmentDay.Year,
                 appointmentDay.Month,
                 appointmentDay.Day,

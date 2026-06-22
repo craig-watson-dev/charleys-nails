@@ -1,4 +1,4 @@
-// Data/CharleysNails.Data/Seeding/CustomSeeders/AccountsSeeder.cs
+// Data/CharleysNails.Data/Seeding/AccountsSeeder.cs
 namespace CharleysNails.Data.Seeding
 {
     using System;
@@ -6,7 +6,7 @@ namespace CharleysNails.Data.Seeding
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding.CustomSeeders.Common;
+    using CharleysNails.Data.Seeding.Common;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
