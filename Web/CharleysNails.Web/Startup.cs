@@ -67,10 +67,6 @@
             services.AddScoped(typeof(IDeletableEntityRepository<>), typeof(EfDeletableEntityRepository<>));
             services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
 
-            // Application-specific repositories
-            services.AddScoped(typeof(IAppRepository<>), typeof(EfAppRepository<>));
-            services.AddScoped(typeof(ISoftDeleteRepository<>), typeof(EfSoftDeleteRepository<>));
-
             // Email services
             var brevoApiKey = this.configuration["Brevo:ApiKey"];
             if (string.IsNullOrWhiteSpace(brevoApiKey))

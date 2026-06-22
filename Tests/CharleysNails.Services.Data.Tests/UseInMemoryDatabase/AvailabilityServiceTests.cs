@@ -16,8 +16,8 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
     public class AvailabilityServiceTests : BaseServiceTests
     {
-        private static readonly DateOnly Monday = new (2026, 5, 25);
-        private static readonly DateOnly Saturday = new (2026, 5, 23);
+        private static readonly DateOnly Monday = new(2026, 5, 25);
+        private static readonly DateOnly Saturday = new(2026, 5, 23);
 
         private IAvailabilityService Service =>
             this.ServiceProvider.GetRequiredService<IAvailabilityService>();
@@ -362,7 +362,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             DateOnly date,
             int hour,
             int minute = GlobalConstants.AppointmentSettings.DefaultMinute)
-            => new (
+            => new(
                 date.Year,
                 date.Month,
                 date.Day,

@@ -1,3 +1,4 @@
+// Data/CharleysNails.Data/Repositories/EfDeletableEntityRepository.cs
 namespace CharleysNails.Data.Repositories
 {
     using System;
@@ -9,32 +10,27 @@ namespace CharleysNails.Data.Repositories
 
     /// <summary>
     /// EF Core repository for entities that support soft-delete via <see cref="IDeletableEntity"/>.
-    /// All standard queries exclude soft-deleted records; hard-delete and undelete operations are also provided.
+    /// Standard queries exclude soft-deleted records through the context's global query filter;
+    /// this repository adds operations to include deleted records, hard-delete, and undelete.
     /// </summary>
     /// <typeparam name="TEntity">The soft-deletable entity type.</typeparam>
     public class EfDeletableEntityRepository<TEntity> : EfRepository<TEntity>, IDeletableEntityRepository<TEntity>
         where TEntity : class, IDeletableEntity
     {
         /// <summary>
-        /// Initializes a new instance of <see cref="EfDeletableEntityRepository{TEntity}"/>.
+        /// Initializes a new instance of the <see cref="EfDeletableEntityRepository{TEntity}"/> class.
         /// </summary>
-        /// <param name="context">The database context to use.</param>
+        /// <param name="context">The application database context to use.</param>
         public EfDeletableEntityRepository(ApplicationDbContext context)
             : base(context)
         {
         }
 
         /// <inheritdoc/>
-        public override IQueryable<TEntity> All() => base.All().Where(x => !x.IsDeleted);
+        public IQueryable<TEntity> AllWithDeleted() => this.All().IgnoreQueryFilters();
 
         /// <inheritdoc/>
-        public override IQueryable<TEntity> AllAsNoTracking() => base.AllAsNoTracking().Where(x => !x.IsDeleted);
-
-        /// <inheritdoc/>
-        public IQueryable<TEntity> AllWithDeleted() => base.All().IgnoreQueryFilters();
-
-        /// <inheritdoc/>
-        public IQueryable<TEntity> AllAsNoTrackingWithDeleted() => base.AllAsNoTracking().IgnoreQueryFilters();
+        public IQueryable<TEntity> AllAsNoTrackingWithDeleted() => this.AllAsNoTracking().IgnoreQueryFilters();
 
         /// <inheritdoc/>
         public void HardDelete(TEntity entity) => base.Delete(entity);
