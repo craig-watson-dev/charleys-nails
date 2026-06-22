@@ -22,6 +22,8 @@ namespace CharleysNails.Services.Data.Appointments
     {
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
         private readonly IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository;
+        private readonly IRepository<AppointmentStatus> appointmentStatusesRepository;
+
         /// <summary>
         /// Initializes a new instance of the
         /// <see cref="AppointmentsService"/> class.
@@ -32,12 +34,17 @@ namespace CharleysNails.Services.Data.Appointments
         /// <param name="appointmentRatingsRepository">
         /// The appointment ratings repository.
         /// </param>
+        /// <param name="appointmentStatusesRepository">
+        /// The appointment statuses lookup repository.
+        /// </param>
         public AppointmentsService(
-            IDeletableEntityRepository<Appointment> appointmentsRepository,
-            IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository)
+                    IDeletableEntityRepository<Appointment> appointmentsRepository,
+                    IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository,
+                    IRepository<AppointmentStatus> appointmentStatusesRepository)
         {
             this.appointmentsRepository = appointmentsRepository;
             this.appointmentRatingsRepository = appointmentRatingsRepository;
+            this.appointmentStatusesRepository = appointmentStatusesRepository;
         }
 
         /// <inheritdoc/>
@@ -47,9 +54,8 @@ namespace CharleysNails.Services.Data.Appointments
             DateTimeOffset scheduledFor,
             bool hasNailArt = false)
         {
-            var pendingStatusId = await this.appointmentsRepository
+            var pendingStatusId = await this.appointmentStatusesRepository
                 .AllAsNoTracking()
-                .Select(x => x.AppointmentStatus)
                 .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Pending)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync();
@@ -314,9 +320,8 @@ namespace CharleysNails.Services.Data.Appointments
                     $"Appointment with id '{appointmentId}' was not found.");
             }
 
-            var statusId = await this.appointmentsRepository
+            var statusId = await this.appointmentStatusesRepository
                 .AllAsNoTracking()
-                .Select(x => x.AppointmentStatus)
                 .Where(x => x.Name == statusName)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync();
