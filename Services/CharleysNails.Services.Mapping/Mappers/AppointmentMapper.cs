@@ -13,16 +13,10 @@ namespace CharleysNails.Services.Mapping.Mappers
     [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
     public static partial class AppointmentMapper
     {
-        /// <summary>
-        /// Maps an appointment entity to an appointment view model.
-        /// </summary>
-        [MapProperty("AppointmentStatus.Name", "AppointmentStatusName")]
-        [MapProperty("Service.DurationMinutes", "ServiceDurationMinutes")]
-        [MapProperty("Service.Id", "ServiceId")]
-        [MapProperty("Service.Name", "ServiceName")]
-        [MapProperty("User.Email", "UserEmail")]
-        [MapProperty("User.FirstName", "UserFirstName")]
-        public static partial AppointmentViewModel ToViewModel(Appointment source);
+        // Retained as the Mapperly config host for the Appointment -> AppointmentRatingViewModel projection:
+        // [MapperIgnoreTarget] config cannot live on a queryable ProjectTo* method (RMG065), so this
+        // object-mapping method must exist to ignore the unmapped RateValue target used by
+        // ProjectToRatingViewModels. Not called directly.
 
         /// <summary>
         /// Maps an appointment entity to an appointment rating view model.

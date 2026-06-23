@@ -1,52 +1,73 @@
 // Services/CharleysNails.Services.Messaging/IEmailService.cs
-namespace CharleysNails.Services.Messaging
-{
-    using System.Threading.Tasks;
 
-    using CharleysNails.Data.Models;
-    using CharleysNails.Web.ViewModels.Appointments;
+namespace CharleysNails.Services.Messaging;
+
+using System;
+using System.Threading.Tasks;
+
+using CharleysNails.Data.Models;
+
+/// <summary>
+/// Defines typed transactional email operations for the application.
+/// Implemented by <see cref="Brevo.BrevoEmailSender"/> when a Brevo API key is configured,
+/// and by <see cref="NullEmailService"/> as a silent no-op fallback in development.
+/// </summary>
+public interface IEmailService
+{
+    /// <summary>
+    /// Sends an account email-address confirmation email to a newly registered user.
+    /// </summary>
+    /// <param name="user">
+    /// The user whose email address is to be confirmed.
+    /// </param>
+    /// <param name="callbackUrl">
+    /// The email confirmation callback URL the user must visit to confirm their address.
+    /// </param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous send operation.</returns>
+    Task SendEmailConfirmationAsync(ApplicationUser user, string callbackUrl);
 
     /// <summary>
-    /// Defines high-level transactional email operations used by the application.
+    /// Sends an email-change confirmation email when a user requests a new email address.
     /// </summary>
-    public interface IEmailService
-    {
-        /// <summary>
-        /// Sends an account email confirmation message.
-        /// </summary>
-        /// <param name="user">The user requiring email confirmation.</param>
-        /// <param name="callbackUrl">The email confirmation callback URL.</param>
-        Task SendEmailConfirmationAsync(
-            ApplicationUser user,
-            string callbackUrl);
+    /// <param name="user">
+    /// The user changing their email address.
+    /// </param>
+    /// <param name="newEmail">
+    /// The new email address to be confirmed.
+    /// </param>
+    /// <param name="callbackUrl">
+    /// The email change confirmation callback URL the user must visit to confirm their new address.
+    /// </param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous send operation.</returns>
+    Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl);
 
-        /// <summary>
-        /// Sends a password reset email.
-        /// </summary>
-        /// <param name="user">The user requesting the password reset.</param>
-        /// <param name="callbackUrl">The password reset callback URL.</param>
-        Task SendPasswordResetAsync(
-            ApplicationUser user,
-            string callbackUrl);
+    /// <summary>
+    /// Sends a password-reset email containing a secure reset link.
+    /// </summary>
+    /// <param name="user">
+    /// The user requesting a password reset.
+    /// </param>
+    /// <param name="callbackUrl">
+    /// The password-reset callback URL the user must visit to set a new password.
+    /// </param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous send operation.</returns>
+    Task SendPasswordResetAsync(ApplicationUser user, string callbackUrl);
 
-        /// <summary>
-        /// Sends a confirmation email for an email address change request.
-        /// </summary>
-        /// <param name="user">The current application user.</param>
-        /// <param name="newEmail">The new email address awaiting confirmation.</param>
-        /// <param name="callbackUrl">the email change confirmation callback URL.</param>
-        Task SendEmailChangeConfirmationAsync(
-            ApplicationUser user,
-            string newEmail,
-            string callbackUrl);
-
-        /// <summary>
-        /// Sends an appointment booking confirmation email.
-        /// </summary>
-        /// <param name="appointment">The confirmed appointment details.</param>
-        /// <param name="userFirstName">The preferred first name used in the email greeting.</param>
-        Task SendBookingConfirmationAsync(
-            AppointmentViewModel appointment,
-            string? userFirstName);
-    }
+    /// <summary>
+    /// Sends a booking confirmation email after an appointment is created.
+    /// </summary>
+    /// <param name="user">
+    /// The user who made the booking.
+    /// </param>
+    /// <param name="serviceName">
+    /// The name of the booked service.
+    /// </param>
+    /// <param name="salonName">
+    /// The name of the salon at which the appointment is scheduled.
+    /// </param>
+    /// <param name="scheduledFor">
+    /// The date and time of the appointment.
+    /// </param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous send operation.</returns>
+    Task SendBookingConfirmationAsync(ApplicationUser user, string serviceName, string salonName, DateTime scheduledFor);
 }

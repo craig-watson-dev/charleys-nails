@@ -13,11 +13,10 @@ namespace CharleysNails.Services.Mapping.Mappers
     [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
     public static partial class SalonMapper
     {
-        /// <summary>
-        /// Maps a salon entity to a salon view model.
-        /// </summary>
-        [MapProperty("City", "CityName")]
-        public static partial SalonViewModel ToViewModel(Salon source);
+        // Retained as the Mapperly config host for the Salon -> SalonWithServicesViewModel projection:
+        // [MapProperty] config cannot live on a queryable ProjectTo* method (RMG065), so this object-mapping
+        // method must exist to supply the City -> CityName rename used by ProjectToWithServicesViewModels.
+        // Not called directly.
 
         /// <summary>
         /// Maps a salon entity to a salon details view model.
@@ -25,18 +24,6 @@ namespace CharleysNails.Services.Mapping.Mappers
         [MapProperty("City", "CityName")]
         public static partial SalonWithServicesViewModel ToWithServicesViewModel(
             Salon source);
-
-        /// <summary>
-        /// Maps a salon entity to a lightweight salon view model.
-        /// </summary>
-        public static partial SalonSimpleViewModel ToSimpleViewModel(
-            Salon source);
-
-        /// <summary>
-        /// Projects salon entities to salon view models.
-        /// </summary>
-        public static partial IQueryable<SalonViewModel> ProjectToViewModels(
-            IQueryable<Salon> source);
 
         /// <summary>
         /// Projects salon entities to salon details view models.
