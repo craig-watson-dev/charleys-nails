@@ -14,11 +14,6 @@ namespace CharleysNails.Services.Mapping.Mappers
     public static partial class BlogPostMapper
     {
         /// <summary>
-        /// Maps a blog post entity to a blog post view model.
-        /// </summary>
-        public static partial BlogPostViewModel ToViewModel(BlogPost source);
-
-        /// <summary>
         /// Projects blog post entities to blog post view models.
         /// </summary>
         public static partial IQueryable<BlogPostViewModel> ProjectToViewModels(
