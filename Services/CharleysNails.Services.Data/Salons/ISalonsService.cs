@@ -12,39 +12,9 @@ namespace CharleysNails.Services.Data.Salons
     public interface ISalonsService
     {
         /// <summary>
-        /// Creates a new salon.
-        /// </summary>
-        Task<int> AddAsync(
-            string name,
-            string city,
-            string address,
-            string imageUrl,
-            string phone = "",
-            string contactEmail = "");
-
-        /// <summary>
-        /// Soft-deletes the salon with the specified id.
-        /// </summary>
-        Task DeleteAsync(int id);
-
-        /// <summary>
-        /// Gets all salons ordered by name.
-        /// </summary>
-        Task<IEnumerable<SalonViewModel>> GetAllAsync();
-
-        /// <summary>
         /// Gets all salons as lightweight selection models.
         /// </summary>
         Task<IEnumerable<SalonSimpleViewModel>> GetAllSimpleAsync();
-
-        /// <summary>
-        /// Gets a filtered and paged collection of salons.
-        /// </summary>
-        Task<IEnumerable<SalonViewModel>> GetAllWithSortingFilteringAndPagingAsync(
-            string searchString,
-            int? sortId,
-            int pageSize,
-            int pageIndex);
 
         /// <summary>
         /// Gets a salon with its displayed services by id.
@@ -57,12 +27,7 @@ namespace CharleysNails.Services.Data.Salons
         Task<SalonEditModel?> GetByIdForEditAsync(int id);
 
         /// <summary>
-        /// Gets the number of salons matching the supplied filters.
-        /// </summary>
-        Task<int> GetCountForPaginationAsync(string searchString, int? sortId);
-
-        /// <summary>
-        /// Gets the id of the first available salon.
+        /// Gets the id of the single salon, if one exists.
         /// </summary>
         Task<int?> GetSingleIdAsync();
 
