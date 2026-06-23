@@ -86,7 +86,7 @@
             else
             {
                 services.Configure<BrevoSettings>(this.configuration.GetSection("Brevo"));
-                services.AddHttpClient<BrevoEmailSender>();
+                services.AddHttpClient<BrevoEmailSender>(client => client.Timeout = TimeSpan.FromSeconds(30));
                 services.AddTransient<IEmailService>(sp => sp.GetRequiredService<BrevoEmailSender>());
                 services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender>(
                     sp => sp.GetRequiredService<BrevoEmailSender>());

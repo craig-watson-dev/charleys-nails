@@ -1,73 +1,56 @@
-// Tests/CharleysNails.Services.Messaging.Tests/NullEmailServiceTests.cs //
+// Tests/CharleysNails.Services.Messaging.Tests/NullEmailServiceTests.cs
 
-namespace CharleysNails.Services.Messaging.Tests
+namespace CharleysNails.Services.Messaging.Tests;
+
+using System;
+using System.Threading.Tasks;
+
+using CharleysNails.Data.Models;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Xunit;
+
+/// <summary>
+/// Verifies that <see cref="NullEmailService"/> completes all interface methods without throwing.
+/// </summary>
+public class NullEmailServiceTests
 {
-    using System;
-    using System.Threading.Tasks;
-
-    using CharleysNails.Data.Models;
-    using CharleysNails.Web.ViewModels.Appointments;
-    using Xunit;
-
     /// <summary>
-    /// Tests the no-op email service used when real email delivery is disabled.
+    /// All methods on <see cref="NullEmailService"/> should return a completed task without throwing,
+    /// regardless of input, since the service is a silent no-op.
     /// </summary>
-    public class NullEmailServiceTests
+    [Fact]
+    public async Task AllMethodsShouldCompleteWithoutThrowing()
     {
-        /*
-         * The null email service should safely accept all email operations
-         * without throwing, sending, logging, or requiring external configuration.
-         */
+        IEmailService service = new NullEmailService();
 
-        [Fact]
-        public async Task AllMethodsShouldCompleteWithoutThrowing()
+        var user = new ApplicationUser
         {
-            var service = new NullEmailService();
+            Email = "user@example.com",
+            UserName = "user@example.com",
+        };
 
-            var user = new ApplicationUser
-            {
-                FirstName = "Test",
-                Email = "user@example.com",
-                UserName = "user@example.com",
-            };
+        await ((IEmailSender)service).SendEmailAsync(
+            "user@example.com",
+            "Subject",
+            "<p>Body</p>");
 
-            var appointment = new AppointmentViewModel
-            {
-                UserEmail = "user@example.com",
-                ServiceName = "Manicure",
-                ServiceDurationMinutes = 30,
-                HasNailArt = false,
-                ScheduledFor = new DateTimeOffset(
-                    2026,
-                    6,
-                    6,
-                    16,
-                    0,
-                    0,
-                    TimeSpan.Zero),
-            };
+        await service.SendEmailConfirmationAsync(
+            user,
+            "https://example.com/confirm");
 
-            await service.SendEmailAsync(
-                "user@example.com",
-                "Subject",
-                "<p>Body</p>");
+        await service.SendPasswordResetAsync(
+            user,
+            "https://example.com/reset");
 
-            await service.SendEmailConfirmationAsync(
-                user,
-                "https://example.com/confirm");
+        await service.SendEmailChangeConfirmationAsync(
+            user,
+            "new@example.com",
+            "https://example.com/change");
 
-            await service.SendPasswordResetAsync(
-                user,
-                "https://example.com/reset");
-
-            await service.SendEmailChangeConfirmationAsync(
-                user,
-                "new@example.com",
-                "https://example.com/change");
-
-            await service.SendBookingConfirmationAsync(
-                appointment,
-                userFirstName: null);
-        }
+        await service.SendBookingConfirmationAsync(
+            user,
+            "Manicure",
+            "Charley's Nails",
+            new DateTime(2026, 6, 6, 16, 0, 0, DateTimeKind.Utc));
     }
 }
