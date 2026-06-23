@@ -8,6 +8,7 @@ namespace CharleysNails.Services.Data.BlogPosts
 
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
+    using CharleysNails.Services.Data.Time;
     using CharleysNails.Services.Mapping.Mappers;
     using CharleysNails.Web.ViewModels.BlogPosts;
     using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,7 @@ namespace CharleysNails.Services.Data.BlogPosts
     public class BlogPostsService : IBlogPostsService
     {
         private readonly IDeletableEntityRepository<BlogPost> blogPostsRepository;
+        private readonly ISystemClock clock;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="BlogPostsService"/> class.
@@ -25,10 +27,15 @@ namespace CharleysNails.Services.Data.BlogPosts
         /// <param name="blogPostsRepository">
         /// The blog posts repository.
         /// </param>
+        /// <param name="clock">
+        /// The system clock abstraction for resolving the current time.
+        /// </param>
         public BlogPostsService(
-            IDeletableEntityRepository<BlogPost> blogPostsRepository)
+            IDeletableEntityRepository<BlogPost> blogPostsRepository,
+            ISystemClock clock)
         {
             this.blogPostsRepository = blogPostsRepository;
+            this.clock = clock;
         }
 
         /// <inheritdoc/>
@@ -43,7 +50,7 @@ namespace CharleysNails.Services.Data.BlogPosts
                 AuthorId = authorId,
                 Content = content,
                 ImageUrl = imageUrl,
-                PublishedOn = DateTime.UtcNow,
+                PublishedOn = this.clock.NowFakeUtc().UtcDateTime,
                 Slug = CreateSlug(title),
                 Title = title,
             };

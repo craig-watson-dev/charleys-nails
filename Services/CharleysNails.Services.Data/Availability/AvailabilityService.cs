@@ -18,14 +18,11 @@ namespace CharleysNails.Services.Data.Availability
     /// </summary>
     public class AvailabilityService : IAvailabilityService
     {
-        private const int BufferMinutes =
-            GlobalConstants.AppointmentSettings.BufferMinutes;
+        private const int BufferMinutes = GlobalConstants.AppointmentSettings.BufferMinutes;
 
-        private const int NailArtMinutes =
-            GlobalConstants.AppointmentSettings.NailArtExtraDurationMinutes;
+        private const int NailArtMinutes = GlobalConstants.AppointmentSettings.NailArtExtraDurationMinutes;
 
-        private const int SlotGranularityMinutes =
-            GlobalConstants.AppointmentSettings.SlotGranularityMinutes;
+        private const int SlotGranularityMinutes = GlobalConstants.AppointmentSettings.SlotGranularityMinutes;
 
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
         private readonly ISystemClock clock;

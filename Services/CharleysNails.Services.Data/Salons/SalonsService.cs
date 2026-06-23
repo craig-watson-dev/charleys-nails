@@ -31,58 +31,6 @@ namespace CharleysNails.Services.Data.Salons
         }
 
         /// <inheritdoc/>
-        public async Task<int> AddAsync(
-            string name,
-            string city,
-            string address,
-            string imageUrl,
-            string phone = "",
-            string contactEmail = "")
-        {
-            var salon = new Salon
-            {
-                Address = address,
-                City = city,
-                ContactEmail = contactEmail,
-                ImageUrl = imageUrl,
-                Name = name,
-                Phone = phone,
-            };
-
-            await this.salonsRepository.AddAsync(salon);
-            await this.salonsRepository.SaveChangesAsync();
-
-            return salon.Id;
-        }
-
-        /// <inheritdoc/>
-        public async Task DeleteAsync(int id)
-        {
-            var salon = await this.salonsRepository
-                .All()
-                .FirstOrDefaultAsync(x => x.Id == id);
-
-            if (salon == null)
-            {
-                throw new InvalidOperationException(
-                    $"Salon with id '{id}' was not found.");
-            }
-
-            this.salonsRepository.Delete(salon);
-
-            await this.salonsRepository.SaveChangesAsync();
-        }
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<SalonViewModel>> GetAllAsync()
-            => await SalonMapper
-                .ProjectToViewModels(
-                    this.salonsRepository
-                        .AllAsNoTracking()
-                        .OrderBy(x => x.Name))
-                .ToListAsync();
-
-        /// <inheritdoc/>
         public async Task<IEnumerable<SalonSimpleViewModel>> GetAllSimpleAsync()
             => await SalonMapper
                 .ProjectToSimpleViewModels(
@@ -90,40 +38,6 @@ namespace CharleysNails.Services.Data.Salons
                         .AllAsNoTracking()
                         .OrderBy(x => x.Name))
                 .ToListAsync();
-
-        /// <inheritdoc/>
-        public async Task<IEnumerable<SalonViewModel>>
-            GetAllWithSortingFilteringAndPagingAsync(
-                string searchString,
-                int? sortId,
-                int pageSize,
-                int pageIndex)
-        {
-            var query = this.salonsRepository
-                .AllAsNoTracking()
-                .OrderBy(x => x.Name)
-                .AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(searchString))
-            {
-                var normalizedSearch = searchString.ToLowerInvariant();
-
-                query = query.Where(x =>
-                    x.Name.ToLower().Contains(normalizedSearch));
-            }
-
-            if (sortId.HasValue)
-            {
-                query = query.Where(x => x.Id == sortId.Value);
-            }
-
-            return await SalonMapper
-                .ProjectToViewModels(
-                    query
-                        .Skip((pageIndex - 1) * pageSize)
-                        .Take(pageSize))
-                .ToListAsync();
-        }
 
         /// <inheritdoc/>
         public async Task<SalonWithServicesViewModel?> GetByIdAsync(int id)
@@ -150,31 +64,6 @@ namespace CharleysNails.Services.Data.Salons
                     Phone = x.Phone,
                 })
                 .FirstOrDefaultAsync();
-
-        /// <inheritdoc/>
-        public async Task<int> GetCountForPaginationAsync(
-            string searchString,
-            int? sortId)
-        {
-            var query = this.salonsRepository
-                .AllAsNoTracking()
-                .AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(searchString))
-            {
-                var normalizedSearch = searchString.ToLowerInvariant();
-
-                query = query.Where(x =>
-                    x.Name.ToLower().Contains(normalizedSearch));
-            }
-
-            if (sortId.HasValue)
-            {
-                query = query.Where(x => x.Id == sortId.Value);
-            }
-
-            return await query.CountAsync();
-        }
 
         /// <inheritdoc/>
         public Task<int?> GetSingleIdAsync()
