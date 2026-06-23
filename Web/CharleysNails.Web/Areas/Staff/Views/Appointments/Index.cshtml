@@ -1,4 +1,4 @@
-@model IEnumerable<CharleysNails.Web.ViewModels.Appointments.AppointmentViewModel>
+@model CharleysNails.Web.ViewModels.Appointments.AppointmentsListViewModel
 @{
     this.ViewData["Title"] = "Appointments";
 }
@@ -8,5 +8,5 @@
 }
 
 <div class="apptIndexWrapper">
-    @await Html.PartialAsync("~/Areas/Staff/Views/Appointments/_AppointmentsPartial.cshtml", ViewData["Appointments"] as IEnumerable<CharleysNails.Web.ViewModels.Appointments.AppointmentViewModel>)
+    @await Html.PartialAsync("~/Areas/Staff/Views/Appointments/_AppointmentsPartial.cshtml", Model)
 </div>

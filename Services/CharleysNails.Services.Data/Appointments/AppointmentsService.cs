@@ -131,6 +131,14 @@ namespace CharleysNails.Services.Data.Appointments
                 .ToListAsync();
 
         /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentStatusViewModel>> GetAllStatusesAsync()
+            => await AppointmentStatusMapper.ProjectToViewModels(
+                    this.appointmentStatusesRepository
+                        .AllAsNoTracking()
+                        .OrderBy(x => x.DisplayOrder))
+                .ToListAsync();
+
+        /// <inheritdoc/>
         public async Task<AppointmentViewModel?> GetByIdAsync(int id)
             => await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
@@ -173,6 +181,7 @@ namespace CharleysNails.Services.Data.Appointments
                 .Select(x => new
                 {
                     x.ScheduledFor,
+                    x.PriceAtBooking,
                 })
                 .ToListAsync();
 
@@ -192,6 +201,7 @@ namespace CharleysNails.Services.Data.Appointments
 
             var monthLabels = new List<string>();
             var appointmentsByMonth = new List<int>();
+            var revenueByMonth = new List<decimal>();
 
             for (var i = -11; i <= 0; i++)
             {
@@ -207,6 +217,13 @@ namespace CharleysNails.Services.Data.Appointments
                     confirmedAppointments.Count(x =>
                         x.ScheduledFor >= monthStart &&
                         x.ScheduledFor < monthEnd));
+
+                revenueByMonth.Add(
+                    confirmedAppointments
+                        .Where(x =>
+                            x.ScheduledFor >= monthStart &&
+                            x.ScheduledFor < monthEnd)
+                        .Sum(x => x.PriceAtBooking));
             }
 
             var serviceGroups = currentMonthServices
@@ -218,7 +235,7 @@ namespace CharleysNails.Services.Data.Appointments
             {
                 MonthLabels = monthLabels,
                 AppointmentsByMonth = appointmentsByMonth,
-                RevenueByMonth = new List<decimal>(),
+                RevenueByMonth = revenueByMonth,
                 ServiceLabels = serviceGroups
                     .Select(x => x.Key)
                     .ToList(),

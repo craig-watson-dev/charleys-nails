@@ -51,6 +51,12 @@ namespace CharleysNails.Services.Data.Appointments
         Task<IEnumerable<AppointmentViewModel>> GetAllAsync();
 
         /// <summary>
+        /// Gets all appointment statuses, ordered by display order, for use in filter controls.
+        /// </summary>
+        /// <returns>A collection of appointment status view models.</returns>
+        Task<IEnumerable<AppointmentStatusViewModel>> GetAllStatusesAsync();
+
+        /// <summary>
         /// Gets a single appointment by its id.
         /// </summary>
         /// <param name="id">The id of the appointment.</param>

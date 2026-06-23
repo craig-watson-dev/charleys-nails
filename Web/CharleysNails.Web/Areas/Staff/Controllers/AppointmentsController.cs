@@ -1,49 +1,79 @@
-//namespace CharleysNails.Web.Areas.Staff.Controllers
-//{
-//    using System.Threading.Tasks;
+// Web/CharleysNails.Web/Areas/Staff/Controllers/AppointmentsController.cs
 
-//    using CharleysNails.Services.Data.Appointments;
-//    using CharleysNails.Services.Data.Salons;
-//    using Microsoft.AspNetCore.Mvc;
+namespace CharleysNails.Web.Areas.Staff.Controllers;
 
-//    public class AppointmentsController : StaffBaseController
-//    {
-//        private readonly ISalonsService salonsService;
-//        private readonly IAppointmentsService appointmentsService;
+using System.Threading.Tasks;
 
-//        public AppointmentsController(
-//            ISalonsService salonsService,
-//            IAppointmentsService appointmentsService)
-//        {
-//            this.salonsService = salonsService;
-//            this.appointmentsService = appointmentsService;
-//        }
+using CharleysNails.Services.Data.Appointments;
+using CharleysNails.Web.ViewModels.Appointments;
+using Microsoft.AspNetCore.Mvc;
 
-//        public async Task<IActionResult> Index()
-//        {
-//            var salonId = await this.salonsService.GetSingleIdAsync();
-//            if (salonId == null)
-//            {
-//                return new StatusCodeResult(404);
-//            }
+/// <summary>
+/// Staff-area controller for viewing and moderating appointments.
+/// </summary>
+public class AppointmentsController : StaffBaseController
+{
+    private readonly IAppointmentsService appointmentsService;
 
-//            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salonId);
-//            this.ViewData["SalonId"] = salonId;
-//            return this.View();
-//        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AppointmentsController"/> class.
+    /// </summary>
+    /// <param name="appointmentsService">
+    /// Service for retrieving and updating appointment data.
+    /// </param>
+    public AppointmentsController(IAppointmentsService appointmentsService)
+    {
+        this.appointmentsService = appointmentsService;
+    }
 
-//        [HttpPost]
-//        public async Task<IActionResult> ConfirmAppointment(string id, string salonId)
-//        {
-//            await this.appointmentsService.ConfirmAsync(id);
-//            return this.Json(new { success = true });
-//        }
+    /// <summary>
+    /// Displays all appointments for staff review.
+    /// </summary>
+    /// <returns>
+    /// The appointments list view populated with all appointments.
+    /// </returns>
+    public async Task<IActionResult> Index()
+    {
+        var viewModel = new AppointmentsListViewModel
+        {
+            Appointments = await this.appointmentsService.GetAllAsync(),
+            Statuses = await this.appointmentsService.GetAllStatusesAsync(),
+        };
 
-//        [HttpPost]
-//        public async Task<IActionResult> DeclineAppointment(string id, string salonId)
-//        {
-//            await this.appointmentsService.DeclineAsync(id);
-//            return this.Json(new { success = true });
-//        }
-//    }
-//}
+        return this.View(viewModel);
+    }
+
+    /// <summary>
+    /// Confirms the given appointment.
+    /// </summary>
+    /// <param name="id">
+    /// The id of the appointment to confirm.
+    /// </param>
+    /// <returns>
+    /// A JSON result indicating whether the operation succeeded.
+    /// </returns>
+    [HttpPost]
+    public async Task<IActionResult> ConfirmAppointment(int id)
+    {
+        await this.appointmentsService.ConfirmAsync(id);
+
+        return this.Json(new { success = true });
+    }
+
+    /// <summary>
+    /// Declines the given appointment.
+    /// </summary>
+    /// <param name="id">
+    /// The id of the appointment to decline.
+    /// </param>
+    /// <returns>
+    /// A JSON result indicating whether the operation succeeded.
+    /// </returns>
+    [HttpPost]
+    public async Task<IActionResult> DeclineAppointment(int id)
+    {
+        await this.appointmentsService.DeclineAsync(id);
+
+        return this.Json(new { success = true });
+    }
+}
