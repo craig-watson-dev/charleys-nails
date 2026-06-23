@@ -105,7 +105,7 @@ namespace CharleysNails.Services.Data.Services
                     Id = x.Id,
                     ImageUrl = x.ImageUrl,
                     Name = x.Name,
-                    Price = null,
+                    Price = x.Price,
                 })
                 .FirstOrDefaultAsync();
 
