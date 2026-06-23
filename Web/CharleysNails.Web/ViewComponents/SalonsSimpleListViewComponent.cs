@@ -1,6 +1,6 @@
-﻿// Web/CharleysNails.Web.Infrastructure/ViewComponents/SalonsSimpleListViewComponent.cs //
+﻿// Web/CharleysNails.Web/ViewComponents/SalonsSimpleListViewComponent.cs //
 
-namespace CharleysNails.Web.Infrastructure.ViewComponents
+namespace CharleysNails.Web.ViewComponents
 {
     using System.Linq;
     using System.Threading.Tasks;

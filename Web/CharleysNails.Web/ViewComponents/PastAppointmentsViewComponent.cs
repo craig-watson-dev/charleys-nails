@@ -1,5 +1,5 @@
-﻿// Web/CharleysNails.Web.Infrastructure/ViewComponents/PastAppointmentsViewComponent.cs
-namespace CharleysNails.Web.Infrastructure.ViewComponents
+﻿// Web/CharleysNails.Web/ViewComponents/PastAppointmentsViewComponent.cs
+namespace CharleysNails.Web.ViewComponents
 {
     using System.Linq;
     using System.Threading.Tasks;

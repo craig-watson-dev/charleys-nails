@@ -60,7 +60,6 @@ Services/
 
 Web/
     CharleysNails.Web
-    CharleysNails.Web.Infrastructure
     CharleysNails.Web.ViewModels
 
 Tests/
