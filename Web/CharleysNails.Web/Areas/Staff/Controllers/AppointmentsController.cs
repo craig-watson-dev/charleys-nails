@@ -18,9 +18,7 @@ public class AppointmentsController : StaffBaseController
     /// <summary>
     /// Initializes a new instance of the <see cref="AppointmentsController"/> class.
     /// </summary>
-    /// <param name="appointmentsService">
-    /// Service for retrieving and updating appointment data.
-    /// </param>
+    /// <param name="appointmentsService">Service for retrieving and updating appointment data.</param>
     public AppointmentsController(IAppointmentsService appointmentsService)
     {
         this.appointmentsService = appointmentsService;
@@ -44,36 +42,38 @@ public class AppointmentsController : StaffBaseController
     }
 
     /// <summary>
-    /// Confirms the given appointment.
+    /// Displays full details for a single appointment.
     /// </summary>
-    /// <param name="id">
-    /// The id of the appointment to confirm.
-    /// </param>
+    /// <param name="id">The id of the appointment to display.</param>
     /// <returns>
-    /// A JSON result indicating whether the operation succeeded.
+    /// The appointment details view, or a 404 if not found.
     /// </returns>
-    [HttpPost]
-    public async Task<IActionResult> ConfirmAppointment(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        await this.appointmentsService.ConfirmAsync(id);
+        var appointment = await this.appointmentsService.GetByIdAsync(id);
 
-        return this.Json(new { success = true });
+        if (appointment == null)
+        {
+            return new StatusCodeResult(404);
+        }
+
+        return this.View(appointment);
     }
 
     /// <summary>
-    /// Declines the given appointment.
+    /// Changes an appointment's status, enforcing the time-based transition rules in the service.
+    /// Returns JSON so the details page can update in place without a reload.
     /// </summary>
-    /// <param name="id">
-    /// The id of the appointment to decline.
-    /// </param>
+    /// <param name="id">The id of the appointment to update.</param>
+    /// <param name="statusName">The target status name.</param>
     /// <returns>
-    /// A JSON result indicating whether the operation succeeded.
+    /// A JSON result indicating success and echoing the new status name.
     /// </returns>
     [HttpPost]
-    public async Task<IActionResult> DeclineAppointment(int id)
+    public async Task<IActionResult> SetStatus(int id, string statusName)
     {
-        await this.appointmentsService.DeclineAsync(id);
+        await this.appointmentsService.SetStatusAsync(id, statusName);
 
-        return this.Json(new { success = true });
+        return this.Json(new { success = true, statusName });
     }
 }

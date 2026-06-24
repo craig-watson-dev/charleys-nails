@@ -89,22 +89,6 @@ namespace CharleysNails.Services.Data.Appointments
         }
 
         /// <inheritdoc/>
-        public async Task ConfirmAsync(int id)
-        {
-            await this.UpdateStatusAsync(
-                id,
-                GlobalConstants.AppointmentStatuses.Confirmed);
-        }
-
-        /// <inheritdoc/>
-        public async Task DeclineAsync(int id)
-        {
-            await this.UpdateStatusAsync(
-                id,
-                GlobalConstants.AppointmentStatuses.Declined);
-        }
-
-        /// <inheritdoc/>
         public async Task DeleteAsync(int id)
         {
             var appointment = await this.appointmentsRepository
@@ -330,18 +314,29 @@ namespace CharleysNails.Services.Data.Appointments
             await this.appointmentRatingsRepository.SaveChangesAsync();
         }
 
-        private async Task UpdateStatusAsync(
-            int appointmentId,
-            string statusName)
+        /// <inheritdoc/>
+        public async Task SetStatusAsync(int id, string statusName)
         {
             var appointment = await this.appointmentsRepository
                 .All()
-                .FirstOrDefaultAsync(x => x.Id == appointmentId);
+                .Include(x => x.Service)
+                .FirstOrDefaultAsync(x => x.Id == id);
 
             if (appointment == null)
             {
                 throw new InvalidOperationException(
-                    $"Appointment with id '{appointmentId}' was not found.");
+                    $"Appointment with id '{id}' was not found.");
+            }
+
+            var timeState = AppointmentStatusRules.GetTimeState(
+                appointment.ScheduledFor,
+                appointment.Service.DurationMinutes,
+                this.clock.NowFakeUtc());
+
+            if (!AppointmentStatusRules.IsValidTransition(timeState, statusName))
+            {
+                throw new InvalidOperationException(
+                    $"Cannot change appointment '{id}' to status '{statusName}' for its current time state ({timeState}).");
             }
 
             var statusId = await this.appointmentStatusesRepository

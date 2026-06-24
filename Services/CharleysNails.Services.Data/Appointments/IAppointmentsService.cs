@@ -24,20 +24,6 @@ namespace CharleysNails.Services.Data.Appointments
         Task<int> AddAsync(string userId, int serviceId, DateTimeOffset scheduledFor, bool hasNailArt = false);
 
         /// <summary>
-        /// Sets the given appointment's status to Confirmed.
-        /// </summary>
-        /// <param name="id">The id of the appointment to confirm.</param>
-        /// <returns>A task that represents the asynchronous operation.</returns>
-        Task ConfirmAsync(int id);
-
-        /// <summary>
-        /// Sets the given appointment's status to Declined.
-        /// </summary>
-        /// <param name="id">The id of the appointment to decline.</param>
-        /// <returns>A task that represents the asynchronous operation.</returns>
-        Task DeclineAsync(int id);
-
-        /// <summary>
         /// Soft-deletes the given appointment.
         /// </summary>
         /// <param name="id">The id of the appointment to delete.</param>
@@ -112,5 +98,16 @@ namespace CharleysNails.Services.Data.Appointments
         /// <param name="rateValue">The rating value to record.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
         Task RateAppointmentAsync(int id, int rateValue);
+
+        /// <summary>
+        /// Changes the given appointment's status to the named status, enforcing the
+        /// time-based transition rules. Throws if the transition is not permitted for the
+        /// appointment's current time state (e.g. changing a past appointment, or marking a
+        /// future appointment Completed).
+        /// </summary>
+        /// <param name="id">The id of the appointment to update.</param>
+        /// <param name="statusName">The target status name.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        Task SetStatusAsync(int id, string statusName);
     }
 }
