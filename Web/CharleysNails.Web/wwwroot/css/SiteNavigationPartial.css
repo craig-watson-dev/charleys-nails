@@ -189,6 +189,11 @@ right; site.js toggles .active to slide it in.
     gap: 0; /* stacking handled by .hamburgerMenu ul above; this kills the header's 12px row gap */
 }
 
+/* Hide the "Hello [name]!" greeting in the overlay only; the desktop header keeps it */
+.hamburgerMenu .loginGreeting {
+    display: none;
+}
+
 /* div, not ul — needs the full vertical-stack treatment itself */
 .hamburgerMenu .loginIcons {
     flex-direction: column;
