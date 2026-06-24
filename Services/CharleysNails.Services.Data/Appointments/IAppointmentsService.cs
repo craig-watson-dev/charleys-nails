@@ -57,6 +57,14 @@ namespace CharleysNails.Services.Data.Appointments
         Task<AppointmentRatingViewModel?> GetByIdAsRatingAsync(int id);
 
         /// <summary>
+        /// Gets the full details for a single appointment, including the status changes
+        /// currently permitted by the time-based transition rules.
+        /// </summary>
+        /// <param name="id">The id of the appointment.</param>
+        /// <returns>The matching appointment details view model, or null if not found.</returns>
+        Task<AppointmentDetailsViewModel?> GetDetailsByIdAsync(int id);
+
+        /// <summary>
         /// Gets the aggregated data used to populate the staff dashboard.
         /// </summary>
         /// <returns>The dashboard view model.</returns>

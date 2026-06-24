@@ -139,6 +139,30 @@ namespace CharleysNails.Services.Data.Appointments
                 .FirstOrDefaultAsync();
 
         /// <inheritdoc/>
+        public async Task<AppointmentDetailsViewModel?> GetDetailsByIdAsync(int id)
+        {
+            var details = await AppointmentMapper.ProjectToDetailsViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x => x.Id == id))
+                .FirstOrDefaultAsync();
+
+            if (details == null)
+            {
+                return null;
+            }
+
+            var timeState = AppointmentStatusRules.GetTimeState(
+                details.ScheduledFor,
+                details.ServiceDurationMinutes,
+                this.clock.NowFakeUtc());
+
+            details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState);
+
+            return details;
+        }
+
+        /// <inheritdoc/>
         public async Task<DashboardViewModel> GetDashboardDataAsync()
         {
             var now = this.clock.NowFakeUtc();

@@ -2,6 +2,7 @@
 
 namespace CharleysNails.Web.Areas.Staff.Controllers;
 
+using System;
 using System.Threading.Tasks;
 
 using CharleysNails.Services.Data.Appointments;
@@ -50,7 +51,7 @@ public class AppointmentsController : StaffBaseController
     /// </returns>
     public async Task<IActionResult> Details(int id)
     {
-        var appointment = await this.appointmentsService.GetByIdAsync(id);
+        var appointment = await this.appointmentsService.GetDetailsByIdAsync(id);
 
         if (appointment == null)
         {
@@ -72,7 +73,14 @@ public class AppointmentsController : StaffBaseController
     [HttpPost]
     public async Task<IActionResult> SetStatus(int id, string statusName)
     {
-        await this.appointmentsService.SetStatusAsync(id, statusName);
+        try
+        {
+            await this.appointmentsService.SetStatusAsync(id, statusName);
+        }
+        catch (InvalidOperationException)
+        {
+            return this.Json(new { success = false });
+        }
 
         return this.Json(new { success = true, statusName });
     }
