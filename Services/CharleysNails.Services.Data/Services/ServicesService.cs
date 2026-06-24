@@ -8,6 +8,7 @@ namespace CharleysNails.Services.Data.Services
 
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
+    using CharleysNails.Services.Mapping.Mappers;
     using CharleysNails.Web.ViewModels.Home;
     using CharleysNails.Web.ViewModels.SalonServices;
     using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,7 @@ namespace CharleysNails.Services.Data.Services
         public async Task<int> AddAsync(
             string name,
             string description,
+            decimal price,
             int durationMinutes,
             string imageUrl)
         {
@@ -44,12 +46,31 @@ namespace CharleysNails.Services.Data.Services
                 DurationMinutes = durationMinutes,
                 ImageUrl = imageUrl,
                 Name = name,
+                Price = price,
             };
 
             await this.servicesRepository.AddAsync(service);
             await this.servicesRepository.SaveChangesAsync();
 
             return service.Id;
+        }
+
+        /// <inheritdoc/>
+        public async Task ChangeAvailabilityAsync(int id)
+        {
+            var service = await this.servicesRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (service == null)
+            {
+                throw new InvalidOperationException(
+                    $"Service with id '{id}' was not found.");
+            }
+
+            service.IsAvailable = !service.IsAvailable;
+
+            await this.servicesRepository.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
@@ -79,19 +100,25 @@ namespace CharleysNails.Services.Data.Services
                 .ToListAsync();
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<IndexServiceViewModel>>
-            GetAvailableServicesAsync()
-            => await this.servicesRepository
-                .AllAsNoTracking()
-                .OrderBy(x => x.Name)
-                .Select(x => new IndexServiceViewModel
-                {
-                    Description = x.Description,
-                    ImageUrl = x.ImageUrl,
-                    Name = x.Name,
-                    ServiceId = x.Id,
-                })
+        public async Task<IEnumerable<StaffServiceViewModel>> GetAllForStaffAsync()
+            => await ServiceMapper.ProjectToStaffViewModels(
+                    this.servicesRepository
+                        .AllAsNoTracking()
+                        .OrderBy(x => x.Name))
                 .ToListAsync();
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync()
+            => await ServiceMapper.ProjectToIndexViewModels(
+                    this.servicesRepository
+                        .AllAsNoTracking()
+                        .Where(x => x.IsAvailable)
+                        .OrderBy(x => x.Name))
+                .ToListAsync();
+
+        // Inline projection (not Mapperly): this targets the SalonServiceInputModel form input model,
+        // which inherits an IFormFile (Image) from BaseInputModel. Projecting an entity into an input
+        // model via Mapperly ProjectTo is an anti-pattern, so this read is built inline by design.
 
         /// <inheritdoc/>
         public async Task<SalonServiceInputModel?> GetForEditAsync(int id)
@@ -114,6 +141,7 @@ namespace CharleysNails.Services.Data.Services
             int id,
             string name,
             string description,
+            decimal price,
             int durationMinutes)
         {
             var service = await this.servicesRepository
@@ -129,6 +157,7 @@ namespace CharleysNails.Services.Data.Services
             service.Description = description;
             service.DurationMinutes = durationMinutes;
             service.Name = name;
+            service.Price = price;
 
             await this.servicesRepository.SaveChangesAsync();
         }

@@ -1,207 +1,231 @@
-﻿//// CharleysNails.Web.Areas.Staff.Controllers.SalonServicesController.cs//
-//namespace CharleysNails.Web.Areas.Staff.Controllers
-//{
-//    using System;
-//    using System.IO;
-//    using System.Threading.Tasks;
+// Web/CharleysNails.Web/Areas/Staff/Controllers/SalonServicesController.cs
+namespace CharleysNails.Web.Areas.Staff.Controllers;
 
-//    using CharleysNails.Data.Common;
-//    using CharleysNails.Services.Data.Salons;
-//    using CharleysNails.Services.Data.Services;
-//    using CharleysNails.Web.Helpers;
-//    using CharleysNails.Web.ViewModels.SalonServices;
-//    using Microsoft.AspNetCore.Authorization;
-//    using Microsoft.AspNetCore.Hosting;
-//    using Microsoft.AspNetCore.Mvc;
+using System;
+using System.IO;
+using System.Threading.Tasks;
 
-//    /// <summary>
-//    /// Staff-area controller for managing the salon's service catalogue.
-//    /// Handles service listing, availability toggling, service creation,
-//    /// service editing, image upload and image replacement.
-//    /// </summary>
-//    public class SalonServicesController : StaffBaseController
-//    {
-//        private readonly ISalonsService salonsService;
-//        private readonly IServicesService servicesService;
-//        private readonly ISalonServicesService salonServicesService;
-//        private readonly IWebHostEnvironment webHostEnvironment;
+using CharleysNails.Data.Common;
+using CharleysNails.Services.Data.Services;
+using CharleysNails.Web.Helpers;
+using CharleysNails.Web.ViewModels.SalonServices;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 
-//        public SalonServicesController(
-//            ISalonsService salonsService,
-//            IServicesService servicesService,
-//            ISalonServicesService salonServicesService,
-//            IWebHostEnvironment webHostEnvironment)
-//        {
-//            this.salonsService = salonsService;
-//            this.servicesService = servicesService;
-//            this.salonServicesService = salonServicesService;
-//            this.webHostEnvironment = webHostEnvironment;
-//        }
+/// <summary>
+/// Staff-area controller for managing the salon's service catalogue.
+/// Handles service listing, availability toggling, service creation,
+/// service editing, image upload and image replacement.
+/// </summary>
+public class SalonServicesController : StaffBaseController
+{
+    private readonly IServicesService servicesService;
+    private readonly IWebHostEnvironment webHostEnvironment;
 
-//        /// <summary>
-//        /// Displays the staff service-management page for the single configured salon.
-//        /// </summary>
-//        public async Task<IActionResult> Index()
-//        {
-//            var salonId = await this.salonsService.GetSingleIdAsync();
-//            if (salonId == null)
-//            {
-//                return new StatusCodeResult(404);
-//            }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SalonServicesController"/> class.
+    /// </summary>
+    /// <param name="servicesService">
+    /// The service catalogue data operations.
+    /// </param>
+    /// <param name="webHostEnvironment">
+    /// The hosting environment, used to resolve the web root for image uploads.
+    /// </param>
+    public SalonServicesController(
+        IServicesService servicesService,
+        IWebHostEnvironment webHostEnvironment)
+    {
+        this.servicesService = servicesService;
+        this.webHostEnvironment = webHostEnvironment;
+    }
 
-//            var viewModel = await this.salonsService.GetByIdAsync(salonId);
-//            this.ViewData["SalonId"] = salonId;
-//            return this.View(viewModel);
-//        }
+    /// <summary>
+    /// Displays the staff service-management grid, including unavailable services.
+    /// </summary>
+    /// <returns>
+    /// The view rendered with all services for staff management.
+    /// </returns>
+    public async Task<IActionResult> Index()
+    {
+        var services = await this.servicesService.GetAllForStaffAsync();
 
-//        /// <summary>
-//        /// Toggles whether a service is available for booking.
-//        /// Called asynchronously from the staff services page.
-//        /// </summary>
-//        [HttpPost]
-//        public async Task<IActionResult> ToggleService(string salonId, int serviceId)
-//        {
-//            await this.salonServicesService.ChangeAvailableStatusAsync(salonId, serviceId);
-//            return this.Json(new { success = true });
-//        }
+        return this.View(services);
+    }
 
-//        /// <summary>
-//        /// Displays the add-service form.
-//        /// Restricted to administrators.
-//        /// </summary>
-//        [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-//        public IActionResult AddService()
-//        {
-//            return this.View();
-//        }
+    /// <summary>
+    /// Toggles whether a service is available for booking.
+    /// Called asynchronously from the staff services page.
+    /// </summary>
+    /// <param name="serviceId">
+    /// The id of the service whose availability is to be toggled.
+    /// </param>
+    /// <returns>
+    /// A JSON result indicating the toggle succeeded.
+    /// </returns>
+    [HttpPost]
+    public async Task<IActionResult> ToggleService(int serviceId)
+    {
+        await this.servicesService.ChangeAvailabilityAsync(serviceId);
 
-//        /// <summary>
-//        /// Creates a new service, saves its uploaded image, links it to the salon,
-//        /// and stores the salon-specific duration and price.
-//        /// </summary>
-//        [HttpPost]
-//        [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-//        public async Task<IActionResult> AddService(SalonServiceInputModel input)
-//        {
-//            if (!this.ModelState.IsValid)
-//            {
-//                return this.View(input);
-//            }
+        return this.Json(new { success = true });
+    }
 
-//            var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
-//            Directory.CreateDirectory(uploadsFolder);
-//            var extension = Path.GetExtension(input.Image.FileName);
-//            var fileName = Guid.NewGuid().ToString("N") + extension;
-//            var filePath = Path.Combine(uploadsFolder, fileName);
-//            using (var stream = new FileStream(filePath, FileMode.Create))
-//            {
-//                await input.Image.CopyToAsync(stream);
-//            }
+    /// <summary>
+    /// Displays the add-service form. Restricted to administrators.
+    /// </summary>
+    /// <returns>
+    /// The empty add-service form view.
+    /// </returns>
+    [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
+    public IActionResult AddService()
+    {
+        return this.View();
+    }
 
-//            var imageUrl = "/Images/uploads/" + fileName;
+    /// <summary>
+    /// Creates a new service and saves its uploaded image. Restricted to administrators.
+    /// </summary>
+    /// <param name="input">
+    /// The submitted service details and uploaded image.
+    /// </param>
+    /// <returns>
+    /// A redirect to the index on success, or the form view with validation errors.
+    /// </returns>
+    [HttpPost]
+    [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
+    public async Task<IActionResult> AddService(SalonServiceInputModel input)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View(input);
+        }
 
-//            var serviceId = await this.servicesService.AddAsync(input.Name, input.Description, input.DurationMinutes.Value, imageUrl);
+        if (!ImageFileValidator.IsValidImage(input.Image))
+        {
+            this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
+            return this.View(input);
+        }
 
-//            var salonId = await this.salonsService.GetSingleIdAsync();
-//            if (salonId != null)
-//            {
-//                await this.salonServicesService.AddAsync(new[] { salonId }, serviceId);
-//                await this.salonServicesService.UpdatePriceAsync(salonId, serviceId, input.Price.Value);
-//            }
+        var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+        Directory.CreateDirectory(uploadsFolder);
+        var extension = Path.GetExtension(input.Image.FileName);
+        var fileName = Guid.NewGuid().ToString("N") + extension;
+        var filePath = Path.Combine(uploadsFolder, fileName);
+        using (var stream = new FileStream(filePath, FileMode.Create))
+        {
+            await input.Image.CopyToAsync(stream);
+        }
 
-//            this.SetSuccessMessage("Service added successfully.");
-//            return this.RedirectToAction("Index");
-//        }
+        var imageUrl = "/Images/uploads/" + fileName;
 
-//        /// <summary>
-//        /// Displays the edit-service form for an existing salon service.
-//        /// </summary>
-//        [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-//        public async Task<IActionResult> EditService(int id)
-//        {
-//            var salonId = await this.salonsService.GetSingleIdAsync();
-//            if (salonId == null)
-//            {
-//                return new StatusCodeResult(404);
-//            }
+        await this.servicesService.AddAsync(
+            input.Name,
+            input.Description,
+            input.Price.Value,
+            input.DurationMinutes.Value,
+            imageUrl);
 
-//            var viewModel = await this.servicesService.GetForEditAsync(salonId, id);
-//            if (viewModel == null)
-//            {
-//                return new StatusCodeResult(404);
-//            }
+        this.SetSuccessMessage("Service added successfully.");
+        return this.RedirectToAction("Index");
+    }
 
-//            return this.View(viewModel);
-//        }
+    /// <summary>
+    /// Displays the edit-service form for an existing service. Restricted to administrators.
+    /// </summary>
+    /// <param name="id">
+    /// The id of the service to edit.
+    /// </param>
+    /// <returns>
+    /// The edit-service form view, or a 404 if the service was not found.
+    /// </returns>
+    [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
+    public async Task<IActionResult> EditService(int id)
+    {
+        var viewModel = await this.servicesService.GetForEditAsync(id);
+        if (viewModel == null)
+        {
+            return new StatusCodeResult(404);
+        }
 
-//        /// <summary>
-//        /// Updates service details, salon-specific price, and optionally replaces the image.
-//        /// Existing images are preserved when no new image is uploaded.
-//        /// </summary>
-//        [HttpPost]
-//        [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
-//        public async Task<IActionResult> EditService(int id, SalonServiceInputModel input)
-//        {
-//            // Image is optional on edit (existing image is preserved when no new file is uploaded),
-//            // so drop the RequiredFile error the shared BaseInputModel attribute produces.
-//            this.ModelState.Remove(nameof(input.Image));
+        return this.View(viewModel);
+    }
 
-//            if (!this.ModelState.IsValid)
-//            {
-//                return this.View(input);
-//            }
+    /// <summary>
+    /// Updates service details and optionally replaces the image. Restricted to administrators.
+    /// Existing images are preserved when no new image is uploaded.
+    /// </summary>
+    /// <param name="id">
+    /// The id of the service to update.
+    /// </param>
+    /// <param name="input">
+    /// The submitted service details and optional replacement image.
+    /// </param>
+    /// <returns>
+    /// A redirect to the index on success, or the form view with validation errors.
+    /// </returns>
+    [HttpPost]
+    [Authorize(Roles = GlobalConstants.AdministratorRoleName)]
+    public async Task<IActionResult> EditService(int id, SalonServiceInputModel input)
+    {
+        // Image is optional on edit (existing image is preserved when no new file is uploaded),
+        // so drop the RequiredFile error the shared BaseInputModel attribute produces.
+        this.ModelState.Remove(nameof(input.Image));
 
-//            await this.servicesService.UpdateAsync(id, input.Name, input.Description, input.DurationMinutes.Value);
+        if (!this.ModelState.IsValid)
+        {
+            return this.View(input);
+        }
 
-//            var salonId = await this.salonsService.GetSingleIdAsync();
-//            if (salonId != null)
-//            {
-//                await this.salonServicesService.UpdatePriceAsync(salonId, id, input.Price.Value);
-//            }
+        await this.servicesService.UpdateAsync(
+            id,
+            input.Name,
+            input.Description,
+            input.Price.Value,
+            input.DurationMinutes.Value);
 
-//            if (input.Image != null && input.Image.Length > 0)
-//            {
-//                if (!ImageFileValidator.IsValidImage(input.Image))
-//                {
-//                    this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
-//                    return this.View(input);
-//                }
+        if (input.Image != null && input.Image.Length > 0)
+        {
+            if (!ImageFileValidator.IsValidImage(input.Image))
+            {
+                this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
+                return this.View(input);
+            }
 
-//                var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
-//                Directory.CreateDirectory(uploadsFolder);
-//                var extension = Path.GetExtension(input.Image.FileName);
-//                var fileName = Guid.NewGuid().ToString("N") + extension;
-//                var filePath = Path.Combine(uploadsFolder, fileName);
-//                using (var stream = new FileStream(filePath, FileMode.Create))
-//                {
-//                    await input.Image.CopyToAsync(stream);
-//                }
+            var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+            Directory.CreateDirectory(uploadsFolder);
+            var extension = Path.GetExtension(input.Image.FileName);
+            var fileName = Guid.NewGuid().ToString("N") + extension;
+            var filePath = Path.Combine(uploadsFolder, fileName);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await input.Image.CopyToAsync(stream);
+            }
 
-//                var newImageUrl = "/Images/uploads/" + fileName;
-//                await this.servicesService.UpdateImageAsync(id, newImageUrl);
+            var newImageUrl = "/Images/uploads/" + fileName;
+            await this.servicesService.UpdateImageAsync(id, newImageUrl);
 
-//                // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
-//                if (input.ImageUrl != null && input.ImageUrl.StartsWith("/Images/uploads/"))
-//                {
-//                    try
-//                    {
-//                        var oldPhysicalPath = Path.Combine(
-//                            this.webHostEnvironment.WebRootPath,
-//                            input.ImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-//                        if (System.IO.File.Exists(oldPhysicalPath))
-//                        {
-//                            System.IO.File.Delete(oldPhysicalPath);
-//                        }
-//                    }
-//                    catch
-//                    {
-//                        // File cleanup is best-effort; do not surface to user.
-//                    }
-//                }
-//            }
+            // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
+            if (input.ImageUrl != null && input.ImageUrl.StartsWith("/Images/uploads/"))
+            {
+                try
+                {
+                    var oldPhysicalPath = Path.Combine(
+                        this.webHostEnvironment.WebRootPath,
+                        input.ImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                    if (System.IO.File.Exists(oldPhysicalPath))
+                    {
+                        System.IO.File.Delete(oldPhysicalPath);
+                    }
+                }
+                catch
+                {
+                    // File cleanup is best-effort; do not surface to user.
+                }
+            }
+        }
 
-//            this.SetSuccessMessage("Service updated successfully.");
-//            return this.RedirectToAction("Index");
-//        }
-//    }
-//}
+        this.SetSuccessMessage("Service updated successfully.");
+        return this.RedirectToAction("Index");
+    }
+}
