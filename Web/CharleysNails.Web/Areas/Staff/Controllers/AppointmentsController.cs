@@ -84,4 +84,24 @@ public class AppointmentsController : StaffBaseController
 
         return this.Json(new { success = true, statusName });
     }
+
+    /// <summary>
+    /// Returns the appointment history (all appointments, most recent first) for the
+    /// customer who booked the given appointment, rendered as the shared table partial.
+    /// </summary>
+    /// <param name="appointmentId">The appointment whose customer's history to load.</param>
+    /// <returns>The rendered history table partial, or 404 if the appointment is unknown.</returns>
+    [HttpGet]
+    public async Task<IActionResult> CustomerHistory(int appointmentId)
+    {
+        var userId = await this.appointmentsService.GetOwnerUserIdAsync(appointmentId);
+        if (userId == null)
+        {
+            return this.NotFound();
+        }
+
+        var appointments = await this.appointmentsService.GetAllByUserAsync(userId);
+        var model = new AppointmentsListViewModel { Appointments = appointments };
+        return this.PartialView("_AppointmentsTableWidget", model);
+    }
 }

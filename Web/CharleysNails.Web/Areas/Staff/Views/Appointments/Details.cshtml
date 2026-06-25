@@ -56,11 +56,9 @@
         </div>
 
         <div class="accordionContainer">
-            <div class="accordion d-flex flex-row align-items-center"><div>Customer History</div></div>
+            <div id="customerHistoryBar" class="accordion d-flex flex-row align-items-center"><div>Customer History</div></div>
             <div class="accordionPanel">
-                <div>
-                    <p>Appointment history coming soon.</p>
-                </div>
+                <div id="customerHistoryContent"></div>
             </div>
         </div>
     </div>
@@ -215,6 +213,43 @@
                 }
                 starsEl.textContent = out;
             }
+        }
+
+        // Customer History accordion: lazy-load the customer's appointment history via AJAX,
+        // inject the rendered table, then expand the panel to fit. Cached after first load.
+        var historyBar = document.getElementById('customerHistoryBar');
+        if (historyBar) {
+            var historyPanel = historyBar.nextElementSibling;
+            var historyContent = document.getElementById('customerHistoryContent');
+            var historyLoaded = false;
+
+            historyBar.addEventListener('click', function () {
+                // Defer one tick so the shared accordion JS finishes toggling .active first.
+                setTimeout(function () {
+                    var isOpen = historyPanel.style.maxHeight && historyPanel.style.maxHeight !== '0px';
+
+                    if (!historyLoaded) {
+                        fetch('/Staff/Appointments/CustomerHistory?appointmentId=@Model.Id')
+                            .then(function (r) { return r.text(); })
+                            .then(function (html) {
+                                historyContent.innerHTML = html;
+                                historyLoaded = true;
+                                var widget = historyContent.querySelector('.apptWidget');
+                                if (widget && window.initAppointmentsTable) {
+                                    window.initAppointmentsTable(widget);
+                                }
+                                historyPanel.style.maxHeight = historyPanel.scrollHeight + 'px';
+                            });
+                        return;
+                    }
+
+                    // Already loaded: the shared JS has toggled max-height; if it opened, recompute
+                    // to the true content height (shared JS may have used a stale scrollHeight).
+                    if (isOpen) {
+                        historyPanel.style.maxHeight = historyPanel.scrollHeight + 'px';
+                    }
+                }, 0);
+            });
         }
     })();
 </script>

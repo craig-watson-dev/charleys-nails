@@ -307,6 +307,27 @@ namespace CharleysNails.Services.Data.Appointments
         }
 
         /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentViewModel>> GetAllByUserAsync(string userId)
+        {
+            return await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x => x.UserId == userId)
+                        .OrderByDescending(x => x.ScheduledFor))
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<string?> GetOwnerUserIdAsync(int appointmentId)
+        {
+            return await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Where(x => x.Id == appointmentId)
+                .Select(x => x.UserId)
+                .FirstOrDefaultAsync();
+        }
+
+        /// <inheritdoc/>
         public async Task<bool> IsOwnedByAsync(int id, string userId)
             => await this.appointmentsRepository
                 .AllAsNoTracking()
