@@ -6,6 +6,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Services.Data.Appointments;
     using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,8 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [Fact]
         public async Task AddAsyncShouldAddCorrectly()
         {
+            await this.SeedStatusesAndServiceAsync();
+
             var userId = Guid.NewGuid().ToString();
             var serviceId = 1;
             var scheduledFor = DateTimeOffset.UtcNow.AddDays(5);
@@ -78,29 +81,53 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
          */
 
         [Fact]
-        public async Task ConfirmAsyncShouldWorkCorrectly()
+        public async Task SetStatusAsyncShouldChangeStatusForFutureAppointment()
         {
-            var appointment = await this.CreateAppointmentAsync();
+            await this.SeedStatusesAndServiceAsync();
 
-            await this.Service.ConfirmAsync(appointment.Id);
+            var futureStart = new DateTimeOffset(2026, 5, 22, 0, 0, 0, TimeSpan.Zero).AddDays(5);
+            var appointment = await this.CreateAppointmentAsync(scheduledFor: futureStart);
 
-            var appointmentExists = await this.DbContext.Appointments
-                .AnyAsync(x => x.Id == appointment.Id);
+            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Confirmed);
 
-            Assert.True(appointmentExists);
+            var confirmedId = await this.DbContext.AppointmentStatuses
+                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Confirmed)
+                .Select(x => x.Id)
+                .FirstAsync();
+            var updated = await this.DbContext.Appointments.FirstAsync(x => x.Id == appointment.Id);
+            Assert.Equal(confirmedId, updated.AppointmentStatusId);
         }
 
         [Fact]
-        public async Task DeclineAsyncShouldWorkCorrectly()
+        public async Task SetStatusAsyncShouldThrowWhenTransitionIsInvalidForTimeState()
         {
-            var appointment = await this.CreateAppointmentAsync();
+            await this.SeedStatusesAndServiceAsync();
 
-            await this.Service.DeclineAsync(appointment.Id);
+            // Future appointment cannot be marked Completed (Completed is only valid while in progress).
+            var futureStart = new DateTimeOffset(2026, 5, 22, 0, 0, 0, TimeSpan.Zero).AddDays(5);
+            var appointment = await this.CreateAppointmentAsync(scheduledFor: futureStart);
 
-            var appointmentExists = await this.DbContext.Appointments
-                .AnyAsync(x => x.Id == appointment.Id);
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Completed));
+        }
 
-            Assert.True(appointmentExists);
+        [Fact]
+        public async Task SetStatusAsyncShouldCompleteInProgressAppointment()
+        {
+            await this.SeedStatusesAndServiceAsync();
+
+            // Starts 10 minutes before fake-now (2026-05-22T00:00:00Z), 60-min service => in progress now.
+            var inProgressStart = new DateTimeOffset(2026, 5, 22, 0, 0, 0, TimeSpan.Zero).AddMinutes(-10);
+            var appointment = await this.CreateAppointmentAsync(scheduledFor: inProgressStart);
+
+            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Completed);
+
+            var completedId = await this.DbContext.AppointmentStatuses
+                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Completed)
+                .Select(x => x.Id)
+                .FirstAsync();
+            var updated = await this.DbContext.Appointments.FirstAsync(x => x.Id == appointment.Id);
+            Assert.Equal(completedId, updated.AppointmentStatusId);
         }
 
         /*
@@ -288,6 +315,32 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(2, results.Count);
 
             Assert.True(results[0] < results[1]);
+        }
+
+        /*
+         * Seeds the appointment statuses and a service so SetStatusAsync's
+         * status-name lookup and Service.DurationMinutes read both succeed.
+         */
+
+        private async Task SeedStatusesAndServiceAsync()
+        {
+            if (!this.DbContext.AppointmentStatuses.Any())
+            {
+                await this.DbContext.AppointmentStatuses.AddRangeAsync(
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Pending, DisplayOrder = 1, IsTerminalStatus = false },
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Confirmed, DisplayOrder = 2, IsTerminalStatus = false },
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Declined, DisplayOrder = 3, IsTerminalStatus = true },
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Cancelled, DisplayOrder = 4, IsTerminalStatus = true },
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Completed, DisplayOrder = 5, IsTerminalStatus = true });
+            }
+
+            if (!this.DbContext.Services.Any(x => x.Id == 1))
+            {
+                await this.DbContext.Services.AddAsync(
+                    new Service { Id = 1, Name = "Test Service", Description = "Test", DurationMinutes = 60 });
+            }
+
+            await this.DbContext.SaveChangesAsync();
         }
 
         /*

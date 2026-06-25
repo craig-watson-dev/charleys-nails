@@ -210,11 +210,16 @@
 }
 
 .badge-brand-pending {
-    background-color: transparent;
-    color: #838383;
-    border: 1px solid #838383;
+    background-color: #D9A521;
+    color: #ffffff;
 }
 
+.badge-brand-completed {
+    background-color: #5594A5;
+    color: #ffffff;
+}
 
-
-
+.badge-brand-cancelled {
+    background-color: #B85C5C;
+    color: #ffffff;
+}

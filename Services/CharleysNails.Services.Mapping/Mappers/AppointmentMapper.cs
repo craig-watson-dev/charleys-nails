@@ -24,6 +24,17 @@ namespace CharleysNails.Services.Mapping.Mappers
         [MapperIgnoreTarget(nameof(AppointmentRatingViewModel.RateValue))]
         public static partial AppointmentRatingViewModel ToRatingViewModel(Appointment source);
 
+        // Retained as the Mapperly config host for the Appointment -> AppointmentDetailsViewModel projection:
+        // [MapperIgnoreTarget] config cannot live on a queryable ProjectTo* method (RMG065), so this
+        // object-mapping method must exist to ignore the computed AvailableStatuses target used by
+        // ProjectToDetailsViewModels. Not called directly.
+
+        /// <summary>
+        /// Maps an appointment entity to an appointment details view model.
+        /// </summary>
+        [MapperIgnoreTarget(nameof(AppointmentDetailsViewModel.AvailableStatuses))]
+        public static partial AppointmentDetailsViewModel ToDetailsViewModel(Appointment source);
+
         /// <summary>
         /// Projects appointment entities to appointment view models.
         /// </summary>
@@ -33,5 +44,10 @@ namespace CharleysNails.Services.Mapping.Mappers
         /// Projects appointment entities to appointment rating view models.
         /// </summary>
         public static partial IQueryable<AppointmentRatingViewModel> ProjectToRatingViewModels(IQueryable<Appointment> source);
+
+        /// <summary>
+        /// Projects appointment entities to appointment details view models.
+        /// </summary>
+        public static partial IQueryable<AppointmentDetailsViewModel> ProjectToDetailsViewModels(IQueryable<Appointment> source);
     }
 }

@@ -1,7 +1,4 @@
-@* @model IEnumerable<CharleysNails.Web.ViewModels.Appointments.AppointmentViewModel>
-@{
-    var salonId = ViewData["SalonId"]?.ToString();
-}
+@model CharleysNails.Web.ViewModels.Appointments.AppointmentsListViewModel
 <div class="apptPartialOuter">
 
     <div class="row mb-3 align-items-center">
@@ -14,9 +11,10 @@
         <div class="col-md-3">
             <select id="statusFilter" class="form-control">
                 <option value="">All Statuses</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Pending">Pending</option>
-                <option value="Declined">Declined</option>
+                @foreach (var status in Model.Statuses)
+                {
+                    <option value="@status.Name">@status.Name</option>
+                }
             </select>
         </div>
         <div class="col-md-3">
@@ -32,23 +30,25 @@
                     <th class="apptColClient">Client</th>
                     <th class="apptColService">Service</th>
                     <th class="apptColStatus">Status</th>
-                    <th class="apptColAction">Confirm</th>
-                    <th class="apptColAction">Decline</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var a in Model)
+                @foreach (var a in Model.Appointments)
                 {
-                    string statusText;
-                    string badgeClass;
-                    if (a.Confirmed == true) { statusText = "Confirmed"; badgeClass = "badge-brand-confirmed"; }
-                    else if (a.Confirmed == false) { statusText = "Declined"; badgeClass = "badge-brand-declined"; }
-                    else { statusText = "Pending"; badgeClass = "badge-brand-pending"; }
+                    string statusText = a.AppointmentStatusName;
+                    string badgeClass = statusText switch
+                    {
+                        "Confirmed" => "badge-brand-confirmed",
+                        "Declined" => "badge-brand-declined",
+                        "Completed" => "badge-brand-completed",
+                        "Cancelled" => "badge-brand-cancelled",
+                        _ => "badge-brand-pending",
+                    };
 
-                    bool isPast = a.DateTime < DateTime.Now;
+                    bool isPast = a.ScheduledFor < DateTimeOffset.Now;
 
-                    <tr data-status="@statusText" data-email="@a.UserEmail" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
-                        <td class="apptCellDateTime">@a.DateTime.ToString("f")</td>
+                    <tr class="apptRow" data-href="/Staff/Appointments/Details/@a.Id" data-status="@statusText" data-email="@a.UserEmail" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
+                        <td class="apptCellDateTime">@a.ScheduledFor.ToString("f")</td>
                         <td class="apptCellClient">
                             @if (!string.IsNullOrEmpty(a.UserFirstName))
                             {
@@ -59,24 +59,6 @@
                         <td>@a.ServiceName</td>
                         <td>
                             <span class="badge badge-pill apptStatusBadge @badgeClass">@statusText</span>
-                        </td>
-                        <td class="confirm-cell-@a.Id">
-                            @if (!isPast && a.Confirmed != true)
-                            {
-                                <button type="button" class="btn btn-sm btn-brand-confirm appt-confirm-btn"
-                                        data-appt-id="@a.Id" data-salon-id="@salonId">
-                                    Confirm
-                                </button>
-                            }
-                        </td>
-                        <td class="decline-cell-@a.Id">
-                            @if (!isPast && a.Confirmed != false)
-                            {
-                                <button type="button" class="btn btn-sm btn-brand-decline appt-decline-btn"
-                                        data-appt-id="@a.Id" data-salon-id="@salonId">
-                                    Decline
-                                </button>
-                            }
                         </td>
                     </tr>
                 }
@@ -189,80 +171,12 @@
 
         render();
 
-        // AJAX: Confirm appointment
-        document.addEventListener('click', function (e) {
-            if (e.target.classList.contains('appt-confirm-btn')) {
-                var btn = e.target;
-                var apptId = btn.dataset.apptId;
-                var salonId = btn.dataset.salonId;
-                fetch('/Staff/Appointments/ConfirmAppointment?id=' + apptId + '&salonId=' + salonId, {
-                    method: 'POST',
-                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
-                }).then(function (r) { return r.json(); }).then(function (data) {
-                    if (data.success) {
-                        var row = btn.closest('tr');
-                        var statusCell = row.querySelector('span.badge');
-                        if (statusCell) {
-                            statusCell.className = 'badge badge-pill apptStatusBadge badge-brand-confirmed';
-                            statusCell.textContent = 'Confirmed';
-                            statusCell.closest('tr').dataset.status = 'Confirmed';
-                        }
-                        document.querySelector('.confirm-cell-' + apptId).innerHTML = '';
-                        document.querySelector('.decline-cell-' + apptId).innerHTML = '<button type="button" class="btn btn-sm btn-brand-decline appt-decline-btn" data-appt-id="' + apptId + '" data-salon-id="' + salonId + '">Decline</button>';
-                    }
-                });
-            }
-
-            if (e.target.classList.contains('appt-decline-btn')) {
-                var btn = e.target;
-                var apptId = btn.dataset.apptId;
-                var salonId = btn.dataset.salonId;
-                fetch('/Staff/Appointments/DeclineAppointment?id=' + apptId + '&salonId=' + salonId, {
-                    method: 'POST',
-                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
-                }).then(function (r) { return r.json(); }).then(function (data) {
-                    if (data.success) {
-                        var row = btn.closest('tr');
-                        var statusCell = row.querySelector('span.badge');
-                        if (statusCell) {
-                            statusCell.className = 'badge badge-pill apptStatusBadge badge-brand-declined';
-                            statusCell.textContent = 'Declined';
-                            statusCell.closest('tr').dataset.status = 'Declined';
-                        }
-                        document.querySelector('.confirm-cell-' + apptId).innerHTML = '<button type="button" class="btn btn-sm btn-brand-confirm appt-confirm-btn" data-appt-id="' + apptId + '" data-salon-id="' + salonId + '">Confirm</button>';
-                        document.querySelector('.decline-cell-' + apptId).innerHTML = '';
-                    }
-                });
-            }
-
-            if (e.target.classList.contains('service-toggle-btn')) {
-                var btn = e.target;
-                var salonId = btn.dataset.salonId;
-                var serviceId = btn.dataset.serviceId;
-                var isAvailable = btn.dataset.available === 'true';
-                fetch('/Staff/Salons/ChangeServiceAvailableStatus?salonId=' + salonId + '&serviceId=' + serviceId, {
-                    method: 'POST',
-                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
-                }).then(function (r) { return r.json(); }).then(function (data) {
-                    if (data.success) {
-                        var row = document.getElementById('service-row-' + serviceId);
-                        var statusCell = row.querySelector('.service-status-cell');
-                        if (isAvailable) {
-                            statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-danger">&#xf00d;</span><span class="text-danger ml-1" style="font-size:13px;">Unavailable</span>';
-                            btn.textContent = 'Add Service';
-                            btn.classList.remove('btn-brand-decline');
-                            btn.classList.add('btn-brand-confirm');
-                            btn.dataset.available = 'false';
-                        } else {
-                            statusCell.innerHTML = '<span style="font-family:Arial, FontAwesome" class="text-success">&#xf00c;</span><span class="text-success ml-1" style="font-size:13px;">Available</span>';
-                            btn.textContent = 'Remove Service';
-                            btn.classList.remove('btn-brand-confirm');
-                            btn.classList.add('btn-brand-decline');
-                            btn.dataset.available = 'true';
-                        }
-                    }
-                });
+        // Row click → navigate to the appointment's Details page.
+        document.querySelector('#appointmentsTable tbody').addEventListener('click', function (e) {
+            var row = e.target.closest('tr.apptRow');
+            if (row && row.dataset.href) {
+                window.location.href = row.dataset.href;
             }
         });
     })();
-</script> *@
+</script>

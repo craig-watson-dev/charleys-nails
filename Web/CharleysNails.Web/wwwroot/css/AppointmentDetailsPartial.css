@@ -1,0 +1,300 @@
+/* Web/CharleysNails.Web/wwwroot/css/AppointmentDetailsPartial.css */
+
+/* Cancel action button — matches the cancelled status badge colour (#B0656B rose).
+   Mirrors the btn-brand-* pattern in Brand.css: transparent fill with a coloured
+   border/text, filling with the brand colour and white text on hover. */
+.btn-brand-cancel {
+    background: transparent;
+    min-width: 80px;
+    color: #B85C5C;
+    border: 1px solid #B85C5C;
+    transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+}
+
+.btn-brand-cancel:hover:not(:disabled) {
+    color: #ffffff;
+    background: #B85C5C;
+    box-shadow: 0px 4px 15px rgba(184,92,92,0.4);
+}
+
+.btn-brand-cancel:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.btn-brand-cancel:focus,
+.btn-brand-cancel:active {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Status badge sizing — mirrors .apptStatusBadge in AppointmentsPartial.css so the
+   pill renders identically on the list and details pages. (Backlog: consolidate this
+   shared brand-pill rule into Brand.css.) */
+.apptStatusBadge {
+    min-width: 90px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* ---- Details page layout ---- */
+
+/* Content column: offset left to clear the fixed admin sidebar (~60px),
+   matching the convention used by other Staff pages. Centered with a sane max width. */
+.detailsWrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 2rem 70px;
+}
+
+/* Each panel: white card with a subtle border and the brand purple accent on the left edge. */
+.detailsPanel {
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-left: 4px solid #BA55D3;
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Status row: label + badge on one line, comfortably spaced. */
+.detailsStatusRow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.detailsLabel {
+    font-weight: 600;
+    color: #404040;
+}
+
+/* Status action buttons: spaced horizontally, wrap on narrow screens. */
+.detailsStatusActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.statusActionBtn {
+    min-width: 110px;
+}
+
+/* Inline message shown when a status change is rejected (stale page). */
+.detailsStatusMessage {
+    margin-top: 0.75rem;
+    color: #B0656B;
+    font-weight: 600;
+}
+
+/* Muted note shown when the appointment is in the past (locked). */
+.detailsPassedNote {
+    color: #838383;
+    font-style: italic;
+}
+
+/* ---- Service panel two-column layout ---- */
+
+/* Stacked sections: top row (info + appointment), full-width description, then status. */
+.detailsServiceLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* Top row: image | info | appointment, three columns wrapping on narrow screens. */
+.detailsServiceTop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.detailsServiceImageCol {
+    flex: 0 0 auto;
+    width: 343px;
+}
+
+.detailsServiceImage {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 0;
+}
+
+.detailsInfoBox {
+    flex: 1 1 0;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: #faf6fa;
+    border: 1px solid #f0e6f0;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+}
+
+.detailsInfoColumns {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.detailsServiceInfoCol {
+    flex: 0 0 40%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
+
+.detailsAppointmentCol {
+    flex: 0 0 56%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
+
+.detailsServiceName {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #330033;
+    margin-bottom: 0.25rem;
+}
+
+.detailsServiceDescription {
+    font-size: 1rem;
+    color: #404040;
+    line-height: 1.5;
+}
+
+.detailsServiceMeta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.detailsServicePrice {
+    font-weight: 600;
+    color: #330033;
+}
+
+.detailsServiceDuration {
+    color: #838383;
+}
+
+.detailsServiceRating {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: #838383;
+    margin-top: 0.25rem;
+}
+
+.detailsStars {
+    color: #D9A521;
+    letter-spacing: 1px;
+}
+
+.detailsRatingText {
+    color: #838383;
+}
+
+/* Each side block: subtle separation, light background to read as a distinct group. */
+.detailsSideBlock {
+    background: #faf6fa;
+    border: 1px solid #f0e6f0;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+}
+
+/* Tighten paragraph spacing inside the side blocks. */
+.detailsSideBlock p {
+    margin-bottom: 0.5rem;
+}
+
+.detailsSideBlock p:last-child {
+    margin-bottom: 0;
+}
+
+/* Appointment fields: label column + value column, neatly aligned. */
+.detailsAppointmentCol .detailsFieldRow {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.detailsAppointmentCol .detailsFieldRow:last-child {
+    margin-bottom: 0;
+}
+
+/* Customer / appointment fields: readable stacked rows. */
+.detailsCustomerName {
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: #330033;
+    margin-bottom: 0.35rem;
+}
+
+.detailsCustomerEmail,
+.detailsCustomerPhone {
+    font-size: 1.1rem;
+    color: #404040;
+    margin-bottom: 0.35rem;
+}
+
+/* Customer panel: positioning context for the top-right status + back-button cluster. */
+.detailsCustomerPanel {
+    position: relative;
+}
+
+.detailsBackButton {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+}
+
+/* Gap between the customer name and the first accordion bar. */
+.detailsCustomerPanel .accordionContainer {
+    margin-top: 0.75rem;
+}
+
+/* Status bar inside the info box: badge on the left, action buttons pushed right,
+   with a divider beneath separating it from the two info columns. */
+.detailsStatusBar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f0e6f0;
+}
+
+.detailsStatusBar .detailsStatusActions {
+    margin-left: auto;
+}
+
+/* Appointment date — big, label-less, mirrors the service name styling. */
+.detailsApptDate {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #330033;
+    margin-bottom: 0.5rem;
+}
+
+/* On narrow screens the sidebar becomes a bottom bar, so drop the left offset. */
+@media (max-width: 1255px) {
+    .detailsWrapper {
+        padding-left: 1rem;
+    }
+}

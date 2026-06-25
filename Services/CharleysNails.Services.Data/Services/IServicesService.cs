@@ -18,8 +18,14 @@ namespace CharleysNails.Services.Data.Services
         Task<int> AddAsync(
             string name,
             string description,
+            decimal price,
             int durationMinutes,
             string imageUrl);
+
+        /// <summary>
+        /// Toggles the availability of the service with the specified id.
+        /// </summary>
+        Task ChangeAvailabilityAsync(int id);
 
         /// <summary>
         /// Soft-deletes the service with the specified id.
@@ -30,6 +36,11 @@ namespace CharleysNails.Services.Data.Services
         /// Gets all active service ids.
         /// </summary>
         Task<IEnumerable<int>> GetAllIdsAsync();
+
+        /// <summary>
+        /// Gets all services, including unavailable ones, for staff management.
+        /// </summary>
+        Task<IEnumerable<StaffServiceViewModel>> GetAllForStaffAsync();
 
         /// <summary>
         /// Gets services displayed on the home page.
@@ -48,6 +59,7 @@ namespace CharleysNails.Services.Data.Services
             int id,
             string name,
             string description,
+            decimal price,
             int durationMinutes);
 
         /// <summary>

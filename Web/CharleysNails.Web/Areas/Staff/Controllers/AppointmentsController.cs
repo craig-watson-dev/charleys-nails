@@ -1,49 +1,87 @@
-//namespace CharleysNails.Web.Areas.Staff.Controllers
-//{
-//    using System.Threading.Tasks;
+// Web/CharleysNails.Web/Areas/Staff/Controllers/AppointmentsController.cs
 
-//    using CharleysNails.Services.Data.Appointments;
-//    using CharleysNails.Services.Data.Salons;
-//    using Microsoft.AspNetCore.Mvc;
+namespace CharleysNails.Web.Areas.Staff.Controllers;
 
-//    public class AppointmentsController : StaffBaseController
-//    {
-//        private readonly ISalonsService salonsService;
-//        private readonly IAppointmentsService appointmentsService;
+using System;
+using System.Threading.Tasks;
 
-//        public AppointmentsController(
-//            ISalonsService salonsService,
-//            IAppointmentsService appointmentsService)
-//        {
-//            this.salonsService = salonsService;
-//            this.appointmentsService = appointmentsService;
-//        }
+using CharleysNails.Services.Data.Appointments;
+using CharleysNails.Web.ViewModels.Appointments;
+using Microsoft.AspNetCore.Mvc;
 
-//        public async Task<IActionResult> Index()
-//        {
-//            var salonId = await this.salonsService.GetSingleIdAsync();
-//            if (salonId == null)
-//            {
-//                return new StatusCodeResult(404);
-//            }
+/// <summary>
+/// Staff-area controller for viewing and moderating appointments.
+/// </summary>
+public class AppointmentsController : StaffBaseController
+{
+    private readonly IAppointmentsService appointmentsService;
 
-//            this.ViewData["Appointments"] = await this.appointmentsService.GetAllBySalonAsync(salonId);
-//            this.ViewData["SalonId"] = salonId;
-//            return this.View();
-//        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AppointmentsController"/> class.
+    /// </summary>
+    /// <param name="appointmentsService">Service for retrieving and updating appointment data.</param>
+    public AppointmentsController(IAppointmentsService appointmentsService)
+    {
+        this.appointmentsService = appointmentsService;
+    }
 
-//        [HttpPost]
-//        public async Task<IActionResult> ConfirmAppointment(string id, string salonId)
-//        {
-//            await this.appointmentsService.ConfirmAsync(id);
-//            return this.Json(new { success = true });
-//        }
+    /// <summary>
+    /// Displays all appointments for staff review.
+    /// </summary>
+    /// <returns>
+    /// The appointments list view populated with all appointments.
+    /// </returns>
+    public async Task<IActionResult> Index()
+    {
+        var viewModel = new AppointmentsListViewModel
+        {
+            Appointments = await this.appointmentsService.GetAllAsync(),
+            Statuses = await this.appointmentsService.GetAllStatusesAsync(),
+        };
 
-//        [HttpPost]
-//        public async Task<IActionResult> DeclineAppointment(string id, string salonId)
-//        {
-//            await this.appointmentsService.DeclineAsync(id);
-//            return this.Json(new { success = true });
-//        }
-//    }
-//}
+        return this.View(viewModel);
+    }
+
+    /// <summary>
+    /// Displays full details for a single appointment.
+    /// </summary>
+    /// <param name="id">The id of the appointment to display.</param>
+    /// <returns>
+    /// The appointment details view, or a 404 if not found.
+    /// </returns>
+    public async Task<IActionResult> Details(int id)
+    {
+        var appointment = await this.appointmentsService.GetDetailsByIdAsync(id);
+
+        if (appointment == null)
+        {
+            return new StatusCodeResult(404);
+        }
+
+        return this.View(appointment);
+    }
+
+    /// <summary>
+    /// Changes an appointment's status, enforcing the time-based transition rules in the service.
+    /// Returns JSON so the details page can update in place without a reload.
+    /// </summary>
+    /// <param name="id">The id of the appointment to update.</param>
+    /// <param name="statusName">The target status name.</param>
+    /// <returns>
+    /// A JSON result indicating success and echoing the new status name.
+    /// </returns>
+    [HttpPost]
+    public async Task<IActionResult> SetStatus(int id, string statusName)
+    {
+        try
+        {
+            await this.appointmentsService.SetStatusAsync(id, statusName);
+        }
+        catch (InvalidOperationException)
+        {
+            return this.Json(new { success = false });
+        }
+
+        return this.Json(new { success = true, statusName });
+    }
+}

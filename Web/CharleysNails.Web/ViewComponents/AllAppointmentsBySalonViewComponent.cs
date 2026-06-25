@@ -1,6 +1,6 @@
-﻿// Web/CharleysNails.Web.Infrastructure/ViewComponents/AllAppointmentsBySalonViewComponent.cs //
+﻿// Web/CharleysNails.Web/ViewComponents/AllAppointmentsBySalonViewComponent.cs //
 
-namespace CharleysNails.Web.Infrastructure.ViewComponents
+namespace CharleysNails.Web.ViewComponents
 {
     using System.Linq;
     using System.Threading.Tasks;

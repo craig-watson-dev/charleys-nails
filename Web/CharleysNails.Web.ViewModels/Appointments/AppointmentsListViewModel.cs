@@ -1,27 +1,23 @@
 // Web/CharleysNails.Web.ViewModels/Appointments/AppointmentsListViewModel.cs
+
 namespace CharleysNails.Web.ViewModels.Appointments
 {
     using System.Collections.Generic;
 
     /// <summary>
-    /// View model containing appointment list data for the appointments page.
+    /// Page-level view model for the staff appointments list, combining the
+    /// appointment rows with the set of statuses available for filtering.
     /// </summary>
     public class AppointmentsListViewModel
     {
         /// <summary>
-        /// Gets or sets the appointments displayed on the page.
+        /// Gets or sets the appointments to display.
         /// </summary>
-        public ICollection<AppointmentViewModel> Appointments { get; set; } =
-            new List<AppointmentViewModel>();
+        public IEnumerable<AppointmentViewModel> Appointments { get; set; } = new List<AppointmentViewModel>();
 
         /// <summary>
-        /// Gets or sets a value indicating whether the user has any confirmed upcoming appointments.
+        /// Gets or sets the statuses available for the filter dropdown, ordered by display order.
         /// </summary>
-        public bool HasConfirmedUpcoming { get; set; }
-
-        /// <summary>
-        /// Gets or sets the embedded Google Maps source URL.
-        /// </summary>
-        public string MapEmbedSrc { get; set; } = string.Empty;
+        public IEnumerable<AppointmentStatusViewModel> Statuses { get; set; } = new List<AppointmentStatusViewModel>();
     }
 }

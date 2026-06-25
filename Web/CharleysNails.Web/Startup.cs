@@ -96,7 +96,6 @@
             services.AddTransient<IBlogPostsService, BlogPostsService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<ISalonsService, SalonsService>();
-            //services.AddTransient<ISalonServicesService, SalonServicesService>();
             services.AddTransient<IAppointmentsService, AppointmentsService>();
             services.AddSingleton<ISystemClock, PacificClock>();
             services.AddTransient<IAvailabilityService, AvailabilityService>();

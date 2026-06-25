@@ -1,6 +1,6 @@
-﻿// Web/CharleysNails.Web.Infrastructure/ViewComponents/LatestBlogPostsViewComponent.cs //
+﻿// Web/CharleysNails.Web/ViewComponents/LatestBlogPostsViewComponent.cs //
 
-namespace CharleysNails.Web.Infrastructure.ViewComponents
+namespace CharleysNails.Web.ViewComponents
 {
     using System.Linq;
     using System.Threading.Tasks;
