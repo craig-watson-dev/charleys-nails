@@ -44,12 +44,23 @@
     <div class="detailsPanel detailsCustomerPanel">
         <a class="btn btn-brand-info detailsBackButton" asp-area="Staff" asp-controller="Appointments" asp-action="Index">Back to Appointments</a>
         <p class="detailsCustomerName">@Model.UserFirstName @Model.UserLastName</p>
-        <p class="detailsCustomerEmail">@Model.UserEmail</p>
-        <p class="detailsCustomerPhone">@(Model.UserPhoneNumber ?? "Not provided")</p>
-        <hr class="detailsDivider" />
-        <div class="detailsHistoryBar">
-            <div class="detailsHistoryButton">
-                <div>Customer History</div>
+
+        <div class="accordionContainer">
+            <div class="accordion d-flex flex-row align-items-center"><div>Customer Details</div></div>
+            <div class="accordionPanel">
+                <div>
+                    <p class="detailsCustomerEmail">@Model.UserEmail</p>
+                    <p class="detailsCustomerPhone">@(Model.UserPhoneNumber ?? "Not provided")</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordionContainer">
+            <div class="accordion d-flex flex-row align-items-center"><div>Customer History</div></div>
+            <div class="accordionPanel">
+                <div>
+                    <p>Appointment history coming soon.</p>
+                </div>
             </div>
         </div>
     </div>
