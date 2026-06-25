@@ -81,6 +81,44 @@
     cursor: pointer;
 }
 
-.apptRow:hover {
-    background-color: #f4f0f6;
+.apptTable tbody tr.apptRow:hover {
+    background-color: #FBEEF3;
+}
+
+/* Appointments filter bar: Prev/Next grouped left, filters grouped right, single line. */
+.apptControls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+.apptControlsLeft {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+/* Filters pushed to the right edge, 10px between each. */
+.apptControlsRight {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-left: auto;
+}
+
+/* Fixed, consistent width for each filter control so they don't stretch.
+   flex-basis beats Bootstrap's .form-control width:100% inside the flex row,
+   and the narrower width keeps all four controls on one line in the
+   Customer History panel. */
+.apptFilterControl {
+    width: 150px;
+    flex: 0 0 150px;
+}
+
+/* The email filter needs more room to show a full address. */
+.apptEmailFilter {
+    width: 300px;
+    flex: 0 0 300px;
 }
