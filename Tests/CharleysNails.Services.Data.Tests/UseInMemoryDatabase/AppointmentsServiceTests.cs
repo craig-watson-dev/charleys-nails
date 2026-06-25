@@ -40,6 +40,8 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [Fact]
         public async Task AddAsyncShouldAddCorrectly()
         {
+            await this.SeedStatusesAndServiceAsync();
+
             var userId = Guid.NewGuid().ToString();
             var serviceId = 1;
             var scheduledFor = DateTimeOffset.UtcNow.AddDays(5);
