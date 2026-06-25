@@ -75,3 +75,12 @@
     font-size: 12px;
     font-weight: 500;
 }
+
+/* Clickable rows navigate to the appointment Details page. */
+.apptRow {
+    cursor: pointer;
+}
+
+.apptRow:hover {
+    background-color: #f4f0f6;
+}
