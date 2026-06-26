@@ -24,18 +24,8 @@
                 </div>
             </div>
             @Html.EditorFor(m => m.Description, "_FormRowTextarea", new ViewDataDictionary(ViewData) { { "Label", "Description" }, { "Rows", "6" } })
-            <div class="form-group row">
-                <label class="col-12 col-sm-3 col-form-label pageFormLabel">Duration (mins)</label>
-                <div class="col-12 col-sm-4">
-                    <input asp-for="DurationMinutes" type="number" class="form-control" min="1" max="480" step="1" />
-                    <span asp-validation-for="DurationMinutes" class="text-danger"></span>
-                </div>
-                <label class="col-12 col-sm-1 col-form-label pageFormLabel">Price</label>
-                <div class="col-12 col-sm-4">
-                    <input asp-for="Price" type="number" class="form-control" min="0" max="10000" step="0.01" />
-                    <span asp-validation-for="Price" class="text-danger"></span>
-                </div>
-            </div>
+            @Html.EditorFor(m => m.DurationMinutes, "_FormRowNumber", new ViewDataDictionary(ViewData) { { "Label", "Duration (minutes)" }, { "Min", "1" }, { "Max", "480" }, { "Step", "1" } })
+            @Html.EditorFor(m => m.Price, "_FormRowNumber", new ViewDataDictionary(ViewData) { { "Label", "Price" }, { "Min", "0" }, { "Max", "10000" }, { "Step", "0.01" } })
             @Html.EditorFor(m => m.Image, "_FormRowImage", new ViewDataDictionary(ViewData) { { "Label", "Service Image" }, { "AltText", "Service image" } })
         </form>
     </div>
