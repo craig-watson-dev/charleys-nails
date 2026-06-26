@@ -33,6 +33,7 @@ namespace CharleysNails.Data.Seeding
                     Name = "Manicure",
                     Price = 40.00m,
                     ReviewCount = 0,
+                    IsAvailable = true,
                 },
                 new Service
                 {
@@ -43,6 +44,7 @@ namespace CharleysNails.Data.Seeding
                     Name = "Gel Manicure",
                     Price = 55.00m,
                     ReviewCount = 0,
+                    IsAvailable = true,
                 },
                 new Service
                 {
@@ -53,6 +55,7 @@ namespace CharleysNails.Data.Seeding
                     Name = "Pedicure",
                     Price = 60.00m,
                     ReviewCount = 0,
+                    IsAvailable = true,
                 },
                 new Service
                 {
@@ -63,6 +66,7 @@ namespace CharleysNails.Data.Seeding
                     Name = "Gel Pedicure",
                     Price = 85.00m,
                     ReviewCount = 0,
+                    IsAvailable = true,
                 },
             };
 
