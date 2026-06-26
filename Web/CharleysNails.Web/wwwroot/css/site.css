@@ -49,6 +49,10 @@ body
 	color: #a5a5a5;
 	overflow-x: hidden;
 }
+main
+{
+	min-height: 400px;
+}
 div
 {
 	display: block;

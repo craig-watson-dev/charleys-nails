@@ -64,6 +64,31 @@
     padding: 0 14px;
 }
 
+/* Dashboard breathing room: push the chart/stat rows clear of the fixed sidebar on the
+   left and away from the viewport edge on the right. Scoped to the dashboard page via its
+   chart canvas so other staff pages are unaffected. */
+body:has(#appointmentsChart) main {
+    padding-left: 24px;
+    padding-right: 40px;
+}
+
+/* ---- 404 error page ---- */
+
+/* 404 illustration 50% larger. It has no explicit size (img-thumbnail fills its .col-7
+   column), so set an explicit 150% width and lift the thumbnail's max-width:100% cap. */
+.error404Image {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin-top: 20px;
+}
+
+/* Clear the fixed admin sidebar so it stops overlapping the 404 card. Scoped to the error
+   page (via .error404Image) and only when the sidebar is actually rendered (admin/manager). */
+body:has(.admin-sidebar):has(.error404Image) main {
+    padding-left: 60px;
+}
+
 @media (max-width: 1255px) {
     .admin-sidebar {
         position: fixed !important;

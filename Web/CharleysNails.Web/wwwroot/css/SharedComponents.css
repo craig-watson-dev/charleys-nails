@@ -14,6 +14,7 @@
     padding-right: 8px;
     text-align: right;
     margin-bottom: 0;
+    color: #838383;
 }
 
 .pageFormCol .form-group {
@@ -22,7 +23,7 @@
 
 .pageFormCol .form-group .pageFormTextarea {
     resize: vertical;
-    height: 80px;
+    height: 90px;
 }
 
 .pageFormFileBtn {
@@ -84,7 +85,7 @@ span.field-validation-error {
 }
 
 .pageFormImagePlaceholder {
-    width: 400px;
+    width: 300px;
     aspect-ratio: 4 / 3;
     display: flex;
     align-items: center;
