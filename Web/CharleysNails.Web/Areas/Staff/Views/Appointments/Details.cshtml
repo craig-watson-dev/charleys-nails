@@ -2,34 +2,6 @@
 @{
     this.ViewData["Title"] = "Appointment Details";
     this.ViewData["BannerTitle"] = "Appointment Details";
-
-    var statusText = Model.AppointmentStatusName;
-    var badgeClass = statusText switch
-    {
-        "Confirmed" => "badge-brand-confirmed",
-        "Declined" => "badge-brand-declined",
-        "Completed" => "badge-brand-completed",
-        "Cancelled" => "badge-brand-cancelled",
-        _ => "badge-brand-pending",
-    };
-
-    var hasActions = false;
-    foreach (var s in Model.AvailableStatuses)
-    {
-        hasActions = true;
-        break;
-    }
-
-    var validStatusesJs = new System.Text.StringBuilder();
-    foreach (var s in Model.AvailableStatuses)
-    {
-        if (validStatusesJs.Length > 0)
-        {
-            validStatusesJs.Append(", ");
-        }
-
-        validStatusesJs.Append('\'').Append(s).Append('\'');
-    }
 }
 
 @section Styles {
@@ -42,20 +14,10 @@
 
 <div class="detailsWrapper">
 
-    <div class="detailsPanel detailsCustomerPanel">
-        <a class="btn btn-brand-info detailsBackButton" asp-area="Staff" asp-controller="Appointments" asp-action="Index">Back to Appointments</a>
-        <p class="detailsCustomerName">@Model.UserFirstName @Model.UserLastName</p>
+    @await Html.PartialAsync("_AppointmentDetailsTile", Model)
 
-        <div class="accordionContainer">
-            <div class="accordion d-flex flex-row align-items-center"><div>Customer Details</div></div>
-            <div class="accordionPanel">
-                <div>
-                    <p class="detailsCustomerEmail">@Model.UserEmail</p>
-                    <p class="detailsCustomerPhone">@(Model.UserPhoneNumber ?? "Not provided")</p>
-                </div>
-            </div>
-        </div>
-
+    <!-- Tile 2: Customer History -->
+    <div class="detailsPanel tileCard detailsHistoryPanel">
         <div class="accordionContainer">
             <div id="customerHistoryBar" class="accordion d-flex flex-row align-items-center"><div>Customer History</div></div>
             <div class="accordionPanel">
@@ -64,85 +26,18 @@
         </div>
     </div>
 
-    <div class="detailsPanel detailsServicePanel">
-        <div class="detailsServiceLayout">
-
-            <div class="detailsServiceTop">
-
-                <div class="detailsServiceImageCol">
-                    <img class="detailsServiceImage" src="@Model.ServiceImageUrl" alt="@Model.ServiceName" />
-                </div>
-
-                <div class="detailsInfoBox">
-
-                    <div class="detailsStatusBar">
-                        <span id="statusBadge" class="badge badge-pill apptStatusBadge @badgeClass">@statusText</span>
-                        <div id="statusActions" class="detailsStatusActions">
-                            @if (!hasActions)
-                            {
-                                <p class="text-muted detailsPassedNote">This appointment has passed and can no longer be changed.</p>
-                            }
-                            else
-                            {
-                                foreach (var status in Model.AvailableStatuses)
-                                {
-                                    if (status != Model.AppointmentStatusName)
-                                    {
-                                        var btnClass = status switch
-                                        {
-                                            "Confirmed" => "btn-brand-confirm",
-                                            "Declined" => "btn-brand-decline",
-                                            "Cancelled" => "btn-brand-cancel",
-                                            "Completed" => "btn-brand-info",
-                                            _ => "btn-brand-info",
-                                        };
-                                        <button type="button" class="btn btn-sm statusActionBtn @btnClass" data-status="@status">@status</button>
-                                    }
-                                }
-                            }
-                        </div>
-                        <p id="statusMessage" class="text-danger detailsStatusMessage"></p>
-                    </div>
-
-                    <div class="detailsInfoColumns">
-
-                        <div class="detailsServiceInfoCol">
-                            <div class="detailsServiceName">@Model.ServiceName</div>
-                            <div class="detailsServiceMeta">
-                                <span class="detailsServicePrice">$@Model.ServicePrice.ToString("0.00")</span>
-                                <span class="detailsServiceDuration">@Model.ServiceDurationMinutes min</span>
-                            </div>
-                            <div class="detailsServiceRating" data-rating="@Model.ServiceAverageRating.ToString("0.0")">
-                                <span class="detailsStars" aria-hidden="true"></span>
-                                <span class="detailsRatingText">@Model.ServiceAverageRating.ToString("0.0") (@Model.ServiceReviewCount reviews)</span>
-                            </div>
-                        </div>
-
-                        <div class="detailsAppointmentCol">
-                            <div class="detailsApptDate">@Model.ScheduledFor.ToString("f")</div>
-                            <div class="detailsFieldRow">
-                                <span class="detailsLabel">Nail art:</span>
-                                <span>@(Model.HasNailArt ? "Yes" : "No")</span>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="detailsServiceDescription">@Model.ServiceDescription</div>
-
-        </div>
-    </div>
-
 </div>
 
 <script>
     (function () {
+        var detailsWrapper = document.querySelector('.detailsWrapper');
+
+        // Live state for whichever appointment tile is currently displayed. Refreshed by
+        // initTile() on load and after each AJAX swap, so the status actions below always
+        // target the appointment on screen — not the one the page was first rendered for.
+        var currentAppointmentId = '@Model.Id';
         var currentStatus = '@Model.AppointmentStatusName';
-        var validStatuses = [@Html.Raw(validStatusesJs.ToString())];
+        var validStatuses = [];
 
         function badgeClassFor(status) {
             switch (status) {
@@ -166,6 +61,7 @@
 
         function renderActions() {
             var container = document.getElementById('statusActions');
+            if (!container) { return; }
             container.innerHTML = '';
             validStatuses.forEach(function (status) {
                 if (status === currentStatus) { return; }
@@ -178,11 +74,55 @@
             });
         }
 
+        // Read per-appointment state from the current details tile's data-* attributes and
+        // render its star rating. Run on initial load and again after every tile swap.
+        function initTile() {
+            var tile = detailsWrapper.querySelector('.detailsServicePanel');
+            if (!tile) { return; }
+
+            currentAppointmentId = tile.getAttribute('data-appointment-id') || currentAppointmentId;
+            currentStatus = tile.getAttribute('data-current-status') || '';
+            validStatuses = (tile.getAttribute('data-valid-statuses') || '')
+                .split(',')
+                .filter(function (s) { return s.length > 0; });
+
+            // Render a 5-star rating (filled / half / empty) from the data-rating attribute.
+            var ratingEl = tile.querySelector('.detailsServiceRating');
+            if (ratingEl) {
+                var rating = parseFloat(ratingEl.getAttribute('data-rating')) || 0;
+                var starsEl = ratingEl.querySelector('.detailsStars');
+                if (starsEl) {
+                    var out = '';
+                    for (var i = 1; i <= 5; i++) {
+                        if (rating >= i) { out += '★'; }            // full star
+                        else if (rating >= i - 0.5) { out += '½'; } // half marker
+                        else { out += '☆'; }                        // empty star
+                    }
+                    starsEl.textContent = out;
+                }
+            }
+
+            // Render this appointment's own rating stars (1-5) straight into the span.
+            var apptStarsEl = tile.querySelector('.detailsRatingStars');
+            if (apptStarsEl) {
+                var apptRating = parseFloat(apptStarsEl.getAttribute('data-rating')) || 0;
+                var apptOut = '';
+                for (var j = 1; j <= 5; j++) {
+                    if (apptRating >= j) { apptOut += '★'; }            // full star
+                    else if (apptRating >= j - 0.5) { apptOut += '½'; } // half marker
+                    else { apptOut += '☆'; }                            // empty star
+                }
+                apptStarsEl.textContent = apptOut;
+            }
+        }
+
+        // Status actions are delegated on document, so the handler keeps working after a tile
+        // swap replaces the buttons; it reads currentAppointmentId so it hits the right record.
         document.addEventListener('click', function (e) {
             if (!e.target.classList.contains('statusActionBtn')) { return; }
             e.preventDefault();
             var status = e.target.dataset.status;
-            fetch('/Staff/Appointments/SetStatus?id=@Model.Id&statusName=' + encodeURIComponent(status), {
+            fetch('/Staff/Appointments/SetStatus?id=' + currentAppointmentId + '&statusName=' + encodeURIComponent(status), {
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
             }).then(function (r) { return r.json(); }).then(function (data) {
@@ -200,21 +140,33 @@
             });
         });
 
-        // Render a 5-star rating (filled / half / empty) from the data-rating attribute.
-        var ratingEl = document.querySelector('.detailsServiceRating');
-        if (ratingEl) {
-            var rating = parseFloat(ratingEl.getAttribute('data-rating')) || 0;
-            var starsEl = ratingEl.querySelector('.detailsStars');
-            if (starsEl) {
-                var out = '';
-                for (var i = 1; i <= 5; i++) {
-                    if (rating >= i) { out += '★'; }            // full star
-                    else if (rating >= i - 0.5) { out += '½'; } // half marker
-                    else { out += '☆'; }                        // empty star
-                }
-                starsEl.textContent = out;
-            }
+        // Clicking a Customer History row swaps the top tile in place instead of navigating.
+        // Capture phase + stopPropagation pre-empts initAppointmentsTable's tbody handler,
+        // which would otherwise do a full window.location navigation from the row's data-href.
+        var historyContentEl = document.getElementById('customerHistoryContent');
+        if (historyContentEl) {
+            historyContentEl.addEventListener('click', function (e) {
+                var row = e.target.closest('tr.apptRow');
+                if (!row) { return; }
+                e.preventDefault();
+                e.stopPropagation();
+
+                var href = row.getAttribute('data-href') || '';
+                var id = href.split('/').pop();
+                if (!id) { return; }
+
+                fetch('/Staff/Appointments/DetailsPanel/' + id)
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        var tile = detailsWrapper.querySelector('.tileCard');
+                        if (!tile) { return; }
+                        tile.outerHTML = html;
+                        initTile();
+                    });
+            }, true);
         }
+
+        initTile();
 
         // Customer History accordion: lazy-load the customer's appointment history via AJAX,
         // inject the rendered table, then expand the panel to fit. Cached after first load.

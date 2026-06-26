@@ -90,6 +90,12 @@
     font-weight: 600;
 }
 
+/* Collapse the status message slot entirely while there's no message, so its margins
+   don't pad out the status row. */
+#statusMessage:empty {
+    display: none;
+}
+
 /* Muted note shown when the appointment is in the past (locked). */
 .detailsPassedNote {
     color: #838383;
@@ -131,7 +137,7 @@
     min-width: 300px;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0;
     background: #faf6fa;
     border: 1px solid #f0e6f0;
     border-radius: 6px;
@@ -240,7 +246,7 @@
 
 /* Customer / appointment fields: readable stacked rows. */
 .detailsCustomerName {
-    font-size: 1.65rem;
+    font-size: 2.2275rem;
     font-weight: 600;
     color: #330033;
     margin-bottom: 0.35rem;
@@ -258,10 +264,12 @@
     position: relative;
 }
 
+/* In normal flow now, sitting at the left of the tile header row opposite the customer
+   block. (The tileCard ::after carries pointer-events:none, so it never blocks the click.) */
 .detailsBackButton {
-    position: absolute;
-    top: 1.25rem;
-    right: 1.5rem;
+    position: static;
+    margin-bottom: 0;
+    align-self: flex-start;
 }
 
 /* Gap between the customer name and the first accordion bar. */
@@ -276,12 +284,17 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid #f0e6f0;
 }
 
 .detailsStatusBar .detailsStatusActions {
     margin-left: auto;
+}
+
+/* Divider separating the status row from the info grid below it. */
+.detailsStatusDivider {
+    margin: 0.75rem 0 0.25rem 0;
+    border: none;
+    border-top: 1px solid #f0e6f0;
 }
 
 /* Appointment date — big, label-less, mirrors the service name styling. */
@@ -297,4 +310,110 @@
     .detailsWrapper {
         padding-left: 1rem;
     }
+}
+
+/* ---- Stacked detail tiles ---- */
+
+/* Tile header row: back button on the left, customer block pushed to the right.
+   flex-end aligns the button's bottom edge with the name's baseline row. */
+.detailsTileHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Customer header: name + separator + contact on one centered line. */
+.detailsCustomerHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detailsCustomerContact {
+    font-size: 0.95rem;
+    color: #838383;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.detailsCustomerContactSep {
+    color: #c0c0c0;
+}
+
+/* Name sits inline with contact now, so drop the stacked bottom margin. */
+.detailsCustomerHeader .detailsCustomerName {
+    margin-bottom: 0;
+}
+
+/* Contact line: keep email/phone inline and muted, overriding their stacked rule. */
+.detailsCustomerContact .detailsCustomerEmail,
+.detailsCustomerContact .detailsCustomerPhone {
+    font-size: 0.95rem;
+    margin-bottom: 0;
+    color: #838383;
+}
+
+/* Stacked detail tiles: reuse the tileCard hover lift while keeping the panel's
+   resting card look (detailsPanel keeps its border/shadow; tileCard:hover adds the
+   lift shadow and the ::after purple border on top). */
+.detailsWrapper .tileCard {
+    box-sizing: border-box;
+}
+
+/* Thinner hover border on the detail tiles — 4px reads too heavy here. */
+.detailsWrapper .tileCard::after {
+    border-width: 1px;
+}
+
+/* ---- Appointment rating ---- */
+
+/* Last child inside the info box, beneath the info grid. Boxed to match .detailsInfoBox
+   (same fill/border/radius/padding) so it reads as a distinct panel; the full border
+   doubles as the top divider separating it from the grid above. */
+.detailsRatingContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1rem;
+    background: #faf6fa;
+    border: 1px solid #f0e6f0;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+}
+
+/* Stars + number grouped on the right of the row; margin-left:auto keeps them
+   right-aligned even when there is no review text on the left. */
+.detailsRatingRight {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+/* Gold stars, matching the service rating styling above. */
+.detailsRatingStars {
+    color: #D9A521;
+    letter-spacing: 1px;
+    font-size: 1.1rem;
+}
+
+.detailsRatingNumber {
+    font-weight: 600;
+    color: #330033;
+}
+
+/* Review text flows naturally on the left of the row. */
+.detailsReviewText {
+    margin: 0;
+    color: #404040;
+    line-height: 1.5;
+}
+
+.detailsNoRating {
+    margin: 0;
+    font-style: italic;
 }

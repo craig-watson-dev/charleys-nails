@@ -159,6 +159,18 @@ namespace CharleysNails.Services.Data.Appointments
 
             details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState);
 
+            var rating = await this.appointmentRatingsRepository
+                .AllAsNoTracking()
+                .Where(x => x.AppointmentId == id)
+                .Select(x => new { x.RatingValue, x.ReviewText })
+                .FirstOrDefaultAsync();
+
+            if (rating != null)
+            {
+                details.RatingValue = rating.RatingValue;
+                details.ReviewText = rating.ReviewText;
+            }
+
             return details;
         }
 

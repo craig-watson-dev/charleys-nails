@@ -39,6 +39,16 @@ namespace CharleysNails.Web.ViewModels.Appointments
         public decimal PriceAtBooking { get; set; }
 
         /// <summary>
+        /// Gets or sets the rating value submitted for this appointment, or null if none exists.
+        /// </summary>
+        public int? RatingValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets the written review submitted for this appointment, or null if none exists.
+        /// </summary>
+        public string? ReviewText { get; set; }
+
+        /// <summary>
         /// Gets or sets the scheduled date and time of the appointment.
         /// </summary>
         public DateTimeOffset ScheduledFor { get; set; }

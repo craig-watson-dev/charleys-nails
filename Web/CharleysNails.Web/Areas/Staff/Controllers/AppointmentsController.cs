@@ -62,6 +62,25 @@ public class AppointmentsController : StaffBaseController
     }
 
     /// <summary>
+    /// Returns the merged customer + appointment detail tile for a single appointment,
+    /// rendered as a partial so the Details page can swap it in place without a reload.
+    /// </summary>
+    /// <param name="id">The id of the appointment to render.</param>
+    /// <returns>The rendered detail tile partial, or a 404 if not found.</returns>
+    [HttpGet]
+    public async Task<IActionResult> DetailsPanel(int id)
+    {
+        var appointment = await this.appointmentsService.GetDetailsByIdAsync(id);
+
+        if (appointment == null)
+        {
+            return new StatusCodeResult(404);
+        }
+
+        return this.PartialView("_AppointmentDetailsTile", appointment);
+    }
+
+    /// <summary>
     /// Changes an appointment's status, enforcing the time-based transition rules in the service.
     /// Returns JSON so the details page can update in place without a reload.
     /// </summary>
