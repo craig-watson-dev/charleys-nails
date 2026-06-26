@@ -62,6 +62,25 @@ public class AppointmentsController : StaffBaseController
     }
 
     /// <summary>
+    /// Returns the merged customer + appointment detail tile for a single appointment,
+    /// rendered as a partial so the Details page can swap it in place without a reload.
+    /// </summary>
+    /// <param name="id">The id of the appointment to render.</param>
+    /// <returns>The rendered detail tile partial, or a 404 if not found.</returns>
+    [HttpGet]
+    public async Task<IActionResult> DetailsPanel(int id)
+    {
+        var appointment = await this.appointmentsService.GetDetailsByIdAsync(id);
+
+        if (appointment == null)
+        {
+            return new StatusCodeResult(404);
+        }
+
+        return this.PartialView("_AppointmentDetailsTile", appointment);
+    }
+
+    /// <summary>
     /// Changes an appointment's status, enforcing the time-based transition rules in the service.
     /// Returns JSON so the details page can update in place without a reload.
     /// </summary>
@@ -83,5 +102,25 @@ public class AppointmentsController : StaffBaseController
         }
 
         return this.Json(new { success = true, statusName });
+    }
+
+    /// <summary>
+    /// Returns the appointment history (all appointments, most recent first) for the
+    /// customer who booked the given appointment, rendered as the shared table partial.
+    /// </summary>
+    /// <param name="appointmentId">The appointment whose customer's history to load.</param>
+    /// <returns>The rendered history table partial, or 404 if the appointment is unknown.</returns>
+    [HttpGet]
+    public async Task<IActionResult> CustomerHistory(int appointmentId)
+    {
+        var userId = await this.appointmentsService.GetOwnerUserIdAsync(appointmentId);
+        if (userId == null)
+        {
+            return this.NotFound();
+        }
+
+        var appointments = await this.appointmentsService.GetAllByUserAsync(userId);
+        var model = new AppointmentsListViewModel { Appointments = appointments };
+        return this.PartialView("_AppointmentsTableWidget", model);
     }
 }

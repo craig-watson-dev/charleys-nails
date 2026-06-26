@@ -1,0 +1,38 @@
+@using System.Linq
+@model CharleysNails.Web.ViewModels.Appointments.AppointmentsListViewModel
+<div class="apptWidget">
+    <div class="apptControls">
+        <div class="apptControlsLeft">
+            <button class="btn btn-sm btn-brand-confirm apptPrevPage" disabled>&#x2190; Previous Page</button>
+            <button class="btn btn-sm btn-brand-confirm apptNextPage">Next Page &#x2192;</button>
+        </div>
+        <div class="apptControlsRight">
+            @if (this.ViewData["ShowEmailFilter"] as bool? == true)
+            {
+                <input type="text" class="form-control apptFilterControl apptEmailFilter" placeholder="Filter by email..." />
+            }
+            <select class="form-control apptFilterControl apptStatusFilter">
+                <option value="">All Statuses</option>
+                @foreach (var statusName in Model.Appointments.Select(x => x.AppointmentStatusName).Distinct().OrderBy(x => x))
+                {
+                    <option value="@statusName">@statusName</option>
+                }
+            </select>
+            <select class="form-control apptFilterControl apptServiceFilter">
+                <option value="">All Services</option>
+                @foreach (var serviceName in Model.Appointments.Select(x => x.ServiceName).Distinct().OrderBy(x => x))
+                {
+                    <option value="@serviceName">@serviceName</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="apptTableScroll">
+        @await Html.PartialAsync("_AppointmentsTablePartial", Model)
+    </div>
+
+    <nav class="mt-2">
+        <ul class="pagination apptPagination"></ul>
+    </nav>
+</div>

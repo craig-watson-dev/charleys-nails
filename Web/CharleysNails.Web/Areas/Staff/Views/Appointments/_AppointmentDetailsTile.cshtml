@@ -1,0 +1,117 @@
+@model CharleysNails.Web.ViewModels.Appointments.AppointmentDetailsViewModel
+@{
+    var statusText = Model.AppointmentStatusName;
+    var badgeClass = statusText switch
+    {
+        "Confirmed" => "badge-brand-confirmed",
+        "Declined" => "badge-brand-declined",
+        "Completed" => "badge-brand-completed",
+        "Cancelled" => "badge-brand-cancelled",
+        _ => "badge-brand-pending",
+    };
+
+    var hasActions = false;
+    foreach (var s in Model.AvailableStatuses)
+    {
+        hasActions = true;
+        break;
+    }
+}
+
+<!-- Tile 1: Customer + Appointment. Swapped in place via AJAX from the history table;
+     the data-* attributes below let the page script re-bind status actions after a swap. -->
+<div class="detailsPanel tileCard detailsCustomerPanel detailsServicePanel"
+     data-appointment-id="@Model.Id"
+     data-current-status="@Model.AppointmentStatusName"
+     data-valid-statuses="@string.Join(",", Model.AvailableStatuses)">
+    <div class="detailsTileHeader">
+        <a class="btn btn-brand-info detailsBackButton" asp-area="Staff" asp-controller="Appointments" asp-action="Index">Back to Appointments</a>
+        <div class="detailsCustomerHeader">
+            <span class="detailsCustomerName">@Model.UserFirstName @Model.UserLastName</span>
+            <span class="detailsCustomerContactSep">·</span>
+            <div class="detailsCustomerContact">
+                <span class="detailsCustomerEmail">@Model.UserEmail</span>
+                <span class="detailsCustomerContactSep">·</span>
+                <span class="detailsCustomerPhone">@(Model.UserPhoneNumber ?? "Not provided")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detailsServiceLayout">
+        <div class="detailsServiceTop">
+            <div class="detailsServiceImageCol">
+                <img class="detailsServiceImage" src="@Model.ServiceImageUrl" alt="@Model.ServiceName" />
+            </div>
+            <div class="detailsInfoBox">
+                <div class="detailsStatusBar">
+                    <span id="statusBadge" class="badge badge-pill apptStatusBadge @badgeClass">@statusText</span>
+                    <div id="statusActions" class="detailsStatusActions">
+                        @if (!hasActions)
+                        {
+                            <p class="text-muted detailsPassedNote">This appointment has passed and can no longer be changed.</p>
+                        }
+                        else
+                        {
+                            foreach (var status in Model.AvailableStatuses)
+                            {
+                                if (status != Model.AppointmentStatusName)
+                                {
+                                    var btnClass = status switch
+                                    {
+                                        "Confirmed" => "btn-brand-confirm",
+                                        "Declined" => "btn-brand-decline",
+                                        "Cancelled" => "btn-brand-cancel",
+                                        "Completed" => "btn-brand-info",
+                                        _ => "btn-brand-info",
+                                    };
+                                    <button type="button" class="btn btn-sm statusActionBtn @btnClass" data-status="@status">@status</button>
+                                }
+                            }
+                        }
+                    </div>
+                    <p id="statusMessage" class="text-danger detailsStatusMessage"></p>
+                </div>
+                <hr class="detailsStatusDivider" />
+                <div class="detailsInfoColumns">
+                    <div class="detailsServiceInfoCol">
+                        <div class="detailsServiceName">@Model.ServiceName</div>
+                        <div class="detailsServiceMeta">
+                            <span class="detailsServicePrice">$@Model.ServicePrice.ToString("0.00")</span>
+                            <span class="detailsServiceDuration">@Model.ServiceDurationMinutes min</span>
+                        </div>
+                        <div class="detailsServiceRating" data-rating="@Model.ServiceAverageRating.ToString("0.0")">
+                            <span class="detailsStars" aria-hidden="true"></span>
+                            <span class="detailsRatingText">@Model.ServiceAverageRating.ToString("0.0") (@Model.ServiceReviewCount reviews)</span>
+                        </div>
+                    </div>
+                    <div class="detailsAppointmentCol">
+                        <div class="detailsApptDate">@Model.ScheduledFor.ToString("f")</div>
+                        <div class="detailsFieldRow">
+                            <span class="detailsLabel">Nail art:</span>
+                            <span>@(Model.HasNailArt ? "Yes" : "No")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detailsRatingContainer">
+                    @if (Model.RatingValue.HasValue)
+                    {
+                        @if (!string.IsNullOrWhiteSpace(Model.ReviewText))
+                        {
+                            <p class="detailsReviewText">@Model.ReviewText</p>
+                        }
+                        <span class="detailsRatingRight">
+                            <span class="detailsRatingStars" data-rating="@Model.RatingValue.Value"></span>
+                            <span class="detailsRatingNumber">@Model.RatingValue.Value.ToString("0.0")</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <p class="detailsNoRating text-muted">No rating has been submitted for this appointment.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="detailsServiceDescription">@Model.ServiceDescription</div>
+    </div>
+</div>

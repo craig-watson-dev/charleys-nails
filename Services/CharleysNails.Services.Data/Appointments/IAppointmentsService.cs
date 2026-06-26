@@ -92,6 +92,20 @@ namespace CharleysNails.Services.Data.Appointments
         Task<IEnumerable<AppointmentViewModel>> GetUpcomingByUserAsync(string userId);
 
         /// <summary>
+        /// Gets all appointments for the given user (past and upcoming), most recent first.
+        /// </summary>
+        /// <param name="userId">The id of the user whose appointments to retrieve.</param>
+        /// <returns>All of the user's appointments ordered by scheduled time descending.</returns>
+        Task<IEnumerable<AppointmentViewModel>> GetAllByUserAsync(string userId);
+
+        /// <summary>
+        /// Gets the id of the user who booked the given appointment, or null if not found.
+        /// </summary>
+        /// <param name="appointmentId">The appointment id.</param>
+        /// <returns>The booking user's id, or null.</returns>
+        Task<string?> GetOwnerUserIdAsync(int appointmentId);
+
+        /// <summary>
         /// Determines whether the given appointment belongs to the given user.
         /// </summary>
         /// <param name="id">The id of the appointment.</param>

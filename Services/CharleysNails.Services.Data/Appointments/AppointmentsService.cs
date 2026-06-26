@@ -159,6 +159,18 @@ namespace CharleysNails.Services.Data.Appointments
 
             details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState);
 
+            var rating = await this.appointmentRatingsRepository
+                .AllAsNoTracking()
+                .Where(x => x.AppointmentId == id)
+                .Select(x => new { x.RatingValue, x.ReviewText })
+                .FirstOrDefaultAsync();
+
+            if (rating != null)
+            {
+                details.RatingValue = rating.RatingValue;
+                details.ReviewText = rating.ReviewText;
+            }
+
             return details;
         }
 
@@ -304,6 +316,27 @@ namespace CharleysNails.Services.Data.Appointments
                             x.ScheduledFor >= now)
                         .OrderBy(x => x.ScheduledFor))
                 .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<AppointmentViewModel>> GetAllByUserAsync(string userId)
+        {
+            return await AppointmentMapper.ProjectToViewModels(
+                    this.appointmentsRepository
+                        .All()
+                        .Where(x => x.UserId == userId)
+                        .OrderByDescending(x => x.ScheduledFor))
+                .ToListAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task<string?> GetOwnerUserIdAsync(int appointmentId)
+        {
+            return await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Where(x => x.Id == appointmentId)
+                .Select(x => x.UserId)
+                .FirstOrDefaultAsync();
         }
 
         /// <inheritdoc/>
