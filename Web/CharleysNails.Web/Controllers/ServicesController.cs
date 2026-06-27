@@ -1,0 +1,124 @@
+namespace CharleysNails.Web.Controllers
+{
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    using CharleysNails.Services.Data.Appointments;
+    using CharleysNails.Services.Data.Availability;
+    using CharleysNails.Services.Data.Services;
+    using CharleysNails.Web.ViewModels.Appointments;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+
+    /// <summary>
+    /// Public controller for browsing the salon's available services.
+    /// </summary>
+    public class ServicesController : BaseController
+    {
+        private readonly IServicesService servicesService;
+        private readonly IAppointmentsService appointmentsService;
+        private readonly IAvailabilityService availabilityService;
+        private readonly Microsoft.AspNetCore.Identity.UserManager<CharleysNails.Data.Models.ApplicationUser> userManager;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ServicesController"/> class.
+        /// </summary>
+        /// <param name="servicesService">Service for retrieving service catalogue data.</param>
+        /// <param name="appointmentsService">Service for appointment data operations.</param>
+        /// <param name="availabilityService">Service for computing available appointment slots.</param>
+        /// <param name="userManager">Manages user identity operations.</param>
+        public ServicesController(
+            IServicesService servicesService,
+            IAppointmentsService appointmentsService,
+            IAvailabilityService availabilityService,
+            Microsoft.AspNetCore.Identity.UserManager<CharleysNails.Data.Models.ApplicationUser> userManager)
+        {
+            this.servicesService = servicesService;
+            this.appointmentsService = appointmentsService;
+            this.availabilityService = availabilityService;
+            this.userManager = userManager;
+        }
+
+        /// <summary>
+        /// Displays the public grid of available services.
+        /// </summary>
+        /// <returns>The services listing view.</returns>
+        public async Task<IActionResult> Index()
+        {
+            var services = await this.servicesService.GetAllAvailableAsync();
+
+            return this.View(services);
+        }
+
+        /// <summary>
+        /// Returns available time slots for a given date, service, and nail-art option.
+        /// </summary>
+        /// <param name="date">The date to find available slots for.</param>
+        /// <param name="serviceId">The id of the requested service.</param>
+        /// <param name="hasNailArt">Whether nail-art duration should be included.</param>
+        /// <returns>JSON list of available slots with display and value forms.</returns>
+        [HttpGet]
+        public async Task<IActionResult> AvailableSlots(DateOnly date, int serviceId, bool hasNailArt = false)
+        {
+            var slots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
+            var result = slots.Select(s => new
+            {
+                display = s.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture),
+                value = s.ToString("h:mmtt", System.Globalization.CultureInfo.InvariantCulture),
+            });
+            return this.Json(result);
+        }
+
+        /// <summary>
+        /// Processes the appointment booking form submission from the Services page.
+        /// </summary>
+        /// <param name="input">The submitted booking details.</param>
+        /// <returns>A redirect to the customer's appointments, or back to the Services page on error.</returns>
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> BookAppointment(AppointmentInputModel input)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                this.TempData["BookingError"] = "Something went wrong. Please try again.";
+                this.TempData["BookingServiceId"] = input.ServiceId;
+                this.TempData["BookingDate"] = input.Date;
+                return this.RedirectToAction("Index");
+            }
+
+            DateTimeOffset dateTime;
+            try
+            {
+                dateTime = DateTimeOffset.ParseExact(
+                    $"{input.Date} {input.Time}",
+                    "dd-MM-yyyy h:mmtt",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal);
+            }
+            catch
+            {
+                this.TempData["BookingError"] = "Invalid date or time. Please try again.";
+                this.TempData["BookingServiceId"] = input.ServiceId;
+                this.TempData["BookingDate"] = input.Date;
+                return this.RedirectToAction("Index");
+            }
+
+            var requestDate = DateOnly.FromDateTime(dateTime.UtcDateTime);
+            var availableSlots = await this.availabilityService.GetAvailableSlotsAsync(requestDate, input.ServiceId, input.HasNailArt);
+            if (!availableSlots.Any(s => s == dateTime))
+            {
+                this.TempData["BookingError"] = "That time is no longer available. Please choose a different slot.";
+                this.TempData["BookingServiceId"] = input.ServiceId;
+                this.TempData["BookingDate"] = input.Date;
+                return this.RedirectToAction("Index");
+            }
+
+            var userId = this.userManager.GetUserId(this.User);
+            var id = await this.appointmentsService.AddAsync(userId, input.ServiceId, dateTime, input.HasNailArt);
+
+            this.TempData["BookingSuccess"] = "Your appointment has been booked!";
+            return this.RedirectToAction("Details", "Appointments", new { id });
+        }
+    }
+}

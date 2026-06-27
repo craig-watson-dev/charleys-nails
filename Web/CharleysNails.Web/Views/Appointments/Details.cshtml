@@ -5,6 +5,13 @@
     var isCompleted = Model.AppointmentStatusName == "Completed";
 }
 
+@if (TempData["BookingSuccess"] != null)
+{
+    <div class="alert alert-success mx-3 mt-3" role="alert">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["BookingSuccess"]
+    </div>
+}
+
 @section Styles {
     <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/AppointmentDetailsPartial.css" asp-append-version="true" />

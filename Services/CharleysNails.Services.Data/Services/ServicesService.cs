@@ -108,6 +108,15 @@ namespace CharleysNails.Services.Data.Services
                 .ToListAsync();
 
         /// <inheritdoc/>
+        public async Task<IEnumerable<StaffServiceViewModel>> GetAllAvailableAsync()
+            => await ServiceMapper.ProjectToStaffViewModels(
+                    this.servicesRepository
+                        .AllAsNoTracking()
+                        .Where(x => x.IsAvailable)
+                        .OrderBy(x => x.Name))
+                .ToListAsync();
+
+        /// <inheritdoc/>
         public async Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync()
             => await ServiceMapper.ProjectToIndexViewModels(
                     this.servicesRepository

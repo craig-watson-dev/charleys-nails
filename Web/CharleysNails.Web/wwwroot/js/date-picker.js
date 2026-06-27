@@ -49,7 +49,7 @@ $(document).ready(function () {
         const seq = ++fetchSeq;
         $('#slots-container').html('<p class="text-muted text-center py-3">Loading...</p>');
 
-        fetch('/Appointments/AvailableSlots?date=' + apiDate + '&serviceId=' + serviceId + '&hasNailArt=' + hasNailArt)
+        fetch('/Services/AvailableSlots?date=' + apiDate + '&serviceId=' + serviceId + '&hasNailArt=' + hasNailArt)
             .then(function (response) {
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 return response.json();

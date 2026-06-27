@@ -43,6 +43,11 @@ namespace CharleysNails.Services.Data.Services
         Task<IEnumerable<StaffServiceViewModel>> GetAllForStaffAsync();
 
         /// <summary>
+        /// Gets only the available services for the public services listing.
+        /// </summary>
+        Task<IEnumerable<StaffServiceViewModel>> GetAllAvailableAsync();
+
+        /// <summary>
         /// Gets services displayed on the home page.
         /// </summary>
         Task<IEnumerable<IndexServiceViewModel>> GetAvailableServicesAsync();
