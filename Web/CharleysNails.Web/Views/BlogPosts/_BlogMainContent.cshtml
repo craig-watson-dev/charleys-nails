@@ -1,0 +1,29 @@
+@model CharleysNails.Web.ViewModels.BlogPosts.BlogPostsPaginatedListViewModel
+<div class="newsPosts">
+    @foreach (var blogPost in Model.BlogPosts)
+    {
+        <hr class="bg-dark mx-4 hr-divider" />
+        <!-- News Post -->
+        <div class="newsPost">
+            <div class="newsPostImage"><img src="@blogPost.ImageUrl" alt=""></div>
+            <div class="newsPostContent">
+                <div class="newsPostTitle">
+                    <h2>@blogPost.Title</h2>
+                </div>
+                <div class="newsPostInfo">
+                    <ul class="d-flex flex-row align-items-center justify-content-start">
+                        <li>
+                            <a asp-area="" asp-controller="BlogPosts" asp-action="Details" asp-route-id="@blogPost.Id">by @blogPost.Author</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="BlogPosts" asp-action="Details" asp-route-id="@blogPost.Id">@blogPost.CreatedOn.Date.ToString("D")</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="newsPostText">
+                    <p>@blogPost.Content</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

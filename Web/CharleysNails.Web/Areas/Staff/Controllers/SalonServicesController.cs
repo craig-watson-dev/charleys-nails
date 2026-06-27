@@ -117,7 +117,7 @@ public class SalonServicesController : StaffBaseController
             await input.Image.CopyToAsync(stream);
         }
 
-        var imageUrl = "/Images/uploads/" + fileName;
+        var imageUrl = "/Images/Uploads/" + fileName;
 
         await this.servicesService.AddAsync(
             input.Name,
@@ -202,11 +202,11 @@ public class SalonServicesController : StaffBaseController
                 await input.Image.CopyToAsync(stream);
             }
 
-            var newImageUrl = "/Images/uploads/" + fileName;
+            var newImageUrl = "/Images/Uploads/" + fileName;
             await this.servicesService.UpdateImageAsync(id, newImageUrl);
 
             // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
-            if (input.ImageUrl != null && input.ImageUrl.StartsWith("/Images/uploads/"))
+            if (input.ImageUrl != null && input.ImageUrl.StartsWith("/Images/Uploads/"))
             {
                 try
                 {

@@ -89,6 +89,12 @@ body:has(.admin-sidebar):has(.error404Image) main {
     padding-left: 60px;
 }
 
+/* Clear the fixed admin sidebar on the blog list so it doesn't overlap the posts.
+   Scoped to the blog page (via .newsPosts) and only when the sidebar is rendered. */
+body:has(.admin-sidebar):has(.newsPosts) main {
+    padding-left: 60px;
+}
+
 @media (max-width: 1255px) {
     .admin-sidebar {
         position: fixed !important;

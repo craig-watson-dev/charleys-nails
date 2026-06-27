@@ -59,6 +59,11 @@
                 BlogPosts = new PaginatedList<BlogPostViewModel>(blogPostsList, count, pageIndex, pageSize),
             };
 
+            if (this.Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return this.PartialView("_BlogMainContent", viewModel);
+            }
+
             return this.View(viewModel);
         }
     }

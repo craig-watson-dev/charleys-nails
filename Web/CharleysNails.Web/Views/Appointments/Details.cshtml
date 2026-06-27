@@ -1,0 +1,266 @@
+@model CharleysNails.Web.ViewModels.Appointments.AppointmentDetailsViewModel
+@{
+    this.ViewData["Title"] = "Appointment Details";
+    this.ViewData["BannerTitle"] = "Appointment Details";
+    var isCompleted = Model.AppointmentStatusName == "Completed";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/AppointmentDetailsPartial.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/AppointmentsPartial.css" asp-append-version="true" />
+}
+
+@Html.AntiForgeryToken()
+
+<div class="detailsWrapper">
+
+    @await Html.PartialAsync("_AppointmentDetailsTile", Model, new ViewDataDictionary(ViewData) { ["ShowPassedNote"] = false, ["BackUrl"] = "/Appointments" })
+
+    @* Rating panel: always rendered but hidden initially; initTile() shows it once the
+       appointment time has passed, on load and after every history swap. *@
+    <div class="detailsPanel tileCard detailsRatingPanel" style="display:none;">
+        <div id="ratingFormWrap" style="display:none;">
+            <p class="detailsLabel mb-2">Rate your appointment</p>
+            <div id="ratingStarsInput" class="ratingStarsInput" role="radiogroup" aria-label="Star rating">
+                <span class="ratingStar" data-value="1" role="radio" aria-label="1 star">&#9734;</span>
+                <span class="ratingStar" data-value="2" role="radio" aria-label="2 stars">&#9734;</span>
+                <span class="ratingStar" data-value="3" role="radio" aria-label="3 stars">&#9734;</span>
+                <span class="ratingStar" data-value="4" role="radio" aria-label="4 stars">&#9734;</span>
+                <span class="ratingStar" data-value="5" role="radio" aria-label="5 stars">&#9734;</span>
+            </div>
+            <textarea id="reviewText" class="form-control detailsReviewInput" rows="4" placeholder="Write a review (optional)"></textarea>
+            <button type="button" id="submitRatingBtn" class="btn btn-brand-confirm mt-2">Submit Rating</button>
+            <p id="ratingMessage" class="mt-2 mb-0"></p>
+        </div>
+        <div id="ratingClosed" style="display:none;">
+            <p class="text-muted detailsPassedNote mb-0">Ratings are only available for completed appointments.</p>
+        </div>
+    </div>
+
+    <!-- Customer History -->
+    <div class="detailsPanel tileCard detailsHistoryPanel">
+        <div class="accordionContainer">
+            <div id="customerHistoryBar" class="accordion d-flex flex-row align-items-center"><div>Appointment History</div></div>
+            <div class="accordionPanel">
+                <div id="customerHistoryContent"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        var detailsWrapper = document.querySelector('.detailsWrapper');
+
+        // Live state for whichever appointment tile is on screen. Refreshed by initTile() on
+        // load and after each history-driven tile swap, so the rating form always targets the
+        // appointment currently displayed.
+        var currentAppointmentId = '@Model.Id';
+        var currentStatus = '@Model.AppointmentStatusName';
+        var selectedRating = 0;
+
+        function renderStarString(rating) {
+            var out = '';
+            for (var i = 1; i <= 5; i++) {
+                if (rating >= i) { out += '★'; }          // filled star
+                else if (rating >= i - 0.5) { out += '½'; } // half marker
+                else { out += '☆'; }                        // empty star
+            }
+            return out;
+        }
+
+        // Read per-appointment state from the current tile, render its read-only stars, then
+        // sync the interactive rating form to match.
+        function initTile() {
+            var tile = detailsWrapper.querySelector('.detailsServicePanel');
+            if (!tile) { return; }
+
+            currentAppointmentId = tile.getAttribute('data-appointment-id') || currentAppointmentId;
+            currentStatus = tile.getAttribute('data-current-status') || '';
+
+            // Rating panel only applies once the appointment time has passed. After a swap the
+            // panel may need to appear/disappear for the newly-shown appointment.
+            var scheduledFor = new Date(tile.getAttribute('data-scheduled-for'));
+            var ratingPanel = document.querySelector('.detailsRatingPanel');
+            if (ratingPanel) { ratingPanel.style.display = scheduledFor <= new Date() ? '' : 'none'; }
+
+            var ratingContainer = tile.querySelector('.detailsRatingContainer');
+            if (ratingContainer) { ratingContainer.style.display = scheduledFor <= new Date() ? '' : 'none'; }
+
+            var ratingEl = tile.querySelector('.detailsServiceRating');
+            if (ratingEl) {
+                var rating = parseFloat(ratingEl.getAttribute('data-rating')) || 0;
+                var starsEl = ratingEl.querySelector('.detailsStars');
+                if (starsEl) { starsEl.textContent = renderStarString(rating); }
+            }
+
+            var apptStarsEl = tile.querySelector('.detailsRatingStars');
+            if (apptStarsEl) {
+                var apptRating = parseFloat(apptStarsEl.getAttribute('data-rating')) || 0;
+                apptStarsEl.textContent = renderStarString(apptRating);
+            }
+
+            syncRatingForm(tile);
+        }
+
+        // ---- Interactive rating form ----
+        var ratingFormWrap = document.getElementById('ratingFormWrap');
+        var ratingClosed = document.getElementById('ratingClosed');
+        var ratingStarsInput = document.getElementById('ratingStarsInput');
+        var reviewTextEl = document.getElementById('reviewText');
+        var ratingMessage = document.getElementById('ratingMessage');
+
+        function paintStars(value) {
+            if (!ratingStarsInput) { return; }
+            var stars = ratingStarsInput.querySelectorAll('.ratingStar');
+            for (var i = 0; i < stars.length; i++) {
+                stars[i].textContent = (i < value) ? '★' : '☆';
+            }
+        }
+
+        function syncRatingForm(tile) {
+            if (!ratingFormWrap || !ratingClosed) { return; }
+
+            if (currentStatus === 'Completed') {
+                ratingFormWrap.style.display = '';
+                ratingClosed.style.display = 'none';
+
+                // Pre-populate from the tile's read-only rating display (if the appointment
+                // already has a rating/review).
+                var apptStarsEl = tile.querySelector('.detailsRatingStars');
+                selectedRating = apptStarsEl ? (parseInt(apptStarsEl.getAttribute('data-rating'), 10) || 0) : 0;
+                paintStars(selectedRating);
+
+                var reviewEl = tile.querySelector('.detailsReviewText');
+                if (reviewTextEl) { reviewTextEl.value = reviewEl ? reviewEl.textContent.trim() : ''; }
+                if (ratingMessage) { ratingMessage.textContent = ''; }
+            } else {
+                ratingFormWrap.style.display = 'none';
+                ratingClosed.style.display = '';
+            }
+        }
+
+        if (ratingStarsInput) {
+            ratingStarsInput.addEventListener('click', function (e) {
+                var star = e.target.closest('.ratingStar');
+                if (!star) { return; }
+                selectedRating = parseInt(star.getAttribute('data-value'), 10) || 0;
+                paintStars(selectedRating);
+            });
+        }
+
+        var submitBtn = document.getElementById('submitRatingBtn');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function () {
+                if (selectedRating < 1) {
+                    if (ratingMessage) {
+                        ratingMessage.textContent = 'Please pick a star rating first.';
+                        ratingMessage.className = 'mt-2 mb-0 text-danger';
+                    }
+                    return;
+                }
+
+                var params = new URLSearchParams();
+                params.append('id', currentAppointmentId);
+                params.append('ratingValue', selectedRating);
+                params.append('reviewText', reviewTextEl ? reviewTextEl.value : '');
+
+                fetch('/Appointments/SubmitRating', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: params.toString()
+                }).then(function (r) {
+                    if (!r.ok) { throw new Error('status ' + r.status); }
+                    return r.json();
+                }).then(function (data) {
+                    if (ratingMessage) {
+                        ratingMessage.textContent = data.success ? 'Thanks! Your rating was saved.' : 'Something went wrong.';
+                        ratingMessage.className = 'mt-2 mb-0 ' + (data.success ? 'text-success' : 'text-danger');
+                    }
+
+                    if (data.success) {
+                        // Refresh the top tile so its read-only rating display reflects the saved rating.
+                        fetch('/Appointments/DetailsPanel/' + currentAppointmentId)
+                            .then(function (r) { return r.text(); })
+                            .then(function (html) {
+                                var tile = detailsWrapper.querySelector('.tileCard');
+                                if (!tile) { return; }
+                                tile.outerHTML = html;
+                                initTile();
+                            });
+                    }
+                }).catch(function () {
+                    if (ratingMessage) {
+                        ratingMessage.textContent = 'Could not save your rating. Please try again.';
+                        ratingMessage.className = 'mt-2 mb-0 text-danger';
+                    }
+                });
+            });
+        }
+
+        // ---- History row clicks swap the top tile in place (capture phase pre-empts the
+        // widget's full-page navigation). Fetches the customer DetailsPanel, not the Staff one.
+        var historyContentEl = document.getElementById('customerHistoryContent');
+        if (historyContentEl) {
+            historyContentEl.addEventListener('click', function (e) {
+                var row = e.target.closest('tr.apptRow');
+                if (!row) { return; }
+                e.preventDefault();
+                e.stopPropagation();
+
+                var href = row.getAttribute('data-href') || '';
+                var id = href.split('/').pop();
+                if (!id) { return; }
+
+                fetch('/Appointments/DetailsPanel/' + id)
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        var tile = detailsWrapper.querySelector('.tileCard');
+                        if (!tile) { return; }
+                        tile.outerHTML = html;
+                        initTile();
+                    });
+            }, true);
+        }
+
+        // ---- Appointment History accordion: lazy-load the customer's history via AJAX. ----
+        var historyBar = document.getElementById('customerHistoryBar');
+        if (historyBar) {
+            var historyPanel = historyBar.nextElementSibling;
+            var historyContent = document.getElementById('customerHistoryContent');
+            var historyLoaded = false;
+
+            historyBar.addEventListener('click', function () {
+                setTimeout(function () {
+                    var isOpen = historyPanel.style.maxHeight && historyPanel.style.maxHeight !== '0px';
+
+                    if (!historyLoaded) {
+                        fetch('/Appointments/CustomerHistory?appointmentId=@Model.Id')
+                            .then(function (r) { return r.text(); })
+                            .then(function (html) {
+                                historyContent.innerHTML = html;
+                                historyLoaded = true;
+                                var widget = historyContent.querySelector('.apptWidget');
+                                if (widget && window.initAppointmentsTable) {
+                                    window.initAppointmentsTable(widget);
+                                }
+                                historyPanel.style.maxHeight = historyPanel.scrollHeight + 'px';
+                            });
+                        return;
+                    }
+
+                    if (isOpen) {
+                        historyPanel.style.maxHeight = historyPanel.scrollHeight + 'px';
+                    }
+                }, 0);
+            });
+        }
+
+        initTile();
+    })();
+</script>

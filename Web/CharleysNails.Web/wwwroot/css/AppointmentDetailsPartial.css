@@ -417,3 +417,20 @@
     margin: 0;
     font-style: italic;
 }
+
+/* ---- Interactive rating form (public Details page) ---- */
+
+/* Clickable gold stars for submitting a rating. */
+.ratingStarsInput {
+    font-size: 1.8rem;
+    color: #D9A521;
+    letter-spacing: 4px;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1.2;
+}
+
+.detailsReviewInput {
+    margin-top: 0.75rem;
+    resize: vertical;
+}

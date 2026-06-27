@@ -70,7 +70,7 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                         await input.Image.CopyToAsync(stream);
                     }
 
-                    newImageUrl = "/Images/uploads/" + fileName;
+                    newImageUrl = "/Images/Uploads/" + fileName;
                 }
 
                 await this.salonsService.UpdateAsync(
@@ -79,7 +79,7 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                 // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
                 if (newImageUrl != null
                     && oldImageUrl != null
-                    && oldImageUrl.StartsWith("/Images/uploads/"))
+                    && oldImageUrl.StartsWith("/Images/Uploads/"))
                 {
                     try
                     {
