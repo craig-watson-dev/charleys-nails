@@ -478,6 +478,25 @@ section
 	height: 91px;
 	align-items: flex-start;
 	overflow: hidden;
+	position: relative;
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+
+/* Thinner hover border on the sidebar blog tiles — 4px reads too heavy at this size. */
+.newsSidebarLatestContent .tileCard::after {
+	border-width: 3px;
+}
+
+/* Small gap between stacked sidebar blog tiles. */
+.newsSidebarLatestContent .tileCard {
+	margin-bottom: 15px;
+}
+
+/* Softer, tighter hover shadow on the sidebar blog tiles than the default tileCard lift. */
+.newsSidebarLatestContent .tileCard:hover {
+	box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 .latestPostImage {
 	width: 146px;
@@ -498,7 +517,10 @@ section
 }
 .latestPostTitle
 {
-	margin-top: -3px;
+	margin-top: 12px;
+	color: #330033;
+	font-size: 0.95rem;
+	font-weight: 600;
 }
 .latestPostTitle a
 {
@@ -521,6 +543,7 @@ section
 .latestPostInfo ul li
 {
 	position: relative;
+	font-size: 0.75rem;
 }
 .latestPostInfo ul li:not(:last-child)::after
 {
@@ -716,6 +739,14 @@ section
 
 .newsPosts {
 	padding-bottom: 60px;
+	padding-left: 1.5rem;
+}
+
+.newsPost {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+	position: relative;
 }
 
 .newsPost:not(:last-child) {
@@ -732,6 +763,8 @@ section
 
 .newsPostContent {
 	padding-top: 36px;
+	padding-right: 2rem;
+	padding-left: 2rem;
 }
 
 .newsPostTitle {

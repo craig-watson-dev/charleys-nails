@@ -6,6 +6,11 @@
     min-height: 60vh;
 }
 
+/* Public "My Appointments" page: no fixed admin sidebar to clear, so drop the 53px offset. */
+.apptIndexWrapper.apptIndexPublic {
+    padding-left: 2rem;
+}
+
 .apptPartialOuter {
     padding-left: 16%;
     padding-top: 1.5rem;

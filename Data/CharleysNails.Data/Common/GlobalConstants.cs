@@ -1,4 +1,6 @@
 ﻿// CharleysNails.Data/Common/GlobalConstants.cs
+using CharleysNails.Data.Models;
+
 namespace CharleysNails.Data.Common
 {
     /// <summary>
@@ -304,67 +306,22 @@ namespace CharleysNails.Data.Common
             /// <summary>
             /// Gets the image displayed on the 404 error page.
             /// </summary>
-            public const string Error404 = "/Images/404_mcjscs.jpg";
+            public const string ErrorBrand404 = "/Images/Brand/ErrorBrand404.jpg";
 
             /// <summary>
             /// Gets the background image used in the footer.
             /// </summary>
-            public const string Footer = "/Images/footer_rvuuls.jpg";
+            public const string FooterBrand = "/Images/Brand/FooterBrand.jpg";
 
             /// <summary>
             /// Gets the background image used on the home page hero.
             /// </summary>
-            public const string HeroBackground = "/Images/index_iyfzwc.png";
+            public const string HeaderBrand = "/Images/Brand/HeaderBrand.png";
 
             /// <summary>
-            /// Gets the blog post image for make-up content.
+            /// Gets the favivon icon used in the browser tab.
             /// </summary>
-            public const string MakeUp = "/Images/How_Often_Should_I_Change_My_Make-Up_n4a2mt.jpg";
-
-            /// <summary>
-            /// Gets the hero image for gel polish.
-            /// </summary>
-            public const string Nails = "/Images/Hero/hero1600-gel.jpg";
-
-            /// <summary>
-            /// Gets the hero image for gel removal.
-            /// </summary>
-            public const string Nails1 = "/Images/Hero/hero1600-gelRemoval.jpg";
-
-            /// <summary>
-            /// Gets the hero image for classic manicure.
-            /// </summary>
-            public const string Nails2 = "/Images/Hero/hero1600-manicure.jpg";
-
-            /// <summary>
-            /// Gets the card image for the gel pedicure service.
-            /// </summary>
-            public const string GelPedicure = "/Images/Card/card1200-gelPedicure.jpeg";
-
-            /// <summary>
-            /// Gets the alternate hero image for signature nail art.
-            /// </summary>
-            public const string Nails4 = "/Images/Hero/hero1600-nailArtSignature3.jpg";
-
-            /// <summary>
-            /// Gets the hero image for pedicure.
-            /// </summary>
-            public const string Nails5 = "/Images/Hero/hero1600-pedicure.jpg";
-
-            /// <summary>
-            /// Gets the blog post image for stressed skin content.
-            /// </summary>
-            public const string StressedSkin = "/Images/Saving_Stressed_Skin_xdcjam.jpg";
-
-            /// <summary>
-            /// Gets the blog post image for summer beauty tips content.
-            /// </summary>
-            public const string SummerBeautyTips = "/Images/Summer_Beauty_Tips_ebdgqa.jpg";
-
-            /// <summary>
-            /// Gets the blog post image for summer healthy hair content.
-            /// </summary>
-            public const string SummerHealthyHair = "/Images/Summer_Essentials_for_Healthy_Hair_lztxwm.jpg";
+            public const string FaviconBrand = "/Images/Brand/FaviconBrand.ico";
         }
 
         /// <summary>

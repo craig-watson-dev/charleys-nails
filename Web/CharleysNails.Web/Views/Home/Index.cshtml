@@ -3,6 +3,10 @@
     this.ViewData["Title"] = "Home Page";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
+}
+
 <hr class="bg-dark mx-4 hr-divider" />
 
 <div class="servicesSection">
@@ -113,8 +117,10 @@
                 <div class="newsSection">
                     <div class="newsTitle">Latest Blog Posts</div>
                     <div class="newsContent">
-                        <div>
-                            @await Component.InvokeAsync("LatestBlogPosts", 4)
+                        <div class="newsSidebarLatestContent">
+                            <div>
+                                @await Component.InvokeAsync("LatestBlogPosts", 4)
+                            </div>
                         </div>
                     </div>
                 </div>

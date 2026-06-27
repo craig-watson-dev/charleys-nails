@@ -16,6 +16,13 @@
         hasActions = true;
         break;
     }
+
+    // Read-only customer pages set ViewData["ShowPassedNote"] = false to suppress the
+    // staff-oriented "passed and can no longer be changed" note.
+    var showPassedNote = ViewData["ShowPassedNote"] as bool? ?? true;
+
+    // Back button target; defaults to the Staff list, overridden for the customer page.
+    var backUrl = ViewData["BackUrl"] as string ?? Url.Action("Index", "Appointments", new { area = "Staff" });
 }
 
 <!-- Tile 1: Customer + Appointment. Swapped in place via AJAX from the history table;
@@ -23,9 +30,10 @@
 <div class="detailsPanel tileCard detailsCustomerPanel detailsServicePanel"
      data-appointment-id="@Model.Id"
      data-current-status="@Model.AppointmentStatusName"
+     data-scheduled-for="@Model.ScheduledFor.ToString("o")"
      data-valid-statuses="@string.Join(",", Model.AvailableStatuses)">
     <div class="detailsTileHeader">
-        <a class="btn btn-brand-info detailsBackButton" asp-area="Staff" asp-controller="Appointments" asp-action="Index">Back to Appointments</a>
+        <a class="btn btn-brand-info detailsBackButton" href="@backUrl">Back to Appointments</a>
         <div class="detailsCustomerHeader">
             <span class="detailsCustomerName">@Model.UserFirstName @Model.UserLastName</span>
             <span class="detailsCustomerContactSep">·</span>
@@ -48,7 +56,10 @@
                     <div id="statusActions" class="detailsStatusActions">
                         @if (!hasActions)
                         {
-                            <p class="text-muted detailsPassedNote">This appointment has passed and can no longer be changed.</p>
+                            @if (showPassedNote)
+                            {
+                                <p class="text-muted detailsPassedNote">This appointment has passed and can no longer be changed.</p>
+                            }
                         }
                         else
                         {

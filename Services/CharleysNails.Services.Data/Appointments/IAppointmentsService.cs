@@ -114,12 +114,13 @@ namespace CharleysNails.Services.Data.Appointments
         Task<bool> IsOwnedByAsync(int id, string userId);
 
         /// <summary>
-        /// Records a rating for the given appointment.
+        /// Records or updates (upserts) the rating and optional review for the given appointment.
         /// </summary>
         /// <param name="id">The id of the appointment being rated.</param>
         /// <param name="rateValue">The rating value to record.</param>
+        /// <param name="reviewText">The optional written review to record.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
-        Task RateAppointmentAsync(int id, int rateValue);
+        Task RateAppointmentAsync(int id, int rateValue, string? reviewText = null);
 
         /// <summary>
         /// Changes the given appointment's status to the named status, enforcing the

@@ -125,7 +125,7 @@ $(document).ready(function () {
         var table = widget.querySelector('.apptTable');
         if (!table) { return; }
 
-        var pageSize = 8;
+        var pageSize = 5;
         var currentPage = 1;
 
         var statusFilter = widget.querySelector('.apptStatusFilter');

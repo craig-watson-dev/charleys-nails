@@ -1,0 +1,63 @@
+@model CharleysNails.Web.ViewModels.Appointments.AppointmentsListViewModel
+@{
+    // Rows are clickable (navigate to the Staff Details page) by default. Public pages that
+    // have no Details view set ViewData["RowClickable"] = false to omit the data-href, which
+    // stops initAppointmentsTable from navigating on row click.
+    var rowClickable = ViewData["RowClickable"] as bool? ?? true;
+
+    // The Client column is shown by default. Pages scoped to a single customer (the public
+    // "My Appointments" list and the Details-page Customer History) set
+    // ViewData["ShowClientColumn"] = false to drop the redundant client column.
+    var showClientColumn = ViewData["ShowClientColumn"] as bool? ?? true;
+
+    // Row links default to the Staff Details page; the public list overrides this with
+    // ViewData["DetailsUrlPrefix"] so customer rows point at /Appointments/Details/.
+    var detailsUrlPrefix = ViewData["DetailsUrlPrefix"] as string ?? "/Staff/Appointments/Details/";
+}
+<table class="table table-bordered table-striped apptTable">
+    <thead class="thead-light">
+        <tr>
+            <th class="apptColDateTime apptSortDate">Date and Time <span class="apptSortArrow">&#x25B4;</span></th>
+            @if (showClientColumn)
+            {
+                <th class="apptColClient">Client</th>
+            }
+            <th class="apptColService">Service</th>
+            <th class="apptColStatus">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model.Appointments)
+        {
+            string statusText = a.AppointmentStatusName;
+            string badgeClass = statusText switch
+            {
+                "Confirmed" => "badge-brand-confirmed",
+                "Declined" => "badge-brand-declined",
+                "Completed" => "badge-brand-completed",
+                "Cancelled" => "badge-brand-cancelled",
+                _ => "badge-brand-pending",
+            };
+
+            bool isPast = a.ScheduledFor < DateTimeOffset.Now;
+
+            <tr class="apptRow" data-href="@(rowClickable ? detailsUrlPrefix + a.Id : null)" data-status="@statusText" data-email="@a.UserEmail" data-service="@a.ServiceName" data-past="@(isPast ? "true" : "false")" style="@(isPast ? "opacity:0.65;" : "")">
+                <td class="apptCellDateTime">@a.ScheduledFor.ToString("f")</td>
+                @if (showClientColumn)
+                {
+                    <td class="apptCellClient">
+                        @if (!string.IsNullOrEmpty(a.UserFirstName))
+                        {
+                            <span class="apptClientName">@a.UserFirstName</span>
+                        }
+                        <span class="apptClientEmail">@a.UserEmail</span>
+                    </td>
+                }
+                <td>@a.ServiceName</td>
+                <td>
+                    <span class="badge badge-pill apptStatusBadge @badgeClass">@statusText</span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

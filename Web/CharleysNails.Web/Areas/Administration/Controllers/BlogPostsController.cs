@@ -71,7 +71,7 @@
 //                    await input.Image.CopyToAsync(stream);
 //                }
 
-//                imageUrl = "/Images/uploads/" + fileName;
+//                imageUrl = "/Images/Uploads/" + fileName;
 //            }
 
 //            await this.blogPostsService.AddAsync(input.Title, input.Content, input.Author, imageUrl);

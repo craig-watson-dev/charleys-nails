@@ -348,25 +348,28 @@ namespace CharleysNails.Services.Data.Appointments
                     x.UserId == userId);
 
         /// <inheritdoc/>
-        public async Task RateAppointmentAsync(int id, int rateValue)
+        public async Task RateAppointmentAsync(int id, int rateValue, string? reviewText = null)
         {
-            var existingRating = await this.appointmentRatingsRepository
-                .AllAsNoTracking()
-                .AnyAsync(x => x.AppointmentId == id);
+            var rating = await this.appointmentRatingsRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.AppointmentId == id);
 
-            if (existingRating)
+            if (rating == null)
             {
-                throw new InvalidOperationException(
-                    "This appointment has already been rated.");
+                rating = new AppointmentRating
+                {
+                    AppointmentId = id,
+                    RatingValue = (byte)rateValue,
+                    ReviewText = reviewText,
+                };
+
+                await this.appointmentRatingsRepository.AddAsync(rating);
             }
-
-            var rating = new AppointmentRating
+            else
             {
-                AppointmentId = id,
-                RatingValue = (byte)rateValue,
-            };
-
-            await this.appointmentRatingsRepository.AddAsync(rating);
+                rating.RatingValue = (byte)rateValue;
+                rating.ReviewText = reviewText;
+            }
 
             await this.appointmentRatingsRepository.SaveChangesAsync();
         }

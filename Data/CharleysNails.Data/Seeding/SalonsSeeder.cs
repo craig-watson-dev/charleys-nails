@@ -29,7 +29,7 @@ namespace CharleysNails.Data.Seeding
                     Address = "123 Example Street, V7L 0A1",
                     City = "North Vancouver",
                     ContactEmail = "hello@example.com",
-                    ImageUrl = GlobalConstants.Images.Nails4,
+                    ImageUrl = "/Images/Service/Hero/hero1600-nailArtSignature.jpg",
                     Name = GlobalConstants.SystemName,
                     Phone = "604-555-0100",
                 },

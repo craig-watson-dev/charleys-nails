@@ -121,6 +121,7 @@ public class AppointmentsController : StaffBaseController
 
         var appointments = await this.appointmentsService.GetAllByUserAsync(userId);
         var model = new AppointmentsListViewModel { Appointments = appointments };
+        this.ViewData["ShowClientColumn"] = false;
         return this.PartialView("_AppointmentsTableWidget", model);
     }
 }
