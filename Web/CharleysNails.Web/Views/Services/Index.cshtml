@@ -1,0 +1,177 @@
+@model IEnumerable<CharleysNails.Web.ViewModels.SalonServices.StaffServiceViewModel>
+@using CharleysNails.Data.Common
+@inject Microsoft.AspNetCore.Identity.SignInManager<CharleysNails.Data.Models.ApplicationUser> SignInManager
+@{
+    this.ViewData["Title"] = "Services";
+    this.ViewData["BannerTitle"] = "Our Services";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/date-picker.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Services.css" asp-append-version="true" />
+}
+@if (TempData["BookingError"] != null)
+{
+    <div class="alert alert-danger mx-3 mt-4 mb-0" role="alert">@TempData["BookingError"]</div>
+}
+<div id="bookingFormPanel" class="bookingFormPanel" style="display:none;">
+    <div class="container-fluid">
+        <div class="bookingFormInner">
+            <div class="bookingFormLeft">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 id="bookingServiceName" class="mb-0"></h5>
+                    </div>
+                    <form autocomplete="off">
+                        <div class="card-header">
+                            <div class="mx-0 mb-0 row justify-content-sm-center justify-content-start px-1">
+                                <input type="text" id="dp1" class="datepicker" placeholder="&#xf073; Pick Date" name="date" readonly />
+                            </div>
+                        </div>
+                        <div class="card-body p-3 p-sm-5">
+                            <div id="slots-container">
+                                <p class="text-muted text-center py-3">Pick a date to see available times.</p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="bookingFormRight">
+                <form method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment">
+                    <input type="hidden" id="ServiceId" name="ServiceId" />
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">Date</label>
+                        <div class="col-sm-10">
+                            <input type="text" id="Date" name="Date" value="" class="form-control" required readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">Time</label>
+                        <div class="col-sm-10">
+                            <input type="text" id="Time" name="Time" value="" class="form-control" required readonly />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-10 offset-sm-2 d-flex align-items-center">
+                            <input type="checkbox" id="HasNailArt" name="HasNailArt" class="mr-2" style="width:auto;" />
+                            <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
+                        </div>
+                    </div>
+                    <div class="form-group row mt-4">
+                        <div class="col-sm-10">
+                            <button type="submit" class="btn btn-brand-info btn-lg my-2">Book Appointment</button>
+                            <button type="button" class="btn btn-brand-decline btn-lg my-2" id="closeBookingForm">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="tileCardRow" id="serviceTileGrid">
+    @foreach (var service in Model)
+    {
+        <div class="tileCardCol">
+            <div class="tileCard"
+                 data-service-id="@service.ServiceId"
+                 data-service-name="@service.Name">
+                <div class="tileCardImage">
+                    <img src="@service.ImageUrl" alt="@service.Name" />
+                </div>
+                <div class="tileCardContent">
+                    <div class="tileCardName">@service.Name</div>
+                    <div class="tileCardDescription">@service.Description</div>
+                    <div class="tileCardPriceRow">
+                        <span class="tileCardPrice">$@service.Price.ToString("0.00")</span>
+                        <span class="tileCardDuration">@service.DurationMinutes min</span>
+                        @if (this.SignInManager.IsSignedIn(this.User) &&
+                            !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+                            !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+                        {
+                            <button type="button"
+                                    class="btn btn-brand-confirm btn-sm ml-auto bookNowBtn"
+                                    data-service-id="@service.ServiceId"
+                                    data-service-name="@service.Name">Book Now</button>
+                        }
+                        else if (!this.SignInManager.IsSignedIn(this.User))
+                        {
+                            <a class="btn btn-brand-confirm btn-sm ml-auto"
+                               asp-area="Identity" asp-page="/Account/Login">Book Now</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+    <script src="~/js/date-picker.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function () {
+            $('.bookNowBtn').on('click', function () {
+                var serviceId = $(this).data('service-id');
+                var serviceName = $(this).data('service-name');
+                $('#ServiceId').val(serviceId);
+                $('#bookingServiceName').text(serviceName);
+                $('#dp1').val('');
+                $('#Date').val('');
+                $('#Time').val('');
+                $('#HasNailArt').prop('checked', false);
+                $('#slots-container').html('<p class="text-muted text-center py-3">Pick a date to see available times.</p>');
+                $('.tileCard').removeClass('tileCardSelected');
+                $(this).closest('.tileCard').addClass('tileCardSelected');
+                $('#bookingFormPanel').slideDown(300);
+            });
+            $('#closeBookingForm').on('click', function () {
+                $('#bookingFormPanel').slideUp(300);
+                $('.tileCard').removeClass('tileCardSelected');
+            });
+            // Re-open form if returning from a booking error
+            var errorServiceId = '@TempData["BookingServiceId"]';
+            var errorDate = '@TempData["BookingDate"]';
+            if (errorServiceId) {
+                var $btn = $('.bookNowBtn[data-service-id="' + errorServiceId + '"]');
+                if ($btn.length) {
+                    $('#ServiceId').val(errorServiceId);
+                    $('#bookingServiceName').text($btn.data('service-name'));
+                    $('.tileCard').removeClass('tileCardSelected');
+                    $btn.closest('.tileCard').addClass('tileCardSelected');
+                    $('#bookingFormPanel').show();
+
+                    // Restore date and re-fetch slots (removed slot won't appear)
+                    if (errorDate) {
+                        $('#dp1').datepicker('setDate', errorDate);
+                        $('#Date').val(errorDate);
+                        $('#Time').val('');
+                        var parts = errorDate.split('-');
+                        var apiDate = parts[2] + '-' + parts[1] + '-' + parts[0];
+                        var seq = 0;
+                        $('#slots-container').html('<p class="text-muted text-center py-3">Loading...</p>');
+                        fetch('/Services/AvailableSlots?date=' + apiDate + '&serviceId=' + errorServiceId + '&hasNailArt=false')
+                            .then(function(r) { return r.json(); })
+                            .then(function(slots) {
+                                var container = $('#slots-container');
+                                container.empty();
+                                if (slots.length === 0) {
+                                    container.html('<p class="text-muted text-center py-3">No times available on this date.</p>');
+                                    return;
+                                }
+                                var row = $('<div class="row text-center mx-0"></div>');
+                                slots.forEach(function(slot) {
+                                    var col = $('<div class="col-md-2 col-4 my-1 px-2"></div>');
+                                    var cell = $('<div class="cell py-1"></div>').text(slot.display).data('value', slot.value);
+                                    col.append(cell);
+                                    row.append(col);
+                                });
+                                container.append(row);
+                            })
+                            .catch(function() {
+                                $('#slots-container').html('<p class="text-danger text-center py-3">Couldn\'t load times.</p>');
+                            });
+                    }
+                }
+            }
+        });
+    </script>
+}

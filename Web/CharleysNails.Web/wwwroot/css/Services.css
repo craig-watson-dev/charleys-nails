@@ -1,0 +1,24 @@
+.bookingFormPanel {
+    background-color: var(--color-surface, #fff);
+    border-bottom: 2px solid var(--color-brand-purple, #BA55D3);
+    margin-bottom: 1.5rem;
+    padding: 1.5rem 0;
+}
+.bookingFormInner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+}
+.bookingFormLeft {
+    flex: 1 1 380px;
+    max-width: 480px;
+}
+.bookingFormRight {
+    flex: 1 1 320px;
+    max-width: 480px;
+}
+.tileCardSelected {
+    border: 2px solid var(--color-brand-purple, #BA55D3) !important;
+    box-shadow: 0 0 0 3px rgba(186, 85, 211, 0.25);
+}
