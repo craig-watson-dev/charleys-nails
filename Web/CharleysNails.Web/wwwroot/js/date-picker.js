@@ -7,8 +7,7 @@ $(document).ready(function () {
     });
 
     // Monotonically increasing counter — each fetchSlots call captures its own seq value
-    // and discards the response if a newer fetch has started (works across both date-change
-    // and nail-art-checkbox-change triggers without the date-string ambiguity).
+    // and discards the response if a newer fetch has started.
     let fetchSeq = 0;
 
     function toApiDate(ddmmyyyy) {
@@ -16,10 +15,6 @@ $(document).ready(function () {
         return parts[2] + '-' + parts[1] + '-' + parts[0];
     }
 
-    // prevTime: value string of the previously-selected slot (e.g. "4:30PM"), or null.
-    // If it appears in the new slot list, re-apply .select and re-populate #Time so the
-    // user's pick survives a nail-art toggle. If it's gone, #Time stays empty (already
-    // cleared by the caller before fetchSlots was invoked).
     function renderSlots(slots, prevTime) {
         const container = $('#slots-container');
         container.empty();
@@ -29,18 +24,16 @@ $(document).ready(function () {
             return;
         }
 
-        const row = $('<div class="row text-center mx-0"></div>');
+        const row = $('<div class="slotGrid"></div>');
         slots.forEach(function (slot) {
-            const col = $('<div class="col-md-2 col-4 my-1 px-2"></div>');
-            const cell = $('<div class="cell py-1"></div>')
+            const cell = $('<div class="cell"></div>')
                 .text(slot.display)
                 .data('value', slot.value);
             if (prevTime && slot.value === prevTime) {
                 cell.addClass('select');
                 $('#Time').val(prevTime);
             }
-            col.append(cell);
-            row.append(col);
+            row.append(cell);
         });
         container.append(row);
     }
@@ -83,18 +76,4 @@ $(document).ready(function () {
         fetchSlots(apiDate, serviceId, hasNailArt, null);
     });
 
-    $('#HasNailArt').on('change', function () {
-        const ddmmyyyy = $('#dp1').val();
-        if (!ddmmyyyy) return;
-
-        // Capture before clearing: renderSlots will re-select it if still available.
-        const prevTime = $('#Time').val();
-        $('#Time').val('');
-
-        const apiDate = toApiDate(ddmmyyyy);
-        const serviceId = $('#ServiceId').val();
-        const hasNailArt = $(this).prop('checked');
-
-        fetchSlots(apiDate, serviceId, hasNailArt, prevTime);
-    });
 });

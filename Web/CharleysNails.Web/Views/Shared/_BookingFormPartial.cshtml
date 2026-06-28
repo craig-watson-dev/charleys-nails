@@ -1,0 +1,45 @@
+@model IEnumerable<CharleysNails.Web.ViewModels.SalonServices.StaffServiceViewModel>
+
+@if (TempData["BookingError"] != null)
+{
+    <div class="alert alert-danger mx-3 mt-4 mb-0" role="alert">@TempData["BookingError"]</div>
+}
+<div id="bookingFormPanel" class="bookingFormPanel" style="display:none;">
+    <div class="container-fluid">
+        <div class="bookingFormInner">
+            <div class="bookingFormLeft">
+                <div id="flatpickr-container"></div>
+                <div id="slots-loading" style="display:none;" class="text-muted text-center py-3">Loading available times...</div>
+            </div>
+            <div class="bookingFormRight">
+                <form method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment">
+                    <div class="form-group">
+                        <select id="bookingServiceSelect" name="ServiceId" class="form-control" aria-label="Service">
+                            <option value="">-- Select a service --</option>
+                            @foreach (var service in Model)
+                            {
+                                <option value="@service.ServiceId">@service.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="Date" name="Date" value="" class="form-control" placeholder="Date" aria-label="Date" required readonly />
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="Time" name="Time" value="" class="form-control" placeholder="Time" aria-label="Time" required readonly />
+                    </div>
+                    <div class="form-group">
+                        <div class="d-flex align-items-center">
+                            <input type="checkbox" id="HasNailArt" name="HasNailArt" class="mr-2" style="width:auto;" />
+                            <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
+                        </div>
+                    </div>
+                    <div class="form-group mt-4 bookingActions">
+                        <button type="submit" class="btn btn-brand-info btn-lg my-2">Book Appointment</button>
+                        <button type="button" class="btn btn-brand-decline btn-lg my-2" id="closeBookingForm">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

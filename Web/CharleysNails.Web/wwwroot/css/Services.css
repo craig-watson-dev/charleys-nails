@@ -1,24 +1,331 @@
 .bookingFormPanel {
     background-color: var(--color-surface, #fff);
-    border-bottom: 2px solid var(--color-brand-purple, #BA55D3);
-    margin-bottom: 1.5rem;
-    padding: 1.5rem 0;
+    padding-top: 1.5rem;
 }
+
 .bookingFormInner {
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
     justify-content: center;
 }
+
 .bookingFormLeft {
-    flex: 1 1 380px;
-    max-width: 480px;
+    order: 2;
+    flex: 1 1 580px;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
+
 .bookingFormRight {
+    order: 1;
     flex: 1 1 320px;
-    max-width: 480px;
+    max-width: 360px;
+    padding-top: 0.5rem;
 }
+
+.bookingFormRight #HasNailArt {
+    accent-color: #330033;
+    transform: scale(2);
+    transform-origin: left center;
+}
+
+.bookingFormRight label[for="HasNailArt"] {
+    font-size: 1.2em;
+    margin-left: 0.85rem;
+}
+
+.bookingActions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+}
+
+.bookingActions .btn-brand-info {
+    flex: 0 0 66%;
+    max-width: 66%;
+    white-space: nowrap;
+}
+
+.bookingActions .btn-brand-decline {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* Tom Select brand theme */
+.ts-wrapper {
+    padding: 0;
+    height: auto;
+}
+
+.ts-control {
+    background-color: #330033 !important;
+    color: #fff !important;
+    border: 1px solid #330033 !important;
+    border-radius: 4px;
+    cursor: pointer;
+    min-height: calc(1.5em + 0.75rem + 2px);
+}
+
+.ts-wrapper.focus .ts-control,
+.ts-wrapper.dropdown-active .ts-control {
+    border-color: #BA55D3 !important;
+    box-shadow: 0 0 0 0.2rem rgba(186, 85, 211, 0.25) !important;
+}
+
+.ts-wrapper.single .ts-control:after {
+    border-color: #fff transparent transparent transparent !important;
+}
+
+.ts-wrapper.single.dropdown-active .ts-control:after {
+    border-color: transparent transparent #fff transparent !important;
+}
+
+.ts-wrapper.has-items .ts-control {
+    background-color: #330033 !important;
+    border-color: #330033 !important;
+}
+
+.ts-control .item {
+    color: #fff !important;
+}
+
+.ts-control input {
+    color: #fff !important;
+}
+
+.ts-control input::placeholder {
+    color: rgba(255,255,255,0.6) !important;
+}
+
+.ts-dropdown {
+    background-color: #330033;
+    border: 1px solid #BA55D3;
+    color: #fff;
+}
+
+.ts-dropdown .option {
+    color: #fff;
+    background-color: #330033;
+}
+
+.ts-dropdown .option.active {
+    background-color: #330033 !important;
+    color: #fff !important;
+}
+
+.ts-dropdown .option.selected,
+.ts-dropdown .option.service-current-option,
+.ts-dropdown .option.active.service-current-option {
+    background-color: #BA55D3 !important;
+    color: #fff !important;
+}
+
+.ts-dropdown-content.service-pointer-active .option.selected:not(:hover),
+.ts-dropdown-content.service-pointer-active .option.service-current-option:not(:hover) {
+    background-color: #330033 !important;
+    color: #fff !important;
+}
+
+.ts-dropdown .option:hover,
+.ts-dropdown .option.active:hover {
+    background-color: #BA55D3 !important;
+    color: #fff !important;
+}
+
 .tileCardSelected {
     border: 2px solid var(--color-brand-purple, #BA55D3) !important;
     box-shadow: 0 0 0 3px rgba(186, 85, 211, 0.25);
+}
+
+#slots-container {
+    min-height: 120px;
+}
+
+#flatpickr-container {
+    display: grid;
+    grid-template-columns: 307.875px 250px;
+    column-gap: 14px;
+    align-items: start;
+    justify-content: center;
+    min-width: 571.875px;
+}
+
+/* Flatpickr brand overrides */
+.flatpickr-calendar {
+    box-shadow: 0 4px 16px rgba(186, 85, 211, 0.15);
+    border: 1px solid #330033;
+    width: 307.875px !important;
+    min-width: 307.875px !important;
+    max-width: 307.875px !important;
+}
+
+.flatpickr-calendar:focus-within {
+    border-color: #BA55D3;
+    box-shadow: 0 0 0 0.2rem rgba(186, 85, 211, 0.25), 0 4px 16px rgba(186, 85, 211, 0.15);
+}
+
+.flatpickr-days,
+.dayContainer {
+    width: 307.875px !important;
+    min-width: 307.875px !important;
+    max-width: 307.875px !important;
+}
+
+.flatpickr-current-month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+}
+
+.flatpickr-current-month .numInputWrapper {
+    margin-left: 18px;
+    width: 78px !important;
+    min-width: 78px;
+}
+
+.flatpickr-current-month input.cur-year {
+    box-sizing: border-box;
+    width: 78px !important;
+    min-width: 78px;
+    padding: 0 22px 0 0 !important;
+    text-align: left;
+}
+
+.flatpickr-current-month .numInputWrapper span {
+    right: 0;
+    width: 18px;
+}
+
+/* Calendar day availability colors */
+.flatpickr-day:not(.disabled):not(.notAllowed):not(.flatpickr-disabled):not(.prevMonthDay):not(.nextMonthDay) {
+    color: #A000C0;
+    font-weight: 600;
+}
+
+.flatpickr-day.nextMonthDay:not(.disabled):not(.notAllowed):not(.flatpickr-disabled) {
+    color: #2F7F93;
+    font-weight: 600;
+}
+
+.flatpickr-day.disabled,
+.flatpickr-day.notAllowed,
+.flatpickr-day.flatpickr-disabled {
+    color: #bbb !important;
+    opacity: 1 !important;
+}
+
+/* Month dropdown legible + branded */
+.flatpickr-monthDropdown-months {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    background-color: #330033 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23fff' d='M1 0l4 4 4-4 1 1-5 5-5-5z'/%3E%3C/svg%3E") !important;
+    background-position: right 4px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 10px 6px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #fff !important;
+    cursor: pointer;
+    outline: 0 !important;
+    padding: 0 18px 0 0 !important;
+}
+
+.flatpickr-monthDropdown-months:focus {
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+}
+
+.flatpickr-monthDropdown-month {
+    background: #330033 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+    background: #BA55D3 !important;
+    border-color: #BA55D3 !important;
+    color: #fff !important;
+}
+
+.flatpickr-day.today:not(.selected) {
+    border-color: #9E9E9E !important;
+    border-radius: 50%;
+}
+
+.flatpickr-day:not(.disabled):not(.notAllowed):not(.flatpickr-disabled):hover {
+    background: rgba(186, 85, 211, 0.15);
+}
+
+.flatpickr-day.nextMonthDay:not(.disabled):not(.notAllowed):not(.flatpickr-disabled):hover {
+    background: rgba(85, 148, 165, 0.18);
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-weekdays,
+span.flatpickr-weekday {
+    background: #330033;
+    color: #fff;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+    color: #fff;
+}
+
+.numInputWrapper:hover {
+    background: transparent !important;
+}
+
+.numInputWrapper span,
+.numInputWrapper span:hover {
+    opacity: 1 !important;
+}
+
+.numInputWrapper span.arrowUp:after {
+    border-bottom-color: #fff !important;
+}
+
+.numInputWrapper span.arrowDown:after {
+    border-top-color: #fff !important;
+}
+
+#fp-inline {
+    display: none !important;
+}
+
+.slotGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(74px, 1fr));
+    gap: 8px;
+    margin-top: 0 !important;
+    padding: 0;
+    width: 250px;
+}
+
+.slotGrid .cell {
+    white-space: nowrap;
+    text-align: center;
+    padding: 4px 8px;
+    min-width: 0;
+    border: 1px solid #BDBDBD;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.slotGrid .cell:hover {
+    border-color: #BA55D3;
+}
+
+.slotGrid .cell.select {
+    background-color: #BA55D3;
+    color: #fff;
+    border-color: #BA55D3;
 }
