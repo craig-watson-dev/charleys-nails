@@ -7,67 +7,11 @@
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/date-picker.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tom-select/2.3.1/css/tom-select.bootstrap4.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
     <link rel="stylesheet" href="~/css/Services.css" asp-append-version="true" />
 }
-@if (TempData["BookingError"] != null)
-{
-    <div class="alert alert-danger mx-3 mt-4 mb-0" role="alert">@TempData["BookingError"]</div>
-}
-<div id="bookingFormPanel" class="bookingFormPanel" style="display:none;">
-    <div class="container-fluid">
-        <div class="bookingFormInner">
-            <div class="bookingFormLeft">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 id="bookingServiceName" class="mb-0"></h5>
-                    </div>
-                    <form autocomplete="off">
-                        <div class="card-header">
-                            <div class="mx-0 mb-0 row justify-content-sm-center justify-content-start px-1">
-                                <input type="text" id="dp1" class="datepicker" placeholder="&#xf073; Pick Date" name="date" readonly />
-                            </div>
-                        </div>
-                        <div class="card-body p-3 p-sm-5">
-                            <div id="slots-container">
-                                <p class="text-muted text-center py-3">Pick a date to see available times.</p>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-            <div class="bookingFormRight">
-                <form method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment">
-                    <input type="hidden" id="ServiceId" name="ServiceId" />
-                    <div class="form-group row">
-                        <label class="col-sm-2 col-form-label">Date</label>
-                        <div class="col-sm-10">
-                            <input type="text" id="Date" name="Date" value="" class="form-control" required readonly />
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-sm-2 col-form-label">Time</label>
-                        <div class="col-sm-10">
-                            <input type="text" id="Time" name="Time" value="" class="form-control" required readonly />
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <div class="col-sm-10 offset-sm-2 d-flex align-items-center">
-                            <input type="checkbox" id="HasNailArt" name="HasNailArt" class="mr-2" style="width:auto;" />
-                            <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
-                        </div>
-                    </div>
-                    <div class="form-group row mt-4">
-                        <div class="col-sm-10">
-                            <button type="submit" class="btn btn-brand-info btn-lg my-2">Book Appointment</button>
-                            <button type="button" class="btn btn-brand-decline btn-lg my-2" id="closeBookingForm">Cancel</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+@await Html.PartialAsync("_BookingFormPartial", Model)
 <div class="tileCardRow" id="serviceTileGrid">
     @foreach (var service in Model)
     {
@@ -105,71 +49,252 @@
     }
 </div>
 @section Scripts {
-    <script src="~/js/bootstrap-datepicker.js" asp-append-version="true"></script>
-    <script src="~/js/date-picker.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tom-select/2.3.1/js/tom-select.complete.min.js"></script>
     <script>
         $(document).ready(function () {
-            $('.bookNowBtn').on('click', function () {
-                var serviceId = $(this).data('service-id');
-                var serviceName = $(this).data('service-name');
-                $('#ServiceId').val(serviceId);
-                $('#bookingServiceName').text(serviceName);
-                $('#dp1').val('');
+            var fp = null;
+            var currentServiceId = null;
+            var slotCache = {};
+            var slotRequests = {};
+            var tsSelect = null;
+
+            tsSelect = new TomSelect('#bookingServiceSelect', {
+                create: false,
+                allowEmptyOption: true
+            });
+
+            function markCurrentServiceOption() {
+                var selectedValue = tsSelect.getValue();
+                var $options = $(tsSelect.dropdown_content).find('.option');
+                $options.removeClass('service-current-option');
+
+                if (!selectedValue) return;
+
+                $(tsSelect.getOption(selectedValue)).addClass('service-current-option');
+            }
+
+            $(tsSelect.dropdown_content).on('mousemove', function () {
+                $(this).addClass('service-pointer-active');
+            });
+
+            tsSelect.on('dropdown_open', function () {
+                $(tsSelect.dropdown_content).removeClass('service-pointer-active');
+                setTimeout(markCurrentServiceOption, 0);
+            });
+            tsSelect.on('dropdown_close', function () {
+                $(tsSelect.dropdown_content).removeClass('service-pointer-active');
+            });
+            tsSelect.on('change', markCurrentServiceOption);
+
+            function setServiceSelect(id) {
+                if (id) {
+                    tsSelect.setValue(id, true);
+                } else {
+                    tsSelect.clear(true);
+                }
+            }
+
+            function initFlatpickr(availableSlots) {
+                if (fp) { fp.destroy(); }
+                $('#flatpickr-container').empty();
+                var input = $('<input type="text" id="fp-inline" />').appendTo('#flatpickr-container');
+
+                // Parse available slots into a lookup: "YYYY-MM-DD" -> [{ h, m }]
+                var slotsByDate = {};
+                availableSlots.forEach(function(s) {
+                    var parts = s.split('T');
+                    var datePart = parts[0];
+                    var timeParts = parts[1].split(':');
+                    var h = parseInt(timeParts[0], 10);
+                    var m = parseInt(timeParts[1], 10);
+                    if (!slotsByDate[datePart]) slotsByDate[datePart] = [];
+                    slotsByDate[datePart].push({ h: h, m: m });
+                });
+
+                fp = flatpickr(input[0], {
+                    inline: true,
+                    enableTime: false,
+                    dateFormat: 'Y-m-d',
+                    enable: availableSlots,
+                    onChange: function(selectedDates) {
+                        if (selectedDates.length === 0) return;
+                        var d = selectedDates[0];
+                        var dateKey = d.getFullYear() + '-' +
+                            String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                            String(d.getDate()).padStart(2, '0');
+
+                        var times = slotsByDate[dateKey] || [];
+
+                        // Clear previous time buttons
+                        $('#time-slot-picker').remove();
+
+                        var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>');
+                        times.forEach(function(t) {
+                            var ampm = t.h >= 12 ? 'PM' : 'AM';
+                            var h12 = t.h % 12 || 12;
+                            var mStr = String(t.m).padStart(2, '0');
+                            var display = h12 + ':' + mStr + ' ' + ampm;
+                            var value = h12 + ':' + mStr + ampm;
+
+                            var day = String(d.getDate()).padStart(2, '0');
+                            var month = String(d.getMonth() + 1).padStart(2, '0');
+                            var year = d.getFullYear();
+
+                            var $btn = $('<div class="cell"></div>')
+                                .text(display)
+                                .on('click', function() {
+                                    $('.cell').removeClass('select');
+                                    $(this).addClass('select');
+                                    $('#Date').val(day + '-' + month + '-' + year);
+                                    $('#Time').val(value);
+                                });
+                            $picker.append($btn);
+                        });
+
+                        if (times.length === 0) {
+                            $picker.html('<p class="text-muted py-2 mb-0">No times available.</p>');
+                        }
+
+                        $('#flatpickr-container').append($picker);
+
+                        // Clear previously selected time
+                        $('#Date').val(
+                            String(d.getDate()).padStart(2, '0') + '-' +
+                            String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                            d.getFullYear()
+                        );
+                        $('#Time').val('');
+                    }
+                });
+            }
+
+            function restoreBookingSelection(dateValue, timeValue) {
+                if (!dateValue) return;
+
+                $('#Date').val(dateValue);
+                $('#Time').val(timeValue || '');
+
+                if (!fp) return;
+
+                var parts = dateValue.split('-');
+                if (parts.length !== 3) return;
+
+                var selectedDate = parts[2] + '-' + parts[1] + '-' + parts[0];
+                fp.setDate(selectedDate, true, 'Y-m-d');
+
+                if (timeValue) {
+                    $('#Time').val(timeValue);
+
+                    $('#time-slot-picker .cell').each(function() {
+                        if ($(this).data('value') === timeValue) {
+                            $('.cell').removeClass('select');
+                            $(this).addClass('select');
+                        }
+                    });
+                }
+            }
+
+            function slotCacheKey(serviceId, hasNailArt) {
+                return String(serviceId) + ':' + String(hasNailArt);
+            }
+
+            function getSlots(serviceId, hasNailArt) {
+                var key = slotCacheKey(serviceId, hasNailArt);
+
+                if (slotCache[key]) {
+                    return Promise.resolve(slotCache[key]);
+                }
+
+                if (!slotRequests[key]) {
+                    slotRequests[key] = fetch('/Services/AllAvailableSlots?serviceId=' + serviceId + '&hasNailArt=' + hasNailArt)
+                        .then(function(r) { return r.json(); })
+                        .then(function(slots) {
+                            slotCache[key] = slots;
+                            return slots;
+                        });
+                }
+
+                return slotRequests[key];
+            }
+
+            function loadSlots(serviceId, hasNailArt) {
+                $('#slots-loading').show();
                 $('#Date').val('');
                 $('#Time').val('');
+                return getSlots(serviceId, hasNailArt)
+                    .then(function(slots) {
+                        $('#slots-loading').hide();
+                        initFlatpickr(slots);
+                    })
+                    .catch(function() {
+                        $('#slots-loading').hide();
+                        $('#flatpickr-container').html('<p class="text-danger text-center py-3">Couldn\'t load available times.</p>');
+                    });
+            }
+
+            function clearBookingSelection() {
+                $('#Date').val('');
+                $('#Time').val('');
+                $('#time-slot-picker').remove();
+                $('.cell').removeClass('select');
+
+                if (fp) {
+                    fp.clear(false);
+                }
+            }
+
+            $('.bookNowBtn').on('click', function () {
+                var serviceId = $(this).data('service-id');
+                currentServiceId = String(serviceId);
+                $('#ServiceId').val(serviceId);
+                setServiceSelect(serviceId);
+                clearBookingSelection();
                 $('#HasNailArt').prop('checked', false);
-                $('#slots-container').html('<p class="text-muted text-center py-3">Pick a date to see available times.</p>');
                 $('.tileCard').removeClass('tileCardSelected');
                 $(this).closest('.tileCard').addClass('tileCardSelected');
-                $('#bookingFormPanel').slideDown(300);
+                $('#bookingFormPanel').stop(true, true).slideDown(300);
             });
+
+            $('#bookingServiceSelect').on('change', function () {
+                var serviceId = $(this).val();
+                if (!serviceId) return;
+                if (serviceId === currentServiceId) return;
+                currentServiceId = serviceId;
+                $('#ServiceId').val(serviceId);
+                $('.tileCard').removeClass('tileCardSelected');
+                $('.tileCard[data-service-id="' + serviceId + '"]').addClass('tileCardSelected');
+                if ($('#bookingFormPanel').is(':hidden')) {
+                    $('#bookingFormPanel').slideDown(300);
+                }
+                clearBookingSelection();
+                $('#HasNailArt').prop('checked', false);
+            });
+
             $('#closeBookingForm').on('click', function () {
                 $('#bookingFormPanel').slideUp(300);
                 $('.tileCard').removeClass('tileCardSelected');
+                setServiceSelect('');
             });
+
             // Re-open form if returning from a booking error
             var errorServiceId = '@TempData["BookingServiceId"]';
             var errorDate = '@TempData["BookingDate"]';
+            var errorTime = '@TempData["BookingTime"]';
+            var errorHasNailArt = '@TempData["BookingHasNailArt"]'.toLowerCase() === 'true';
             if (errorServiceId) {
                 var $btn = $('.bookNowBtn[data-service-id="' + errorServiceId + '"]');
                 if ($btn.length) {
-                    $('#ServiceId').val(errorServiceId);
-                    $('#bookingServiceName').text($btn.data('service-name'));
+                    currentServiceId = String(errorServiceId);
+                    setServiceSelect(errorServiceId);
                     $('.tileCard').removeClass('tileCardSelected');
                     $btn.closest('.tileCard').addClass('tileCardSelected');
+                    $('#HasNailArt').prop('checked', errorHasNailArt);
                     $('#bookingFormPanel').show();
-
-                    // Restore date and re-fetch slots (removed slot won't appear)
-                    if (errorDate) {
-                        $('#dp1').datepicker('setDate', errorDate);
-                        $('#Date').val(errorDate);
-                        $('#Time').val('');
-                        var parts = errorDate.split('-');
-                        var apiDate = parts[2] + '-' + parts[1] + '-' + parts[0];
-                        var seq = 0;
-                        $('#slots-container').html('<p class="text-muted text-center py-3">Loading...</p>');
-                        fetch('/Services/AvailableSlots?date=' + apiDate + '&serviceId=' + errorServiceId + '&hasNailArt=false')
-                            .then(function(r) { return r.json(); })
-                            .then(function(slots) {
-                                var container = $('#slots-container');
-                                container.empty();
-                                if (slots.length === 0) {
-                                    container.html('<p class="text-muted text-center py-3">No times available on this date.</p>');
-                                    return;
-                                }
-                                var row = $('<div class="row text-center mx-0"></div>');
-                                slots.forEach(function(slot) {
-                                    var col = $('<div class="col-md-2 col-4 my-1 px-2"></div>');
-                                    var cell = $('<div class="cell py-1"></div>').text(slot.display).data('value', slot.value);
-                                    col.append(cell);
-                                    row.append(col);
-                                });
-                                container.append(row);
-                            })
-                            .catch(function() {
-                                $('#slots-container').html('<p class="text-danger text-center py-3">Couldn\'t load times.</p>');
-                            });
-                    }
+                    loadSlots(errorServiceId, errorHasNailArt)
+                        .then(function() {
+                            restoreBookingSelection(errorDate, errorTime);
+                        });
                 }
             }
         });
