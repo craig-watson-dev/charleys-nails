@@ -60,6 +60,8 @@
             var daysCache = {};
             var slotsCache = {};
             var tsSelect = null;
+            var minCalendarDate = new Date();
+            minCalendarDate = new Date(minCalendarDate.getFullYear(), minCalendarDate.getMonth(), 1);
 
             tsSelect = new TomSelect('#bookingServiceSelect', {
                 create: false,
@@ -203,20 +205,79 @@
                 $('#time-slot-container').append($picker);
             }
 
-            function clearBookingSelection() {
+            function clearSelectedDateAndTime(clearCalendarSelection) {
                 $('#Date').val('');
                 $('#Time').val('');
                 $('#time-slot-container').empty();
                 $('.cell').removeClass('select');
                 clearBookingFieldError('Date');
                 clearBookingFieldError('Time');
-                if (fp) fp.clear(false);
+                if (clearCalendarSelection && fp) {
+                    fp.selectedDates = [];
+                    fp.latestSelectedDateObj = undefined;
+                    fp.input.value = '';
+                    if (fp.altInput) fp.altInput.value = '';
+                    $('.flatpickr-day.selected').removeClass('selected');
+                }
+            }
+
+            function clearBookingSelection() {
+                clearSelectedDateAndTime(true);
+            }
+
+            function updateMonthDropdownBounds(instance) {
+                if (!instance) return;
+                var minYear = minCalendarDate.getFullYear();
+                var minMonth = minCalendarDate.getMonth();
+                var currentYear = instance.currentYear;
+
+                $(instance.calendarContainer)
+                    .find('.flatpickr-monthDropdown-months option')
+                    .each(function() {
+                        var optionMonth = parseInt(this.value, 10);
+                        this.disabled = currentYear < minYear ||
+                            (currentYear === minYear && optionMonth < minMonth);
+                    });
+            }
+
+            function keepCalendarInBookableRange(instance) {
+                if (!instance) return;
+                var minYear = minCalendarDate.getFullYear();
+                var minMonth = minCalendarDate.getMonth();
+                if (instance.currentYear < minYear ||
+                    (instance.currentYear === minYear && instance.currentMonth < minMonth)) {
+                    instance.jumpToDate(minCalendarDate, false);
+                }
+                updateMonthDropdownBounds(instance);
+            }
+
+            function refreshCalendarMonthAvailability(instance) {
+                if (!currentServiceId) return;
+                keepCalendarInBookableRange(instance);
+                clearSelectedDateAndTime(true);
+                var year = instance.currentYear;
+                var month = instance.currentMonth + 1;
+                var prevMonth = month === 1 ? 12 : month - 1;
+                var prevYear = month === 1 ? year - 1 : year;
+                var nextMonth = month === 12 ? 1 : month + 1;
+                var nextYear = month === 12 ? year + 1 : year;
+                Promise.all([
+                    fetchAvailableDays(currentServiceId, currentHasNailArt, prevYear, prevMonth),
+                    fetchAvailableDays(currentServiceId, currentHasNailArt, year, month),
+                    fetchAvailableDays(currentServiceId, currentHasNailArt, nextYear, nextMonth)
+                ])
+                .then(function(results) {
+                    fp.set('enable', results[0].concat(results[1]).concat(results[2]));
+                    updateMonthDropdownBounds(fp);
+                })
+                .catch(function() { });
             }
 
             function initCalendar(availableDays) {
                 if (fp) {
                     fp.set('enable', availableDays);
                     fp.clear(false);
+                    updateMonthDropdownBounds(fp);
                     return;
                 }
                 $('#flatpickr-container').empty();
@@ -225,24 +286,16 @@
                     inline: true,
                     enableTime: false,
                     dateFormat: 'Y-m-d',
+                    minDate: minCalendarDate,
                     enable: availableDays,
+                    onReady: function(selectedDates, dateStr, instance) {
+                        updateMonthDropdownBounds(instance);
+                    },
                     onMonthChange: function(selectedDates, dateStr, instance) {
-                        if (!currentServiceId) return;
-                        var year = instance.currentYear;
-                        var month = instance.currentMonth + 1;
-                        var prevMonth = month === 1 ? 12 : month - 1;
-                        var prevYear = month === 1 ? year - 1 : year;
-                        var nextMonth = month === 12 ? 1 : month + 1;
-                        var nextYear = month === 12 ? year + 1 : year;
-                        Promise.all([
-                            fetchAvailableDays(currentServiceId, currentHasNailArt, prevYear, prevMonth),
-                            fetchAvailableDays(currentServiceId, currentHasNailArt, year, month),
-                            fetchAvailableDays(currentServiceId, currentHasNailArt, nextYear, nextMonth)
-                        ])
-                        .then(function(results) {
-                            fp.set('enable', results[0].concat(results[1]).concat(results[2]));
-                        })
-                        .catch(function() { });
+                        refreshCalendarMonthAvailability(instance);
+                    },
+                    onYearChange: function(selectedDates, dateStr, instance) {
+                        refreshCalendarMonthAvailability(instance);
                     },
                     onChange: function(selectedDates) {
                         if (selectedDates.length === 0) return;
