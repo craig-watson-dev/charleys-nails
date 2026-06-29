@@ -178,6 +178,7 @@ span.field-validation-error {
     -o-transition: all 200ms ease;
     transition: all 200ms ease;
     position: relative;
+    border: 2px solid transparent;
 }
 
 .tileCard::after {
