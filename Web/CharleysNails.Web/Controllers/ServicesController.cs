@@ -63,11 +63,8 @@ namespace CharleysNails.Web.Controllers
         public async Task<IActionResult> AvailableSlots(DateOnly date, int serviceId, bool hasNailArt = false)
         {
             var slots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
-            var result = slots.Select(s => new
-            {
-                display = s.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture),
-                value = s.ToString("h:mmtt", System.Globalization.CultureInfo.InvariantCulture),
-            });
+            var result = slots.Select(s => s.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss",
+                System.Globalization.CultureInfo.InvariantCulture));
             return this.Json(result);
         }
 
@@ -94,6 +91,33 @@ namespace CharleysNails.Web.Controllers
         }
 
         /// <summary>
+        /// Returns the days within a single month that have at least one available slot.
+        /// </summary>
+        /// <param name="serviceId">The id of the requested service.</param>
+        /// <param name="hasNailArt">Whether nail-art duration should be included.</param>
+        /// <param name="year">The calendar year to scan.</param>
+        /// <param name="month">The calendar month (1-12) to scan.</param>
+        /// <returns>JSON list of available days as "yyyy-MM-dd" strings.</returns>
+        [HttpGet]
+        public async Task<IActionResult> AvailableDays(int serviceId, bool hasNailArt, int year, int month)
+        {
+            var days = new List<string>();
+            var daysInMonth = DateTime.DaysInMonth(year, month);
+
+            for (var day = 1; day <= daysInMonth; day++)
+            {
+                var date = new DateOnly(year, month, day);
+                var daySlots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
+                if (daySlots.Any())
+                {
+                    days.Add(date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+                }
+            }
+
+            return this.Json(days);
+        }
+
+        /// <summary>
         /// Processes the appointment booking form submission from the Services page.
         /// </summary>
         /// <param name="input">The submitted booking details.</param>
@@ -104,8 +128,8 @@ namespace CharleysNails.Web.Controllers
         {
             if (!this.ModelState.IsValid)
             {
-                this.TempData["BookingError"] = "Something went wrong. Please try again.";
                 this.PreserveBookingInput(input);
+                this.PreserveBookingFieldErrors();
                 return this.RedirectToAction("Index");
             }
 
@@ -120,8 +144,9 @@ namespace CharleysNails.Web.Controllers
             }
             catch
             {
-                this.TempData["BookingError"] = "Invalid date or time. Please try again.";
                 this.PreserveBookingInput(input);
+                this.TempData["BookingDateError"] = "Please choose a valid date.";
+                this.TempData["BookingTimeError"] = "Please choose an available time.";
                 return this.RedirectToAction("Index");
             }
 
@@ -129,8 +154,8 @@ namespace CharleysNails.Web.Controllers
             var availableSlots = await this.availabilityService.GetAvailableSlotsAsync(requestDate, input.ServiceId, input.HasNailArt);
             if (!availableSlots.Any(s => s == dateTime))
             {
-                this.TempData["BookingError"] = "That time is no longer available. Please choose a different slot.";
                 this.PreserveBookingInput(input);
+                this.TempData["BookingTimeError"] = "That time is no longer available. Please choose a different slot.";
                 return this.RedirectToAction("Index");
             }
 
@@ -147,6 +172,25 @@ namespace CharleysNails.Web.Controllers
             this.TempData["BookingDate"] = input.Date;
             this.TempData["BookingTime"] = input.Time;
             this.TempData["BookingHasNailArt"] = input.HasNailArt;
+        }
+
+        private void PreserveBookingFieldErrors()
+        {
+            this.PreserveBookingFieldError(nameof(AppointmentInputModel.ServiceId), "BookingServiceError");
+            this.PreserveBookingFieldError(nameof(AppointmentInputModel.Date), "BookingDateError");
+            this.PreserveBookingFieldError(nameof(AppointmentInputModel.Time), "BookingTimeError");
+        }
+
+        private void PreserveBookingFieldError(string fieldName, string tempDataKey)
+        {
+            if (this.ModelState.TryGetValue(fieldName, out var entry))
+            {
+                var error = entry.Errors.FirstOrDefault();
+                if (error != null)
+                {
+                    this.TempData[tempDataKey] = error.ErrorMessage;
+                }
+            }
         }
     }
 }
