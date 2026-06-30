@@ -60,12 +60,14 @@
             var daysCache = {};
             var slotsCache = {};
             var tsSelect = null;
+            var changingMonthByAdjacentDayClick = false;
             var minCalendarDate = new Date();
             minCalendarDate = new Date(minCalendarDate.getFullYear(), minCalendarDate.getMonth(), 1);
 
             tsSelect = new TomSelect('#bookingServiceSelect', {
                 create: false,
-                allowEmptyOption: true
+                allowEmptyOption: true,
+                placeholder: '-- Select a service --'
             });
 
             function markCurrentServiceOption() {
@@ -251,10 +253,12 @@
                 updateMonthDropdownBounds(instance);
             }
 
-            function refreshCalendarMonthAvailability(instance) {
-                if (!currentServiceId) return;
+            function refreshCalendarMonthAvailability(instance, preserveSelection) {
                 keepCalendarInBookableRange(instance);
-                clearSelectedDateAndTime(true);
+                if (!preserveSelection) {
+                    clearSelectedDateAndTime(true);
+                }
+                if (!currentServiceId) return;
                 var year = instance.currentYear;
                 var month = instance.currentMonth + 1;
                 var prevMonth = month === 1 ? 12 : month - 1;
@@ -291,11 +295,29 @@
                     onReady: function(selectedDates, dateStr, instance) {
                         updateMonthDropdownBounds(instance);
                     },
+                    onDayCreate: function(selectedDates, dateStr, instance, dayElem) {
+                        dayElem.addEventListener('click', function() {
+                            if (!currentServiceId && dayElem.classList.contains('flatpickr-disabled')) {
+                                setBookingFieldError('Service', 'Please select a service.');
+                            }
+                        });
+
+                        if (dayElem.classList.contains('prevMonthDay') ||
+                            dayElem.classList.contains('nextMonthDay')) {
+                            var markAdjacentDayClick = function() {
+                                changingMonthByAdjacentDayClick = true;
+                            };
+                            dayElem.addEventListener('pointerdown', markAdjacentDayClick);
+                            dayElem.addEventListener('mousedown', markAdjacentDayClick);
+                        }
+                    },
                     onMonthChange: function(selectedDates, dateStr, instance) {
-                        refreshCalendarMonthAvailability(instance);
+                        var preserveSelection = changingMonthByAdjacentDayClick;
+                        changingMonthByAdjacentDayClick = false;
+                        refreshCalendarMonthAvailability(instance, preserveSelection);
                     },
                     onYearChange: function(selectedDates, dateStr, instance) {
-                        refreshCalendarMonthAvailability(instance);
+                        refreshCalendarMonthAvailability(instance, false);
                     },
                     onChange: function(selectedDates) {
                         if (selectedDates.length === 0) return;
@@ -349,6 +371,19 @@
                 return loadMonthAndInit(currentServiceId, false, now.getFullYear(), now.getMonth() + 1);
             }
 
+            function openWithoutService() {
+                currentServiceId = null;
+                currentHasNailArt = false;
+                $('#ServiceId').val('');
+                setServiceSelect('');
+                clearBookingErrors();
+                clearBookingSelection();
+                $('#HasNailArt').prop('checked', false);
+                $('.tileCard').removeClass('tileCardSelected');
+                initCalendar([]);
+                $('#bookingFormPanel').stop(true, true).slideDown(300);
+            }
+
             $('.bookNowBtn').on('click', function () {
                 openForService($(this).data('service-id'))
                     .then(function() {
@@ -359,7 +394,14 @@
             $('#bookingServiceSelect').on('change', function () {
                 var serviceId = $(this).val();
                 clearBookingFieldError('Service');
-                if (!serviceId || serviceId === currentServiceId) return;
+                if (!serviceId) {
+                    currentServiceId = null;
+                    clearBookingSelection();
+                    $('.tileCard').removeClass('tileCardSelected');
+                    initCalendar([]);
+                    return;
+                }
+                if (serviceId === currentServiceId) return;
                 var wasHidden = $('#bookingFormPanel').is(':hidden');
                 openForService(serviceId).then(function() {
                     if (wasHidden) {
@@ -419,6 +461,8 @@
                             }
                         });
                 }
+            } else if (new URLSearchParams(window.location.search).get('openBooking') === 'true') {
+                openWithoutService();
             } else if ($('.bookingFieldError').filter(function() { return $(this).text().length > 0; }).length) {
                 $('#bookingFormPanel').show();
             }

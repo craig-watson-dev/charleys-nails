@@ -11,7 +11,7 @@
                 <form id="bookingAppointmentForm" class="bookingBox" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
                     <div class="form-group">
                         <select id="bookingServiceSelect" name="ServiceId" class="form-control" aria-label="Service">
-                            <option value="">-- Select a service --</option>
+                            <option value="" selected>-- Select a service --</option>
                             @foreach (var service in Model)
                             {
                                 <option value="@service.ServiceId">@service.Name</option>
@@ -29,7 +29,7 @@
                     </div>
                     <div class="form-group">
                         <div class="d-flex align-items-center">
-                            <input type="checkbox" id="HasNailArt" name="HasNailArt" class="mr-2" style="width:auto;" />
+                            <input type="checkbox" id="HasNailArt" name="HasNailArt" value="true" class="mr-2" style="width:auto;" />
                             <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
                         </div>
                     </div>
