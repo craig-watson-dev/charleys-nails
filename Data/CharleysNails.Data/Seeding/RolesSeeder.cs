@@ -16,12 +16,17 @@ namespace CharleysNails.Data.Seeding
     /// </summary>
     public class RolesSeeder : ISeeder
     {
+        private const string LegacyUserRoleName = "User";
+
         /// <inheritdoc/>
         public async Task SeedAsync(
             ApplicationDbContext dbContext,
             IServiceProvider serviceProvider)
         {
             var roleManager = serviceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+            await RenameLegacyUserRoleAsync(roleManager, userManager);
 
             await SeedRoleAsync(
                 roleManager,
@@ -33,7 +38,57 @@ namespace CharleysNails.Data.Seeding
 
             await SeedRoleAsync(
                 roleManager,
-                GlobalConstants.UserRoleName);
+                GlobalConstants.CustomerRoleName);
+        }
+
+        private static async Task RenameLegacyUserRoleAsync(
+            RoleManager<ApplicationRole> roleManager,
+            UserManager<ApplicationUser> userManager)
+        {
+            var legacyRole = await roleManager.FindByNameAsync(LegacyUserRoleName);
+
+            if (legacyRole == null)
+            {
+                return;
+            }
+
+            var customerRole = await roleManager.FindByNameAsync(GlobalConstants.CustomerRoleName);
+
+            if (customerRole == null)
+            {
+                legacyRole.Name = GlobalConstants.CustomerRoleName;
+                var renameResult = await roleManager.UpdateAsync(legacyRole);
+
+                if (!renameResult.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        string.Join(
+                            Environment.NewLine,
+                            renameResult.Errors.Select(e => e.Description)));
+                }
+
+                return;
+            }
+
+            var legacyUsers = await userManager.GetUsersInRoleAsync(LegacyUserRoleName);
+            foreach (var user in legacyUsers)
+            {
+                if (!await userManager.IsInRoleAsync(user, GlobalConstants.CustomerRoleName))
+                {
+                    await userManager.AddToRoleAsync(user, GlobalConstants.CustomerRoleName);
+                }
+
+                await userManager.RemoveFromRoleAsync(user, LegacyUserRoleName);
+            }
+
+            var deleteResult = await roleManager.DeleteAsync(legacyRole);
+            if (!deleteResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join(
+                        Environment.NewLine,
+                        deleteResult.Errors.Select(e => e.Description)));
+            }
         }
 
         /// <summary>

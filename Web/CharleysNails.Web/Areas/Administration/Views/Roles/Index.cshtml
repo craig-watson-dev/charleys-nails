@@ -1,0 +1,172 @@
+@model CharleysNails.Web.ViewModels.Administration.RolesIndexViewModel
+@{
+    this.ViewData["Title"] = "Roles";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AppointmentsPartial.css" asp-append-version="true" />
+    <style>
+        .roleAdminTable th,
+        .roleAdminTable td {
+            vertical-align: middle;
+        }
+
+        .roleAdminTable {
+            table-layout: fixed;
+            max-width: 470px;
+            min-width: 470px;
+            width: 470px;
+        }
+
+        .roleTablePage {
+            padding-right: 3rem;
+        }
+
+        .roleTablePage .apptPartialOuter {
+            padding-left: 0;
+        }
+
+        .roleTableSurface {
+            margin-left: auto;
+            margin-right: auto;
+            max-width: 100%;
+            width: fit-content;
+        }
+
+        .roleTableSurface .apptControls {
+            gap: 10px;
+            width: 100%;
+        }
+
+        .roleTableRoleCol {
+            max-width: 170px;
+            width: 170px;
+        }
+
+        .roleAdminActionsCol {
+            max-width: 305px;
+            min-width: 305px;
+            width: 305px;
+        }
+
+        .roleTableRoleCell {
+            max-width: 170px;
+            overflow-wrap: anywhere;
+        }
+
+        .roleAdminActionsCell {
+            max-width: 305px;
+            min-width: 305px;
+            width: 305px;
+            overflow-wrap: anywhere;
+        }
+
+        .roleAdminCreateForm {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .roleAdminNameInput {
+            flex: 0 0 200px;
+            width: 200px;
+        }
+
+        .roleAdminActionButton {
+            min-width: 100px;
+        }
+
+        @@media (max-width: 767.98px) {
+            .roleTablePage {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .roleTableSurface .apptControls {
+                flex-wrap: wrap;
+            }
+        }
+
+        @@media (max-width: 549.98px) {
+            /* .roleAdminNameInput {
+                flex-basis: 120px;
+                width: 190px;
+            } */
+            .roleTablePage {
+                padding-left: .1rem;
+                padding-right: .1rem;
+            }
+        }
+    </style>
+}
+
+<div class="apptIndexWrapper roleTablePage">
+    <div class="apptPartialOuter">
+        <div class="apptWidget">
+            <div class="roleTableSurface">
+                <div class="apptControls">
+                    <div class="apptControlsLeft">
+                        <form asp-area="Administration" asp-controller="Roles" asp-action="Create" method="post" class="roleAdminCreateForm">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <label asp-for="NewRole.Name" class="sr-only"></label>
+                            <input asp-for="NewRole.Name" class="form-control apptFilterControl roleAdminNameInput" autocomplete="off" placeholder="Role name" />
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-plus"></i> Add Role
+                            </button>
+                            <span asp-validation-for="NewRole.Name" class="text-danger"></span>
+                        </form>
+                    </div>
+                    <div class="apptControlsRight">
+                        <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Users">
+                            <i class="fas fa-users-cog"></i> User Roles
+                        </a>
+                    </div>
+                </div>
+
+                <div class="apptTableScroll">
+                    <table class="table table-bordered table-striped apptTable roleAdminTable">
+                        <colgroup>
+                            <col class="roleTableRoleCol" />
+                            <col class="roleAdminActionsCol" />
+                        </colgroup>
+                        <thead class="thead-light">
+                            <tr>
+                                <th colspan="2" class="text-center">Current Roles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var role in this.Model.Roles)
+                            {
+                                <tr>
+                                    <td class="roleTableRoleCell">@role.Name (@role.UsersCount)</td>
+                                    <td class="roleAdminActionsCell text-right">
+                                        @if (role.CanEdit)
+                                        {
+                                            <a class="btn btn-brand-info btn-sm roleAdminActionButton" asp-area="Administration" asp-controller="Roles" asp-action="Edit" asp-route-id="@role.Id">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                        }
+                                        @if (role.CanDelete)
+                                        {
+                                            <form asp-area="Administration" asp-controller="Roles" asp-action="Delete" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@role.Id" />
+                                                <button type="submit" class="btn btn-brand-decline btn-sm roleAdminActionButton">
+                                                    <i class="fas fa-trash-alt"></i> Delete
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Unassign users before changing</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
