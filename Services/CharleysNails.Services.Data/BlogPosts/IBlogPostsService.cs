@@ -21,6 +21,11 @@ namespace CharleysNails.Services.Data.BlogPosts
             string imageUrl);
 
         /// <summary>
+        /// Toggles whether a blog post is visible on the public blog pages.
+        /// </summary>
+        Task ChangeAvailabilityAsync(int id);
+
+        /// <summary>
         /// Soft-deletes the blog post with the specified id.
         /// </summary>
         Task DeleteAsync(int id);
@@ -29,6 +34,11 @@ namespace CharleysNails.Services.Data.BlogPosts
         /// Gets all blog posts, optionally limited to a specified count.
         /// </summary>
         Task<IEnumerable<BlogPostViewModel>> GetAllAsync(int? count = null);
+
+        /// <summary>
+        /// Gets all blog posts for staff management, including removed posts.
+        /// </summary>
+        Task<IEnumerable<StaffBlogPostViewModel>> GetAllForStaffAsync();
 
         /// <summary>
         /// Gets a paged collection of blog posts.
@@ -44,8 +54,23 @@ namespace CharleysNails.Services.Data.BlogPosts
         Task<BlogPostViewModel?> GetByIdAsync(int id);
 
         /// <summary>
+        /// Gets a blog post for editing, including removed posts.
+        /// </summary>
+        Task<BlogPostInputModel?> GetForEditAsync(int id);
+
+        /// <summary>
         /// Gets the number of blog posts matching the pagination filter.
         /// </summary>
         Task<int> GetCountForPaginationAsync(int? filterPostId);
+
+        /// <summary>
+        /// Updates the editable blog post fields.
+        /// </summary>
+        Task UpdateAsync(int id, string title, string content);
+
+        /// <summary>
+        /// Updates the blog post image URL.
+        /// </summary>
+        Task UpdateImageAsync(int id, string imageUrl);
     }
 }

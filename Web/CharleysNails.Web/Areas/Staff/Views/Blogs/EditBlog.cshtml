@@ -1,0 +1,49 @@
+@model CharleysNails.Web.ViewModels.BlogPosts.BlogPostInputModel
+@{
+    this.ViewData["Title"] = "Edit Blog";
+    this.ViewData["BannerTitle"] = "Edit Blog";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
+    <style>
+        .blogPageForm .pageFormTextarea {
+            min-height: 300px;
+        }
+    </style>
+}
+
+<div class="row justify-content-center">
+    <div class="pageFormCol blogPageForm">
+        <form class="text-danger mb-3 pt-4" method="post" enctype="multipart/form-data" asp-area="Staff"
+              asp-controller="Blogs" asp-action="EditBlog" asp-route-id="@Model.Id">
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ImageUrl" />
+            <div class="form-group row">
+                <div class="col-12 col-sm-5 order-1 order-sm-3 d-flex justify-content-end justify-content-sm-between pageFormNameBtnRow">
+                    <button type="submit" id="pageFormSubmitBtn" class="btn btn-brand-confirm pageFormBtn">Save Changes</button>
+                    <a href="@Url.Action("Index", "Blogs", new { area = "Staff" })" class="btn btn-brand-decline pageFormBtn pageFormNameCancelBtn">Cancel</a>
+                </div>
+                <label class="col-12 col-sm-3 col-form-label pageFormLabel order-2 order-sm-1">Title</label>
+                <div class="col-12 col-sm-4 order-3 order-sm-2">
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+            </div>
+            @Html.EditorFor(m => m.Content, "_FormRowTextarea", new ViewDataDictionary(ViewData) { { "Label", "Description" }, { "Rows", "8" } })
+            @Html.EditorFor(m => m.Image, "_FormRowImage", new ViewDataDictionary(ViewData) { { "Label", "Blog Image" }, { "CurrentImageUrl", Model.ImageUrl }, { "AltText", "Current blog image" } })
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $form = $('form');
+            $form.find('input[type="file"]').removeAttr('data-val-requiredfile');
+            $form.removeData('validator').removeData('unobtrusiveValidation');
+            $.validator.unobtrusive.parse('form');
+        });
+    </script>
+}

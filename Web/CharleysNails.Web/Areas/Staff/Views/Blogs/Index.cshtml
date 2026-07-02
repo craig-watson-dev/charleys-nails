@@ -1,0 +1,110 @@
+@model IEnumerable<CharleysNails.Web.ViewModels.BlogPosts.StaffBlogPostViewModel>
+@using CharleysNails.Data.Common
+@{
+    this.ViewData["Title"] = "Blogs";
+    this.ViewData["BannerTitle"] = "Blogs";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/SharedComponents.css" asp-append-version="true" />
+}
+
+@Html.AntiForgeryToken()
+
+@functions {
+    private static string FirstWords(string value, int wordCount)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var words = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length <= wordCount)
+        {
+            return value;
+        }
+
+        return string.Join(" ", words.Take(wordCount)) + "...";
+    }
+}
+
+@if (User.IsInRole(GlobalConstants.AdministratorRoleName))
+{
+    <div class="tileCardAddBar">
+        <a class="btn btn-brand-info" asp-area="Staff" asp-controller="Blogs" asp-action="AddBlog">Create New Blog</a>
+    </div>
+}
+
+<div class="tileCardRow">
+    @foreach (var blog in Model)
+    {
+        <div class="tileCardCol">
+            <div class="tileCard">
+                <div class="tileCardImage">
+                    <img src="@blog.ImageUrl" alt="@blog.Title" />
+                </div>
+                <div class="tileCardContent">
+                    <div class="tileCardName">@blog.Title</div>
+                    <div class="tileCardDescription">@FirstWords(blog.Content, 20)</div>
+                    <div class="tileCardToggleRow">
+                        <button type="button" class="btn btn-sm tileCardToggleBtn @(blog.IsAvailable ? "btn-brand-decline" : "btn-brand-confirm")"
+                                data-blog-id="@blog.Id" data-available="@(blog.IsAvailable ? "true" : "false")">@(blog.IsAvailable ? "Remove" : "Add Blog")</button>
+                        @if (blog.IsAvailable)
+                        {
+                            <span class="text-success tileCardStatusIcon"><i class="fas fa-check"></i> Available</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger tileCardStatusIcon"><i class="fas fa-times"></i> Unavailable</span>
+                        }
+                    </div>
+                    @if (User.IsInRole(GlobalConstants.AdministratorRoleName))
+                    {
+                        <div class="tileCardDeleteBar">
+                            <a class="btn btn-brand-info btn-sm tileCardBtn"
+                               asp-area="Staff" asp-controller="Blogs"
+                               asp-action="EditBlog" asp-route-id="@blog.Id">
+                                Edit
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('tileCardToggleBtn')) {
+            e.preventDefault();
+            var btn = e.target;
+            var blogId = btn.dataset.blogId;
+            var isAvailable = btn.dataset.available === 'true';
+            fetch('/Staff/Blogs/ToggleBlog?blogId=' + blogId, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (data.success) {
+                    var statusSpan = btn.nextElementSibling;
+                    if (isAvailable) {
+                        btn.textContent = 'Add Blog';
+                        btn.classList.remove('btn-brand-decline');
+                        btn.classList.add('btn-brand-confirm');
+                        btn.dataset.available = 'false';
+                        statusSpan.className = 'text-danger tileCardStatusIcon';
+                        statusSpan.innerHTML = '<i class="fas fa-times"></i> Unavailable';
+                    } else {
+                        btn.textContent = 'Remove';
+                        btn.classList.remove('btn-brand-confirm');
+                        btn.classList.add('btn-brand-decline');
+                        btn.dataset.available = 'true';
+                        statusSpan.className = 'text-success tileCardStatusIcon';
+                        statusSpan.innerHTML = '<i class="fas fa-check"></i> Available';
+                    }
+                }
+            });
+        }
+    });
+</script>
