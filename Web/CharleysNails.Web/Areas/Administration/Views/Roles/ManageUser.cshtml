@@ -1,0 +1,203 @@
+@model CharleysNails.Web.ViewModels.Administration.ManageUserRolesViewModel
+@{
+    this.ViewData["Title"] = "User Roles";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AppointmentsPartial.css" asp-append-version="true" />
+    <style>
+        .manageRolesTable th,
+        .manageRolesTable td {
+            vertical-align: middle;
+        }
+
+        .manageRolesTable {
+            table-layout: fixed;
+            max-width: 100%;
+            min-width: 350px;
+            width: auto;
+        }
+
+        .roleTablePage {
+            padding-right: 3rem;
+        }
+
+        .roleTablePage .apptPartialOuter {
+            padding-left: 0;
+        }
+
+        .roleTableSurface {
+            margin-left: auto;
+            margin-right: auto;
+            max-width: 100%;
+            width: fit-content;
+        }
+
+        .roleTableSurface .apptControls {
+            gap: 10px;
+            width: 100%;
+        }
+
+        .roleTableRoleCol {
+            max-width: 150px;
+            width: 150px;
+        }
+
+        .roleTableCompactCol {
+            max-width: 100px;
+            width: 100px;
+        }
+
+        .manageRolesRoleStatusCol {
+            max-width: 320px;
+            width: 320px;
+        }
+
+        .manageRolesRoleStatusCell {
+            overflow-wrap: anywhere;
+        }
+
+        .manageRolesRoleStatusContent {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .manageRolesRoleName {
+            min-width: 0;
+            white-space: nowrap;
+        }
+
+        .manageRolesUser {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+        .manageRolesUserName {
+            color: #9b9b9b;
+            font-size: 1.4rem;
+            line-height: 1.2;
+        }
+
+        .manageRolesUserEmail {
+            color: #6c757d;
+            overflow-wrap: anywhere;
+        }
+
+        .manageRolesActionButton,
+        .manageRolesStatusBadge {
+            min-width: 110px;
+        }
+
+        .manageRolesStatusBadge {
+            display: inline-block;
+        }
+
+        .badge-brand-not-assigned {
+            background-color: #6c757d;
+            color: #ffffff;
+        }
+
+        @@media (max-width: 767.98px) {
+            .roleTablePage {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .roleTableSurface .apptControls {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+}
+
+<div class="apptIndexWrapper roleTablePage">
+    <div class="apptPartialOuter">
+        <div class="apptWidget">
+            <div class="roleTableSurface">
+                <div class="apptControls">
+                    <div class="apptControlsLeft manageRolesUser">
+                        <div class="manageRolesUserName">@Model.FullName</div>
+                        <div class="manageRolesUserEmail">@Model.Email</div>
+                    </div>
+                    <div class="apptControlsRight">
+                        <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Users">
+                            <i class="fas fa-arrow-left"></i> Users
+                        </a>
+                        <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Index">
+                            <i class="fas fa-user-shield"></i> Roles
+                        </a>
+                    </div>
+                </div>
+
+                <div class="apptTableScroll">
+                    <table class="table table-bordered table-striped apptTable manageRolesTable">
+                        <colgroup>
+                            <col class="manageRolesRoleStatusCol" />
+                            <col class="roleTableCompactCol" />
+                        </colgroup>
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Role</th>
+                                <th class="text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var role in this.Model.Roles)
+                            {
+                                <tr>
+                                    <td class="manageRolesRoleStatusCell">
+                                        <div class="manageRolesRoleStatusContent">
+                                            <span class="manageRolesRoleName">@role.RoleName</span>
+                                            @if (role.IsAssigned)
+                                            {
+                                                <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-confirmed">Assigned</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-not-assigned">Not Assigned</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td class="text-right">
+                                        @if (role.IsAssigned)
+                                        {
+                                            if (role.CanUnassign)
+                                            {
+                                                <form asp-area="Administration" asp-controller="Roles" asp-action="UnassignRole" method="post" class="d-inline">
+                                                    <input type="hidden" name="userId" value="@Model.UserId" />
+                                                    <input type="hidden" name="roleName" value="@role.RoleName" />
+                                                    <button type="submit" class="btn btn-brand-decline btn-sm manageRolesActionButton">
+                                                        <i class="fas fa-user-minus"></i> Unassign
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Protected</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <form asp-area="Administration" asp-controller="Roles" asp-action="AssignRole" method="post" class="d-inline">
+                                                <input type="hidden" name="userId" value="@Model.UserId" />
+                                                <input type="hidden" name="roleName" value="@role.RoleName" />
+                                                <button type="submit" class="btn btn-brand-confirm btn-sm manageRolesActionButton">
+                                                    <i class="fas fa-user-plus"></i> Assign
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

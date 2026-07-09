@@ -1,0 +1,404 @@
+namespace CharleysNails.Web.Areas.Administration.Controllers
+{
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    using CharleysNails.Data.Common;
+    using CharleysNails.Data.Models;
+    using CharleysNails.Web.ViewModels.Administration;
+    using CharleysNails.Web.ViewModels.Common.Pagination;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.EntityFrameworkCore;
+
+    public class RolesController : AdministrationController
+    {
+        private readonly RoleManager<ApplicationRole> roleManager;
+        private readonly UserManager<ApplicationUser> userManager;
+
+        public RolesController(
+            RoleManager<ApplicationRole> roleManager,
+            UserManager<ApplicationUser> userManager)
+        {
+            this.roleManager = roleManager;
+            this.userManager = userManager;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var viewModel = await this.BuildRolesIndexViewModelAsync();
+            return this.View(viewModel);
+        }
+
+        public async Task<IActionResult> Edit(string id)
+        {
+            var role = await this.roleManager.FindByIdAsync(id);
+            if (role == null)
+            {
+                return this.NotFound();
+            }
+
+            var model = new RoleEditModel
+            {
+                Id = role.Id,
+                Name = role.Name ?? string.Empty,
+            };
+
+            return this.View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(RoleEditModel input)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                this.SetFailMessage("Enter a valid role name.");
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            var role = await this.roleManager.FindByIdAsync(input.Id);
+            if (role == null)
+            {
+                return this.NotFound();
+            }
+
+            var newRoleName = input.Name.Trim();
+            var existingRole = await this.roleManager.FindByNameAsync(newRoleName);
+            if (existingRole != null && existingRole.Id != role.Id)
+            {
+                this.SetFailMessage("A role with this name already exists.");
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            role.Name = newRoleName;
+            var result = await this.roleManager.UpdateAsync(role);
+            if (!result.Succeeded)
+            {
+                this.SetFailMessage(this.GetIdentityErrorMessage(result));
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            this.SetSuccessMessage($"Role '{newRoleName}' was updated.");
+            return this.RedirectToAction(nameof(this.Index));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([Bind(Prefix = "NewRole")] RoleInputModel newRole)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.View(nameof(this.Index), await this.BuildRolesIndexViewModelAsync(newRole: newRole));
+            }
+
+            var roleName = newRole.Name.Trim();
+            if (await this.roleManager.RoleExistsAsync(roleName))
+            {
+                this.ModelState.AddModelError(
+                    $"{nameof(RolesIndexViewModel.NewRole)}.{nameof(RoleInputModel.Name)}",
+                    "A role with this name already exists.");
+                return this.View(nameof(this.Index), await this.BuildRolesIndexViewModelAsync(newRole: newRole));
+            }
+
+            var result = await this.roleManager.CreateAsync(new ApplicationRole(roleName));
+            if (!result.Succeeded)
+            {
+                this.AddIdentityErrors(result);
+                return this.View(nameof(this.Index), await this.BuildRolesIndexViewModelAsync(newRole: newRole));
+            }
+
+            this.SetSuccessMessage($"Role '{roleName}' was created.");
+            return this.RedirectToAction(nameof(this.Index));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var role = await this.roleManager.FindByIdAsync(id);
+            if (role == null)
+            {
+                return this.NotFound();
+            }
+
+            var roleName = role.Name ?? string.Empty;
+            var usersInRole = await this.userManager.GetUsersInRoleAsync(roleName);
+            if (usersInRole.Count > 0)
+            {
+                this.SetFailMessage("Unassign this role from all users before deleting it.");
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            var result = await this.roleManager.DeleteAsync(role);
+            if (!result.Succeeded)
+            {
+                this.AddIdentityErrors(result);
+                return this.View(nameof(this.Index), await this.BuildRolesIndexViewModelAsync());
+            }
+
+            this.SetSuccessMessage($"Role '{roleName}' was deleted.");
+            return this.RedirectToAction(nameof(this.Index));
+        }
+
+        public async Task<IActionResult> Users(
+            string emailFilter = "",
+            string roleFilter = "",
+            int pageIndex = 1,
+            string openUserId = "")
+        {
+            var users = await this.userManager.Users
+                .OrderBy(u => u.Email)
+                .ToListAsync();
+            var rows = new List<UserRolesUserViewModel>();
+
+            foreach (var user in users)
+            {
+                var roles = await this.userManager.GetRolesAsync(user);
+                rows.Add(new UserRolesUserViewModel
+                {
+                    Id = user.Id,
+                    Email = user.Email ?? user.UserName ?? string.Empty,
+                    FullName = this.GetFullName(user),
+                    Roles = roles.OrderBy(r => r).ToList(),
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(emailFilter))
+            {
+                var userFilter = emailFilter.Trim();
+                rows = rows
+                    .Where(u =>
+                        u.FullName.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase) ||
+                        u.Email.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(roleFilter))
+            {
+                rows = rows
+                    .Where(u => u.Roles.Contains(roleFilter))
+                    .ToList();
+            }
+
+            var pageSize = PageSizesConstants.UserRoles;
+            var roleNames = await this.roleManager.Roles
+                .OrderBy(r => r.Name)
+                .Select(r => r.Name ?? string.Empty)
+                .ToListAsync();
+            var model = new UserRolesIndexViewModel
+            {
+                EmailFilter = emailFilter,
+                RoleFilter = roleFilter,
+                OpenUserId = openUserId,
+                RoleNames = roleNames,
+                Users = this.ToPaginatedList(rows, pageIndex, pageSize),
+            };
+
+            var currentUserId = this.userManager.GetUserId(this.User);
+            foreach (var userRow in model.Users)
+            {
+                var assignedRoles = new HashSet<string>(userRow.Roles);
+                foreach (var roleName in roleNames)
+                {
+                    userRow.RoleAssignments.Add(new UserRoleAssignmentViewModel
+                    {
+                        RoleName = roleName,
+                        IsAssigned = assignedRoles.Contains(roleName),
+                        CanUnassign = userRow.Id != currentUserId ||
+                            roleName != GlobalConstants.AdministratorRoleName,
+                    });
+                }
+            }
+
+            return this.View(model);
+        }
+
+        public async Task<IActionResult> ManageUser(string id)
+        {
+            var user = await this.userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return this.NotFound();
+            }
+
+            var model = await this.BuildManageUserRolesViewModelAsync(user);
+            return this.View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AssignRole(string userId, string roleName, string? returnUrl = null)
+        {
+            var user = await this.userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return this.NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                this.SetFailMessage("Select a role to assign.");
+                return this.RedirectAfterRoleChange(userId, returnUrl);
+            }
+
+            if (!await this.roleManager.RoleExistsAsync(roleName))
+            {
+                this.SetFailMessage("The selected role does not exist.");
+                return this.RedirectAfterRoleChange(userId, returnUrl);
+            }
+
+            if (!await this.userManager.IsInRoleAsync(user, roleName))
+            {
+                var result = await this.userManager.AddToRoleAsync(user, roleName);
+                if (!result.Succeeded)
+                {
+                    this.SetFailMessage(this.GetIdentityErrorMessage(result));
+                    return this.RedirectAfterRoleChange(userId, returnUrl);
+                }
+            }
+
+            this.SetSuccessMessage($"Role '{roleName}' was assigned to {user.Email}.");
+            return this.RedirectAfterRoleChange(userId, returnUrl);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UnassignRole(string userId, string roleName, string? returnUrl = null)
+        {
+            var user = await this.userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return this.NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                this.SetFailMessage("Select a role to unassign.");
+                return this.RedirectAfterRoleChange(userId, returnUrl);
+            }
+
+            if (user.Id == this.userManager.GetUserId(this.User) &&
+                roleName == GlobalConstants.AdministratorRoleName)
+            {
+                this.SetFailMessage("You cannot remove your own Administrator role.");
+                return this.RedirectAfterRoleChange(userId, returnUrl);
+            }
+
+            if (await this.userManager.IsInRoleAsync(user, roleName))
+            {
+                var result = await this.userManager.RemoveFromRoleAsync(user, roleName);
+                if (!result.Succeeded)
+                {
+                    this.SetFailMessage(this.GetIdentityErrorMessage(result));
+                    return this.RedirectAfterRoleChange(userId, returnUrl);
+                }
+            }
+
+            this.SetSuccessMessage($"Role '{roleName}' was removed from {user.Email}.");
+
+            return this.RedirectAfterRoleChange(userId, returnUrl);
+        }
+
+        private IActionResult RedirectAfterRoleChange(string userId, string? returnUrl)
+        {
+            if (!string.IsNullOrWhiteSpace(returnUrl) && this.Url.IsLocalUrl(returnUrl))
+            {
+                return this.LocalRedirect(returnUrl);
+            }
+
+            return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+        }
+
+        private async Task<RolesIndexViewModel> BuildRolesIndexViewModelAsync(
+            RoleInputModel? newRole = null)
+        {
+            var roles = await this.roleManager.Roles
+                .OrderBy(r => r.Name)
+                .ToListAsync();
+            var rows = new List<RoleListItemViewModel>();
+            var model = new RolesIndexViewModel
+            {
+                NewRole = newRole ?? new RoleInputModel(),
+            };
+
+            foreach (var role in roles)
+            {
+                var usersCount = role.Name == null
+                    ? 0
+                    : (await this.userManager.GetUsersInRoleAsync(role.Name)).Count;
+
+                rows.Add(new RoleListItemViewModel
+                {
+                    Id = role.Id,
+                    Name = role.Name ?? string.Empty,
+                    UsersCount = usersCount,
+                    CanEdit = true,
+                    CanDelete = usersCount == 0,
+                });
+            }
+
+            model.Roles = new PaginatedList<RoleListItemViewModel>(
+                rows,
+                rows.Count,
+                1,
+                System.Math.Max(1, rows.Count));
+            return model;
+        }
+
+        private async Task<ManageUserRolesViewModel> BuildManageUserRolesViewModelAsync(ApplicationUser user)
+        {
+            var roles = await this.roleManager.Roles
+                .OrderBy(r => r.Name)
+                .ToListAsync();
+            var userRoles = new HashSet<string>(await this.userManager.GetRolesAsync(user));
+
+            var model = new ManageUserRolesViewModel
+            {
+                UserId = user.Id,
+                Email = user.Email ?? user.UserName ?? string.Empty,
+                FullName = this.GetFullName(user),
+            };
+
+            foreach (var role in roles)
+            {
+                var roleName = role.Name ?? string.Empty;
+                model.Roles.Add(new UserRoleAssignmentViewModel
+                {
+                    RoleName = roleName,
+                    IsAssigned = userRoles.Contains(roleName),
+                    CanUnassign = user.Id != this.userManager.GetUserId(this.User) ||
+                        roleName != GlobalConstants.AdministratorRoleName,
+                });
+            }
+
+            return model;
+        }
+
+        private void AddIdentityErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                this.ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
+
+        private string GetIdentityErrorMessage(IdentityResult result)
+            => string.Join(" ", result.Errors.Select(e => e.Description));
+
+        private PaginatedList<T> ToPaginatedList<T>(IEnumerable<T> rows, int pageIndex, int pageSize)
+        {
+            var items = rows.ToList();
+            var totalPages = (int)System.Math.Ceiling(items.Count / (double)pageSize);
+            var safePage = System.Math.Max(1, System.Math.Min(pageIndex, System.Math.Max(1, totalPages)));
+            var pageItems = items
+                .Skip((safePage - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return new PaginatedList<T>(pageItems, items.Count, safePage, pageSize);
+        }
+
+        private string GetFullName(ApplicationUser user)
+        {
+            var fullName = $"{user.FirstName} {user.LastName}".Trim();
+            return string.IsNullOrWhiteSpace(fullName) ? user.Email ?? user.UserName ?? user.Id : fullName;
+        }
+    }
+}

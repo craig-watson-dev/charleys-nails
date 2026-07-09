@@ -32,6 +32,16 @@ namespace CharleysNails.Web.ViewModels.BlogPosts
         public string Content { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the blog post id.
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the current blog image URL.
+        /// </summary>
+        public string? ImageUrl { get; set; }
+
+        /// <summary>
         /// Gets or sets the blog post title.
         /// </summary>
         [Required]

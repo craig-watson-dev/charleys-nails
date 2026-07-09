@@ -78,6 +78,31 @@ namespace CharleysNails.Services.Data.BlogPosts
         }
 
         /// <inheritdoc/>
+        public async Task ChangeAvailabilityAsync(int id)
+        {
+            var blogPost = await this.blogPostsRepository
+                .AllWithDeleted()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (blogPost == null)
+            {
+                throw new InvalidOperationException(
+                    $"Blog post with id '{id}' was not found.");
+            }
+
+            if (blogPost.IsDeleted)
+            {
+                this.blogPostsRepository.Undelete(blogPost);
+            }
+            else
+            {
+                this.blogPostsRepository.Delete(blogPost);
+            }
+
+            await this.blogPostsRepository.SaveChangesAsync();
+        }
+
+        /// <inheritdoc/>
         public async Task<IEnumerable<BlogPostViewModel>> GetAllAsync(
             int? count = null)
         {
@@ -95,6 +120,21 @@ namespace CharleysNails.Services.Data.BlogPosts
                 .ProjectToViewModels(query)
                 .ToListAsync();
         }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<StaffBlogPostViewModel>> GetAllForStaffAsync()
+            => await this.blogPostsRepository
+                .AllAsNoTrackingWithDeleted()
+                .OrderByDescending(x => x.PublishedOn)
+                .Select(x => new StaffBlogPostViewModel
+                {
+                    Content = x.Content,
+                    Id = x.Id,
+                    ImageUrl = x.ImageUrl,
+                    IsAvailable = !x.IsDeleted,
+                    Title = x.Title,
+                })
+                .ToListAsync();
 
         /// <inheritdoc/>
         public async Task<IEnumerable<BlogPostViewModel>>
@@ -132,6 +172,21 @@ namespace CharleysNails.Services.Data.BlogPosts
                 .FirstOrDefaultAsync();
 
         /// <inheritdoc/>
+        public async Task<BlogPostInputModel?> GetForEditAsync(int id)
+            => await this.blogPostsRepository
+                .AllAsNoTrackingWithDeleted()
+                .Where(x => x.Id == id)
+                .Select(x => new BlogPostInputModel
+                {
+                    Author = x.AuthorId,
+                    Content = x.Content,
+                    Id = x.Id,
+                    ImageUrl = x.ImageUrl,
+                    Title = x.Title,
+                })
+                .FirstOrDefaultAsync();
+
+        /// <inheritdoc/>
         public async Task<int> GetCountForPaginationAsync(int? filterPostId)
         {
             var query = this.blogPostsRepository
@@ -144,6 +199,46 @@ namespace CharleysNails.Services.Data.BlogPosts
             }
 
             return await query.CountAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateAsync(int id, string title, string content)
+        {
+            var blogPost = await this.blogPostsRepository
+                .AllWithDeleted()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (blogPost == null)
+            {
+                throw new InvalidOperationException(
+                    $"Blog post with id '{id}' was not found.");
+            }
+
+            blogPost.Title = title;
+            blogPost.Content = content;
+            blogPost.Slug = CreateSlug(title);
+
+            this.blogPostsRepository.Update(blogPost);
+            await this.blogPostsRepository.SaveChangesAsync();
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateImageAsync(int id, string imageUrl)
+        {
+            var blogPost = await this.blogPostsRepository
+                .AllWithDeleted()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (blogPost == null)
+            {
+                throw new InvalidOperationException(
+                    $"Blog post with id '{id}' was not found.");
+            }
+
+            blogPost.ImageUrl = imageUrl;
+
+            this.blogPostsRepository.Update(blogPost);
+            await this.blogPostsRepository.SaveChangesAsync();
         }
 
         /// <summary>

@@ -51,7 +51,7 @@
                             @if (SignInManager.IsSignedIn(User))
                             {
                                 <div class="button">
-                                    <a asp-area="" asp-controller="Appointments" asp-action="Index">
+                                    <a asp-area="" asp-controller="Services" asp-action="Index" asp-route-openBooking="true">
                                         <span>Book Now</span>
                                         <span>Click Now</span>
                                     </a>

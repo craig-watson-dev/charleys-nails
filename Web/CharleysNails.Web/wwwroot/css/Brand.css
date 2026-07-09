@@ -10,6 +10,7 @@
 
 .btn-brand-confirm,
 .btn-brand-decline,
+.btn-brand-danger,
 .btn-brand-info,
 .btn-brand-warning {
     background: transparent;
@@ -27,6 +28,11 @@
     border: 1px solid #404040;
 }
 
+.btn-brand-danger {
+    color: #B85C5C;
+    border: 1px solid #B85C5C;
+}
+
 .btn-brand-info {
     color: #5594A5;
     border: 1px solid #5594A5;
@@ -40,6 +46,7 @@
 
 .btn-brand-confirm:hover:not(:disabled),
 .btn-brand-decline:hover:not(:disabled),
+.btn-brand-danger:hover:not(:disabled),
 .btn-brand-info:hover:not(:disabled),
 .btn-brand-warning:hover:not(:disabled) {
     color: #ffffff;
@@ -55,6 +62,11 @@
     box-shadow: 0px 4px 15px rgba(64,64,64,0.4);
 }
 
+.btn-brand-danger:hover:not(:disabled) {
+    background: #B85C5C;
+    box-shadow: 0px 4px 15px rgba(184,92,92,0.4);
+}
+
 .btn-brand-info:hover:not(:disabled) {
     background: #5594A5;
     box-shadow: 0px 4px 15px rgba(85,148,165,0.4);
@@ -67,6 +79,7 @@
 
 .btn-brand-confirm:disabled,
 .btn-brand-decline:disabled,
+.btn-brand-danger:disabled,
 .btn-brand-info:disabled,
 .btn-brand-warning:disabled {
     opacity: 0.35;
@@ -77,6 +90,8 @@
 .btn-brand-confirm:active,
 .btn-brand-decline:focus,
 .btn-brand-decline:active,
+.btn-brand-danger:focus,
+.btn-brand-danger:active,
 .btn-brand-info:focus,
 .btn-brand-info:active,
 .btn-brand-warning:focus,

@@ -1,0 +1,52 @@
+@model CharleysNails.Web.ViewModels.Administration.RoleEditModel
+@{
+    this.ViewData["Title"] = "Edit Role";
+}
+
+@section Styles {
+    <style>
+        .roleEditWrapper {
+            display: flex;
+            justify-content: center;
+            margin: 24px auto 80px;
+            padding: 0 28px 0 68px;
+        }
+
+        .roleEditCard {
+            border: 2px solid #BA55D3;
+            max-width: 470px;
+            width: 470px;
+        }
+
+        @@media (max-width: 549.98px) {
+            .roleEditCard {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+}
+
+<div class="roleEditWrapper">
+    <div class="card roleEditCard">
+        <div class="card-body">
+            <form asp-area="Administration" asp-controller="Roles" asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input asp-for="Id" type="hidden" />
+                <div class="form-group">
+                    <label asp-for="Name"></label>
+                    <input asp-for="Name" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-info">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Index">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

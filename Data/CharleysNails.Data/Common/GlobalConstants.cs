@@ -24,9 +24,9 @@ namespace CharleysNails.Data.Common
         public const string SystemName = "Charley's Nails";
 
         /// <summary>
-        /// Gets the role name assigned to regular users.
+        /// Gets the role name assigned to customers.
         /// </summary>
-        public const string UserRoleName = "User";
+        public const string CustomerRoleName = "Customer";
 
         /// <summary>
         /// Contains core appointment scheduling rules.

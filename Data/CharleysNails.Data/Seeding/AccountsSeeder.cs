@@ -68,6 +68,22 @@ namespace CharleysNails.Data.Seeding
                 firstName: "Sam",
                 lastName: "Patel",
                 phoneNumber: "604 555 0105");
+
+            await CreateUserAsync(
+                userManager,
+                "riley.chen@example.com",
+                password,
+                firstName: "Riley",
+                lastName: "Chen",
+                phoneNumber: "604 555 0106");
+
+            await CreateUserAsync(
+                userManager,
+                "taylor.brooks@example.com",
+                password,
+                firstName: "Taylor",
+                lastName: "Brooks",
+                phoneNumber: "604 555 0107");
         }
 
         /// <summary>
@@ -100,6 +116,13 @@ namespace CharleysNails.Data.Seeding
                     await userManager.UpdateAsync(existingUser);
                 }
 
+                await AddRoleIfMissingAsync(userManager, existingUser, GlobalConstants.CustomerRoleName);
+
+                if (!string.IsNullOrWhiteSpace(roleName))
+                {
+                    await AddRoleIfMissingAsync(userManager, existingUser, roleName);
+                }
+
                 return;
             }
 
@@ -115,7 +138,23 @@ namespace CharleysNails.Data.Seeding
 
             var result = await userManager.CreateAsync(user, password);
 
-            if (result.Succeeded && roleName != null)
+            if (result.Succeeded)
+            {
+                await AddRoleIfMissingAsync(userManager, user, GlobalConstants.CustomerRoleName);
+
+                if (!string.IsNullOrWhiteSpace(roleName))
+                {
+                    await AddRoleIfMissingAsync(userManager, user, roleName);
+                }
+            }
+        }
+
+        private static async Task AddRoleIfMissingAsync(
+            UserManager<ApplicationUser> userManager,
+            ApplicationUser user,
+            string roleName)
+        {
+            if (!await userManager.IsInRoleAsync(user, roleName))
             {
                 await userManager.AddToRoleAsync(user, roleName);
             }

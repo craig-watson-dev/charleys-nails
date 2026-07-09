@@ -16,5 +16,15 @@ namespace CharleysNails.Web.ViewModels.Common.Pagination
         /// Gets the number of salons displayed per page.
         /// </summary>
         public const int Salons = 8;
+
+        /// <summary>
+        /// Gets the number of roles displayed per page.
+        /// </summary>
+        public const int Roles = 5;
+
+        /// <summary>
+        /// Gets the number of users displayed per page on role administration views.
+        /// </summary>
+        public const int UserRoles = 5;
     }
 }
