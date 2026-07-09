@@ -27,5 +27,11 @@ namespace CharleysNails.Web.ViewModels.Administration
         /// Gets or sets the user's assigned role names.
         /// </summary>
         public ICollection<string> Roles { get; set; } = new List<string>();
+
+        /// <summary>
+        /// Gets or sets the available role assignment options for this user.
+        /// </summary>
+        public ICollection<UserRoleAssignmentViewModel> RoleAssignments { get; set; } =
+            new List<UserRoleAssignmentViewModel>();
     }
 }

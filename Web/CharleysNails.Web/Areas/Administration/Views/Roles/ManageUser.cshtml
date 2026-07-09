@@ -48,6 +48,27 @@
             width: 100px;
         }
 
+        .manageRolesRoleStatusCol {
+            max-width: 320px;
+            width: 320px;
+        }
+
+        .manageRolesRoleStatusCell {
+            overflow-wrap: anywhere;
+        }
+
+        .manageRolesRoleStatusContent {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .manageRolesRoleName {
+            min-width: 0;
+            white-space: nowrap;
+        }
+
         .manageRolesUser {
             display: flex;
             flex-direction: column;
@@ -116,31 +137,31 @@
                 <div class="apptTableScroll">
                     <table class="table table-bordered table-striped apptTable manageRolesTable">
                         <colgroup>
-                            <col class="roleTableRoleCol" />
-                            <col class="roleTableCompactCol" />
+                            <col class="manageRolesRoleStatusCol" />
                             <col class="roleTableCompactCol" />
                         </colgroup>
                         <thead class="thead-light">
                             <tr>
                                 <th>Role</th>
-                                <th>Status</th>
-                                <th class="text-right"></th>
+                                <th class="text-right">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var role in this.Model.Roles)
                             {
                                 <tr>
-                                    <td>@role.RoleName</td>
-                                    <td>
-                                        @if (role.IsAssigned)
-                                        {
-                                            <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-confirmed">Assigned</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-not-assigned">Not Assigned</span>
-                                        }
+                                    <td class="manageRolesRoleStatusCell">
+                                        <div class="manageRolesRoleStatusContent">
+                                            <span class="manageRolesRoleName">@role.RoleName</span>
+                                            @if (role.IsAssigned)
+                                            {
+                                                <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-confirmed">Assigned</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-not-assigned">Not Assigned</span>
+                                            }
+                                        </div>
                                     </td>
                                     <td class="text-right">
                                         @if (role.IsAssigned)

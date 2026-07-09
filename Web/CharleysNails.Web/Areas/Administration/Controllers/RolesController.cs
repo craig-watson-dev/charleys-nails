@@ -31,6 +31,58 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             return this.View(viewModel);
         }
 
+        public async Task<IActionResult> Edit(string id)
+        {
+            var role = await this.roleManager.FindByIdAsync(id);
+            if (role == null)
+            {
+                return this.NotFound();
+            }
+
+            var model = new RoleEditModel
+            {
+                Id = role.Id,
+                Name = role.Name ?? string.Empty,
+            };
+
+            return this.View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(RoleEditModel input)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                this.SetFailMessage("Enter a valid role name.");
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            var role = await this.roleManager.FindByIdAsync(input.Id);
+            if (role == null)
+            {
+                return this.NotFound();
+            }
+
+            var newRoleName = input.Name.Trim();
+            var existingRole = await this.roleManager.FindByNameAsync(newRoleName);
+            if (existingRole != null && existingRole.Id != role.Id)
+            {
+                this.SetFailMessage("A role with this name already exists.");
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            role.Name = newRoleName;
+            var result = await this.roleManager.UpdateAsync(role);
+            if (!result.Succeeded)
+            {
+                this.SetFailMessage(this.GetIdentityErrorMessage(result));
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
+            this.SetSuccessMessage($"Role '{newRoleName}' was updated.");
+            return this.RedirectToAction(nameof(this.Index));
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create([Bind(Prefix = "NewRole")] RoleInputModel newRole)
         {
@@ -56,69 +108,6 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             }
 
             this.SetSuccessMessage($"Role '{roleName}' was created.");
-            return this.RedirectToAction(nameof(this.Index));
-        }
-
-        public async Task<IActionResult> Edit(string id)
-        {
-            var role = await this.roleManager.FindByIdAsync(id);
-            if (role == null)
-            {
-                return this.NotFound();
-            }
-
-            if (await this.HasAssignedUsersAsync(role))
-            {
-                this.SetFailMessage("Unassign this role from all users before editing it.");
-                return this.RedirectToAction(nameof(this.Index));
-            }
-
-            var model = new RoleEditModel
-            {
-                Id = role.Id,
-                Name = role.Name ?? string.Empty,
-            };
-
-            return this.View(model);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Edit(RoleEditModel input)
-        {
-            if (!this.ModelState.IsValid)
-            {
-                return this.View(input);
-            }
-
-            var role = await this.roleManager.FindByIdAsync(input.Id);
-            if (role == null)
-            {
-                return this.NotFound();
-            }
-
-            if (await this.HasAssignedUsersAsync(role))
-            {
-                this.SetFailMessage("Unassign this role from all users before editing it.");
-                return this.RedirectToAction(nameof(this.Index));
-            }
-
-            var newRoleName = input.Name.Trim();
-            var existingRole = await this.roleManager.FindByNameAsync(newRoleName);
-            if (existingRole != null && existingRole.Id != role.Id)
-            {
-                this.ModelState.AddModelError(nameof(input.Name), "A role with this name already exists.");
-                return this.View(input);
-            }
-
-            role.Name = newRoleName;
-            var result = await this.roleManager.UpdateAsync(role);
-            if (!result.Succeeded)
-            {
-                this.AddIdentityErrors(result);
-                return this.View(input);
-            }
-
-            this.SetSuccessMessage($"Role '{newRoleName}' was updated.");
             return this.RedirectToAction(nameof(this.Index));
         }
 
@@ -153,7 +142,8 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
         public async Task<IActionResult> Users(
             string emailFilter = "",
             string roleFilter = "",
-            int pageIndex = 1)
+            int pageIndex = 1,
+            string openUserId = "")
         {
             var users = await this.userManager.Users
                 .OrderBy(u => u.Email)
@@ -190,16 +180,34 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             }
 
             var pageSize = PageSizesConstants.UserRoles;
+            var roleNames = await this.roleManager.Roles
+                .OrderBy(r => r.Name)
+                .Select(r => r.Name ?? string.Empty)
+                .ToListAsync();
             var model = new UserRolesIndexViewModel
             {
                 EmailFilter = emailFilter,
                 RoleFilter = roleFilter,
-                RoleNames = await this.roleManager.Roles
-                    .OrderBy(r => r.Name)
-                    .Select(r => r.Name ?? string.Empty)
-                    .ToListAsync(),
+                OpenUserId = openUserId,
+                RoleNames = roleNames,
                 Users = this.ToPaginatedList(rows, pageIndex, pageSize),
             };
+
+            var currentUserId = this.userManager.GetUserId(this.User);
+            foreach (var userRow in model.Users)
+            {
+                var assignedRoles = new HashSet<string>(userRow.Roles);
+                foreach (var roleName in roleNames)
+                {
+                    userRow.RoleAssignments.Add(new UserRoleAssignmentViewModel
+                    {
+                        RoleName = roleName,
+                        IsAssigned = assignedRoles.Contains(roleName),
+                        CanUnassign = userRow.Id != currentUserId ||
+                            roleName != GlobalConstants.AdministratorRoleName,
+                    });
+                }
+            }
 
             return this.View(model);
         }
@@ -217,7 +225,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AssignRole(string userId, string roleName)
+        public async Task<IActionResult> AssignRole(string userId, string roleName, string? returnUrl = null)
         {
             var user = await this.userManager.FindByIdAsync(userId);
             if (user == null)
@@ -228,13 +236,13 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             if (string.IsNullOrWhiteSpace(roleName))
             {
                 this.SetFailMessage("Select a role to assign.");
-                return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+                return this.RedirectAfterRoleChange(userId, returnUrl);
             }
 
             if (!await this.roleManager.RoleExistsAsync(roleName))
             {
                 this.SetFailMessage("The selected role does not exist.");
-                return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+                return this.RedirectAfterRoleChange(userId, returnUrl);
             }
 
             if (!await this.userManager.IsInRoleAsync(user, roleName))
@@ -243,16 +251,16 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                 if (!result.Succeeded)
                 {
                     this.SetFailMessage(this.GetIdentityErrorMessage(result));
-                    return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+                    return this.RedirectAfterRoleChange(userId, returnUrl);
                 }
             }
 
             this.SetSuccessMessage($"Role '{roleName}' was assigned to {user.Email}.");
-            return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+            return this.RedirectAfterRoleChange(userId, returnUrl);
         }
 
         [HttpPost]
-        public async Task<IActionResult> UnassignRole(string userId, string roleName)
+        public async Task<IActionResult> UnassignRole(string userId, string roleName, string? returnUrl = null)
         {
             var user = await this.userManager.FindByIdAsync(userId);
             if (user == null)
@@ -263,14 +271,14 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             if (string.IsNullOrWhiteSpace(roleName))
             {
                 this.SetFailMessage("Select a role to unassign.");
-                return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+                return this.RedirectAfterRoleChange(userId, returnUrl);
             }
 
             if (user.Id == this.userManager.GetUserId(this.User) &&
                 roleName == GlobalConstants.AdministratorRoleName)
             {
                 this.SetFailMessage("You cannot remove your own Administrator role.");
-                return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+                return this.RedirectAfterRoleChange(userId, returnUrl);
             }
 
             if (await this.userManager.IsInRoleAsync(user, roleName))
@@ -279,11 +287,22 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                 if (!result.Succeeded)
                 {
                     this.SetFailMessage(this.GetIdentityErrorMessage(result));
-                    return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
+                    return this.RedirectAfterRoleChange(userId, returnUrl);
                 }
             }
 
             this.SetSuccessMessage($"Role '{roleName}' was removed from {user.Email}.");
+
+            return this.RedirectAfterRoleChange(userId, returnUrl);
+        }
+
+        private IActionResult RedirectAfterRoleChange(string userId, string? returnUrl)
+        {
+            if (!string.IsNullOrWhiteSpace(returnUrl) && this.Url.IsLocalUrl(returnUrl))
+            {
+                return this.LocalRedirect(returnUrl);
+            }
+
             return this.RedirectToAction(nameof(this.ManageUser), new { id = userId });
         }
 
@@ -310,7 +329,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                     Id = role.Id,
                     Name = role.Name ?? string.Empty,
                     UsersCount = usersCount,
-                    CanEdit = usersCount == 0,
+                    CanEdit = true,
                     CanDelete = usersCount == 0,
                 });
             }
@@ -362,16 +381,6 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
 
         private string GetIdentityErrorMessage(IdentityResult result)
             => string.Join(" ", result.Errors.Select(e => e.Description));
-
-        private async Task<bool> HasAssignedUsersAsync(ApplicationRole role)
-        {
-            if (string.IsNullOrWhiteSpace(role.Name))
-            {
-                return false;
-            }
-
-            return (await this.userManager.GetUsersInRoleAsync(role.Name)).Count > 0;
-        }
 
         private PaginatedList<T> ToPaginatedList<T>(IEnumerable<T> rows, int pageIndex, int pageSize)
         {

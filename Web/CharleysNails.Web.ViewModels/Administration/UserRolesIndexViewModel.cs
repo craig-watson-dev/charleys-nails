@@ -34,5 +34,10 @@ namespace CharleysNails.Web.ViewModels.Administration
         /// Gets or sets the selected role filter.
         /// </summary>
         public string RoleFilter { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the user id whose role assignment panel should be open.
+        /// </summary>
+        public string OpenUserId { get; set; } = string.Empty;
     }
 }
