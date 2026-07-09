@@ -90,6 +90,10 @@
     background-color: #FBEEF3;
 }
 
+.roleAdminContentWrapper {
+    min-height: 650px;
+}
+
 /* Appointments filter bar: Prev/Next grouped left, filters grouped right, single line. */
 .apptControls {
     display: flex;

@@ -1,5 +1,9 @@
 @* Views/Shared/_AlertPartial.cshtml *@
 
+@{
+    var hasAlert = TempData["Success"] != null || TempData["Fail"] != null || TempData["Info"] != null;
+}
+
 @if (TempData["Success"] != null)
 {
     <div class="siteAlert siteAlert-success">
@@ -17,4 +21,21 @@ else if (TempData["Info"] != null)
     <div class="siteAlert siteAlert-info">
         @TempData["Info"]
     </div>
+}
+
+@if (hasAlert)
+{
+    <script>
+        (function () {
+            var alert = document.querySelector('.siteAlert');
+
+            if (!alert) {
+                return;
+            }
+
+            window.requestAnimationFrame(function () {
+                alert.classList.add('is-visible');
+            });
+        })();
+    </script>
 }

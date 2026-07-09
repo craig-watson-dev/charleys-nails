@@ -25,9 +25,19 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             this.userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string emailFilter = "",
+            string roleFilter = "",
+            int pageIndex = 1,
+            string openUserId = "",
+            bool showUserRoles = false)
         {
-            var viewModel = await this.BuildRolesIndexViewModelAsync();
+            var viewModel = await this.BuildRolesIndexViewModelAsync(
+                emailFilter: emailFilter,
+                roleFilter: roleFilter,
+                pageIndex: pageIndex,
+                openUserId: openUserId,
+                showUserRoles: showUserRoles);
             return this.View(viewModel);
         }
 
@@ -145,70 +155,11 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             int pageIndex = 1,
             string openUserId = "")
         {
-            var users = await this.userManager.Users
-                .OrderBy(u => u.Email)
-                .ToListAsync();
-            var rows = new List<UserRolesUserViewModel>();
-
-            foreach (var user in users)
-            {
-                var roles = await this.userManager.GetRolesAsync(user);
-                rows.Add(new UserRolesUserViewModel
-                {
-                    Id = user.Id,
-                    Email = user.Email ?? user.UserName ?? string.Empty,
-                    FullName = this.GetFullName(user),
-                    Roles = roles.OrderBy(r => r).ToList(),
-                });
-            }
-
-            if (!string.IsNullOrWhiteSpace(emailFilter))
-            {
-                var userFilter = emailFilter.Trim();
-                rows = rows
-                    .Where(u =>
-                        u.FullName.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase) ||
-                        u.Email.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-            }
-
-            if (!string.IsNullOrWhiteSpace(roleFilter))
-            {
-                rows = rows
-                    .Where(u => u.Roles.Contains(roleFilter))
-                    .ToList();
-            }
-
-            var pageSize = PageSizesConstants.UserRoles;
-            var roleNames = await this.roleManager.Roles
-                .OrderBy(r => r.Name)
-                .Select(r => r.Name ?? string.Empty)
-                .ToListAsync();
-            var model = new UserRolesIndexViewModel
-            {
-                EmailFilter = emailFilter,
-                RoleFilter = roleFilter,
-                OpenUserId = openUserId,
-                RoleNames = roleNames,
-                Users = this.ToPaginatedList(rows, pageIndex, pageSize),
-            };
-
-            var currentUserId = this.userManager.GetUserId(this.User);
-            foreach (var userRow in model.Users)
-            {
-                var assignedRoles = new HashSet<string>(userRow.Roles);
-                foreach (var roleName in roleNames)
-                {
-                    userRow.RoleAssignments.Add(new UserRoleAssignmentViewModel
-                    {
-                        RoleName = roleName,
-                        IsAssigned = assignedRoles.Contains(roleName),
-                        CanUnassign = userRow.Id != currentUserId ||
-                            roleName != GlobalConstants.AdministratorRoleName,
-                    });
-                }
-            }
-
+            var model = await this.BuildUserRolesIndexViewModelAsync(
+                emailFilter,
+                roleFilter,
+                pageIndex,
+                openUserId);
             return this.View(model);
         }
 
@@ -307,7 +258,12 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
         }
 
         private async Task<RolesIndexViewModel> BuildRolesIndexViewModelAsync(
-            RoleInputModel? newRole = null)
+            RoleInputModel? newRole = null,
+            string emailFilter = "",
+            string roleFilter = "",
+            int pageIndex = 1,
+            string openUserId = "",
+            bool showUserRoles = false)
         {
             var roles = await this.roleManager.Roles
                 .OrderBy(r => r.Name)
@@ -316,6 +272,12 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             var model = new RolesIndexViewModel
             {
                 NewRole = newRole ?? new RoleInputModel(),
+                ShowUserRoles = showUserRoles,
+                UserRoles = await this.BuildUserRolesIndexViewModelAsync(
+                    emailFilter,
+                    roleFilter,
+                    pageIndex,
+                    openUserId),
             };
 
             foreach (var role in roles)
@@ -339,6 +301,78 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                 rows.Count,
                 1,
                 System.Math.Max(1, rows.Count));
+            return model;
+        }
+
+        private async Task<UserRolesIndexViewModel> BuildUserRolesIndexViewModelAsync(
+            string emailFilter = "",
+            string roleFilter = "",
+            int pageIndex = 1,
+            string openUserId = "")
+        {
+            var users = await this.userManager.Users
+                .OrderBy(u => u.Email)
+                .ToListAsync();
+            var rows = new List<UserRolesUserViewModel>();
+
+            foreach (var user in users)
+            {
+                var roles = await this.userManager.GetRolesAsync(user);
+                rows.Add(new UserRolesUserViewModel
+                {
+                    Id = user.Id,
+                    Email = user.Email ?? user.UserName ?? string.Empty,
+                    FullName = this.GetFullName(user),
+                    Roles = roles.OrderBy(r => r).ToList(),
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(emailFilter))
+            {
+                var userFilter = emailFilter.Trim();
+                rows = rows
+                    .Where(u =>
+                        u.FullName.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase) ||
+                        u.Email.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(roleFilter))
+            {
+                rows = rows
+                    .Where(u => u.Roles.Contains(roleFilter))
+                    .ToList();
+            }
+
+            var roleNames = await this.roleManager.Roles
+                .OrderBy(r => r.Name)
+                .Select(r => r.Name ?? string.Empty)
+                .ToListAsync();
+            var model = new UserRolesIndexViewModel
+            {
+                EmailFilter = emailFilter,
+                RoleFilter = roleFilter,
+                OpenUserId = openUserId,
+                RoleNames = roleNames,
+                Users = this.ToPaginatedList(rows, pageIndex, PageSizesConstants.UserRoles),
+            };
+
+            var currentUserId = this.userManager.GetUserId(this.User);
+            foreach (var userRow in model.Users)
+            {
+                var assignedRoles = new HashSet<string>(userRow.Roles);
+                foreach (var roleName in roleNames)
+                {
+                    userRow.RoleAssignments.Add(new UserRoleAssignmentViewModel
+                    {
+                        RoleName = roleName,
+                        IsAssigned = assignedRoles.Contains(roleName),
+                        CanUnassign = userRow.Id != currentUserId ||
+                            roleName != GlobalConstants.AdministratorRoleName,
+                    });
+                }
+            }
+
             return model;
         }
 

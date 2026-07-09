@@ -24,5 +24,15 @@ namespace CharleysNails.Web.ViewModels.Administration
                 0,
                 1,
                 PageSizesConstants.Roles);
+
+        /// <summary>
+        /// Gets or sets the user role administration model.
+        /// </summary>
+        public UserRolesIndexViewModel UserRoles { get; set; } = new UserRolesIndexViewModel();
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the user roles section should be shown.
+        /// </summary>
+        public bool ShowUserRoles { get; set; }
     }
 }
