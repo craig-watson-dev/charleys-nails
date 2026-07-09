@@ -1,14 +1,51 @@
 @model CharleysNails.Web.ViewModels.Administration.RolesIndexViewModel
 @{
-    this.ViewData["Title"] = "Roles";
+    this.ViewData["Title"] = "Manage Roles";
+    var userRolesModel = this.Model.UserRoles;
+    var activeSectionClass = this.Model.ShowUserRoles ? "is-user-roles-active" : "is-roles-active";
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/AppointmentsPartial.css" asp-append-version="true" />
     <style>
+        .roleAdminSections {
+            display: grid;
+            justify-items: center;
+            max-width: 100%;
+        }
+
+        .roleAdminSection {
+            grid-column: 1;
+            grid-row: 1;
+            max-width: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(34px);
+            transition: opacity 300ms ease, transform 300ms ease, visibility 300ms ease;
+            visibility: hidden;
+        }
+
+        .roleAdminSections.is-roles-active .roleAdminRolesSection,
+        .roleAdminSections.is-user-roles-active .roleAdminUserRolesSection {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .roleAdminSections.is-user-roles-active .roleAdminRolesSection {
+            transform: translateX(-34px);
+        }
+
         .roleAdminTable th,
-        .roleAdminTable td {
+        .roleAdminTable td,
+        .roleUsersTable th,
+        .roleUsersTable td {
             vertical-align: middle;
+        }
+
+        .roleUsersTable td {
+            overflow-wrap: anywhere;
         }
 
         .roleAdminTable {
@@ -16,6 +53,12 @@
             max-width: 470px;
             min-width: 470px;
             width: 470px;
+        }
+
+        .roleUsersTable {
+            table-layout: fixed;
+            max-width: 100%;
+            width: 800px;
         }
 
         .roleTablePage {
@@ -34,7 +77,9 @@
         }
 
         .roleTableSurface .apptControls {
+            align-items: flex-start;
             gap: 10px;
+            margin-bottom: 6px;
             width: 100%;
         }
 
@@ -57,8 +102,8 @@
         .roleAdminActionsCell {
             max-width: 305px;
             min-width: 305px;
-            width: 305px;
             overflow-wrap: anywhere;
+            width: 305px;
         }
 
         .roleAdminMergedCell {
@@ -84,15 +129,29 @@
         }
 
         .roleAdminCreateForm {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .roleAdminCreateMainRow {
             align-items: center;
             display: flex;
-            flex-wrap: wrap;
             gap: 8px;
         }
 
         .roleAdminNameInput {
-            flex: 0 0 200px;
+            flex: 0 0 auto;
             width: 200px;
+        }
+
+        .roleAdminNameValidation {
+            display: block;
+            font-size: 1rem;
+            line-height: 1;
+            max-width: 314px;
+            min-height: 1em;
+            padding-top: 3px;
         }
 
         .roleAdminActionButton {
@@ -131,6 +190,189 @@
             font-weight: 600;
         }
 
+        .roleUsersPaginationRow {
+            align-items: center;
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .roleUsersPaginationRow .pagination {
+            flex-wrap: nowrap;
+            margin-bottom: 0;
+        }
+
+        .roleUsersPageActions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .roleUsersNameCol {
+            max-width: 200px;
+            width: 200px;
+        }
+
+        .roleUsersEmailCol {
+            max-width: 280px;
+            width: 280px;
+        }
+
+        .roleLink {
+            width: 200px;
+        }
+
+        .roleUsersRolesCell {
+            width: 320px;
+        }
+
+        .roleUsersRolesContent {
+            align-items: center;
+            display: flex;
+            gap: 16px;
+            justify-content: space-between;
+        }
+
+        .roleUsersRoleNames {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .roleUsersManageButton {
+            flex: 0 0 auto;
+            min-width: 128px;
+            white-space: nowrap;
+        }
+
+        .roleUsersManagePanel {
+            border: 2px solid #BA55D3;
+            margin-bottom: 0;
+            margin-top: 10px;
+            max-height: 0;
+            max-width: 100%;
+            opacity: 0;
+            overflow: hidden;
+            padding: 0 18px;
+            transform: translateY(-8px);
+            transition: max-height 250ms ease, opacity 250ms ease, padding 250ms ease, transform 250ms ease, margin-bottom 250ms ease;
+            width: 800px;
+        }
+
+        .roleUsersManagePanel.is-open {
+            margin-bottom: 44px;
+            max-height: 650px;
+            opacity: 1;
+            padding: 16px 18px;
+            transform: translateY(0);
+        }
+
+        .roleUsersManageHeader {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .roleUsersManagePerson {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .roleUsersManageName {
+            color: #9b9b9b;
+            font-size: 1.2rem;
+            line-height: 1.2;
+        }
+
+        .roleUsersManageEmail {
+            color: #6c757d;
+            overflow-wrap: anywhere;
+        }
+
+        .manageRolesTable th,
+        .manageRolesTable td {
+            vertical-align: middle;
+        }
+
+        .manageRolesTable {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .manageRolesRoleStatusCol {
+            width: 70%;
+        }
+
+        .roleTableCompactCol {
+            width: 30%;
+        }
+
+        .manageRolesRoleStatusContent {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .manageRolesRoleName {
+            min-width: 0;
+            white-space: nowrap;
+        }
+
+        .manageRolesActionButton,
+        .manageRolesStatusBadge {
+            min-width: 110px;
+        }
+
+        .manageRolesStatusBadge {
+            display: inline-block;
+        }
+
+        .badge-brand-not-assigned {
+            background-color: #6c757d;
+            color: #ffffff;
+        }
+
+        @@media (max-width: 950px) {
+            .roleTablePage {
+                padding-left: .1rem;
+                padding-right: .1rem;
+            }
+        }
+
+        @@media (max-width: 820px) {
+            .roleUsersEmailCol,
+            .roleUsersEmailCell {
+                display: none;
+            }
+
+            .roleUsersRolesCol,
+            .roleUsersRolesCell {
+                width: 300px;
+            }
+
+            .roleUsersNameCol,
+            .roleUsersNameCell {
+                width: 160px;
+            }
+
+            .roleUsersTable,
+            .roleUsersManagePanel {
+                width: 460px;
+            }
+
+            .roleUsersSearchFilter {
+                width: 200px;
+            }
+
+            .roleLink {
+                width: 100px;
+            }
+        }
+
         @@media (max-width: 767.98px) {
             .roleTablePage {
                 padding-left: 1rem;
@@ -143,10 +385,6 @@
         }
 
         @@media (max-width: 549.98px) {
-            /* .roleAdminNameInput {
-                flex-basis: 120px;
-                width: 190px;
-            } */
             .roleTablePage {
                 padding-left: .1rem;
                 padding-right: .1rem;
@@ -156,116 +394,351 @@
             .roleInlineDeletePanel {
                 width: 100%;
             }
+
+            .roleAdminCreateMainRow {
+                flex-wrap: wrap;
+            }
+
+            .roleAdminNameValidation {
+                font-size: .8rem;
+                max-width: 100%;
+            }
         }
     </style>
 }
 
-<div class="apptIndexWrapper roleTablePage">
+<div class="apptIndexWrapper roleTablePage roleAdminContentWrapper">
     <div class="apptPartialOuter">
         <div class="apptWidget">
-            <div class="roleTableSurface">
-                <div class="apptControls">
-                    <div class="apptControlsLeft">
-                        <form asp-area="Administration" asp-controller="Roles" asp-action="Create" method="post" class="roleAdminCreateForm">
-                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                            <label asp-for="NewRole.Name" class="sr-only"></label>
-                            <input asp-for="NewRole.Name" class="form-control apptFilterControl roleAdminNameInput" autocomplete="off" placeholder="Role name" />
-                            <button type="submit" class="btn btn-info">
-                                <i class="fas fa-plus"></i> Add Role
-                            </button>
-                            <span asp-validation-for="NewRole.Name" class="text-danger"></span>
+            <div class="roleAdminSections @activeSectionClass" id="roleAdminSections">
+                <section class="roleAdminSection roleAdminRolesSection" aria-label="Current roles">
+                    <div class="roleTableSurface">
+                        <div class="apptControls">
+                            <div class="apptControlsLeft">
+                                <form asp-area="Administration" asp-controller="Roles" asp-action="Create" method="post" class="roleAdminCreateForm">
+                                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                                    <div class="roleAdminCreateMainRow">
+                                        <label asp-for="NewRole.Name" class="sr-only"></label>
+                                        <input asp-for="NewRole.Name" class="form-control apptFilterControl roleAdminNameInput" autocomplete="off" placeholder="Role name" />
+                                        <button type="submit" class="btn btn-info">
+                                            <i class="fas fa-plus"></i> Add Role
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="NewRole.Name" class="text-danger roleAdminNameValidation"></span>
+                                </form>
+                            </div>
+                            <div class="apptControlsRight">
+                                <button type="button" class="btn btn-secondary roleSectionToggle" data-role-section="userRoles">
+                                    <i class="fas fa-users-cog"></i> User Roles
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="apptTableScroll">
+                            <table class="table table-bordered table-striped apptTable roleAdminTable">
+                                <colgroup>
+                                    <col class="roleTableRoleCol" />
+                                    <col class="roleAdminActionsCol" />
+                                </colgroup>
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th colspan="2" class="text-center">Current Roles</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var role in this.Model.Roles)
+                                    {
+                                        var deleteTitle = role.CanDelete ? null : "Unassign users before deleting";
+                                        <tr>
+                                            <td colspan="2" class="roleAdminMergedCell">
+                                                <div class="roleAdminMergedContent">
+                                                    <span class="roleAdminRoleName">@role.Name (@role.UsersCount)</span>
+                                                    <span class="roleAdminRowActions">
+                                                        <button type="button"
+                                                                class="btn btn-brand-info btn-sm roleAdminActionButton roleEditTrigger"
+                                                                data-role-id="@role.Id"
+                                                                data-role-name="@role.Name">
+                                                            <i class="fas fa-edit"></i> Edit
+                                                        </button>
+                                                        <span class="d-inline-block" title="@deleteTitle">
+                                                            <button type="button"
+                                                                    class="btn btn-brand-danger btn-sm roleAdminActionButton roleDeleteTrigger"
+                                                                    data-role-id="@role.Id"
+                                                                    data-role-name="@role.Name"
+                                                                    disabled="@(!role.CanDelete)">
+                                                                <i class="fas fa-trash-alt"></i> Delete
+                                                            </button>
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="roleInlineEditPanel" id="roleInlineEditPanel" aria-hidden="true">
+                            <form asp-area="Administration" asp-controller="Roles" asp-action="Edit" method="post">
+                                <input type="hidden" name="Id" id="roleInlineEditId" />
+                                <div class="form-group mb-0">
+                                    <label for="roleInlineEditName">Role name</label>
+                                    <input type="text"
+                                           name="Name"
+                                           id="roleInlineEditName"
+                                           class="form-control"
+                                           autocomplete="off"
+                                           required />
+                                </div>
+                                <div class="roleInlineEditActions">
+                                    <button type="submit" class="btn btn-brand-confirm">
+                                        <i class="fas fa-save"></i> Save
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="roleInlineEditCancel">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="roleInlineDeletePanel" id="roleInlineDeletePanel" aria-hidden="true">
+                            <form asp-area="Administration" asp-controller="Roles" asp-action="Delete" method="post">
+                                <input type="hidden" name="id" id="roleInlineDeleteId" />
+                                <p class="mb-0">
+                                    Delete role <span class="roleInlineDeleteName" id="roleInlineDeleteName"></span>?
+                                </p>
+                                <div class="roleInlineDeleteActions">
+                                    <button type="submit" class="btn btn-brand-danger">
+                                        <i class="fas fa-trash-alt"></i> Delete
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="roleInlineDeleteCancel">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="roleAdminSection roleAdminUserRolesSection" aria-label="User role assignments">
+                    <div class="roleTableSurface">
+                        <form asp-area="Administration" asp-controller="Roles" asp-action="Index" method="get" class="apptControls">
+                            <input type="hidden" name="showUserRoles" value="true" />
+                            <div class="apptControlsRight">
+                                <input type="text"
+                                       name="emailFilter"
+                                       value="@userRolesModel.EmailFilter"
+                                       class="form-control roleUsersSearchFilter"
+                                       placeholder="Filter by user..."
+                                       autocomplete="off" />
+                                <select name="roleFilter" class="form-control apptFilterControl" onchange="this.form.submit();">
+                                    @if (string.IsNullOrEmpty(userRolesModel.RoleFilter))
+                                    {
+                                        <option value="" selected>All Roles</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="">All Roles</option>
+                                    }
+                                    @foreach (var roleName in userRolesModel.RoleNames)
+                                    {
+                                        if (userRolesModel.RoleFilter == roleName)
+                                        {
+                                            <option value="@roleName" selected>@roleName</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@roleName">@roleName</option>
+                                        }
+                                    }
+                                </select>
+                                <button type="button" class="btn btn-secondary roleLink roleSectionToggle" data-role-section="roles">
+                                    <i class="fas fa-user-shield"></i> Roles
+                                </button>
+                            </div>
                         </form>
-                    </div>
-                    <div class="apptControlsRight">
-                        <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Users">
-                            <i class="fas fa-users-cog"></i> User Roles
-                        </a>
-                    </div>
-                </div>
 
-                <div class="apptTableScroll">
-                    <table class="table table-bordered table-striped apptTable roleAdminTable">
-                        <colgroup>
-                            <col class="roleTableRoleCol" />
-                            <col class="roleAdminActionsCol" />
-                        </colgroup>
-                        <thead class="thead-light">
-                            <tr>
-                                <th colspan="2" class="text-center">Current Roles</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var role in this.Model.Roles)
-                            {
-                                var deleteTitle = role.CanDelete ? null : "Unassign users before deleting";
-                                <tr>
-                                    <td colspan="2" class="roleAdminMergedCell">
-                                        <div class="roleAdminMergedContent">
-                                            <span class="roleAdminRoleName">@role.Name (@role.UsersCount)</span>
-                                            <span class="roleAdminRowActions">
-                                                <button type="button"
-                                                        class="btn btn-brand-info btn-sm roleAdminActionButton roleEditTrigger"
-                                                        data-role-id="@role.Id"
-                                                        data-role-name="@role.Name">
-                                                    <i class="fas fa-edit"></i> Edit
-                                                </button>
-                                                <span class="d-inline-block" title="@deleteTitle">
+                        <div class="apptTableScroll">
+                            <table class="table table-bordered table-striped apptTable roleUsersTable">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th class="roleUsersNameCol">User</th>
+                                        <th class="roleUsersEmailCol">Email</th>
+                                        <th class="roleUsersRolesCol">Roles</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var user in userRolesModel.Users)
+                                    {
+                                        var hasRoles = user.Roles.Any();
+                                        <tr data-email="@($"{user.FullName} {user.Email}")">
+                                            <td class="roleUsersNameCell">@user.FullName</td>
+                                            <td class="roleUsersEmailCell">@user.Email</td>
+                                            <td class="roleUsersRolesCell">
+                                                <div class="roleUsersRolesContent">
+                                                    <span class="roleUsersRoleNames">
+                                                        @if (hasRoles)
+                                                        {
+                                                            @string.Join(", ", user.Roles)
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">None</span>
+                                                        }
+                                                    </span>
                                                     <button type="button"
-                                                            class="btn btn-brand-danger btn-sm roleAdminActionButton roleDeleteTrigger"
-                                                            data-role-id="@role.Id"
-                                                            data-role-name="@role.Name"
-                                                            disabled="@(!role.CanDelete)">
-                                                        <i class="fas fa-trash-alt"></i> Delete
+                                                            class="btn btn-info btn-sm roleUsersManageButton"
+                                                            data-user-id="@user.Id">
+                                                        <i class="fas fa-user-cog"></i> Manage Roles
                                                     </button>
-                                                </span>
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
 
-                <div class="roleInlineEditPanel" id="roleInlineEditPanel" aria-hidden="true">
-                    <form asp-area="Administration" asp-controller="Roles" asp-action="Edit" method="post">
-                        <input type="hidden" name="Id" id="roleInlineEditId" />
-                        <div class="form-group mb-0">
-                            <label for="roleInlineEditName">Role name</label>
-                            <input type="text"
-                                   name="Name"
-                                   id="roleInlineEditName"
-                                   class="form-control"
-                                   autocomplete="off"
-                                   required />
+                        <div class="roleUsersPaginationRow">
+                            <nav>
+                                <ul class="pagination">
+                                    @for (var i = 1; i <= userRolesModel.Users.TotalPages; i++)
+                                    {
+                                        <li class="page-item @(i == userRolesModel.Users.PageIndex ? "active" : string.Empty)">
+                                            <a class="page-link"
+                                               asp-area="Administration"
+                                               asp-controller="Roles"
+                                               asp-action="Index"
+                                               asp-route-emailFilter="@userRolesModel.EmailFilter"
+                                               asp-route-roleFilter="@userRolesModel.RoleFilter"
+                                               asp-route-pageIndex="@i"
+                                               asp-route-showUserRoles="true">
+                                                @i
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </nav>
+                            <div class="roleUsersPageActions">
+                                <a class="btn btn-sm btn-brand-confirm @(userRolesModel.Users.HasPreviousPage ? string.Empty : "disabled")"
+                                   asp-area="Administration"
+                                   asp-controller="Roles"
+                                   asp-action="Index"
+                                   asp-route-emailFilter="@userRolesModel.EmailFilter"
+                                   asp-route-roleFilter="@userRolesModel.RoleFilter"
+                                   asp-route-pageIndex="@(userRolesModel.Users.PageIndex - 1)"
+                                   asp-route-showUserRoles="true">
+                                    &#x2190; Previous Page
+                                </a>
+                                <a class="btn btn-sm btn-brand-confirm @(userRolesModel.Users.HasNextPage ? string.Empty : "disabled")"
+                                   asp-area="Administration"
+                                   asp-controller="Roles"
+                                   asp-action="Index"
+                                   asp-route-emailFilter="@userRolesModel.EmailFilter"
+                                   asp-route-roleFilter="@userRolesModel.RoleFilter"
+                                   asp-route-pageIndex="@(userRolesModel.Users.PageIndex + 1)"
+                                   asp-route-showUserRoles="true">
+                                    Next Page &#x2192;
+                                </a>
+                            </div>
                         </div>
-                        <div class="roleInlineEditActions">
-                            <button type="submit" class="btn btn-brand-confirm">
-                                <i class="fas fa-save"></i> Save
-                            </button>
-                            <button type="button" class="btn btn-secondary" id="roleInlineEditCancel">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                </div>
 
-                <div class="roleInlineDeletePanel" id="roleInlineDeletePanel" aria-hidden="true">
-                    <form asp-area="Administration" asp-controller="Roles" asp-action="Delete" method="post">
-                        <input type="hidden" name="id" id="roleInlineDeleteId" />
-                        <p class="mb-0">
-                            Delete role <span class="roleInlineDeleteName" id="roleInlineDeleteName"></span>?
-                        </p>
-                        <div class="roleInlineDeleteActions">
-                            <button type="submit" class="btn btn-brand-danger">
-                                <i class="fas fa-trash-alt"></i> Delete
-                            </button>
-                            <button type="button" class="btn btn-secondary" id="roleInlineDeleteCancel">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                        @foreach (var user in userRolesModel.Users)
+                        {
+                            var isOpen = userRolesModel.OpenUserId == user.Id;
+                            var manageReturnUrl = this.Url.Action(
+                                "Index",
+                                "Roles",
+                                new
+                                {
+                                    area = "Administration",
+                                    emailFilter = userRolesModel.EmailFilter,
+                                    roleFilter = userRolesModel.RoleFilter,
+                                    pageIndex = userRolesModel.Users.PageIndex,
+                                    openUserId = user.Id,
+                                    showUserRoles = true,
+                                }) ?? string.Empty;
+
+                            <div class="roleUsersManagePanel @(isOpen ? "is-open" : string.Empty)" data-user-id="@user.Id" aria-hidden="@(isOpen ? "false" : "true")">
+                                <div class="roleUsersManageHeader">
+                                    <div class="roleUsersManagePerson">
+                                        <span class="roleUsersManageName">@user.FullName</span>
+                                        <span class="roleUsersManageEmail">@user.Email</span>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm roleUsersManageClose">
+                                        Cancel
+                                    </button>
+                                </div>
+
+                                <div class="apptTableScroll">
+                                    <table class="table table-bordered table-striped apptTable manageRolesTable">
+                                        <colgroup>
+                                            <col class="manageRolesRoleStatusCol" />
+                                            <col class="roleTableCompactCol" />
+                                        </colgroup>
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>Role</th>
+                                                <th class="text-right">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var role in user.RoleAssignments)
+                                            {
+                                                <tr>
+                                                    <td class="manageRolesRoleStatusCell">
+                                                        <div class="manageRolesRoleStatusContent">
+                                                            <span class="manageRolesRoleName">@role.RoleName</span>
+                                                            @if (role.IsAssigned)
+                                                            {
+                                                                <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-confirmed">Assigned</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="badge badge-pill apptStatusBadge manageRolesStatusBadge badge-brand-not-assigned">Not Assigned</span>
+                                                            }
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @if (role.IsAssigned)
+                                                        {
+                                                            if (role.CanUnassign)
+                                                            {
+                                                                <form asp-area="Administration" asp-controller="Roles" asp-action="UnassignRole" method="post" class="d-inline">
+                                                                    <input type="hidden" name="userId" value="@user.Id" />
+                                                                    <input type="hidden" name="roleName" value="@role.RoleName" />
+                                                                    <input type="hidden" name="returnUrl" value="@manageReturnUrl" />
+                                                                    <button type="submit" class="btn btn-brand-decline btn-sm manageRolesActionButton">
+                                                                        <i class="fas fa-user-minus"></i> Unassign
+                                                                    </button>
+                                                                </form>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="text-muted">Protected</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <form asp-area="Administration" asp-controller="Roles" asp-action="AssignRole" method="post" class="d-inline">
+                                                                <input type="hidden" name="userId" value="@user.Id" />
+                                                                <input type="hidden" name="roleName" value="@role.RoleName" />
+                                                                <input type="hidden" name="returnUrl" value="@manageReturnUrl" />
+                                                                <button type="submit" class="btn btn-brand-confirm btn-sm manageRolesActionButton">
+                                                                    <i class="fas fa-user-plus"></i> Assign
+                                                                </button>
+                                                            </form>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -274,6 +747,8 @@
 @section Scripts {
     <script>
         (function () {
+            var sections = document.getElementById('roleAdminSections');
+            var sectionButtons = document.querySelectorAll('.roleSectionToggle');
             var editPanel = document.getElementById('roleInlineEditPanel');
             var editIdInput = document.getElementById('roleInlineEditId');
             var editNameInput = document.getElementById('roleInlineEditName');
@@ -284,12 +759,17 @@
             var deleteName = document.getElementById('roleInlineDeleteName');
             var deleteCancelButton = document.getElementById('roleInlineDeleteCancel');
             var deleteButtons = document.querySelectorAll('.roleDeleteTrigger');
-
-            if (!editPanel || !editIdInput || !editNameInput || !editCancelButton || !deletePanel || !deleteIdInput || !deleteName || !deleteCancelButton) {
-                return;
-            }
+            var filter = document.querySelector('.roleUsersSearchFilter');
+            var manageButtons = document.querySelectorAll('.roleUsersManageButton');
+            var managePanels = document.querySelectorAll('.roleUsersManagePanel');
+            var closeButtons = document.querySelectorAll('.roleUsersManageClose');
+            var scrollAnimationFrame = null;
 
             function closeEditPanel() {
+                if (!editPanel) {
+                    return;
+                }
+
                 editPanel.classList.remove('is-open');
                 editPanel.setAttribute('aria-hidden', 'true');
                 editIdInput.value = '';
@@ -297,51 +777,233 @@
             }
 
             function closeDeletePanel() {
+                if (!deletePanel) {
+                    return;
+                }
+
                 deletePanel.classList.remove('is-open');
                 deletePanel.setAttribute('aria-hidden', 'true');
                 deleteIdInput.value = '';
                 deleteName.textContent = '';
             }
 
-            editButtons.forEach(function (button) {
-                button.addEventListener('click', function (event) {
-                    event.stopPropagation();
-                    closeDeletePanel();
-                    editIdInput.value = button.dataset.roleId || '';
-                    editNameInput.value = button.dataset.roleName || '';
-                    editPanel.classList.add('is-open');
-                    editPanel.setAttribute('aria-hidden', 'false');
-                    editNameInput.focus();
-                    editNameInput.select();
-                });
-            });
+            function animateScrollTo(targetTop, duration, onComplete) {
+                if (scrollAnimationFrame) {
+                    window.cancelAnimationFrame(scrollAnimationFrame);
+                }
 
-            deleteButtons.forEach(function (button) {
-                button.addEventListener('click', function (event) {
-                    event.stopPropagation();
+                var startTop = window.pageYOffset || document.documentElement.scrollTop;
+                var maxTop = document.documentElement.scrollHeight - window.innerHeight;
+                var safeTargetTop = Math.max(0, Math.min(targetTop, maxTop));
+                var distance = safeTargetTop - startTop;
+                var startTime = null;
+
+                if (Math.abs(distance) < 1) {
+                    if (onComplete) {
+                        onComplete();
+                    }
+
+                    return;
+                }
+
+                function easeInOutCubic(progress) {
+                    return progress < 0.5
+                        ? 4 * progress * progress * progress
+                        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+                }
+
+                function step(timestamp) {
+                    if (!startTime) {
+                        startTime = timestamp;
+                    }
+
+                    var progress = Math.min((timestamp - startTime) / duration, 1);
+                    window.scrollTo(0, startTop + (distance * easeInOutCubic(progress)));
+
+                    if (progress < 1) {
+                        scrollAnimationFrame = window.requestAnimationFrame(step);
+                    } else {
+                        scrollAnimationFrame = null;
+                        if (onComplete) {
+                            onComplete();
+                        }
+                    }
+                }
+
+                scrollAnimationFrame = window.requestAnimationFrame(step);
+            }
+
+            function closeManagePanels(scrollToTop, onClosed) {
+                var hadOpenPanel = false;
+
+                function collapsePanels() {
+                    managePanels.forEach(function (panel) {
+                        panel.classList.remove('is-open');
+                        panel.setAttribute('aria-hidden', 'true');
+                    });
+
+                    if (onClosed) {
+                        window.setTimeout(onClosed, 260);
+                    }
+                }
+
+                managePanels.forEach(function (panel) {
+                    if (panel.classList.contains('is-open')) {
+                        hadOpenPanel = true;
+                    }
+                });
+
+                if (scrollToTop && hadOpenPanel) {
+                    animateScrollTo(0, 950, collapsePanels);
+                    return;
+                }
+
+                collapsePanels();
+            }
+
+            function scrollManagePanelIntoView(panel) {
+                window.setTimeout(function () {
+                    var bottomGap = 44;
+                    var rect = panel.getBoundingClientRect();
+                    var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    var targetTop = scrollTop + rect.bottom - window.innerHeight + bottomGap;
+
+                    if (targetTop > scrollTop) {
+                        animateScrollTo(targetTop, 1200);
+                    }
+                }, 280);
+            }
+
+            function showSection(sectionName) {
+                if (!sections) {
+                    return;
+                }
+
+                if (sectionName === 'userRoles') {
                     closeEditPanel();
-                    deleteIdInput.value = button.dataset.roleId || '';
-                    deleteName.textContent = button.dataset.roleName || '';
-                    deletePanel.classList.add('is-open');
-                    deletePanel.setAttribute('aria-hidden', 'false');
+                    closeDeletePanel();
+                    sections.classList.remove('is-roles-active');
+                    sections.classList.add('is-user-roles-active');
+                    return;
+                }
+
+                closeManagePanels(true, function () {
+                    sections.classList.remove('is-user-roles-active');
+                    sections.classList.add('is-roles-active');
+                });
+            }
+
+            sectionButtons.forEach(function (button) {
+                button.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    showSection(button.dataset.roleSection || 'roles');
                 });
             });
 
-            editCancelButton.addEventListener('click', closeEditPanel);
-            deleteCancelButton.addEventListener('click', closeDeletePanel);
+            if (editPanel && editIdInput && editNameInput && editCancelButton && deletePanel && deleteIdInput && deleteName && deleteCancelButton) {
+                editButtons.forEach(function (button) {
+                    button.addEventListener('click', function (event) {
+                        event.stopPropagation();
+                        closeDeletePanel();
+                        editIdInput.value = button.dataset.roleId || '';
+                        editNameInput.value = button.dataset.roleName || '';
+                        editPanel.classList.add('is-open');
+                        editPanel.setAttribute('aria-hidden', 'false');
+                        editNameInput.focus();
+                        editNameInput.select();
+                    });
+                });
+
+                deleteButtons.forEach(function (button) {
+                    button.addEventListener('click', function (event) {
+                        event.stopPropagation();
+                        closeEditPanel();
+                        deleteIdInput.value = button.dataset.roleId || '';
+                        deleteName.textContent = button.dataset.roleName || '';
+                        deletePanel.classList.add('is-open');
+                        deletePanel.setAttribute('aria-hidden', 'false');
+                    });
+                });
+
+                editCancelButton.addEventListener('click', closeEditPanel);
+                deleteCancelButton.addEventListener('click', closeDeletePanel);
+            }
+
+            manageButtons.forEach(function (button) {
+                button.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    var userId = button.dataset.userId || '';
+                    var targetPanel = null;
+
+                    managePanels.forEach(function (panel) {
+                        if (panel.dataset.userId === userId) {
+                            targetPanel = panel;
+                        }
+                    });
+
+                    var isOpen = targetPanel && targetPanel.classList.contains('is-open');
+                    closeManagePanels(false);
+
+                    if (targetPanel && !isOpen) {
+                        targetPanel.classList.add('is-open');
+                        targetPanel.setAttribute('aria-hidden', 'false');
+                        scrollManagePanelIntoView(targetPanel);
+                    }
+                });
+            });
+
+            closeButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    closeManagePanels(true);
+                });
+            });
 
             document.addEventListener('click', function (event) {
-                if (editPanel.classList.contains('is-open') &&
+                var clickedInsideOpenManagePanel = false;
+
+                if (editPanel && editPanel.classList.contains('is-open') &&
                     !editPanel.contains(event.target) &&
                     !event.target.closest('.roleEditTrigger')) {
                     closeEditPanel();
                 }
 
-                if (deletePanel.classList.contains('is-open') &&
+                if (deletePanel && deletePanel.classList.contains('is-open') &&
                     !deletePanel.contains(event.target) &&
                     !event.target.closest('.roleDeleteTrigger')) {
                     closeDeletePanel();
                 }
+
+                managePanels.forEach(function (panel) {
+                    if (panel.classList.contains('is-open') && panel.contains(event.target)) {
+                        clickedInsideOpenManagePanel = true;
+                    }
+                });
+
+                if (!clickedInsideOpenManagePanel &&
+                    !event.target.closest('.roleUsersManageButton') &&
+                    !event.target.closest('.roleSectionToggle')) {
+                    closeManagePanels(true);
+                }
+            });
+
+            if (!filter || !filter.form) {
+                return;
+            }
+
+            var focusKey = 'roleUsersSearchFocus';
+            if (window.sessionStorage.getItem(focusKey) === 'true' || filter.value) {
+                window.sessionStorage.removeItem(focusKey);
+                filter.focus();
+                filter.setSelectionRange(filter.value.length, filter.value.length);
+            }
+
+            var submitTimer;
+            filter.addEventListener('input', function () {
+                window.clearTimeout(submitTimer);
+                submitTimer = window.setTimeout(function () {
+                    window.sessionStorage.setItem(focusKey, 'true');
+                    filter.form.submit();
+                }, 500);
             });
         })();
     </script>
