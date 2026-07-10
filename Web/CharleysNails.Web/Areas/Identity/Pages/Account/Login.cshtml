@@ -8,8 +8,8 @@
     ViewData["Title"] = "Login";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-3">
+<div class="row justify-content-center login-content-row">
+    <div class="col-md-3 login-form-column">
         <section>
             <form id="account" method="post">
                 <div asp-validation-summary="All" class="text-danger"></div>
@@ -48,8 +48,8 @@
     @if (Environment.IsDevelopment())
     {
         var devPassword = Configuration["SeedAccounts:Password"];
-        <div class="col-md-4">
-            <div class="card border-warning mt-4" id="dev-panel" data-pw="@devPassword" style="max-width:60%;">
+        <div class="col-md-4 dev-panel-column">
+            <div class="card border-warning mt-4" id="dev-panel" data-pw="@devPassword">
                 <div class="card-header bg-warning text-dark py-2">
                     <strong>DEV ONLY — Seeded Accounts</strong>
                 </div>

@@ -883,7 +883,10 @@ hr.bg-dark { display: none !important; }
 }
 #dev-panel {
     border-color: #BA55D3 !important;
+    min-width: 400px;
+    width: 400px;
 }
+
 #dev-panel .badge {
     border-radius: 50rem;
     color: #ffffff !important;
@@ -928,6 +931,52 @@ hr.bg-dark { display: none !important; }
     text-decoration: none;
     padding: 2px 4px;
     border-radius: 3px;
+}
+
+@media (max-width: 1299.98px) {
+    .login-content-row {
+        column-gap: 12px;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .login-form-column,
+    .dev-panel-column {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    .login-form-column {
+        flex: 0 0 45%;
+        max-width: 45%;
+    }
+
+    .dev-panel-column {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    #account,
+    #dev-panel {
+        max-width: none;
+        width: 95%;
+    }
+
+    #dev-panel {
+        width: 400px;
+    }
+}
+
+@media (max-width: 899.98px) {
+    .login-form-column,
+    .dev-panel-column {
+        flex: 0 0 95%;
+        max-width: 95%;
+    }
+
+    #dev-panel {
+        min-width: 0;
+    }
 }
 
 /*********************************
