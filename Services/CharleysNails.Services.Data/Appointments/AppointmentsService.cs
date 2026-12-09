@@ -24,6 +24,7 @@ namespace CharleysNails.Services.Data.Appointments
         private readonly IDeletableEntityRepository<Appointment> appointmentsRepository;
         private readonly IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository;
         private readonly IRepository<AppointmentStatus> appointmentStatusesRepository;
+        private readonly IDeletableEntityRepository<Service> servicesRepository;
         private readonly ISystemClock clock;
 
         /// <summary>
@@ -39,6 +40,9 @@ namespace CharleysNails.Services.Data.Appointments
         /// <param name="appointmentStatusesRepository">
         /// The appointment statuses lookup repository.
         /// </param>
+        /// <param name="servicesRepository">
+        /// The services repository, used to capture the price at booking time.
+        /// </param>
         /// <param name="clock">
         /// The system clock abstraction for resolving the current time.
         /// </param>
@@ -46,11 +50,13 @@ namespace CharleysNails.Services.Data.Appointments
             IDeletableEntityRepository<Appointment> appointmentsRepository,
             IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository,
             IRepository<AppointmentStatus> appointmentStatusesRepository,
+            IDeletableEntityRepository<Service> servicesRepository,
             ISystemClock clock)
         {
             this.appointmentsRepository = appointmentsRepository;
             this.appointmentRatingsRepository = appointmentRatingsRepository;
             this.appointmentStatusesRepository = appointmentStatusesRepository;
+            this.servicesRepository = servicesRepository;
             this.clock = clock;
         }
 
@@ -73,6 +79,20 @@ namespace CharleysNails.Services.Data.Appointments
                     "Pending appointment status was not found.");
             }
 
+            // Capture the price now so later price changes don't rewrite booking history.
+            // Nail art has no separate price yet, so only the base service price is stored.
+            var servicePrice = await this.servicesRepository
+                .AllAsNoTracking()
+                .Where(x => x.Id == serviceId)
+                .Select(x => (decimal?)x.Price)
+                .FirstOrDefaultAsync();
+
+            if (servicePrice == null)
+            {
+                throw new InvalidOperationException(
+                    $"Service with id '{serviceId}' was not found.");
+            }
+
             var appointment = new Appointment
             {
                 ScheduledFor = scheduledFor,
@@ -80,6 +100,7 @@ namespace CharleysNails.Services.Data.Appointments
                 ServiceId = serviceId,
                 AppointmentStatusId = pendingStatusId,
                 HasNailArt = hasNailArt,
+                PriceAtBooking = servicePrice.Value,
             };
 
             await this.appointmentsRepository.AddAsync(appointment);
