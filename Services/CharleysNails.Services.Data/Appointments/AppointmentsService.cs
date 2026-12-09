@@ -67,16 +67,18 @@ namespace CharleysNails.Services.Data.Appointments
             DateTimeOffset scheduledFor,
             bool hasNailArt = false)
         {
-            var pendingStatusId = await this.appointmentStatusesRepository
+            // Phase 1 decision: bookings auto-confirm on creation. Staff can still
+            // decline or cancel afterwards through SetStatusAsync.
+            var confirmedStatusId = await this.appointmentStatusesRepository
                 .AllAsNoTracking()
-                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Pending)
+                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Confirmed)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync();
 
-            if (pendingStatusId == default)
+            if (confirmedStatusId == default)
             {
                 throw new InvalidOperationException(
-                    "Pending appointment status was not found.");
+                    "Confirmed appointment status was not found.");
             }
 
             // Capture the price now so later price changes don't rewrite booking history.
@@ -98,7 +100,7 @@ namespace CharleysNails.Services.Data.Appointments
                 ScheduledFor = scheduledFor,
                 UserId = userId,
                 ServiceId = serviceId,
-                AppointmentStatusId = pendingStatusId,
+                AppointmentStatusId = confirmedStatusId,
                 HasNailArt = hasNailArt,
                 PriceAtBooking = servicePrice.Value,
             };

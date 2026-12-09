@@ -89,7 +89,7 @@ public class BrevoEmailSender : IEmailSender, IEmailService
         this.SendCoreAsync(
             "Your booking is confirmed",
             user.Email!,
-            $"""<p>Hello {WebUtility.HtmlEncode(user.UserName)},</p><p>Your appointment for <strong>{WebUtility.HtmlEncode(serviceName)}</strong>at <strong>{WebUtility.HtmlEncode(salonName)}</strong>is confirmed for {scheduledFor.ToString("f", CultureInfo.InvariantCulture)}.</p>""",
+            $"""<p>Hello {WebUtility.HtmlEncode(user.UserName)},</p><p>Your appointment for <strong>{WebUtility.HtmlEncode(serviceName)}</strong> at <strong>{WebUtility.HtmlEncode(salonName)}</strong> is confirmed for {scheduledFor.ToString("f", CultureInfo.InvariantCulture)}.</p>""",
             CancellationToken.None);
 
     /// <summary>

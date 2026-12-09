@@ -178,7 +178,7 @@ sequenceDiagram
     AppointmentsController->>AvailabilityService: Re-check slot availability
     AvailabilityService-->>AppointmentsController: Slot still available
     AppointmentsController->>AppointmentsService: AddAsync(userId, serviceId, scheduledFor, hasNailArt)
-    AppointmentsService->>Repositories: Create pending appointment
+    AppointmentsService->>Repositories: Create confirmed appointment (auto-confirm, price captured)
     Repositories->>DbContext: SaveChangesAsync
     DbContext-->>Repositories: Audit fields and soft-delete filters applied
     AppointmentsController->>EmailService: Send booking confirmation
@@ -186,7 +186,7 @@ sequenceDiagram
     AppointmentsController-->>Browser: Booking confirmation page
 ```
 
-This target flow matches the implemented service responsibilities: `AvailabilityService` calculates valid slots, `AppointmentsService` creates pending appointments, and `IEmailService` provides the transactional email boundary. Before presenting the app as complete, the public controller should actively wire these services back into the customer booking UI.
+This flow matches the implemented service responsibilities: `AvailabilityService` calculates valid slots, `AppointmentsService` creates appointments already in the Confirmed status (the Phase 1 auto-confirm decision in `PHASE1_PLAN.md`), and `IEmailService` provides the transactional email boundary. In the current code the booking actions live on the public `ServicesController`, which sends the confirmation email after the appointment is saved; an email failure is logged and does not undo the booking. Staff can still decline or cancel an appointment afterwards from the staff appointment details page.
 
 ## Staff Appointment Moderation Flow
 

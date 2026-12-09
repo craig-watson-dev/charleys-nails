@@ -82,6 +82,26 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         }
 
         [Fact]
+        public async Task AddAsyncShouldSaveAsConfirmed()
+        {
+            // Phase 1 locked decision: bookings auto-confirm on creation.
+            await this.SeedStatusesAndServiceAsync();
+
+            var id = await this.Service.AddAsync(
+                Guid.NewGuid().ToString(),
+                1,
+                DateTimeOffset.UtcNow.AddDays(5));
+
+            var statusName = await this.DbContext.Appointments
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => x.AppointmentStatus.Name)
+                .SingleAsync();
+
+            Assert.Equal(GlobalConstants.AppointmentStatuses.Confirmed, statusName);
+        }
+
+        [Fact]
         public async Task AddAsyncShouldThrowWhenServiceDoesNotExist()
         {
             await this.SeedStatusesAndServiceAsync();

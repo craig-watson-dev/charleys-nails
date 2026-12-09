@@ -14,7 +14,8 @@ namespace CharleysNails.Services.Data.Appointments
     public interface IAppointmentsService
     {
         /// <summary>
-        /// Creates a new appointment in the Pending status.
+        /// Creates a new appointment in the Confirmed status (Phase 1 auto-confirm),
+        /// capturing the service's current price.
         /// </summary>
         /// <param name="userId">The id of the user the appointment belongs to.</param>
         /// <param name="serviceId">The id of the booked service.</param>

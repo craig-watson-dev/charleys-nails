@@ -5,12 +5,16 @@ namespace CharleysNails.Web.Controllers
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Services.Data.Availability;
+    using CharleysNails.Services.Data.Salons;
     using CharleysNails.Services.Data.Services;
+    using CharleysNails.Services.Messaging;
     using CharleysNails.Web.ViewModels.Appointments;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Public controller for browsing the salon's available services.
@@ -21,6 +25,9 @@ namespace CharleysNails.Web.Controllers
         private readonly IAppointmentsService appointmentsService;
         private readonly IAvailabilityService availabilityService;
         private readonly Microsoft.AspNetCore.Identity.UserManager<CharleysNails.Data.Models.ApplicationUser> userManager;
+        private readonly ISalonsService salonsService;
+        private readonly IEmailService emailService;
+        private readonly ILogger<ServicesController> logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ServicesController"/> class.
@@ -29,16 +36,25 @@ namespace CharleysNails.Web.Controllers
         /// <param name="appointmentsService">Service for appointment data operations.</param>
         /// <param name="availabilityService">Service for computing available appointment slots.</param>
         /// <param name="userManager">Manages user identity operations.</param>
+        /// <param name="salonsService">Service for salon data, used for the confirmation email.</param>
+        /// <param name="emailService">Sends the booking confirmation email.</param>
+        /// <param name="logger">Logs booking confirmation email failures.</param>
         public ServicesController(
             IServicesService servicesService,
             IAppointmentsService appointmentsService,
             IAvailabilityService availabilityService,
-            Microsoft.AspNetCore.Identity.UserManager<CharleysNails.Data.Models.ApplicationUser> userManager)
+            Microsoft.AspNetCore.Identity.UserManager<CharleysNails.Data.Models.ApplicationUser> userManager,
+            ISalonsService salonsService,
+            IEmailService emailService,
+            ILogger<ServicesController> logger)
         {
             this.servicesService = servicesService;
             this.appointmentsService = appointmentsService;
             this.availabilityService = availabilityService;
             this.userManager = userManager;
+            this.salonsService = salonsService;
+            this.emailService = emailService;
+            this.logger = logger;
         }
 
         /// <summary>
@@ -162,8 +178,50 @@ namespace CharleysNails.Web.Controllers
             var userId = this.userManager.GetUserId(this.User);
             var id = await this.appointmentsService.AddAsync(userId, input.ServiceId, dateTime, input.HasNailArt);
 
+            await this.TrySendBookingConfirmationAsync(id);
+
             this.TempData["BookingSuccess"] = "Your appointment has been booked!";
             return this.RedirectToAction("Details", "Appointments", new { id });
+        }
+
+        /// <summary>
+        /// Sends the booking confirmation email. The booking is already saved, so a failure
+        /// here is logged and swallowed rather than shown to the customer.
+        /// </summary>
+        /// <param name="appointmentId">The id of the newly created appointment.</param>
+        private async Task TrySendBookingConfirmationAsync(int appointmentId)
+        {
+            try
+            {
+                var user = await this.userManager.GetUserAsync(this.User);
+                var details = await this.appointmentsService.GetDetailsByIdAsync(appointmentId);
+
+                if (user == null || details == null)
+                {
+                    this.logger.LogWarning(
+                        "Booking confirmation email skipped for appointment {AppointmentId}: user or appointment not found.",
+                        appointmentId);
+                    return;
+                }
+
+                var salonId = await this.salonsService.GetSingleIdAsync();
+                var salon = salonId == null ? null : await this.salonsService.GetByIdForEditAsync(salonId.Value);
+                var salonName = string.IsNullOrWhiteSpace(salon?.Name) ? GlobalConstants.SystemName : salon.Name;
+
+                // ScheduledFor is fake-UTC (Pacific wall-clock), so its DateTime is the local time to show.
+                await this.emailService.SendBookingConfirmationAsync(
+                    user,
+                    details.ServiceName,
+                    salonName,
+                    details.ScheduledFor.DateTime);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(
+                    ex,
+                    "Booking confirmation email failed for appointment {AppointmentId}.",
+                    appointmentId);
+            }
         }
 
         private void PreserveBookingInput(AppointmentInputModel input)
