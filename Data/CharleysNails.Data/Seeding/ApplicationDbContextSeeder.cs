@@ -10,14 +10,28 @@ namespace CharleysNails.Data.Seeding
     using Microsoft.Extensions.Logging;
 
     /// <summary>
-    /// Orchestrates the full application seed pipeline by running all registered
-    /// <see cref="ISeeder"/> implementations in sequence.
+    /// Orchestrates the application seed pipeline. Reference data the app needs in order to
+    /// run (roles, appointment statuses, services, the salon) is always seeded; demo data
+    /// (accounts, appointments, ratings, blog posts) only when <c>includeDemoData</c> is set.
     /// </summary>
     public class ApplicationDbContextSeeder : ISeeder
     {
+        private readonly bool includeDemoData;
+
         /// <summary>
-        /// Runs all application seeders, saves changes after each seeder,
-        /// and logs seeding progress.
+        /// Initializes a new instance of the <see cref="ApplicationDbContextSeeder"/> class.
+        /// </summary>
+        /// <param name="includeDemoData">
+        /// Whether to seed demo data as well as reference data. Pass true only in Development.
+        /// </param>
+        public ApplicationDbContextSeeder(bool includeDemoData)
+        {
+            this.includeDemoData = includeDemoData;
+        }
+
+        /// <summary>
+        /// Runs the reference seeders (and the demo seeders when enabled), saves changes
+        /// after each seeder, and logs seeding progress.
         /// </summary>
         /// <param name="dbContext">The application database context.</param>
         /// <param name="serviceProvider">The dependency injection service provider.</param>
@@ -40,21 +54,26 @@ namespace CharleysNails.Data.Seeding
 
             var logger = loggerFactory.CreateLogger<ApplicationDbContextSeeder>();
 
+            // Reference data: required in every environment.
             var seeders = new List<ISeeder>
             {
                 new RolesSeeder(),
-                new AccountsSeeder(),
-
                 new AppointmentStatusesSeeder(),
-
                 new ServicesSeeder(),
                 new SalonsSeeder(),
-
-                new AppointmentsSeeder(),
-                new AppointmentRatingsSeeder(),
-
-                new BlogPostsSeeder(),
             };
+
+            // Demo data: Development only. Runs after the reference data it depends on.
+            if (this.includeDemoData)
+            {
+                seeders.AddRange(new ISeeder[]
+                {
+                    new AccountsSeeder(),
+                    new AppointmentsSeeder(),
+                    new AppointmentRatingsSeeder(),
+                    new BlogPostsSeeder(),
+                });
+            }
 
             foreach (var seeder in seeders)
             {
