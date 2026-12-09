@@ -7,8 +7,10 @@ namespace CharleysNails.Web.Tests.Infrastructure
     using System.IO;
 
     using CharleysNails.Data;
+    using CharleysNails.Services.Messaging;
     using Microsoft.AspNetCore.DataProtection;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Identity.UI.Services;
     using Microsoft.AspNetCore.Mvc.Testing;
     using Microsoft.AspNetCore.TestHost;
     using Microsoft.EntityFrameworkCore;
@@ -19,8 +21,8 @@ namespace CharleysNails.Web.Tests.Infrastructure
 
     /// <summary>
     /// Runs the real Startup pipeline against a private EF InMemory database, in a chosen
-    /// hosting environment. Email is always the no-op sender (Brevo key blanked), so tests
-    /// never pick up a developer's user-secrets or send real mail.
+    /// hosting environment. Email is always the no-op sender and config overrides any
+    /// developer user-secrets, so tests never send real mail.
     /// </summary>
     public class TestWebApplicationFactory : WebApplicationFactory<Startup>
     {
@@ -41,7 +43,9 @@ namespace CharleysNails.Web.Tests.Infrastructure
             builder.ConfigureAppConfiguration(config =>
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    ["Brevo:ApiKey"] = string.Empty,
+                    // Placeholder so Startup's "key required in Production" guard passes;
+                    // the email services are replaced with the no-op sender below.
+                    ["Brevo:ApiKey"] = "test-placeholder-not-a-real-key",
                     ["SeedAccounts:Password"] = SeedPassword,
                 }));
 
@@ -52,6 +56,12 @@ namespace CharleysNails.Web.Tests.Infrastructure
                 services.RemoveAll<IDbContextOptionsConfiguration<ApplicationDbContext>>();
                 services.AddDbContext<ApplicationDbContext>(
                     options => options.UseInMemoryDatabase(this.databaseName));
+
+                // Never send real email from tests.
+                services.RemoveAll<IEmailService>();
+                services.RemoveAll<IEmailSender>();
+                services.AddTransient<IEmailService, NullEmailService>();
+                services.AddTransient<IEmailSender, NullEmailService>();
 
                 // Use a throwaway key ring instead of the developer's real (DPAPI-protected) one.
                 services.AddDataProtection().PersistKeysToFileSystem(
