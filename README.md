@@ -116,6 +116,12 @@ Notes:
 - In Development the sign-in page shows a panel that fills in the seeded accounts. Demo accounts, appointments, ratings and blog posts are seeded only in Development; roles, appointment statuses, services and the salon are seeded in every environment.
 - Email is optional locally. Without a `Brevo:ApiKey` the app starts with email disabled and prints a warning. See [`EMAIL_SETUP.md`](EMAIL_SETUP.md) to enable it.
 
+## Before deploying
+
+- Set `AllowedHosts` in `Web/CharleysNails.Web/appsettings.json` (or an environment-specific file) to the site's real host name. It is `*` today, which accepts any host name.
+- Set `Brevo:ApiKey` through the host's secret store. The app refuses to start in Production without it.
+- The seeded-accounts quick-login panel on the login page only renders in Development. Do not run a public site in the Development environment.
+
 ## Tests
 
 ```bash
