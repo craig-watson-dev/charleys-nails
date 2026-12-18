@@ -127,6 +127,12 @@ namespace CharleysNails.Web.Controllers
         [EnableRateLimiting(RateLimitPolicies.Availability)]
         public async Task<IActionResult> AvailableDays(int serviceId, bool hasNailArt, int year, int month)
         {
+            // Out-of-range values would otherwise throw and surface as a 500.
+            if (month < 1 || month > 12 || year < DateOnly.MinValue.Year || year > DateOnly.MaxValue.Year)
+            {
+                return this.BadRequest("Year or month is out of range.");
+            }
+
             var days = new List<string>();
             var daysInMonth = DateTime.DaysInMonth(year, month);
 
