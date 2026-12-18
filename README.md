@@ -1,5 +1,7 @@
 # Charley's Nails
 
+[![CI](https://github.com/craig-watson-dev/charleys-nails/actions/workflows/ci.yml/badge.svg)](https://github.com/craig-watson-dev/charleys-nails/actions/workflows/ci.yml)
+
 A booking site for a single nail salon, built with ASP.NET Core MVC on .NET 10, Entity Framework Core, SQL Server and ASP.NET Core Identity.
 
 Customers browse services, pick a free time slot and book. Staff manage appointments, services, the salon profile and the blog. Administrators also manage roles.
