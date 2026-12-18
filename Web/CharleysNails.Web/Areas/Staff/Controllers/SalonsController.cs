@@ -47,6 +47,13 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                 return this.View(input);
             }
 
+            // Id is a posted field; an unknown one is a 404, not an unhandled exception.
+            var existing = await this.salonsService.GetByIdForEditAsync(input.Id);
+            if (existing == null)
+            {
+                return this.NotFound();
+            }
+
             if (this.User.IsInRole(GlobalConstants.AdministratorRoleName))
             {
                 string? newImageUrl = null;
@@ -96,8 +103,7 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
             }
             else
             {
-                // Manager path: load protected fields from DB so form-posted values are ignored.
-                var existing = await this.salonsService.GetByIdForEditAsync(input.Id);
+                // Manager path: protected fields come from the DB so form-posted values are ignored.
                 await this.salonsService.UpdateAsync(
                     input.Id, existing.Name, existing.City, existing.Address, input.Phone, input.ContactEmail);
             }

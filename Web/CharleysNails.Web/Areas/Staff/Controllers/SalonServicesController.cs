@@ -66,7 +66,15 @@ public class SalonServicesController : StaffBaseController
     [HttpPost]
     public async Task<IActionResult> ToggleService(int serviceId)
     {
-        await this.servicesService.ChangeAvailabilityAsync(serviceId);
+        try
+        {
+            await this.servicesService.ChangeAvailabilityAsync(serviceId);
+        }
+        catch (InvalidOperationException)
+        {
+            // The service no longer exists (for example, deleted in another tab).
+            return this.NotFound(new { success = false });
+        }
 
         return this.Json(new { success = true });
     }
@@ -177,6 +185,15 @@ public class SalonServicesController : StaffBaseController
             return this.View(input);
         }
 
+        // Check the replacement image before saving anything, so a rejected image
+        // does not leave the text fields half-updated.
+        var hasNewImage = input.Image != null && input.Image.Length > 0;
+        if (hasNewImage && !ImageFileValidator.IsValidImage(input.Image))
+        {
+            this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
+            return this.View(input);
+        }
+
         await this.servicesService.UpdateAsync(
             id,
             input.Name,
@@ -184,14 +201,8 @@ public class SalonServicesController : StaffBaseController
             input.Price.Value,
             input.DurationMinutes.Value);
 
-        if (input.Image != null && input.Image.Length > 0)
+        if (hasNewImage)
         {
-            if (!ImageFileValidator.IsValidImage(input.Image))
-            {
-                this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
-                return this.View(input);
-            }
-
             var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
             Directory.CreateDirectory(uploadsFolder);
             var extension = Path.GetExtension(input.Image.FileName);
