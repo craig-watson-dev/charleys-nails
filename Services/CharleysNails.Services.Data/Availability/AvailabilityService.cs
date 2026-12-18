@@ -88,6 +88,7 @@ namespace CharleysNails.Services.Data.Availability
             }
 
             // Load the day's existing bookings so candidate slots can be checked for conflicts.
+            // Declined and cancelled bookings no longer hold their time, so they are excluded.
             var dayStart = new DateTimeOffset(
                 date.Year,
                 date.Month,
@@ -104,7 +105,9 @@ namespace CharleysNails.Services.Data.Availability
                 .Include(a => a.Service)
                 .Where(a =>
                     a.ScheduledFor >= dayStart &&
-                    a.ScheduledFor < dayEnd)
+                    a.ScheduledFor < dayEnd &&
+                    a.AppointmentStatus.Name != GlobalConstants.AppointmentStatuses.Declined &&
+                    a.AppointmentStatus.Name != GlobalConstants.AppointmentStatuses.Cancelled)
                 .ToListAsync();
 
             // Convert each booking into a blocked time window (its duration plus a cleanup buffer).

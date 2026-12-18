@@ -206,13 +206,11 @@ public class SalonServicesController : StaffBaseController
             await this.servicesService.UpdateImageAsync(id, newImageUrl);
 
             // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
-            if (input.ImageUrl != null && input.ImageUrl.StartsWith("/Images/Uploads/"))
+            // ImageUrl is a posted field, so it must resolve to a file inside the uploads folder.
+            if (UploadedImagePath.TryResolve(this.webHostEnvironment.WebRootPath, input.ImageUrl, out var oldPhysicalPath))
             {
                 try
                 {
-                    var oldPhysicalPath = Path.Combine(
-                        this.webHostEnvironment.WebRootPath,
-                        input.ImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
                     if (System.IO.File.Exists(oldPhysicalPath))
                     {
                         System.IO.File.Delete(oldPhysicalPath);

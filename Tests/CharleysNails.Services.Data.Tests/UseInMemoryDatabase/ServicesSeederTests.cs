@@ -23,6 +23,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         public async Task SeedAsyncShouldAddExactlyFourServices()
         {
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
+            await this.DbContext.SaveChangesAsync();
 
             var count = await this.DbContext.Services.CountAsync();
 
@@ -33,6 +34,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         public async Task SeedAsyncShouldAddServicesWithCorrectNames()
         {
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
+            await this.DbContext.SaveChangesAsync();
 
             var names = await this.DbContext.Services
                 .Select(s => s.Name)
@@ -48,6 +50,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         public async Task SeedAsyncShouldAddServicesWithCorrectDurationMinutes()
         {
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
+            await this.DbContext.SaveChangesAsync();
 
             var durations = await this.DbContext.Services
                 .OrderBy(service => service.DurationMinutes)
@@ -63,7 +66,9 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var seeder = new ServicesSeeder();
 
             await seeder.SeedAsync(this.DbContext, this.ServiceProvider);
+            await this.DbContext.SaveChangesAsync();
             await seeder.SeedAsync(this.DbContext, this.ServiceProvider);
+            await this.DbContext.SaveChangesAsync();
 
             var count = await this.DbContext.Services.CountAsync();
 

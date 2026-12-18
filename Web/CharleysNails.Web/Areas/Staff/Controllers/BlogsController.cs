@@ -168,16 +168,14 @@ public class BlogsController : StaffBaseController
 
     private void TryDeleteUploadedImage(string? imageUrl)
     {
-        if (imageUrl == null || !imageUrl.StartsWith("/Images/Uploads/"))
+        // imageUrl is a posted field, so it must resolve to a file inside the uploads folder.
+        if (!UploadedImagePath.TryResolve(this.webHostEnvironment.WebRootPath, imageUrl, out var oldPhysicalPath))
         {
             return;
         }
 
         try
         {
-            var oldPhysicalPath = Path.Combine(
-                this.webHostEnvironment.WebRootPath,
-                imageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
             if (System.IO.File.Exists(oldPhysicalPath))
             {
                 System.IO.File.Delete(oldPhysicalPath);

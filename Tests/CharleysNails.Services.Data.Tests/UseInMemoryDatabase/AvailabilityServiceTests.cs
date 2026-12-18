@@ -309,6 +309,42 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayStandardSlotCount, slots.Count);
         }
 
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Declined)]
+        public async Task CancelledOrDeclinedAppt_DoesNotBlockSlot(string statusName)
+        {
+            var serviceId = await this.SeedServiceAsync(
+                GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
+
+            var openingSlot = CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour);
+
+            await this.SeedAppointmentAsync(openingSlot, serviceId, statusName: statusName);
+
+            var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
+
+            Assert.Contains(openingSlot, slots);
+            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayStandardSlotCount, slots.Count);
+        }
+
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Pending)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Completed)]
+        public async Task ActiveAppt_StillBlocksSlot(string statusName)
+        {
+            var serviceId = await this.SeedServiceAsync(
+                GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
+
+            var openingSlot = CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour);
+
+            await this.SeedAppointmentAsync(openingSlot, serviceId, statusName: statusName);
+
+            var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
+
+            Assert.DoesNotContain(openingSlot, slots);
+        }
+
         [Fact]
         public async Task AfterBooking_SlotIsRemovedFromAvailableSlots()
         {
@@ -392,8 +428,10 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             DateTimeOffset scheduledFor,
             int serviceId,
             bool hasNailArt = false,
-            int appointmentStatusId = 1)
+            string statusName = GlobalConstants.AppointmentStatuses.Confirmed)
         {
+            var appointmentStatusId = await this.EnsureStatusAsync(statusName);
+
             var appointment = new Appointment
             {
                 ScheduledFor = scheduledFor,
@@ -407,6 +445,27 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             await this.DbContext.SaveChangesAsync();
 
             this.DbContext.Entry(appointment).State = EntityState.Detached;
+        }
+
+        private async Task<int> EnsureStatusAsync(string statusName)
+        {
+            var existing = await this.DbContext.AppointmentStatuses
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Name == statusName);
+
+            if (existing != null)
+            {
+                return existing.Id;
+            }
+
+            var status = new AppointmentStatus { Name = statusName };
+
+            await this.DbContext.AppointmentStatuses.AddAsync(status);
+            await this.DbContext.SaveChangesAsync();
+
+            this.DbContext.Entry(status).State = EntityState.Detached;
+
+            return status.Id;
         }
     }
 }

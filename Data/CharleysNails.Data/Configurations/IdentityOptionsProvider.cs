@@ -1,6 +1,8 @@
 // Data/CharleysNails.Data/Configurations/IdentityOptionsProvider.cs
 namespace CharleysNails.Data.Configurations
 {
+    using System;
+
     using Microsoft.AspNetCore.Identity;
 
     /// <summary>
@@ -12,7 +14,8 @@ namespace CharleysNails.Data.Configurations
         /// Applies the Identity password and sign-in rules: passwords must contain a digit,
         /// a lowercase letter, an uppercase letter, and a non-alphanumeric character, be at
         /// least eight characters long, and include at least one unique character. Sign-in
-        /// requires a confirmed account.
+        /// requires a confirmed account. Five failed password attempts lock the account for
+        /// fifteen minutes.
         /// </summary>
         /// <param name="options">The <see cref="IdentityOptions"/> to configure.</param>
         public static void GetIdentityOptions(IdentityOptions options)
@@ -24,6 +27,9 @@ namespace CharleysNails.Data.Configurations
             options.Password.RequiredLength = 8;
             options.Password.RequiredUniqueChars = 1;
             options.SignIn.RequireConfirmedAccount = true;
+            options.Lockout.AllowedForNewUsers = true;
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         }
     }
 }

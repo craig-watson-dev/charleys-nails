@@ -201,6 +201,23 @@ public class BrevoEmailSenderTests
         Assert.Contains("Charley&#39;s Nails", root.GetProperty("htmlContent").GetString());
     }
 
+    [Fact]
+    public async Task SendBookingConfirmationAsyncShouldSeparateBoldValuesFromSurroundingWords()
+    {
+        var (sender, calls) = CreateSender();
+
+        await sender.SendBookingConfirmationAsync(
+            UserWith(email: TestUserEmail),
+            "Manicure",
+            "Charley's Nails",
+            new DateTime(2026, 6, 6, 16, 0, 0, DateTimeKind.Utc));
+
+        var html = ParseBody(calls[0].Body).GetProperty("htmlContent").GetString();
+
+        Assert.Contains("<strong>Manicure</strong> at <strong>", html);
+        Assert.Contains("</strong> is confirmed for", html);
+    }
+
     /*
      * These tests verify optional reply-to behavior.
      */

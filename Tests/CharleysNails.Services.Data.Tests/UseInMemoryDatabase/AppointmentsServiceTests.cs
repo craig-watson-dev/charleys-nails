@@ -15,6 +15,8 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
     public class AppointmentsServiceTests : BaseServiceTests
     {
+        private const decimal TestServicePrice = 55.00m;
+
         private static int nextAppointmentId = 1;
 
         private IAppointmentsService Service =>
@@ -56,6 +58,59 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var appointmentsCount = await this.DbContext.Appointments.CountAsync();
 
             Assert.Equal(1, appointmentsCount);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task AddAsyncShouldStoreBaseServicePriceAtBooking(bool hasNailArt)
+        {
+            await this.SeedStatusesAndServiceAsync();
+
+            var id = await this.Service.AddAsync(
+                Guid.NewGuid().ToString(),
+                1,
+                DateTimeOffset.UtcNow.AddDays(5),
+                hasNailArt);
+
+            var appointment = await this.DbContext.Appointments
+                .AsNoTracking()
+                .SingleAsync(x => x.Id == id);
+
+            // Nail art has no price of its own yet; the base service price is stored.
+            Assert.Equal(TestServicePrice, appointment.PriceAtBooking);
+        }
+
+        [Fact]
+        public async Task AddAsyncShouldSaveAsConfirmed()
+        {
+            // Phase 1 locked decision: bookings auto-confirm on creation.
+            await this.SeedStatusesAndServiceAsync();
+
+            var id = await this.Service.AddAsync(
+                Guid.NewGuid().ToString(),
+                1,
+                DateTimeOffset.UtcNow.AddDays(5));
+
+            var statusName = await this.DbContext.Appointments
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => x.AppointmentStatus.Name)
+                .SingleAsync();
+
+            Assert.Equal(GlobalConstants.AppointmentStatuses.Confirmed, statusName);
+        }
+
+        [Fact]
+        public async Task AddAsyncShouldThrowWhenServiceDoesNotExist()
+        {
+            await this.SeedStatusesAndServiceAsync();
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => this.Service.AddAsync(
+                    Guid.NewGuid().ToString(),
+                    999,
+                    DateTimeOffset.UtcNow.AddDays(5)));
         }
 
         [Fact]
@@ -337,7 +392,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             if (!this.DbContext.Services.Any(x => x.Id == 1))
             {
                 await this.DbContext.Services.AddAsync(
-                    new Service { Id = 1, Name = "Test Service", Description = "Test", DurationMinutes = 60 });
+                    new Service { Id = 1, Name = "Test Service", Description = "Test", DurationMinutes = 60, Price = TestServicePrice });
             }
 
             await this.DbContext.SaveChangesAsync();

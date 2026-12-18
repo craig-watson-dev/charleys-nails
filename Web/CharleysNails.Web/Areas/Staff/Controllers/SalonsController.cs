@@ -77,15 +77,12 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                     input.Id, input.Name, input.City, input.Address, input.Phone, input.ContactEmail, newImageUrl);
 
                 // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
+                // oldImageUrl is a posted field, so it must resolve to a file inside the uploads folder.
                 if (newImageUrl != null
-                    && oldImageUrl != null
-                    && oldImageUrl.StartsWith("/Images/Uploads/"))
+                    && UploadedImagePath.TryResolve(this.webHostEnvironment.WebRootPath, oldImageUrl, out var oldPhysicalPath))
                 {
                     try
                     {
-                        var oldPhysicalPath = Path.Combine(
-                            this.webHostEnvironment.WebRootPath,
-                            oldImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
                         if (System.IO.File.Exists(oldPhysicalPath))
                         {
                             System.IO.File.Delete(oldPhysicalPath);
