@@ -392,7 +392,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             if (!this.DbContext.Services.Any(x => x.Id == 1))
             {
                 await this.DbContext.Services.AddAsync(
-                    new Service { Id = 1, Name = "Test Service", Description = "Test", DurationMinutes = 60, Price = TestServicePrice });
+                    new Service { Id = 1, Name = "Test Service", Description = "Test", DurationMinutes = 60, Price = TestServicePrice, IsAvailable = true });
             }
 
             await this.DbContext.SaveChangesAsync();
