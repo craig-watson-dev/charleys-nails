@@ -87,6 +87,53 @@ namespace CharleysNails.Web.Tests.Controllers
             Assert.False(File.Exists(oldFile));
         }
 
+        [Fact]
+        public async Task EditServiceShouldSaveNothingWhenTheReplacementImageIsRejected()
+        {
+            var serviceId = await this.SeedServiceAsync("/Images/Uploads/current.png");
+            var controller = this.CreateController();
+
+            var notAnImage = System.Text.Encoding.ASCII.GetBytes("this is plain text, not an image");
+            var input = this.EditInput(serviceId, "/Images/Uploads/current.png");
+            input.Name = "Renamed";
+            input.Price = 99.00m;
+            input.Image = new FormFile(new MemoryStream(notAnImage), 0, notAnImage.Length, "Image", "fake.png");
+
+            var result = await controller.EditService(serviceId, input);
+
+            Assert.IsType<ViewResult>(result);
+            Assert.False(controller.ModelState.IsValid);
+
+            var db = this.scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var saved = await db.Services.AsNoTracking().SingleAsync(x => x.Id == serviceId);
+            Assert.Equal("Manicure", saved.Name);
+            Assert.Equal(40.00m, saved.Price);
+            Assert.Equal("/Images/Uploads/current.png", saved.ImageUrl);
+        }
+
+        [Fact]
+        public async Task ToggleServiceShouldReturnNotFoundForAnUnknownService()
+        {
+            var controller = this.CreateController();
+
+            var result = await controller.ToggleService(987654);
+
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task ToggleServiceShouldFlipAvailabilityForAKnownService()
+        {
+            var serviceId = await this.SeedServiceAsync("/Images/Uploads/current.png");
+            var controller = this.CreateController();
+
+            var result = await controller.ToggleService(serviceId);
+
+            Assert.IsType<JsonResult>(result);
+            var db = this.scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.False((await db.Services.AsNoTracking().SingleAsync(x => x.Id == serviceId)).IsAvailable);
+        }
+
         public void Dispose()
         {
             this.scope.Dispose();
