@@ -52,9 +52,12 @@ namespace CharleysNails.Web.Tests.Controllers
         {
             var services = new ServiceCollection();
 
+            // One database name for the whole fixture, so every scope sees the same data.
+            var databaseName = Guid.NewGuid().ToString();
+
             services.AddLogging();
             services.AddDbContext<ApplicationDbContext>(
-                options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+                options => options.UseInMemoryDatabase(databaseName));
             services.AddIdentityCore<ApplicationUser>()
                 .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
@@ -109,6 +112,35 @@ namespace CharleysNails.Web.Tests.Controllers
             Assert.Equal(1, await this.DbContext.Appointments.CountAsync());
         }
 
+        [Fact]
+        public async Task SimultaneousBookingsForTheSameSlotShouldCreateOnlyOneAppointment()
+        {
+            const int Attempts = 12;
+            var (userId, serviceId) = await this.SeedAsync();
+
+            // Each attempt gets its own scope (its own DbContext), like separate web requests,
+            // and its own thread so the availability check and the insert can interleave.
+            var attempts = Enumerable.Range(0, Attempts).Select(_ => Task.Run(async () =>
+            {
+                using var requestScope = this.provider.CreateScope();
+                var controller = this.CreateController(
+                    new CapturingEmailService(),
+                    userId,
+                    requestScope.ServiceProvider);
+
+                return await controller.BookAppointment(ValidInput(serviceId));
+            }));
+
+            var results = await Task.WhenAll(attempts);
+
+            var booked = results
+                .OfType<RedirectToActionResult>()
+                .Count(r => r.ActionName == "Details");
+
+            Assert.Equal(1, booked);
+            Assert.Equal(1, await this.DbContext.Appointments.CountAsync());
+        }
+
         public void Dispose()
         {
             this.scope.Dispose();
@@ -124,9 +156,12 @@ namespace CharleysNails.Web.Tests.Controllers
                 HasNailArt = false,
             };
 
-        private ServicesController CreateController(IEmailService emailService, string userId)
+        private ServicesController CreateController(
+            IEmailService emailService,
+            string userId,
+            IServiceProvider? serviceProvider = null)
         {
-            var sp = this.scope.ServiceProvider;
+            var sp = serviceProvider ?? this.scope.ServiceProvider;
 
             var httpContext = new DefaultHttpContext
             {
