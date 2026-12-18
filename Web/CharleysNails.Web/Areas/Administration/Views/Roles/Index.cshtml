@@ -158,25 +158,66 @@
             min-width: 100px;
         }
 
+        .roleInlinePanelSlot {
+            display: grid;
+            grid-template-areas: "panel";
+            grid-template-columns: minmax(0, 470px);
+            grid-template-rows: 0;
+            margin-top: 10px;
+            position: relative;
+            transition: grid-template-rows 250ms ease, margin-bottom 250ms ease;
+            width: 470px;
+        }
+
+        .roleInlinePanelSlot.is-open {
+            grid-template-rows: 158px;
+        }
+
         .roleInlineEditPanel,
         .roleInlineDeletePanel {
             border: 2px solid #BA55D3;
-            margin-top: 10px;
+            grid-area: panel;
             max-height: 0;
             opacity: 0;
             overflow: hidden;
             padding: 0 18px;
             transform: translateY(-8px);
             transition: max-height 250ms ease, opacity 250ms ease, padding 250ms ease, transform 250ms ease;
-            width: 470px;
+            width: 100%;
         }
 
         .roleInlineEditPanel.is-open,
         .roleInlineDeletePanel.is-open {
-            max-height: 220px;
+            max-height: 260px;
             opacity: 1;
             padding: 16px 18px;
             transform: translateY(0);
+        }
+
+        .roleInlinePanelHeading {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .roleInlinePanelHeadingEdit {
+            color: #5594A5;
+        }
+
+        .roleInlinePanelHeadingDelete {
+            color: #B85C5C;
+            margin-bottom: 42px;
+        }
+
+        .roleInlineEditPanel.is-slide-left,
+        .roleInlineDeletePanel.is-slide-left {
+            transform: translateX(-34px);
+        }
+
+        .roleInlineEditPanel.is-slide-right,
+        .roleInlineDeletePanel.is-slide-right {
+            transform: translateX(34px);
         }
 
         .roleInlineEditActions,
@@ -390,8 +431,7 @@
                 padding-right: .1rem;
             }
 
-            .roleInlineEditPanel,
-            .roleInlineDeletePanel {
+            .roleInlinePanelSlot {
                 width: 100%;
             }
 
@@ -484,44 +524,44 @@
                             </table>
                         </div>
 
-                        <div class="roleInlineEditPanel" id="roleInlineEditPanel" aria-hidden="true">
-                            <form asp-area="Administration" asp-controller="Roles" asp-action="Edit" method="post">
-                                <input type="hidden" name="Id" id="roleInlineEditId" />
-                                <div class="form-group mb-0">
-                                    <label for="roleInlineEditName">Role name</label>
-                                    <input type="text"
-                                           name="Name"
-                                           id="roleInlineEditName"
-                                           class="form-control"
-                                           autocomplete="off"
-                                           required />
-                                </div>
-                                <div class="roleInlineEditActions">
-                                    <button type="submit" class="btn btn-brand-confirm">
-                                        <i class="fas fa-save"></i> Save
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" id="roleInlineEditCancel">
-                                        Cancel
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                        <div class="roleInlinePanelSlot" id="roleInlinePanelSlot">
+                            <div class="roleInlineEditPanel" id="roleInlineEditPanel" aria-hidden="true">
+                                <form asp-area="Administration" asp-controller="Roles" asp-action="Edit" method="post">
+                                    <input type="hidden" name="Id" id="roleInlineEditId" />
+                                    <h3 class="roleInlinePanelHeading roleInlinePanelHeadingEdit">Rename Role</h3>
+                                    <div class="form-group mb-0">
+                                        <input type="text"
+                                               name="Name"
+                                               id="roleInlineEditName"
+                                               class="form-control"
+                                               autocomplete="off"
+                                               required />
+                                    </div>
+                                    <div class="roleInlineEditActions">
+                                        <button type="submit" class="btn btn-brand-confirm">
+                                            <i class="fas fa-save"></i> Save
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="roleInlineEditCancel">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
 
-                        <div class="roleInlineDeletePanel" id="roleInlineDeletePanel" aria-hidden="true">
-                            <form asp-area="Administration" asp-controller="Roles" asp-action="Delete" method="post">
-                                <input type="hidden" name="id" id="roleInlineDeleteId" />
-                                <p class="mb-0">
-                                    Delete role <span class="roleInlineDeleteName" id="roleInlineDeleteName"></span>?
-                                </p>
-                                <div class="roleInlineDeleteActions">
-                                    <button type="submit" class="btn btn-brand-danger">
-                                        <i class="fas fa-trash-alt"></i> Delete
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" id="roleInlineDeleteCancel">
-                                        Cancel
-                                    </button>
-                                </div>
-                            </form>
+                            <div class="roleInlineDeletePanel" id="roleInlineDeletePanel" aria-hidden="true">
+                                <form asp-area="Administration" asp-controller="Roles" asp-action="Delete" method="post">
+                                    <input type="hidden" name="id" id="roleInlineDeleteId" />
+                                    <h3 class="roleInlinePanelHeading roleInlinePanelHeadingDelete">Delete Role "<span class="roleInlineDeleteName" id="roleInlineDeleteName"></span>"</h3>
+                                    <div class="roleInlineDeleteActions">
+                                        <button type="submit" class="btn btn-brand-danger">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" id="roleInlineDeleteCancel">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -755,6 +795,7 @@
         (function () {
             var sections = document.getElementById('roleAdminSections');
             var sectionButtons = document.querySelectorAll('.roleSectionToggle');
+            var roleInlinePanelSlot = document.getElementById('roleInlinePanelSlot');
             var editPanel = document.getElementById('roleInlineEditPanel');
             var editIdInput = document.getElementById('roleInlineEditId');
             var editNameInput = document.getElementById('roleInlineEditName');
@@ -771,26 +812,162 @@
             var closeButtons = document.querySelectorAll('.roleUsersManageClose');
             var scrollAnimationFrame = null;
 
-            function closeEditPanel() {
-                if (!editPanel) {
-                    return;
+            function clearEditPanel() {
+                if (editIdInput) {
+                    editIdInput.value = '';
                 }
 
-                editPanel.classList.remove('is-open');
-                editPanel.setAttribute('aria-hidden', 'true');
-                editIdInput.value = '';
-                editNameInput.value = '';
+                if (editNameInput) {
+                    editNameInput.value = '';
+                }
             }
 
-            function closeDeletePanel() {
-                if (!deletePanel) {
+            function clearDeletePanel() {
+                if (deleteIdInput) {
+                    deleteIdInput.value = '';
+                }
+
+                if (deleteName) {
+                    deleteName.textContent = '';
+                }
+            }
+
+            function resetRolePanelMotion(panel) {
+                if (!panel) {
                     return;
                 }
 
-                deletePanel.classList.remove('is-open');
-                deletePanel.setAttribute('aria-hidden', 'true');
-                deleteIdInput.value = '';
-                deleteName.textContent = '';
+                panel.classList.remove('is-slide-left', 'is-slide-right');
+            }
+
+            function isRolePanelOpen(panel) {
+                return panel && panel.classList.contains('is-open');
+            }
+
+            function closeRolePanel(panel, direction, clearPanel, onClosed) {
+                if (!panel) {
+                    if (onClosed) {
+                        onClosed();
+                    }
+
+                    return;
+                }
+
+                if (panel.rolePanelCloseTimer) {
+                    window.clearTimeout(panel.rolePanelCloseTimer);
+                    panel.rolePanelCloseTimer = null;
+                }
+
+                resetRolePanelMotion(panel);
+
+                if (!isRolePanelOpen(panel)) {
+                    if (clearPanel) {
+                        clearPanel();
+                    }
+
+                    if (onClosed) {
+                        onClosed();
+                    }
+
+                    return;
+                }
+
+                if (direction) {
+                    panel.classList.add(direction === 'left' ? 'is-slide-left' : 'is-slide-right');
+                }
+
+                window.requestAnimationFrame(function () {
+                    panel.classList.remove('is-open');
+                    panel.setAttribute('aria-hidden', 'true');
+                });
+
+                panel.rolePanelCloseTimer = window.setTimeout(function () {
+                    resetRolePanelMotion(panel);
+
+                    if (clearPanel) {
+                        clearPanel();
+                    }
+
+                    panel.rolePanelCloseTimer = null;
+
+                    if (onClosed) {
+                        onClosed();
+                    }
+                }, 280);
+            }
+
+            function updateRolePanelSlot() {
+                if (!roleInlinePanelSlot) {
+                    return;
+                }
+
+                if (isRolePanelOpen(editPanel) || isRolePanelOpen(deletePanel)) {
+                    roleInlinePanelSlot.classList.add('is-open');
+                    return;
+                }
+
+                roleInlinePanelSlot.classList.remove('is-open');
+            }
+
+            function closeEditPanel(options) {
+                options = options || {};
+                closeRolePanel(editPanel, options.direction, clearEditPanel, options.onClosed);
+            }
+
+            function closeDeletePanel(options) {
+                options = options || {};
+                closeRolePanel(deletePanel, options.direction, clearDeletePanel, options.onClosed);
+            }
+
+            function closeRolePanels(scrollToTop, direction, onClosed) {
+                var openPanels = [];
+
+                if (isRolePanelOpen(editPanel)) {
+                    openPanels.push({
+                        panel: editPanel,
+                        clearPanel: clearEditPanel
+                    });
+                }
+
+                if (isRolePanelOpen(deletePanel)) {
+                    openPanels.push({
+                        panel: deletePanel,
+                        clearPanel: clearDeletePanel
+                    });
+                }
+
+                if (!openPanels.length) {
+                    if (onClosed) {
+                        onClosed();
+                    }
+
+                    return;
+                }
+
+                function collapseRolePanels() {
+                    var remainingPanels = openPanels.length;
+
+                    openPanels.forEach(function (item) {
+                        closeRolePanel(item.panel, direction, item.clearPanel, function () {
+                            remainingPanels -= 1;
+
+                            if (!remainingPanels) {
+                                updateRolePanelSlot();
+
+                                if (onClosed) {
+                                    onClosed();
+                                }
+                            }
+                        });
+                    });
+                }
+
+                if (scrollToTop) {
+                    animateScrollTo(0, 1200, collapseRolePanels);
+                    return;
+                }
+
+                collapseRolePanels();
             }
 
             function animateScrollTo(targetTop, duration, onComplete) {
@@ -880,14 +1057,53 @@
                 }, 280);
             }
 
+            function scrollRolePanelIntoView(panel) {
+                window.setTimeout(function () {
+                    var bottomGap = 44;
+                    var rect = panel.getBoundingClientRect();
+                    var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    var targetTop = scrollTop + rect.bottom - window.innerHeight + bottomGap;
+
+                    if (targetTop > scrollTop) {
+                        animateScrollTo(targetTop, 1400);
+                    }
+                }, 280);
+            }
+
+            function openRolePanel(panel, direction) {
+                if (!panel) {
+                    return;
+                }
+
+                if (panel.rolePanelCloseTimer) {
+                    window.clearTimeout(panel.rolePanelCloseTimer);
+                    panel.rolePanelCloseTimer = null;
+                }
+
+                resetRolePanelMotion(panel);
+
+                if (direction) {
+                    panel.classList.add(direction === 'left' ? 'is-slide-left' : 'is-slide-right');
+                }
+
+                panel.classList.add('is-open');
+                panel.setAttribute('aria-hidden', 'false');
+                updateRolePanelSlot();
+
+                window.requestAnimationFrame(function () {
+                    resetRolePanelMotion(panel);
+                });
+
+                scrollRolePanelIntoView(panel);
+            }
+
             function showSection(sectionName) {
                 if (!sections) {
                     return;
                 }
 
                 if (sectionName === 'userRoles') {
-                    closeEditPanel();
-                    closeDeletePanel();
+                    closeRolePanels(false);
                     sections.classList.remove('is-roles-active');
                     sections.classList.add('is-user-roles-active');
                     return;
@@ -910,11 +1126,12 @@
                 editButtons.forEach(function (button) {
                     button.addEventListener('click', function (event) {
                         event.stopPropagation();
-                        closeDeletePanel();
+                        var isSwitchingFromDelete = deletePanel.classList.contains('is-open');
+
+                        closeDeletePanel({ direction: isSwitchingFromDelete ? 'right' : null });
                         editIdInput.value = button.dataset.roleId || '';
                         editNameInput.value = button.dataset.roleName || '';
-                        editPanel.classList.add('is-open');
-                        editPanel.setAttribute('aria-hidden', 'false');
+                        openRolePanel(editPanel, isSwitchingFromDelete ? 'left' : null);
                         editNameInput.focus();
                         editNameInput.select();
                     });
@@ -923,16 +1140,22 @@
                 deleteButtons.forEach(function (button) {
                     button.addEventListener('click', function (event) {
                         event.stopPropagation();
-                        closeEditPanel();
+                        var isSwitchingFromEdit = editPanel.classList.contains('is-open');
+
+                        closeEditPanel({ direction: isSwitchingFromEdit ? 'left' : null });
                         deleteIdInput.value = button.dataset.roleId || '';
                         deleteName.textContent = button.dataset.roleName || '';
-                        deletePanel.classList.add('is-open');
-                        deletePanel.setAttribute('aria-hidden', 'false');
+                        openRolePanel(deletePanel, isSwitchingFromEdit ? 'right' : null);
                     });
                 });
 
-                editCancelButton.addEventListener('click', closeEditPanel);
-                deleteCancelButton.addEventListener('click', closeDeletePanel);
+                editCancelButton.addEventListener('click', function () {
+                    closeRolePanels(true);
+                });
+
+                deleteCancelButton.addEventListener('click', function () {
+                    closeRolePanels(true);
+                });
             }
 
             manageButtons.forEach(function (button) {
@@ -966,17 +1189,14 @@
 
             document.addEventListener('click', function (event) {
                 var clickedInsideOpenManagePanel = false;
+                var clickedInsideRolePanel = (editPanel && editPanel.contains(event.target)) ||
+                    (deletePanel && deletePanel.contains(event.target));
 
-                if (editPanel && editPanel.classList.contains('is-open') &&
-                    !editPanel.contains(event.target) &&
-                    !event.target.closest('.roleEditTrigger')) {
-                    closeEditPanel();
-                }
-
-                if (deletePanel && deletePanel.classList.contains('is-open') &&
-                    !deletePanel.contains(event.target) &&
+                if ((isRolePanelOpen(editPanel) || isRolePanelOpen(deletePanel)) &&
+                    !clickedInsideRolePanel &&
+                    !event.target.closest('.roleEditTrigger') &&
                     !event.target.closest('.roleDeleteTrigger')) {
-                    closeDeletePanel();
+                    closeRolePanels(true);
                 }
 
                 managePanels.forEach(function (panel) {
