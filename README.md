@@ -1,66 +1,73 @@
-# CharleysNails
+# Charley's Nails
 
-A modern nail salon booking platform built with ASP.NET Core MVC, Entity Framework Core, SQL Server, and ASP.NET Identity.
+A booking site for a single nail salon, built with ASP.NET Core MVC on .NET 10, Entity Framework Core, SQL Server and ASP.NET Core Identity.
 
-The application demonstrates layered architecture, authentication, appointment scheduling, service management, and responsive UI design.
----
+Customers browse services, pick a free time slot and book. Staff manage appointments, services, the salon profile and the blog. Administrators also manage roles.
+
+## Credits
+
+This project started as a fork of [BeautyBooking](https://github.com/marinakolova/BeautyBooking) by Marina Kolova (MIT licence), a multi-salon booking application.
+
+It has since been reworked into a single-salon application: the multi-salon, city and category features were removed, the booking flow was rebuilt around real opening hours and slot availability, AutoMapper was replaced with Mapperly, and the staff area, email, tests and security hardening were added. The original copyright notice is kept in [`LICENSE`](LICENSE).
 
 ## Features
 
-- Customer appointment booking
-- Salon service catalog with pricing and images
-- ASP.NET Identity authentication and authorization
-- Role-based admin functionality
-- Responsive Bootstrap UI
-- SQL Server database integration
-- Entity Framework Core data access
-- Layered architecture with separation of concerns
-- Unit and integration test projects
-- Email messaging service integration
-- Appointment availability calculations and scheduling logic
+**Customers**
+- Browse the service catalogue with prices, durations and images
+- Book an appointment from a calendar that only offers free slots
+- Optional nail-art add-on, which extends the appointment by 30 minutes
+- Booking confirmation email
+- View their own appointments and history; rate and review completed appointments
 
----
+**Staff** (Manager and Administrator roles)
+- Dashboard with appointment and revenue charts
+- View all appointments and change their status
+- Turn services on or off for booking; edit salon contact details
+- Write and manage blog posts
 
-## Tech Stack
+**Administrators**
+- Add and edit services, with image upload
+- Edit all salon details
+- Create roles and assign them to users; the built-in roles cannot be renamed or deleted
 
-### Backend
-- ASP.NET Core MVC (.NET 10)
-- C#
-- Entity Framework Core
-- SQL Server Express
-- ASP.NET Identity
+**Booking rules**
+- Opening hours: weekdays 4:00 pm to 8:00 pm, weekends 10:00 am to 6:00 pm (Pacific time)
+- Slots start every 30 minutes, with a 10-minute buffer after each appointment
+- Declined and cancelled appointments free their slot
+- The price is stored on the appointment at booking time
 
-### Frontend
-- Razor Views
-- Bootstrap
-- JavaScript
-- HTML5 / CSS3
+**Accounts and security**
+- Email confirmation required to sign in
+- Account lockout after five failed sign-ins
+- Anti-forgery validation on every POST
+- Uploaded images are checked by extension and file signature
 
-### Architecture & Tooling
-- Repository Pattern
-- Service Layer Architecture
-- AutoMapper / Mapping Layer
-- xUnit Testing
-- Git & GitHub
-- StyleCop Analyzers
+## Tech stack
 
----
+- ASP.NET Core MVC and Razor Pages (.NET 10), C#
+- Entity Framework Core 10 with SQL Server
+- ASP.NET Core Identity
+- [Mapperly](https://mapperly.riok.app/) for entity-to-view-model mapping
+- [Brevo](https://www.brevo.com) for transactional email
+- Bootstrap, JavaScript, flatpickr, Chart.js
+- xUnit and Moq for tests
+- StyleCop analyzers
 
-## Solution Structure
+## Solution structure
 
 ```text
 Data/
-    CharleysNails.Data
+    CharleysNails.Data               Entities, DbContext, migrations, repositories, seeders
 
 Services/
-    CharleysNails.Services
-    CharleysNails.Services.Data
-    CharleysNails.Services.Mapping
-    CharleysNails.Services.Messaging
+    CharleysNails.Services           Shared utility services
+    CharleysNails.Services.Data      Business logic: appointments, availability, services, salon, blog
+    CharleysNails.Services.Mapping   Mapperly mappers
+    CharleysNails.Services.Messaging Email service and Brevo sender
 
 Web/
-    CharleysNails.Web
-    CharleysNails.Web.ViewModels
+    CharleysNails.Web                MVC app: controllers, views, Staff and Administration areas, Identity pages
+    CharleysNails.Web.ViewModels     View models and input models
 
 Tests/
     CharleysNails.Services.Data.Tests
@@ -68,86 +75,61 @@ Tests/
     CharleysNails.Web.Tests
 ```
 
----
+Core entities: `ApplicationUser`, `ApplicationRole`, `Appointment`, `AppointmentStatus`, `AppointmentRating`, `Service`, `Salon`, `BlogPost`.
 
-## Architecture Overview
-
-The application follows a layered architecture designed to separate responsibilities between:
-
-- Data access
-- Business logic
-- Mapping
-- Messaging services
-- Presentation/UI
-
-This structure improves:
-- maintainability
-- testability
-- scalability
-- separation of concerns
-
----
-
-## Database
-
-The application uses SQL Server with Entity Framework Core migrations.
-
-Core entities include:
-- Users
-- Appointments
-- Services
-- Salon Services
-- Blog Posts
-
----
-
-## Testing
-
-The solution includes:
-- Service layer tests
-- Messaging service tests
-- Web/UI integration tests
-
-Testing stack:
-- xUnit
-- Selenium
-- Moq
-
----
-
-## Screenshots
-
-_Add screenshots here later._
-
-Recommended screenshots:
-- Home page
-- Appointment booking flow
-- Admin dashboard
-- Services page
-- Responsive mobile layout
-
----
-
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Visual Studio 2026
-- .NET 10 SDK
-- SQL Server Express
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (the version is pinned in `global.json`)
+- SQL Server Express, reachable as `.\SQLEXPRESS`
+- The EF Core command-line tool: `dotnet tool install --global dotnet-ef`
 
-### Run the Application
+### Set up and run
 
 ```bash
-git clone <repo-url>
-cd CharleysNails
-dotnet restore
-dotnet build
+git clone https://github.com/craig-watson-dev/charleys-nails.git
+cd charleys-nails
+
+# 1. Choose a password for the seeded demo accounts.
+#    It must meet the password policy: 8+ characters with upper case, lower case, a digit and a symbol.
+dotnet user-secrets set "SeedAccounts:Password" "<your-password>" --project Web/CharleysNails.Web
+
+# 2. Create the database.
+dotnet ef database update --project Data/CharleysNails.Data --startup-project Web/CharleysNails.Web
+
+# 3. Trust the local HTTPS certificate (once per machine).
+dotnet dev-certs https --trust
+
+# 4. Run.
 dotnet run --project Web/CharleysNails.Web
 ```
 
----
+Then open <https://localhost:5001>.
 
-## License
+Notes:
 
-This project is for educational and portfolio purposes.
+- The connection string is in `Web/CharleysNails.Web/appsettings.json` and `Data/CharleysNails.Data/appsettings.json`. Change both if your SQL Server instance is not `.\SQLEXPRESS`.
+- Step 1 is required. In Development the app seeds demo accounts on startup and stops with an error if `SeedAccounts:Password` is missing.
+- In Development the sign-in page shows a panel that fills in the seeded accounts. Demo accounts, appointments, ratings and blog posts are seeded only in Development; roles, appointment statuses, services and the salon are seeded in every environment.
+- Email is optional locally. Without a `Brevo:ApiKey` the app starts with email disabled and prints a warning. See [`EMAIL_SETUP.md`](EMAIL_SETUP.md) to enable it.
+
+## Tests
+
+```bash
+dotnet test
+```
+
+The suite covers the service layer, the email sender and the web layer (controller tests and in-process integration tests). Tests run against the EF Core in-memory provider, so they need no database.
+
+## Documentation
+
+- [`docs/application-design.md`](docs/application-design.md) — application design
+- [`docs/schema-decisions.md`](docs/schema-decisions.md) — database schema decisions
+- [`docs/review-2026-12.md`](docs/review-2026-12.md) — December 2026 code review and open findings
+- [`docs/security-audit-todo.md`](docs/security-audit-todo.md) — earlier security audit and its status
+- [`EMAIL_SETUP.md`](EMAIL_SETUP.md) — email configuration
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE). The licence and its copyright notice come from the original BeautyBooking project by Marina Kolova and are retained as the licence requires.
