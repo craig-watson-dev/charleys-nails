@@ -157,6 +157,11 @@
                 return new StatusCodeResult(400);
             }
 
+            if (reviewText != null && reviewText.Length > GlobalConstants.DataValidations.ReviewTextMaxLength)
+            {
+                return new StatusCodeResult(400);
+            }
+
             var model = await this.appointmentsService.GetDetailsByIdAsync(id);
             if (model == null)
             {

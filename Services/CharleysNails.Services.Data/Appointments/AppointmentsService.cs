@@ -41,7 +41,8 @@ namespace CharleysNails.Services.Data.Appointments
         /// The appointment statuses lookup repository.
         /// </param>
         /// <param name="servicesRepository">
-        /// The services repository, used to capture the price at booking time.
+        /// The services repository, used to capture the price at booking time
+        /// and to keep service rating totals up to date.
         /// </param>
         /// <param name="clock">
         /// The system clock abstraction for resolving the current time.
@@ -67,6 +68,26 @@ namespace CharleysNails.Services.Data.Appointments
             DateTimeOffset scheduledFor,
             bool hasNailArt = false)
         {
+            // Capture the price now so later price changes don't rewrite booking history.
+            // Nail art has no separate price yet, so only the base service price is stored.
+            var service = await this.servicesRepository
+                .AllAsNoTracking()
+                .Where(x => x.Id == serviceId)
+                .Select(x => new { x.Price, x.IsAvailable })
+                .FirstOrDefaultAsync();
+
+            if (service == null)
+            {
+                throw new InvalidOperationException(
+                    $"Service with id '{serviceId}' was not found.");
+            }
+
+            if (!service.IsAvailable)
+            {
+                throw new InvalidOperationException(
+                    $"Service with id '{serviceId}' is not currently available.");
+            }
+
             // Phase 1 decision: bookings auto-confirm on creation. Staff can still
             // decline or cancel afterwards through SetStatusAsync.
             var confirmedStatusId = await this.appointmentStatusesRepository
@@ -81,20 +102,6 @@ namespace CharleysNails.Services.Data.Appointments
                     "Confirmed appointment status was not found.");
             }
 
-            // Capture the price now so later price changes don't rewrite booking history.
-            // Nail art has no separate price yet, so only the base service price is stored.
-            var servicePrice = await this.servicesRepository
-                .AllAsNoTracking()
-                .Where(x => x.Id == serviceId)
-                .Select(x => (decimal?)x.Price)
-                .FirstOrDefaultAsync();
-
-            if (servicePrice == null)
-            {
-                throw new InvalidOperationException(
-                    $"Service with id '{serviceId}' was not found.");
-            }
-
             var appointment = new Appointment
             {
                 ScheduledFor = scheduledFor,
@@ -102,7 +109,7 @@ namespace CharleysNails.Services.Data.Appointments
                 ServiceId = serviceId,
                 AppointmentStatusId = confirmedStatusId,
                 HasNailArt = hasNailArt,
-                PriceAtBooking = servicePrice.Value,
+                PriceAtBooking = service.Price,
             };
 
             await this.appointmentsRepository.AddAsync(appointment);
@@ -133,7 +140,7 @@ namespace CharleysNails.Services.Data.Appointments
         public async Task<IEnumerable<AppointmentViewModel>> GetAllAsync()
             => await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .OrderByDescending(x => x.ScheduledFor))
                 .ToListAsync();
 
@@ -149,7 +156,7 @@ namespace CharleysNails.Services.Data.Appointments
         public async Task<AppointmentViewModel?> GetByIdAsync(int id)
             => await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x => x.Id == id))
                 .FirstOrDefaultAsync();
 
@@ -157,7 +164,7 @@ namespace CharleysNails.Services.Data.Appointments
         public async Task<AppointmentRatingViewModel?> GetByIdAsRatingAsync(int id)
             => await AppointmentMapper.ProjectToRatingViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x => x.Id == id))
                 .FirstOrDefaultAsync();
 
@@ -166,7 +173,7 @@ namespace CharleysNails.Services.Data.Appointments
         {
             var details = await AppointmentMapper.ProjectToDetailsViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x => x.Id == id))
                 .FirstOrDefaultAsync();
 
@@ -301,7 +308,7 @@ namespace CharleysNails.Services.Data.Appointments
 
             return await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x =>
                             x.ScheduledFor >= start &&
                             x.ScheduledFor < end)
@@ -317,7 +324,7 @@ namespace CharleysNails.Services.Data.Appointments
 
             return await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x =>
                             x.UserId == userId &&
                             x.ScheduledFor < now)
@@ -333,7 +340,7 @@ namespace CharleysNails.Services.Data.Appointments
 
             return await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x =>
                             x.UserId == userId &&
                             x.ScheduledFor >= now)
@@ -346,7 +353,7 @@ namespace CharleysNails.Services.Data.Appointments
         {
             return await AppointmentMapper.ProjectToViewModels(
                     this.appointmentsRepository
-                        .All()
+                        .AllAsNoTracking()
                         .Where(x => x.UserId == userId)
                         .OrderByDescending(x => x.ScheduledFor))
                 .ToListAsync();
@@ -373,6 +380,29 @@ namespace CharleysNails.Services.Data.Appointments
         /// <inheritdoc/>
         public async Task RateAppointmentAsync(int id, int rateValue, string? reviewText = null)
         {
+            if (rateValue < 1 || rateValue > 5)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(rateValue),
+                    "Rating value must be between 1 and 5.");
+            }
+
+            var appointment = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => new { x.Id, x.ServiceId })
+                .FirstOrDefaultAsync();
+
+            if (appointment == null)
+            {
+                throw new InvalidOperationException(
+                    $"Appointment with id '{id}' was not found.");
+            }
+
+            var normalizedReview = string.IsNullOrWhiteSpace(reviewText)
+                ? null
+                : reviewText.Trim();
+
             var rating = await this.appointmentRatingsRepository
                 .All()
                 .FirstOrDefaultAsync(x => x.AppointmentId == id);
@@ -383,7 +413,7 @@ namespace CharleysNails.Services.Data.Appointments
                 {
                     AppointmentId = id,
                     RatingValue = (byte)rateValue,
-                    ReviewText = reviewText,
+                    ReviewText = normalizedReview,
                 };
 
                 await this.appointmentRatingsRepository.AddAsync(rating);
@@ -391,10 +421,30 @@ namespace CharleysNails.Services.Data.Appointments
             else
             {
                 rating.RatingValue = (byte)rateValue;
-                rating.ReviewText = reviewText;
+                rating.ReviewText = normalizedReview;
             }
 
             await this.appointmentRatingsRepository.SaveChangesAsync();
+
+            var service = await this.servicesRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.Id == appointment.ServiceId);
+
+            if (service != null)
+            {
+                var ratings = await this.appointmentRatingsRepository
+                    .AllAsNoTracking()
+                    .Where(r => r.Appointment.ServiceId == service.Id)
+                    .Select(r => (int)r.RatingValue)
+                    .ToListAsync();
+
+                service.ReviewCount = ratings.Count;
+                service.AverageRating = ratings.Count > 0
+                    ? Math.Round((decimal)ratings.Sum() / ratings.Count, 2, MidpointRounding.AwayFromZero)
+                    : 0m;
+
+                await this.servicesRepository.SaveChangesAsync();
+            }
         }
 
         /// <inheritdoc/>

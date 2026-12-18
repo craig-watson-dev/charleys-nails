@@ -64,7 +64,7 @@ namespace CharleysNails.Services.Data.Availability
                 .AllAsNoTracking()
                 .FirstOrDefaultAsync(s => s.Id == serviceId);
 
-            if (service == null)
+            if (service == null || !service.IsAvailable)
             {
                 return Enumerable.Empty<DateTimeOffset>();
             }
@@ -93,7 +93,7 @@ namespace CharleysNails.Services.Data.Availability
                 date.Year,
                 date.Month,
                 date.Day,
-                GlobalConstants.AppointmentSettings.DefaultMinute,
+                0,
                 GlobalConstants.AppointmentSettings.DefaultMinute,
                 GlobalConstants.AppointmentSettings.DefaultSecond,
                 TimeSpan.Zero);

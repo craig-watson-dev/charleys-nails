@@ -414,6 +414,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 Name = "Test Service",
                 Description = "Test description",
                 DurationMinutes = durationMinutes,
+                IsAvailable = true,
             };
 
             await this.DbContext.Services.AddAsync(service);
