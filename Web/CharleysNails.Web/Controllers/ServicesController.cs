@@ -11,9 +11,11 @@ namespace CharleysNails.Web.Controllers
     using CharleysNails.Services.Data.Salons;
     using CharleysNails.Services.Data.Services;
     using CharleysNails.Services.Messaging;
+    using CharleysNails.Web.Helpers;
     using CharleysNails.Web.ViewModels.Appointments;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.Extensions.Logging;
 
     /// <summary>
@@ -81,6 +83,7 @@ namespace CharleysNails.Web.Controllers
         /// <param name="hasNailArt">Whether nail-art duration should be included.</param>
         /// <returns>JSON list of available slots with display and value forms.</returns>
         [HttpGet]
+        [EnableRateLimiting(RateLimitPolicies.Availability)]
         public async Task<IActionResult> AvailableSlots(DateOnly date, int serviceId, bool hasNailArt = false)
         {
             var slots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
@@ -96,6 +99,7 @@ namespace CharleysNails.Web.Controllers
         /// <param name="hasNailArt">Whether nail-art duration should be included.</param>
         /// <returns>JSON list of all available slots as ISO 8601 strings.</returns>
         [HttpGet]
+        [EnableRateLimiting(RateLimitPolicies.Availability)]
         public async Task<IActionResult> AllAvailableSlots(int serviceId, bool hasNailArt = false)
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -120,6 +124,7 @@ namespace CharleysNails.Web.Controllers
         /// <param name="month">The calendar month (1-12) to scan.</param>
         /// <returns>JSON list of available days as "yyyy-MM-dd" strings.</returns>
         [HttpGet]
+        [EnableRateLimiting(RateLimitPolicies.Availability)]
         public async Task<IActionResult> AvailableDays(int serviceId, bool hasNailArt, int year, int month)
         {
             var days = new List<string>();
@@ -145,6 +150,7 @@ namespace CharleysNails.Web.Controllers
         /// <returns>A redirect to the customer's appointments, or back to the Services page on error.</returns>
         [HttpPost]
         [Authorize]
+        [EnableRateLimiting(RateLimitPolicies.Booking)]
         public async Task<IActionResult> BookAppointment(AppointmentInputModel input)
         {
             if (!this.ModelState.IsValid)
