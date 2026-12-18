@@ -93,29 +93,6 @@ namespace CharleysNails.Web.Controllers
         }
 
         /// <summary>
-        /// Returns all available slots for the given service for the next 60 days.
-        /// </summary>
-        /// <param name="serviceId">The id of the requested service.</param>
-        /// <param name="hasNailArt">Whether nail-art duration should be included.</param>
-        /// <returns>JSON list of all available slots as ISO 8601 strings.</returns>
-        [HttpGet]
-        [EnableRateLimiting(RateLimitPolicies.Availability)]
-        public async Task<IActionResult> AllAvailableSlots(int serviceId, bool hasNailArt = false)
-        {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            var slots = new List<string>();
-
-            for (var i = 0; i < 60; i++)
-            {
-                var date = today.AddDays(i);
-                var daySlots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
-                slots.AddRange(daySlots.Select(s => s.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)));
-            }
-
-            return this.Json(slots);
-        }
-
-        /// <summary>
         /// Returns the days within a single month that have at least one available slot.
         /// </summary>
         /// <param name="serviceId">The id of the requested service.</param>
