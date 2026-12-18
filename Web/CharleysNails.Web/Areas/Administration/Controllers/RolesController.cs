@@ -14,6 +14,18 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
 
     public class RolesController : AdministrationController
     {
+        private const string BuiltInRoleMessage =
+            "Built-in roles cannot be renamed or deleted.";
+
+        // Authorization checks and seeding look these roles up by name, so renaming or
+        // deleting one would lock users out of the areas it guards.
+        private static readonly HashSet<string> BuiltInRoleNames = new(System.StringComparer.OrdinalIgnoreCase)
+        {
+            GlobalConstants.AdministratorRoleName,
+            GlobalConstants.SalonManagerRoleName,
+            GlobalConstants.CustomerRoleName,
+        };
+
         private readonly RoleManager<ApplicationRole> roleManager;
         private readonly UserManager<ApplicationUser> userManager;
 
@@ -49,6 +61,12 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                 return this.NotFound();
             }
 
+            if (IsBuiltInRole(role.Name))
+            {
+                this.SetFailMessage(BuiltInRoleMessage);
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
             var model = new RoleEditModel
             {
                 Id = role.Id,
@@ -71,6 +89,12 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             if (role == null)
             {
                 return this.NotFound();
+            }
+
+            if (IsBuiltInRole(role.Name))
+            {
+                this.SetFailMessage(BuiltInRoleMessage);
+                return this.RedirectToAction(nameof(this.Index));
             }
 
             var newRoleName = input.Name.Trim();
@@ -131,6 +155,12 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             }
 
             var roleName = role.Name ?? string.Empty;
+            if (IsBuiltInRole(roleName))
+            {
+                this.SetFailMessage(BuiltInRoleMessage);
+                return this.RedirectToAction(nameof(this.Index));
+            }
+
             var usersInRole = await this.userManager.GetUsersInRoleAsync(roleName);
             if (usersInRole.Count > 0)
             {
@@ -291,8 +321,8 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                     Id = role.Id,
                     Name = role.Name ?? string.Empty,
                     UsersCount = usersCount,
-                    CanEdit = true,
-                    CanDelete = usersCount == 0,
+                    CanEdit = !IsBuiltInRole(role.Name),
+                    CanDelete = usersCount == 0 && !IsBuiltInRole(role.Name),
                 });
             }
 
@@ -404,6 +434,9 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
 
             return model;
         }
+
+        private static bool IsBuiltInRole(string? roleName)
+            => roleName != null && BuiltInRoleNames.Contains(roleName);
 
         private void AddIdentityErrors(IdentityResult result)
         {
