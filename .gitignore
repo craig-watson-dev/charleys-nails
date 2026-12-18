@@ -366,5 +366,5 @@ appsettings.Development.json
 .claude/settings.local.json
 
 # Runtime image uploads (blog/salon AddImage) — keep the folder, ignore uploaded files
-Web/CharleysNails.Web/wwwroot/Images/uploads/*
-!Web/CharleysNails.Web/wwwroot/Images/uploads/.gitkeep
+Web/CharleysNails.Web/wwwroot/Images/Uploads/*
+!Web/CharleysNails.Web/wwwroot/Images/Uploads/.gitkeep

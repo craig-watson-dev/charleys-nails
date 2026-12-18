@@ -107,7 +107,7 @@ public class SalonServicesController : StaffBaseController
             return this.View(input);
         }
 
-        var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+        var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
         Directory.CreateDirectory(uploadsFolder);
         var extension = Path.GetExtension(input.Image.FileName);
         var fileName = Guid.NewGuid().ToString("N") + extension;
@@ -117,7 +117,7 @@ public class SalonServicesController : StaffBaseController
             await input.Image.CopyToAsync(stream);
         }
 
-        var imageUrl = "/Images/Uploads/" + fileName;
+        var imageUrl = UploadedImagePath.UrlPrefix + fileName;
 
         await this.servicesService.AddAsync(
             input.Name,
@@ -192,7 +192,7 @@ public class SalonServicesController : StaffBaseController
                 return this.View(input);
             }
 
-            var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+            var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
             Directory.CreateDirectory(uploadsFolder);
             var extension = Path.GetExtension(input.Image.FileName);
             var fileName = Guid.NewGuid().ToString("N") + extension;
@@ -202,7 +202,7 @@ public class SalonServicesController : StaffBaseController
                 await input.Image.CopyToAsync(stream);
             }
 
-            var newImageUrl = "/Images/Uploads/" + fileName;
+            var newImageUrl = UploadedImagePath.UrlPrefix + fileName;
             await this.servicesService.UpdateImageAsync(id, newImageUrl);
 
             // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.

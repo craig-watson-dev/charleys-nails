@@ -12,13 +12,25 @@ namespace CharleysNails.Web.Tests.Helpers
         private static readonly string WebRoot = Path.Combine(Path.GetTempPath(), "cn-webroot");
 
         [Fact]
+        public void UploadsFolderMatchesTheUrlPrefixIncludingCase()
+        {
+            // "/Images/Uploads/" -> "Images/Uploads": the folder on disk must spell it the same way.
+            var fromUrl = UploadedImagePath.UrlPrefix.Trim('/').Split('/');
+            var folder = UploadedImagePath.GetUploadsFolder(WebRoot);
+            var fromFolder = Path.GetRelativePath(WebRoot, folder)
+                .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            Assert.Equal(fromUrl, fromFolder);
+        }
+
+        [Fact]
         public void PlainUploadedFileResolvesInsideUploadsFolder()
         {
             var ok = UploadedImagePath.TryResolve(WebRoot, "/Images/Uploads/abc123.png", out var path);
 
             Assert.True(ok);
             Assert.Equal(
-                Path.GetFullPath(Path.Combine(WebRoot, "Images", "uploads", "abc123.png")),
+                Path.GetFullPath(Path.Combine(WebRoot, "Images", "Uploads", "abc123.png")),
                 path);
         }
 

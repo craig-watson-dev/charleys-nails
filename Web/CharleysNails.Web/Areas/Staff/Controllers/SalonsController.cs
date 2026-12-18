@@ -60,7 +60,7 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                         return this.View(input);
                     }
 
-                    var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+                    var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
                     Directory.CreateDirectory(uploadsFolder);
                     var extension = Path.GetExtension(input.Image.FileName);
                     var fileName = Guid.NewGuid().ToString("N") + extension;
@@ -70,7 +70,7 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                         await input.Image.CopyToAsync(stream);
                     }
 
-                    newImageUrl = "/Images/Uploads/" + fileName;
+                    newImageUrl = UploadedImagePath.UrlPrefix + fileName;
                 }
 
                 await this.salonsService.UpdateAsync(
