@@ -45,6 +45,11 @@ namespace CharleysNails.Services.Data.Services
                 Description = description,
                 DurationMinutes = durationMinutes,
                 ImageUrl = imageUrl,
+
+                // New services are bookable straight away; staff can switch one off
+                // from the services page. Without this the flag defaults to false and
+                // the service is silently hidden from customers.
+                IsAvailable = true,
                 Name = name,
                 Price = price,
             };

@@ -13,7 +13,7 @@ namespace CharleysNails.Services.Data.Services
     public interface IServicesService
     {
         /// <summary>
-        /// Creates a new nail service.
+        /// Creates a new nail service. The service is available for booking as soon as it is created.
         /// </summary>
         Task<int> AddAsync(
             string name,

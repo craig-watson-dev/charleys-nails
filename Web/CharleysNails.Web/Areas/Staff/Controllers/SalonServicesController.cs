@@ -126,7 +126,7 @@ public class SalonServicesController : StaffBaseController
             input.DurationMinutes.Value,
             imageUrl);
 
-        this.SetSuccessMessage("Service added successfully.");
+        this.SetSuccessMessage("Service added and available for booking.");
         return this.RedirectToAction("Index");
     }
 

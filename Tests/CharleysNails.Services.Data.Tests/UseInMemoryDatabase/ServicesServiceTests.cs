@@ -54,6 +54,27 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         }
 
         [Fact]
+        public async Task AddAsyncShouldMakeTheNewServiceAvailable()
+        {
+            var id = await this.Service.AddAsync(
+                "Gel Manicure",
+                "A long-lasting gel manicure service.",
+                25.00m,
+                60,
+                "/images/services/gel-manicure.jpg");
+
+            var addedService = await this.DbContext.Services
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            Assert.NotNull(addedService);
+            Assert.True(addedService.IsAvailable);
+
+            // The public catalogue only lists available services, so it must include the new one.
+            var available = await this.Service.GetAllAvailableAsync();
+            Assert.Contains(available, x => x.ServiceId == id);
+        }
+
+        [Fact]
         public async Task ChangeAvailabilityAsyncShouldToggleAvailability()
         {
             var service = await this.CreateServiceAsync();
