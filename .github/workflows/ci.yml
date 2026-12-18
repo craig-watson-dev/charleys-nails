@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore CharleysNails.sln
+
+      - name: Build
+        run: dotnet build CharleysNails.sln --no-restore --configuration Release
+
+      # The tests use the EF Core in-memory provider, so no database service is needed.
+      - name: Test
+        run: dotnet test CharleysNails.sln --no-build --configuration Release --logger "console;verbosity=normal"
