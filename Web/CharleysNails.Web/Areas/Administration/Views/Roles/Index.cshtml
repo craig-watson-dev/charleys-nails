@@ -448,18 +448,24 @@
                                 <tbody>
                                     @foreach (var role in this.Model.Roles)
                                     {
-                                        var deleteTitle = role.CanDelete ? null : "Unassign users before deleting";
+                                        var editTitle = role.CanEdit ? null : "Built-in roles cannot be renamed";
+                                        var deleteTitle = role.CanDelete
+                                            ? null
+                                            : (role.CanEdit ? "Unassign users before deleting" : "Built-in roles cannot be deleted");
                                         <tr>
                                             <td colspan="2" class="roleAdminMergedCell">
                                                 <div class="roleAdminMergedContent">
                                                     <span class="roleAdminRoleName">@role.Name (@role.UsersCount)</span>
                                                     <span class="roleAdminRowActions">
-                                                        <button type="button"
-                                                                class="btn btn-brand-info btn-sm roleAdminActionButton roleEditTrigger"
-                                                                data-role-id="@role.Id"
-                                                                data-role-name="@role.Name">
-                                                            <i class="fas fa-edit"></i> Edit
-                                                        </button>
+                                                        <span class="d-inline-block" title="@editTitle">
+                                                            <button type="button"
+                                                                    class="btn btn-brand-info btn-sm roleAdminActionButton roleEditTrigger"
+                                                                    data-role-id="@role.Id"
+                                                                    data-role-name="@role.Name"
+                                                                    disabled="@(!role.CanEdit)">
+                                                                <i class="fas fa-edit"></i> Edit
+                                                            </button>
+                                                        </span>
                                                         <span class="d-inline-block" title="@deleteTitle">
                                                             <button type="button"
                                                                     class="btn btn-brand-danger btn-sm roleAdminActionButton roleDeleteTrigger"
