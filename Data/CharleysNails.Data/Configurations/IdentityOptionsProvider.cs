@@ -13,7 +13,7 @@ namespace CharleysNails.Data.Configurations
         /// <summary>
         /// Applies the Identity password and sign-in rules: passwords must contain a digit,
         /// a lowercase letter, an uppercase letter, and a non-alphanumeric character, be at
-        /// least eight characters long, and include at least one unique character. Sign-in
+        /// least eight characters long, and include at least four different characters. Sign-in
         /// requires a confirmed account. Five failed password attempts lock the account for
         /// fifteen minutes.
         /// </summary>
@@ -25,7 +25,7 @@ namespace CharleysNails.Data.Configurations
             options.Password.RequireUppercase = true;
             options.Password.RequireNonAlphanumeric = true;
             options.Password.RequiredLength = 8;
-            options.Password.RequiredUniqueChars = 1;
+            options.Password.RequiredUniqueChars = 4;
             options.SignIn.RequireConfirmedAccount = true;
             options.Lockout.AllowedForNewUsers = true;
             options.Lockout.MaxFailedAccessAttempts = 5;
