@@ -151,7 +151,7 @@ public class BlogsController : StaffBaseController
 
     private async Task<string> SaveImageAsync(BlogPostInputModel input)
     {
-        var uploadsFolder = Path.Combine(this.webHostEnvironment.WebRootPath, "Images", "uploads");
+        var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
         Directory.CreateDirectory(uploadsFolder);
 
         var extension = Path.GetExtension(input.Image!.FileName);
@@ -163,7 +163,7 @@ public class BlogsController : StaffBaseController
             await input.Image.CopyToAsync(stream);
         }
 
-        return "/Images/Uploads/" + fileName;
+        return UploadedImagePath.UrlPrefix + fileName;
     }
 
     private void TryDeleteUploadedImage(string? imageUrl)

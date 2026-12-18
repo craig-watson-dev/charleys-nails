@@ -18,8 +18,18 @@ namespace CharleysNails.Web.Helpers
         public const string UrlPrefix = "/Images/Uploads/";
 
         /// <summary>
+        /// Gets the physical folder new uploads are written to. Its path segments must match
+        /// <see cref="UrlPrefix"/> exactly, including case: static files are served by path,
+        /// and on a case-sensitive file system a mismatch makes every uploaded image a 404.
+        /// </summary>
+        /// <param name="webRootPath">The web root (wwwroot) physical path.</param>
+        /// <returns>The uploads folder path.</returns>
+        public static string GetUploadsFolder(string webRootPath)
+            => Path.Combine(webRootPath, "Images", "Uploads");
+
+        /// <summary>
         /// Resolves an uploaded-image URL to a physical file path inside the uploads folder
-        /// (<c>{webRoot}/Images/uploads</c>, the folder new uploads are written to).
+        /// (<c>{webRoot}/Images/Uploads</c>, the folder new uploads are written to).
         /// </summary>
         /// <param name="webRootPath">The application's web root path.</param>
         /// <param name="imageUrl">The stored image URL, e.g. <c>/Images/Uploads/abc.png</c>.</param>
@@ -50,7 +60,7 @@ namespace CharleysNails.Web.Helpers
                 return false;
             }
 
-            var uploadsRoot = Path.GetFullPath(Path.Combine(webRootPath, "Images", "uploads"));
+            var uploadsRoot = Path.GetFullPath(GetUploadsFolder(webRootPath));
             var candidate = Path.GetFullPath(Path.Combine(uploadsRoot, fileName));
 
             // Belt and braces: the resolved file's folder must be exactly the uploads folder.

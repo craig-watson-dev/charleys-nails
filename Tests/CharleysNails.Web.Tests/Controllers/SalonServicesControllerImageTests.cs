@@ -43,7 +43,7 @@ namespace CharleysNails.Web.Tests.Controllers
         {
             this.tempRoot = Path.Combine(Path.GetTempPath(), "cn-tests-" + Guid.NewGuid().ToString("N"));
             this.webRoot = Path.Combine(this.tempRoot, "wwwroot");
-            this.uploadsFolder = Path.Combine(this.webRoot, "Images", "uploads");
+            this.uploadsFolder = Path.Combine(this.webRoot, "Images", "Uploads");
             Directory.CreateDirectory(this.uploadsFolder);
 
             var services = new ServiceCollection();
