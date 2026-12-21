@@ -1,8 +1,8 @@
 ﻿// CharleysNails.Data/Common/GlobalConstants.cs
-using CharleysNails.Data.Models;
-
 namespace CharleysNails.Data.Common
 {
+    using CharleysNails.Data.Models;
+
     /// <summary>
     /// Contains centralized constants shared across the application.
     /// </summary>

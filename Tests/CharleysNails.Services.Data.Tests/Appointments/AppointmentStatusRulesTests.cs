@@ -14,10 +14,10 @@ namespace CharleysNails.Services.Data.Tests.Appointments
     /// </summary>
     public class AppointmentStatusRulesTests
     {
+        private const int DurationMinutes = 60;
+
         private static readonly DateTimeOffset ScheduledFor =
             new DateTimeOffset(2026, 6, 1, 12, 0, 0, TimeSpan.Zero);
-
-        private const int DurationMinutes = 60;
 
         [Theory]
         [InlineData(-1, AppointmentTimeState.Future)]

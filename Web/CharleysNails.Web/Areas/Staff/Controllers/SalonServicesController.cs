@@ -119,8 +119,8 @@ public class SalonServicesController : StaffBaseController
         await this.servicesService.AddAsync(
             input.Name,
             input.Description,
-            input.Price.Value,
-            input.DurationMinutes.Value,
+            input.Price!.Value,
+            input.DurationMinutes!.Value,
             imageUrl);
 
         this.SetSuccessMessage("Service added and available for booking.");
@@ -187,8 +187,8 @@ public class SalonServicesController : StaffBaseController
             id,
             input.Name,
             input.Description,
-            input.Price.Value,
-            input.DurationMinutes.Value);
+            input.Price!.Value,
+            input.DurationMinutes!.Value);
 
         if (hasNewImage)
         {

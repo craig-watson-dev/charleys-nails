@@ -6,7 +6,7 @@
 <!-- Hero Banner: -->
 <div class="hero-wrapper">
     <!-- Customer pages - page heading! -->
-    @if (this.ViewData["Title"].ToString() != "Home Page")
+    @if (this.ViewData["Title"]?.ToString() != "Home Page")
     {
         <div class="heading-banner-image">
             <div class="heading-banner">

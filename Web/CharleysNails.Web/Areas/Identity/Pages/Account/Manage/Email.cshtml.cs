@@ -41,7 +41,7 @@
         public string StatusMessage { get; set; } = string.Empty;
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel Input { get; set; } = new();
 
         public class InputModel
         {
@@ -54,11 +54,11 @@
         private async Task LoadAsync(ApplicationUser user)
         {
             var email = await _userManager.GetEmailAsync(user);
-            Email = email;
+            Email = email ?? string.Empty;
 
             Input = new InputModel
             {
-                NewEmail = email,
+                NewEmail = email ?? string.Empty,
             };
 
             IsEmailConfirmed = await _userManager.IsEmailConfirmedAsync(user);
@@ -99,7 +99,8 @@
                     "/Account/ConfirmEmailChange",
                     pageHandler: null,
                     values: new { userId = userId, email = Input.NewEmail, code = code },
-                    protocol: Request.Scheme);
+                    protocol: Request.Scheme)
+                    ?? throw new InvalidOperationException("Could not generate the email confirmation link.");
                 await _emailService.SendEmailChangeConfirmationAsync(user, Input.NewEmail, callbackUrl);
 
                 StatusMessage = "Confirmation link to change email sent. Please check your email.";
@@ -132,7 +133,8 @@
                 "/Account/ConfirmEmail",
                 pageHandler: null,
                 values: new { area = "Identity", userId = userId, code = code },
-                protocol: Request.Scheme);
+                protocol: Request.Scheme)
+                ?? throw new InvalidOperationException("Could not generate the email confirmation link.");
             await _emailService.SendEmailConfirmationAsync(user, callbackUrl);
 
             StatusMessage = "Verification email sent. Please check your email.";

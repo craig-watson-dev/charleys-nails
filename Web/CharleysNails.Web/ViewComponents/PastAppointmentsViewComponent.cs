@@ -45,18 +45,15 @@ namespace CharleysNails.Web.ViewComponents
         /// </returns>
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            var user =
-                await this.userManager.GetUserAsync(this.HttpContext.User);
-
-            var userId =
-                await this.userManager.GetUserIdAsync(user);
+            // The id comes from the sign-in cookie; no user means nothing to list.
+            var userId = this.userManager.GetUserId(this.HttpContext.User);
+            var appointments = userId == null
+                ? Enumerable.Empty<AppointmentViewModel>()
+                : await this.appointmentsService.GetPastByUserAsync(userId);
 
             var viewModel = new AppointmentsListViewModel
             {
-                Appointments =
-                    (await this.appointmentsService
-                        .GetPastByUserAsync(userId))
-                    .ToList(),
+                Appointments = appointments.ToList(),
             };
 
             return this.View(viewModel);

@@ -1,6 +1,7 @@
 namespace CharleysNails.Web.Helpers
 {
     using System;
+    using System.Diagnostics.CodeAnalysis;
     using System.IO;
 
     using Microsoft.AspNetCore.Http;
@@ -14,10 +15,9 @@ namespace CharleysNails.Web.Helpers
     {
         internal const string ErrorMessage = "Only JPG, PNG, GIF and WebP images are allowed.";
 
-        private static readonly string[] AllowedExtensions =
-            { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
-        internal static bool IsValidImage(IFormFile file)
+        internal static bool IsValidImage([NotNullWhen(true)] IFormFile? file)
         {
             if (file == null || file.Length == 0)
             {

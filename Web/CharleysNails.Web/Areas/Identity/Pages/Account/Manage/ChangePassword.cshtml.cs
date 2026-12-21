@@ -29,7 +29,7 @@
         }
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel Input { get; set; } = new();
 
         [TempData]
         public string StatusMessage { get; set; } = string.Empty;
