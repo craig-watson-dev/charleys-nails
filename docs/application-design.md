@@ -48,7 +48,7 @@ flowchart TB
     end
 
     subgraph Web["CharleysNails.Web"]
-        startup["Startup / middleware<br/>routing, Identity, antiforgery, DI, seeding"]
+        startup["Program.cs / middleware<br/>routing, Identity, antiforgery, DI, seeding"]
         publicControllers["Public MVC controllers<br/>Home, BlogPosts, Appointments, Salons"]
         staffArea["Staff area controllers<br/>Dashboard, Appointments, Salons, SalonServices"]
         adminArea["Administration area<br/>role management, blog administration"]

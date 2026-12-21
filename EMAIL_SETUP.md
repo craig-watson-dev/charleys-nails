@@ -2,7 +2,7 @@
 
 Transactional email is sent via [Brevo](https://www.brevo.com) (free tier: 300 emails/day).
 The provider is isolated in `Services/CharleysNails.Services.Messaging/Brevo/BrevoEmailSender.cs`.
-Swapping providers means replacing that one class and updating the DI registrations in `Startup.cs`.
+Swapping providers means replacing that one class and updating the DI registrations in `Program.cs`.
 
 ---
 

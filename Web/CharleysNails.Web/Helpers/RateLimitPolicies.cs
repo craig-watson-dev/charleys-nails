@@ -2,7 +2,7 @@
 namespace CharleysNails.Web.Helpers
 {
     /// <summary>
-    /// Names and limits of the request rate-limit policies registered in Startup.
+    /// Names and limits of the request rate-limit policies registered in Program.cs.
     /// </summary>
     public static class RateLimitPolicies
     {
