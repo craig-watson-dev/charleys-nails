@@ -15,12 +15,18 @@ namespace CharleysNails.Data.Seeding
     /// Seeds a balanced set of appointments so that every seeded customer has one
     /// past and one future appointment for each available service, each with a
     /// realistic workflow status (terminal statuses for past bookings, active
-    /// statuses for upcoming ones).
+    /// statuses for upcoming ones). Also seeds completed visits across the past
+    /// twelve months, so the staff dashboard's charts and totals are populated
+    /// on a fresh database.
     /// </summary>
     public class AppointmentsSeeder : ISeeder
     {
         private const int AppointmentHour = 14;
         private const int DaysPerWeek = 7;
+        private const int HistoryDayStep = 3;
+        private const int HistoryFirstDay = 2;
+        private const int HistoryHour = 17;
+        private const int HistoryNailArtModulo = 3;
         private const int MinuteZero = 0;
         private const int NailArtRemainder = 0;
         private const int NailArtModulo = 2;
@@ -60,6 +66,16 @@ namespace CharleysNails.Data.Seeding
         {
             GlobalConstants.AppointmentStatuses.Pending,
             GlobalConstants.AppointmentStatuses.Confirmed,
+        };
+
+        /// <summary>
+        /// Number of completed visits seeded per month, indexed by how many months
+        /// back the month is (0 is the current month). The counts grow towards the
+        /// present so the dashboard charts show a business picking up.
+        /// </summary>
+        private static readonly int[] HistoryCountsByMonthsBack =
+        {
+            5, 8, 6, 7, 5, 6, 4, 5, 4, 3, 3, 2, 2,
         };
 
         /// <inheritdoc/>
@@ -149,6 +165,39 @@ namespace CharleysNails.Data.Seeding
                     });
 
                     futureIndex++;
+                }
+            }
+
+            // History for the dashboard: completed visits on separate days in each of the
+            // past twelve months, and on the days of this month that have already passed.
+            // They use a different hour from the appointments above, so no slot is shared.
+            var completedStatusId = statusIdsByName[GlobalConstants.AppointmentStatuses.Completed];
+            var currentMonthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+            var today = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+
+            for (var monthsBack = 0; monthsBack < HistoryCountsByMonthsBack.Length; monthsBack++)
+            {
+                var monthStart = currentMonthStart.AddMonths(-monthsBack);
+
+                for (var visit = 0; visit < HistoryCountsByMonthsBack[monthsBack]; visit++)
+                {
+                    var day = monthStart.AddDays(HistoryFirstDay - 1 + (visit * HistoryDayStep));
+                    if (day >= today)
+                    {
+                        break;
+                    }
+
+                    var service = services[((monthsBack * 2) + visit) % services.Count];
+
+                    appointments.Add(new Appointment
+                    {
+                        AppointmentStatusId = completedStatusId,
+                        HasNailArt = visit % HistoryNailArtModulo == NailArtRemainder,
+                        PriceAtBooking = service.Price,
+                        ScheduledFor = day.AddHours(HistoryHour),
+                        ServiceId = service.Id,
+                        UserId = userIdByEmail[CustomerEmails[(monthsBack + visit) % CustomerEmails.Length]],
+                    });
                 }
             }
 

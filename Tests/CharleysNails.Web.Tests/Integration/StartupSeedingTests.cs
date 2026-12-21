@@ -7,6 +7,7 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
+    using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
@@ -58,6 +59,27 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.True(await db.Appointments.AnyAsync());
             Assert.True(await db.AppointmentRatings.AnyAsync());
             Assert.True(await db.BlogPosts.AnyAsync());
+        }
+
+        // A fresh Development database must show a populated staff dashboard: the charts
+        // cover the last 12 months, so each month before the current one needs seeded
+        // visits. (The current month can be empty on its first days.)
+        [Fact]
+        public async Task DevelopmentSeedPopulatesTheDashboardForThePastYear()
+        {
+            using var factory = new TestWebApplicationFactory("Development");
+            factory.CreateClient();
+
+            using var scope = factory.Services.CreateScope();
+            var appointments = scope.ServiceProvider.GetRequiredService<IAppointmentsService>();
+
+            var dashboard = await appointments.GetDashboardDataAsync();
+            var pastMonthCounts = dashboard.AppointmentsByMonth.Take(11).ToList();
+            var pastMonthRevenue = dashboard.RevenueByMonth.Take(11).ToList();
+
+            Assert.Equal(12, dashboard.AppointmentsByMonth.Count);
+            Assert.All(pastMonthCounts, count => Assert.True(count >= 2, $"month has {count} appointments"));
+            Assert.All(pastMonthRevenue, revenue => Assert.True(revenue > 0));
         }
 
         // Seeded people must be fictitious: example.com is reserved for documentation,
