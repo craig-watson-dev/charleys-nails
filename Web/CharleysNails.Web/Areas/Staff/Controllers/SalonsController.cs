@@ -1,7 +1,5 @@
 namespace CharleysNails.Web.Areas.Staff.Controllers
 {
-    using System;
-    using System.IO;
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Common;
@@ -67,38 +65,17 @@ namespace CharleysNails.Web.Areas.Staff.Controllers
                         return this.View(input);
                     }
 
-                    var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
-                    Directory.CreateDirectory(uploadsFolder);
-                    var extension = Path.GetExtension(input.Image.FileName);
-                    var fileName = Guid.NewGuid().ToString("N") + extension;
-                    var filePath = Path.Combine(uploadsFolder, fileName);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await input.Image.CopyToAsync(stream);
-                    }
-
-                    newImageUrl = UploadedImagePath.UrlPrefix + fileName;
+                    newImageUrl = await UploadedImageStore.SaveAsync(
+                        this.webHostEnvironment.WebRootPath, input.Image);
                 }
 
                 await this.salonsService.UpdateAsync(
                     input.Id, input.Name, input.City, input.Address, input.Phone, input.ContactEmail, newImageUrl);
 
-                // Best-effort cleanup: only delete user-uploaded images, never seeded/default ones.
-                // oldImageUrl is a posted field, so it must resolve to a file inside the uploads folder.
-                if (newImageUrl != null
-                    && UploadedImagePath.TryResolve(this.webHostEnvironment.WebRootPath, oldImageUrl, out var oldPhysicalPath))
+                // oldImageUrl is a posted field; TryDelete only removes files inside the uploads folder.
+                if (newImageUrl != null)
                 {
-                    try
-                    {
-                        if (System.IO.File.Exists(oldPhysicalPath))
-                        {
-                            System.IO.File.Delete(oldPhysicalPath);
-                        }
-                    }
-                    catch
-                    {
-                        // File cleanup is best-effort; do not surface to user.
-                    }
+                    UploadedImageStore.TryDelete(this.webHostEnvironment.WebRootPath, oldImageUrl);
                 }
             }
             else
