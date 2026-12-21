@@ -114,14 +114,14 @@ public class BrevoEmailSender : IEmailSender, IEmailService
         string htmlBody,
         CancellationToken cancellationToken)
     {
-        var s = this.settings.Value;
+        var brevoSettings = this.settings.Value;
 
         var payload = new JsonObject
         {
             ["sender"] = new JsonObject
             {
-                ["name"] = s.SenderName,
-                ["email"] = s.SenderEmail,
+                ["name"] = brevoSettings.SenderName,
+                ["email"] = brevoSettings.SenderEmail,
             },
             ["to"] = new JsonArray
             {
@@ -131,9 +131,9 @@ public class BrevoEmailSender : IEmailSender, IEmailService
             ["htmlContent"] = htmlBody,
         };
 
-        if (!string.IsNullOrEmpty(s.ReplyToEmail))
+        if (!string.IsNullOrEmpty(brevoSettings.ReplyToEmail))
         {
-            payload["replyTo"] = new JsonObject { ["email"] = s.ReplyToEmail };
+            payload["replyTo"] = new JsonObject { ["email"] = brevoSettings.ReplyToEmail };
         }
 
         HttpResponseMessage response;
