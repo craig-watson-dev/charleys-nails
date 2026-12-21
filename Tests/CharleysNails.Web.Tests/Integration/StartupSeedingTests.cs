@@ -2,6 +2,8 @@
 
 namespace CharleysNails.Web.Tests.Integration
 {
+    using System.Linq;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
@@ -56,6 +58,31 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.True(await db.Appointments.AnyAsync());
             Assert.True(await db.AppointmentRatings.AnyAsync());
             Assert.True(await db.BlogPosts.AnyAsync());
+        }
+
+        // Seeded people must be fictitious: example.com is reserved for documentation,
+        // so no demo account can carry a real person's address.
+        [Fact]
+        public async Task DemoAccountsUseOnlyExampleDotComAddresses()
+        {
+            using var factory = new TestWebApplicationFactory("Development");
+            var client = factory.CreateClient();
+
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var emails = await db.Users.Select(u => u.Email!).OrderBy(e => e).ToListAsync();
+
+            Assert.Equal(7, emails.Count);
+            Assert.All(emails, e => Assert.EndsWith("@example.com", e));
+
+            // The dev login panel must offer exactly the seeded accounts.
+            var loginPage = await client.GetStringAsync("/Identity/Account/Login");
+            var panelEmails = Regex.Matches(loginPage, "<a href=\"#\" class=\"dev-login[^>]*data-email=\"([^\"]+)\"")
+                .Select(m => m.Groups[1].Value)
+                .OrderBy(e => e)
+                .ToList();
+
+            Assert.Equal(emails, panelEmails);
         }
     }
 }

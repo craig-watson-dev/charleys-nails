@@ -26,7 +26,8 @@ namespace CharleysNails.Data.Seeding
                 ?? throw new InvalidOperationException(
                     "SeedAccounts:Password is not configured.");
 
-            // Demo accounts.
+            // Fictitious demo accounts. example.com is reserved for documentation, so these
+            // addresses can never belong to a real person; the phone numbers are 555 numbers.
             await CreateUserAsync(
                 userManager,
                 "manager@example.com",

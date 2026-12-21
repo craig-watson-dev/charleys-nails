@@ -142,6 +142,7 @@ Notes:
 
 - The connection string is in `Web/CharleysNails.Web/appsettings.json` and `Data/CharleysNails.Data/appsettings.json`. Change both if your SQL Server instance is not `.\SQLEXPRESS`.
 - Step 1 is required. In Development the app seeds demo accounts on startup and stops with an error if `SeedAccounts:Password` is missing.
+- The seeded demo accounts are fictitious and all use the password from step 1: `admin@example.com` (Administrator), `manager@example.com` (Manager) and five customers such as `casey.customer@example.com`.
 - In Development the sign-in page shows a panel that fills in the seeded accounts. Demo accounts, appointments, ratings and blog posts are seeded only in Development; roles, appointment statuses, services and the salon are seeded in every environment.
 - Email is optional locally. Without a `Brevo:ApiKey` the app starts with email disabled and prints a warning. See [`EMAIL_SETUP.md`](EMAIL_SETUP.md) to enable it.
 
