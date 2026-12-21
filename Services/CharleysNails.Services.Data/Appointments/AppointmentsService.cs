@@ -221,13 +221,16 @@ namespace CharleysNails.Services.Data.Appointments
             var rangeStart = currentMonthStart.AddMonths(-11);
             var nextMonthStart = currentMonthStart.AddMonths(1);
 
-            var confirmedAppointments = await this.appointmentsRepository
+            // Confirmed bookings and completed visits both count. A confirmed appointment
+            // becomes Completed once it has taken place, so counting Confirmed alone would
+            // drop every past visit from the totals and the revenue.
+            var countedAppointments = await this.appointmentsRepository
                 .AllAsNoTracking()
                 .Where(x =>
                     x.ScheduledFor >= rangeStart &&
                     x.ScheduledFor < nextMonthStart &&
-                    x.AppointmentStatus.Name ==
-                    GlobalConstants.AppointmentStatuses.Confirmed)
+                    (x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Confirmed ||
+                     x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Completed))
                 .Select(x => new
                 {
                     x.ScheduledFor,
@@ -264,12 +267,12 @@ namespace CharleysNails.Services.Data.Appointments
                         CultureInfo.InvariantCulture));
 
                 appointmentsByMonth.Add(
-                    confirmedAppointments.Count(x =>
+                    countedAppointments.Count(x =>
                         x.ScheduledFor >= monthStart &&
                         x.ScheduledFor < monthEnd));
 
                 revenueByMonth.Add(
-                    confirmedAppointments
+                    countedAppointments
                         .Where(x =>
                             x.ScheduledFor >= monthStart &&
                             x.ScheduledFor < monthEnd)
