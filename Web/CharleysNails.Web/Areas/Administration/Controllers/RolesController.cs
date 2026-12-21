@@ -183,19 +183,9 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             return this.RedirectToAction(nameof(this.Index));
         }
 
-        public async Task<IActionResult> Users(
-            string emailFilter = "",
-            string roleFilter = "",
-            int pageIndex = 1,
-            string openUserId = "")
-        {
-            var model = await this.BuildUserRolesIndexViewModelAsync(
-                emailFilter,
-                roleFilter,
-                pageIndex,
-                openUserId);
-            return this.View(model);
-        }
+        // The user-roles list used to have its own page; it is now a section of Index.
+        // Kept so old links and bookmarks to /Administration/Roles/Users still work.
+        public IActionResult Users() => this.RedirectToAction(nameof(this.Index));
 
         public async Task<IActionResult> ManageUser(string id)
         {

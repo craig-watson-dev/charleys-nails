@@ -61,7 +61,7 @@ namespace CharleysNails.Web.Tests.Controllers
             => this.scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         [Fact]
-        public async Task UsersShouldReturnOnePageOrderedByEmail()
+        public async Task UserRolesShouldReturnOnePageOrderedByEmail()
         {
             await this.SeedAsync();
 
@@ -81,7 +81,7 @@ namespace CharleysNails.Web.Tests.Controllers
         [InlineData(999)]
         [InlineData(0)]
         [InlineData(-3)]
-        public async Task UsersShouldClampAnOutOfRangePage(int pageIndex)
+        public async Task UserRolesShouldClampAnOutOfRangePage(int pageIndex)
         {
             await this.SeedAsync();
 
@@ -96,7 +96,7 @@ namespace CharleysNails.Web.Tests.Controllers
         [InlineData("ZELDA", "user03@example.com")] // first name, different case
         [InlineData("zelda quince", "user03@example.com")] // full name
         [InlineData("  USER07@  ", "user07@example.com")] // email, padded, different case
-        public async Task UsersShouldFilterByNameOrEmailIgnoringCase(string filter, string expectedEmail)
+        public async Task UserRolesShouldFilterByNameOrEmailIgnoringCase(string filter, string expectedEmail)
         {
             await this.SeedAsync();
 
@@ -107,7 +107,7 @@ namespace CharleysNails.Web.Tests.Controllers
         }
 
         [Fact]
-        public async Task UsersShouldFilterByRoleAcrossAllPages()
+        public async Task UserRolesShouldFilterByRoleAcrossAllPages()
         {
             await this.SeedAsync();
 
@@ -120,7 +120,7 @@ namespace CharleysNails.Web.Tests.Controllers
         }
 
         [Fact]
-        public async Task UsersShouldReturnNothingForAnUnknownRoleOrUnmatchedFilter()
+        public async Task UserRolesShouldReturnNothingForAnUnknownRoleOrUnmatchedFilter()
         {
             await this.SeedAsync();
 
@@ -129,7 +129,7 @@ namespace CharleysNails.Web.Tests.Controllers
         }
 
         [Fact]
-        public async Task UsersShouldListEachUsersRolesSortedWithAssignmentFlags()
+        public async Task UserRolesShouldListEachUsersRolesSortedWithAssignmentFlags()
         {
             await this.SeedAsync();
 
@@ -149,7 +149,7 @@ namespace CharleysNails.Web.Tests.Controllers
         }
 
         [Fact]
-        public async Task UsersShouldNotListSoftDeletedUsers()
+        public async Task UserRolesShouldNotListSoftDeletedUsers()
         {
             await this.SeedAsync();
             await this.SoftDeleteAsync("user01@example.com");
@@ -178,6 +178,18 @@ namespace CharleysNails.Web.Tests.Controllers
             // Only an unused custom role can be deleted.
             Assert.True(model.Roles.Single(r => r.Name == "Receptionist").CanDelete);
             Assert.False(model.Roles.Single(r => r.Name == GlobalConstants.CustomerRoleName).CanDelete);
+        }
+
+        [Fact]
+        public void UsersShouldRedirectToTheRolesPage()
+        {
+            // The separate Users page was removed; its URL now lands on the roles page.
+            var result = this.CreateController().Users();
+
+            var redirect = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal(nameof(RolesController.Index), redirect.ActionName);
+            Assert.Null(redirect.ControllerName);
+            Assert.Null(redirect.RouteValues);
         }
 
         public void Dispose()
@@ -236,8 +248,10 @@ namespace CharleysNails.Web.Tests.Controllers
             string roleFilter = "",
             int pageIndex = 1)
         {
-            var result = await this.CreateController().Users(emailFilter, roleFilter, pageIndex);
-            return Assert.IsType<UserRolesIndexViewModel>(Assert.IsType<ViewResult>(result).Model);
+            var result = await this.CreateController().Index(emailFilter, roleFilter, pageIndex, showUserRoles: true);
+            var model = Assert.IsType<RolesIndexViewModel>(Assert.IsType<ViewResult>(result).Model);
+            Assert.True(model.ShowUserRoles);
+            return model.UserRoles;
         }
 
         private RolesController CreateController()
