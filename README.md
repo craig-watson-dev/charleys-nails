@@ -6,6 +6,35 @@ A booking site for a single nail salon, built with ASP.NET Core MVC on .NET 10, 
 
 Customers browse services, pick a free time slot and book. Staff manage appointments, services, the salon profile and the blog. Administrators also manage roles.
 
+## What this demonstrates
+
+**Architecture**
+- A layered solution: data (entities, EF Core, repositories), services (business logic, mapping, email) and web (MVC, Razor Pages, view models), each in its own project
+- Booking rules kept in the service layer: opening hours, slot availability and status changes are tested without a web host
+- Compile-time mapping with Mapperly, soft deletes and audit timestamps applied in the `DbContext`, and a single top-level `Program.cs`
+
+**Security**
+- ASP.NET Core Identity with confirmed email, account lockout and role-based areas for staff and administrators
+- Anti-forgery validation on every POST, rate limits on the availability and booking endpoints, and baseline security response headers
+- Uploads checked by extension and file signature; deletes are restricted to the uploads folder
+- Built-in roles cannot be renamed or deleted, and CDN assets are pinned with `integrity` hashes
+- Findings and their fixes are tracked in [`docs/review-2026-12.md`](docs/review-2026-12.md)
+
+**Testing**
+- Over 150 xUnit tests across the service layer, the email sender and the web layer
+- In-process integration tests run the real request pipeline with `WebApplicationFactory`, covering lockout, rate limits, security headers, error pages and seeding
+- GitHub Actions builds and tests every pull request
+
+## Screenshots
+
+| Home | Booking calendar |
+|---|---|
+| ![Home page](docs/screenshots/home.png) | ![Booking calendar showing free days and time slots](docs/screenshots/booking-calendar.png) |
+
+| Staff dashboard | Roles |
+|---|---|
+| ![Staff dashboard with appointment and revenue charts](docs/screenshots/staff-dashboard.png) | ![Role management page](docs/screenshots/roles.png) |
+
 ## Credits
 
 This project started as a fork of [BeautyBooking](https://github.com/marinakolova/BeautyBooking) by Marina Kolova (MIT licence), a multi-salon booking application.
