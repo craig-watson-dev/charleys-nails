@@ -1,8 +1,6 @@
 // Web/CharleysNails.Web/Areas/Staff/Controllers/BlogsController.cs
 namespace CharleysNails.Web.Areas.Staff.Controllers;
 
-using System;
-using System.IO;
 using System.Threading.Tasks;
 
 using CharleysNails.Data.Common;
@@ -87,7 +85,7 @@ public class BlogsController : StaffBaseController
             return this.View(input);
         }
 
-        var imageUrl = await this.SaveImageAsync(input);
+        var imageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image!);
         var authorId = this.userManager.GetUserId(this.User) ?? string.Empty;
 
         await this.blogPostsService.AddAsync(
@@ -140,50 +138,14 @@ public class BlogsController : StaffBaseController
                 return this.View(input);
             }
 
-            var newImageUrl = await this.SaveImageAsync(input);
+            var newImageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image);
             await this.blogPostsService.UpdateImageAsync(id, newImageUrl);
-            this.TryDeleteUploadedImage(input.ImageUrl);
+
+            // ImageUrl is a posted field; TryDelete only removes files inside the uploads folder.
+            UploadedImageStore.TryDelete(this.webHostEnvironment.WebRootPath, input.ImageUrl);
         }
 
         this.SetSuccessMessage("Blog updated successfully.");
         return this.RedirectToAction("Index");
-    }
-
-    private async Task<string> SaveImageAsync(BlogPostInputModel input)
-    {
-        var uploadsFolder = UploadedImagePath.GetUploadsFolder(this.webHostEnvironment.WebRootPath);
-        Directory.CreateDirectory(uploadsFolder);
-
-        var extension = Path.GetExtension(input.Image!.FileName);
-        var fileName = Guid.NewGuid().ToString("N") + extension;
-        var filePath = Path.Combine(uploadsFolder, fileName);
-
-        using (var stream = new FileStream(filePath, FileMode.Create))
-        {
-            await input.Image.CopyToAsync(stream);
-        }
-
-        return UploadedImagePath.UrlPrefix + fileName;
-    }
-
-    private void TryDeleteUploadedImage(string? imageUrl)
-    {
-        // imageUrl is a posted field, so it must resolve to a file inside the uploads folder.
-        if (!UploadedImagePath.TryResolve(this.webHostEnvironment.WebRootPath, imageUrl, out var oldPhysicalPath))
-        {
-            return;
-        }
-
-        try
-        {
-            if (System.IO.File.Exists(oldPhysicalPath))
-            {
-                System.IO.File.Delete(oldPhysicalPath);
-            }
-        }
-        catch
-        {
-            // Image cleanup is best-effort; do not block the edit flow.
-        }
     }
 }
