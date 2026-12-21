@@ -47,6 +47,11 @@
             }
 
             var userId = this.userManager.GetUserId(this.User);
+            if (userId == null)
+            {
+                return this.Challenge();
+            }
+
             var appointments = await this.appointmentsService.GetAllByUserAsync(userId);
 
             var viewModel = new AppointmentsListViewModel
@@ -68,6 +73,11 @@
         public async Task<IActionResult> Details(int id)
         {
             var userId = this.userManager.GetUserId(this.User);
+            if (userId == null)
+            {
+                return this.Challenge();
+            }
+
             if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
             {
                 return new StatusCodeResult(404);
@@ -97,6 +107,11 @@
         public async Task<IActionResult> DetailsPanel(int id)
         {
             var userId = this.userManager.GetUserId(this.User);
+            if (userId == null)
+            {
+                return this.Challenge();
+            }
+
             if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
             {
                 return new StatusCodeResult(404);
@@ -147,6 +162,11 @@
         public async Task<IActionResult> SubmitRating(int id, int ratingValue, string? reviewText)
         {
             var userId = this.userManager.GetUserId(this.User);
+            if (userId == null)
+            {
+                return this.Challenge();
+            }
+
             if (!await this.appointmentsService.IsOwnedByAsync(id, userId))
             {
                 return new StatusCodeResult(404);

@@ -87,7 +87,8 @@ namespace CharleysNails.Web.Controllers
         public async Task<IActionResult> AvailableSlots(DateOnly date, int serviceId, bool hasNailArt = false)
         {
             var slots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
-            var result = slots.Select(s => s.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss",
+            var result = slots.Select(s => s.UtcDateTime.ToString(
+                "yyyy-MM-ddTHH:mm:ss",
                 System.Globalization.CultureInfo.InvariantCulture));
             return this.Json(result);
         }
@@ -162,6 +163,11 @@ namespace CharleysNails.Web.Controllers
 
             var requestDate = DateOnly.FromDateTime(dateTime.UtcDateTime);
             var userId = this.userManager.GetUserId(this.User);
+            if (userId == null)
+            {
+                return this.Challenge();
+            }
+
             int id;
 
             // The availability check and the insert must run as one step; see BookingGate.
