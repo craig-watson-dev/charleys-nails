@@ -34,7 +34,7 @@ public class BrevoEmailSender : IEmailSender, IEmailService
     /// </summary>
     /// <param name="httpClient">
     /// Typed <see cref="HttpClient"/> with the Brevo base address and API key header pre-configured
-    /// by <c>AddHttpClient&lt;BrevoEmailSender&gt;()</c> in <c>Startup.cs</c>.
+    /// by <c>AddHttpClient&lt;BrevoEmailSender&gt;()</c> in <c>Program.cs</c>.
     /// </param>
     /// <param name="settings">
     /// Brevo sender settings bound from the <c>Brevo</c> configuration section.

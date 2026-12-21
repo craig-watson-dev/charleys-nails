@@ -3,7 +3,6 @@
 namespace CharleysNails.Web.Tests.Infrastructure
 {
     using System;
-    using System.Collections.Generic;
     using System.IO;
 
     using CharleysNails.Data;
@@ -15,16 +14,15 @@ namespace CharleysNails.Web.Tests.Infrastructure
     using Microsoft.AspNetCore.TestHost;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Infrastructure;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.DependencyInjection.Extensions;
 
     /// <summary>
-    /// Runs the real Startup pipeline against a private EF InMemory database, in a chosen
+    /// Runs the real Program.cs pipeline against a private EF InMemory database, in a chosen
     /// hosting environment. Email is always the no-op sender and config overrides any
     /// developer user-secrets, so tests never send real mail.
     /// </summary>
-    public class TestWebApplicationFactory : WebApplicationFactory<Startup>
+    public class TestWebApplicationFactory : WebApplicationFactory<Program>
     {
         public const string SeedPassword = "Test#Passw0rd!";
 
@@ -40,14 +38,13 @@ namespace CharleysNails.Web.Tests.Infrastructure
         {
             builder.UseEnvironment(this.environmentName);
 
-            builder.ConfigureAppConfiguration(config =>
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    // Placeholder so Startup's "key required in Production" guard passes;
-                    // the email services are replaced with the no-op sender below.
-                    ["Brevo:ApiKey"] = "test-placeholder-not-a-real-key",
-                    ["SeedAccounts:Password"] = SeedPassword,
-                }));
+            // Program.cs reads configuration while it registers services, before any
+            // ConfigureAppConfiguration callback would run. UseSetting values are passed
+            // to the app as host configuration, so they are visible from the start.
+            // The Brevo key is a placeholder so the "key required in Production" guard
+            // passes; the email services are replaced with the no-op sender below.
+            builder.UseSetting("Brevo:ApiKey", "test-placeholder-not-a-real-key");
+            builder.UseSetting("SeedAccounts:Password", SeedPassword);
 
             builder.ConfigureTestServices(services =>
             {
