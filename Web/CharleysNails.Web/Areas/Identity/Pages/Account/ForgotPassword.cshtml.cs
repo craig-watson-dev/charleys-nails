@@ -27,7 +27,7 @@
         }
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel Input { get; set; } = new();
 
         public class InputModel
         {
@@ -55,7 +55,8 @@
                     "/Account/ResetPassword",
                     pageHandler: null,
                     values: new { area = "Identity", code },
-                    protocol: Request.Scheme);
+                    protocol: Request.Scheme)
+                    ?? throw new InvalidOperationException("Could not generate the password reset link.");
 
                 await _emailService.SendPasswordResetAsync(user, callbackUrl);
 

@@ -1,5 +1,6 @@
 ﻿namespace CharleysNails.Web.Areas.Identity.Pages.Account
 {
+    using System;
     using System.Text;
     using System.Threading.Tasks;
 
@@ -60,7 +61,8 @@
                     "/Account/ConfirmEmail",
                     pageHandler: null,
                     values: new { area = "Identity", userId = userId, code = code },
-                    protocol: Request.Scheme);
+                    protocol: Request.Scheme)
+                    ?? throw new InvalidOperationException("Could not generate the email confirmation link.");
             }
 
             return Page();

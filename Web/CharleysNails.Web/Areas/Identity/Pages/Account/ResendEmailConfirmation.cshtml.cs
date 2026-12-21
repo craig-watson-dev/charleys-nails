@@ -27,7 +27,7 @@
         }
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel Input { get; set; } = new();
 
         public class InputModel
         {
@@ -61,7 +61,8 @@
                 "/Account/ConfirmEmail",
                 pageHandler: null,
                 values: new { userId = userId, code = code },
-                protocol: Request.Scheme);
+                protocol: Request.Scheme)
+                ?? throw new InvalidOperationException("Could not generate the email confirmation link.");
             await _emailSender.SendEmailAsync(
                 Input.Email,
                 "Confirm your email",
