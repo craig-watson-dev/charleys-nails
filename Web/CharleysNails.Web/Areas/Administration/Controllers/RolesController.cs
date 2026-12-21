@@ -4,6 +4,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data;
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Web.ViewModels.Administration;
@@ -28,13 +29,16 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
 
         private readonly RoleManager<ApplicationRole> roleManager;
         private readonly UserManager<ApplicationUser> userManager;
+        private readonly ApplicationDbContext dbContext;
 
         public RolesController(
             RoleManager<ApplicationRole> roleManager,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            ApplicationDbContext dbContext)
         {
             this.roleManager = roleManager;
             this.userManager = userManager;
+            this.dbContext = dbContext;
         }
 
         public async Task<IActionResult> Index(
@@ -179,19 +183,9 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             return this.RedirectToAction(nameof(this.Index));
         }
 
-        public async Task<IActionResult> Users(
-            string emailFilter = "",
-            string roleFilter = "",
-            int pageIndex = 1,
-            string openUserId = "")
-        {
-            var model = await this.BuildUserRolesIndexViewModelAsync(
-                emailFilter,
-                roleFilter,
-                pageIndex,
-                openUserId);
-            return this.View(model);
-        }
+        // The user-roles list used to have its own page; it is now a section of Index.
+        // Kept so old links and bookmarks to /Administration/Roles/Users still work.
+        public IActionResult Users() => this.RedirectToAction(nameof(this.Index));
 
         public async Task<IActionResult> ManageUser(string id)
         {
@@ -277,6 +271,16 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             return this.RedirectAfterRoleChange(userId, returnUrl);
         }
 
+        private static bool IsBuiltInRole(string? roleName)
+            => roleName != null && BuiltInRoleNames.Contains(roleName);
+
+        private static string GetFullName(
+            string? firstName, string? lastName, string? email, string? userName, string id)
+        {
+            var fullName = $"{firstName} {lastName}".Trim();
+            return string.IsNullOrWhiteSpace(fullName) ? email ?? userName ?? id : fullName;
+        }
+
         private IActionResult RedirectAfterRoleChange(string userId, string? returnUrl)
         {
             if (!string.IsNullOrWhiteSpace(returnUrl) && this.Url.IsLocalUrl(returnUrl))
@@ -310,11 +314,17 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                     openUserId),
             };
 
+            // One grouped count for all roles. Joining to Users applies the soft-delete
+            // filter, so deleted accounts are not counted.
+            var usersCountByRoleId = await this.dbContext.UserRoles
+                .Join(this.dbContext.Users, ur => ur.UserId, u => u.Id, (ur, u) => ur.RoleId)
+                .GroupBy(roleId => roleId)
+                .Select(g => new { RoleId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.RoleId, x => x.Count);
+
             foreach (var role in roles)
             {
-                var usersCount = role.Name == null
-                    ? 0
-                    : (await this.userManager.GetUsersInRoleAsync(role.Name)).Count;
+                usersCountByRoleId.TryGetValue(role.Id, out var usersCount);
 
                 rows.Add(new RoleListItemViewModel
                 {
@@ -340,39 +350,59 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             int pageIndex = 1,
             string openUserId = "")
         {
-            var users = await this.userManager.Users
-                .OrderBy(u => u.Email)
-                .ToListAsync();
-            var rows = new List<UserRolesUserViewModel>();
-
-            foreach (var user in users)
-            {
-                var roles = await this.userManager.GetRolesAsync(user);
-                rows.Add(new UserRolesUserViewModel
-                {
-                    Id = user.Id,
-                    Email = user.Email ?? user.UserName ?? string.Empty,
-                    FullName = this.GetFullName(user),
-                    Roles = roles.OrderBy(r => r).ToList(),
-                });
-            }
+            // Filter, count and page in the database, then load roles for the visible page only.
+            var usersQuery = this.dbContext.Users.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(emailFilter))
             {
-                var userFilter = emailFilter.Trim();
-                rows = rows
-                    .Where(u =>
-                        u.FullName.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase) ||
-                        u.Email.Contains(userFilter, System.StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                // Lower-cased on both sides so the match ignores case on every provider.
+                var userFilter = emailFilter.Trim().ToLower();
+                usersQuery = usersQuery.Where(u =>
+                    (u.FirstName + " " + u.LastName).ToLower().Contains(userFilter) ||
+                    (u.Email ?? u.UserName ?? string.Empty).ToLower().Contains(userFilter));
             }
 
             if (!string.IsNullOrWhiteSpace(roleFilter))
             {
-                rows = rows
-                    .Where(u => u.Roles.Contains(roleFilter))
-                    .ToList();
+                usersQuery = usersQuery.Where(u =>
+                    this.dbContext.UserRoles.Any(ur =>
+                        ur.UserId == u.Id &&
+                        this.dbContext.Roles.Any(r => r.Id == ur.RoleId && r.Name == roleFilter)));
             }
+
+            const int pageSize = PageSizesConstants.UserRoles;
+            var totalUsers = await usersQuery.CountAsync();
+            var totalPages = (int)System.Math.Ceiling(totalUsers / (double)pageSize);
+            var safePage = System.Math.Max(1, System.Math.Min(pageIndex, System.Math.Max(1, totalPages)));
+
+            var pageUsers = await usersQuery
+                .OrderBy(u => u.Email)
+                .ThenBy(u => u.Id)
+                .Skip((safePage - 1) * pageSize)
+                .Take(pageSize)
+                .Select(u => new { u.Id, u.Email, u.UserName, u.FirstName, u.LastName })
+                .ToListAsync();
+
+            var pageUserIds = pageUsers.Select(u => u.Id).ToList();
+            var pageUserRoles = await this.dbContext.UserRoles
+                .Where(ur => pageUserIds.Contains(ur.UserId))
+                .Join(
+                    this.dbContext.Roles,
+                    ur => ur.RoleId,
+                    r => r.Id,
+                    (ur, r) => new { ur.UserId, RoleName = r.Name })
+                .ToListAsync();
+            var rolesByUserId = pageUserRoles.ToLookup(x => x.UserId, x => x.RoleName ?? string.Empty);
+
+            var rows = pageUsers
+                .Select(u => new UserRolesUserViewModel
+                {
+                    Id = u.Id,
+                    Email = u.Email ?? u.UserName ?? string.Empty,
+                    FullName = GetFullName(u.FirstName, u.LastName, u.Email, u.UserName, u.Id),
+                    Roles = rolesByUserId[u.Id].OrderBy(r => r).ToList(),
+                })
+                .ToList();
 
             var roleNames = await this.roleManager.Roles
                 .OrderBy(r => r.Name)
@@ -384,7 +414,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                 RoleFilter = roleFilter,
                 OpenUserId = openUserId,
                 RoleNames = roleNames,
-                Users = this.ToPaginatedList(rows, pageIndex, PageSizesConstants.UserRoles),
+                Users = new PaginatedList<UserRolesUserViewModel>(rows, totalUsers, safePage, pageSize),
             };
 
             var currentUserId = this.userManager.GetUserId(this.User);
@@ -417,7 +447,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             {
                 UserId = user.Id,
                 Email = user.Email ?? user.UserName ?? string.Empty,
-                FullName = this.GetFullName(user),
+                FullName = GetFullName(user.FirstName, user.LastName, user.Email, user.UserName, user.Id),
             };
 
             foreach (var role in roles)
@@ -435,9 +465,6 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             return model;
         }
 
-        private static bool IsBuiltInRole(string? roleName)
-            => roleName != null && BuiltInRoleNames.Contains(roleName);
-
         private void AddIdentityErrors(IdentityResult result)
         {
             foreach (var error in result.Errors)
@@ -448,24 +475,5 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
 
         private string GetIdentityErrorMessage(IdentityResult result)
             => string.Join(" ", result.Errors.Select(e => e.Description));
-
-        private PaginatedList<T> ToPaginatedList<T>(IEnumerable<T> rows, int pageIndex, int pageSize)
-        {
-            var items = rows.ToList();
-            var totalPages = (int)System.Math.Ceiling(items.Count / (double)pageSize);
-            var safePage = System.Math.Max(1, System.Math.Min(pageIndex, System.Math.Max(1, totalPages)));
-            var pageItems = items
-                .Skip((safePage - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            return new PaginatedList<T>(pageItems, items.Count, safePage, pageSize);
-        }
-
-        private string GetFullName(ApplicationUser user)
-        {
-            var fullName = $"{user.FirstName} {user.LastName}".Trim();
-            return string.IsNullOrWhiteSpace(fullName) ? user.Email ?? user.UserName ?? user.Id : fullName;
-        }
     }
 }

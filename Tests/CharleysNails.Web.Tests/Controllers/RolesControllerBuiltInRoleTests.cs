@@ -139,7 +139,8 @@ namespace CharleysNails.Web.Tests.Controllers
 
             return new RolesController(
                 this.RoleManager,
-                sp.GetRequiredService<UserManager<ApplicationUser>>())
+                sp.GetRequiredService<UserManager<ApplicationUser>>(),
+                sp.GetRequiredService<ApplicationDbContext>())
             {
                 ControllerContext = new ControllerContext { HttpContext = httpContext },
                 TempData = new TempDataDictionary(httpContext, new InMemoryTempDataProvider()),
