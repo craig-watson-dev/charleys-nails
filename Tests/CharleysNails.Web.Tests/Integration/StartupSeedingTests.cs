@@ -2,6 +2,7 @@
 
 namespace CharleysNails.Web.Tests.Integration
 {
+    using System;
     using System.Linq;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
@@ -12,6 +13,8 @@ namespace CharleysNails.Web.Tests.Integration
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
     using Xunit;
+
+    using AppointmentSettings = CharleysNails.Data.Common.GlobalConstants.AppointmentSettings;
 
     /// <summary>
     /// Startup seeding is split: reference data the app needs to run (roles, appointment
@@ -80,6 +83,43 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Equal(12, dashboard.AppointmentsByMonth.Count);
             Assert.All(pastMonthCounts, count => Assert.True(count >= 2, $"month has {count} appointments"));
             Assert.All(pastMonthRevenue, revenue => Assert.True(revenue > 0));
+        }
+
+        // The seeder used to put every visit at a fixed hour, which was before opening time on
+        // weekdays and could run past closing time on weekends.
+        [Fact]
+        public async Task SeededAppointmentsShouldFitOpeningHoursWithoutOverlapping()
+        {
+            using var factory = new TestWebApplicationFactory("Development");
+            factory.CreateClient();
+
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var appointments = (await db.Appointments
+                .Select(x => new { x.ScheduledFor, x.Service.DurationMinutes, x.HasNailArt })
+                .ToListAsync())
+                .Select(x => (
+                    Start: x.ScheduledFor,
+                    End: x.ScheduledFor.AddMinutes(AppointmentDuration.GetTotalMinutes(x.DurationMinutes, x.HasNailArt))))
+                .OrderBy(x => x.Start)
+                .ToList();
+
+            Assert.NotEmpty(appointments);
+            Assert.All(appointments, x =>
+            {
+                var isWeekend = x.Start.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+                var day = new DateTimeOffset(x.Start.Date, TimeSpan.Zero);
+                var open = day.AddHours(isWeekend ? AppointmentSettings.WeekendOpeningHour : AppointmentSettings.WeekdayOpeningHour);
+                var close = day.AddHours(isWeekend ? AppointmentSettings.WeekendClosingHour : AppointmentSettings.WeekdayClosingHour);
+
+                Assert.True(x.Start >= open && x.End <= close, $"{x.Start:ddd yyyy-MM-dd HH:mm} to {x.End:HH:mm} is outside opening hours");
+            });
+
+            Assert.All(
+                appointments.Zip(appointments.Skip(1)),
+                pair => Assert.True(
+                    pair.First.End.AddMinutes(AppointmentSettings.BufferMinutes) <= pair.Second.Start,
+                    $"appointments overlap on {pair.Second.Start:yyyy-MM-dd}"));
         }
 
         // Seeded people must be fictitious: example.com is reserved for documentation,
