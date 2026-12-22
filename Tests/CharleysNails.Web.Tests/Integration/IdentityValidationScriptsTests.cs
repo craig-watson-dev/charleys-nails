@@ -1,8 +1,10 @@
 // Tests/CharleysNails.Web.Tests/Integration/IdentityValidationScriptsTests.cs
 namespace CharleysNails.Web.Tests.Integration
 {
+    using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
-    using System.Net;
+    using System.Text.Json;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
@@ -10,61 +12,63 @@ namespace CharleysNails.Web.Tests.Integration
     using Xunit;
 
     /// <summary>
-    /// The Identity pages load their validation scripts from the Identity UI package's static
-    /// files. A wrong path does not fail the page: the script 404s and client-side validation
-    /// throws in the browser. These tests request every such script the login page points at.
+    /// The browser libraries come from libman.json, and the Identity pages load validation from a
+    /// CDN outside Development. A wrong path or version does not fail the page, only the scripts
+    /// in the browser. The restored files are not in git, so these tests compare the script tags
+    /// with libman.json rather than requesting the files.
     /// </summary>
     public class IdentityValidationScriptsTests
     {
-        [Fact]
-        public async Task LoginPageIdentityScriptsShouldAllExistInDevelopment()
+        [Theory]
+        [InlineData("Development")]
+        [InlineData("Production")]
+        public async Task LoginPageLibraryFilesShouldAllBeSuppliedByLibman(string environment)
         {
-            using var factory = new TestWebApplicationFactory("Development");
-            var client = factory.CreateClient();
+            using var factory = new TestWebApplicationFactory(environment);
+            var client = factory.CreateClient(new() { BaseAddress = new("https://localhost") });
 
             var body = await client.GetStringAsync("/Identity/Account/Login");
-            var scripts = Regex.Matches(body, "<script[^>]+src=\"(/Identity/lib/[^\"?]+)")
-                .Select(m => m.Groups[1].Value)
-                .Distinct()
-                .ToList();
+            var paths = Regex.Matches(body, "/lib/[^\"?\\\\]+\\.(?:js|css)").Select(m => m.Value).Distinct().ToList();
 
-            Assert.NotEmpty(scripts);
-            foreach (var script in scripts)
+            Assert.Contains(paths, x => x.Contains("/jquery-validation/"));
+            Assert.All(paths, x => Assert.Contains(x, ReadLibman().Files));
+            Assert.DoesNotContain("/Identity/lib/", body);
+        }
+
+        [Fact]
+        public async Task CdnValidationScriptsShouldMatchLibmanVersionsAndHaveIntegrity()
+        {
+            using var factory = new TestWebApplicationFactory("Production");
+            var client = factory.CreateClient(new() { BaseAddress = new("https://localhost") });
+
+            var body = await client.GetStringAsync("/Identity/Account/Login");
+            var tags = Regex.Matches(body, "<script[^>]+src=\"https://cdn\\.jsdelivr\\.net/npm/(jquery[^/\"]*)/[^>]*>");
+
+            Assert.Equal(2, tags.Count);
+            Assert.All(tags, tag =>
             {
-                var response = await client.GetAsync(script);
-                Assert.True(response.StatusCode == HttpStatusCode.OK, $"{script} returned {(int)response.StatusCode}");
-            }
+                Assert.Contains(tag.Groups[1].Value, ReadLibman().Libraries);
+                Assert.Contains("integrity=\"sha384-", tag.Value);
+            });
         }
 
-        // The local copies the non-Development script tags fall back to when the CDN fails.
-        [Theory]
-        [InlineData("/Identity/lib/jquery-validation/dist/jquery.validate.min.js")]
-        [InlineData("/Identity/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js")]
-        public async Task CdnFallbackScriptsShouldExist(string path)
+        private static (List<string> Libraries, List<string> Files) ReadLibman()
         {
-            using var factory = new TestWebApplicationFactory("Development");
-            var client = factory.CreateClient();
-
-            var response = await client.GetAsync(path);
-
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-            // And the partial really does name this path as its fallback.
-            var partial = await System.IO.File.ReadAllTextAsync(FindPartial());
-            Assert.Contains("asp-fallback-src=\"~" + path + "\"", partial);
-        }
-
-        private static string FindPartial()
-        {
-            var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
-            while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "CharleysNails.sln")))
+            var dir = new DirectoryInfo(System.AppContext.BaseDirectory);
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "CharleysNails.sln")))
             {
                 dir = dir.Parent;
             }
 
             Assert.NotNull(dir);
-            return System.IO.Path.Combine(
-                dir!.FullName, "Web", "CharleysNails.Web", "Areas", "Identity", "Pages", "_ValidationScriptsPartial.cshtml");
+            using var json = JsonDocument.Parse(
+                File.ReadAllText(Path.Combine(dir!.FullName, "Web", "CharleysNails.Web", "libman.json")));
+            var libraries = json.RootElement.GetProperty("libraries").EnumerateArray().ToList();
+
+            return (
+                libraries.Select(x => x.GetProperty("library").GetString()!).ToList(),
+                libraries.SelectMany(x => x.GetProperty("files").EnumerateArray().Select(f =>
+                    x.GetProperty("destination").GetString()!.Replace("wwwroot", string.Empty) + f.GetString())).ToList());
         }
     }
 }
