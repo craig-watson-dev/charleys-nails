@@ -53,6 +53,11 @@ main
 {
 	min-height: 400px;
 }
+/* Overrides Bootstrap 4's "flex: 1 1 auto", so card bodies do not stretch to fill the card. */
+.card-body
+{
+	flex: 0 1 auto;
+}
 div
 {
 	display: block;
