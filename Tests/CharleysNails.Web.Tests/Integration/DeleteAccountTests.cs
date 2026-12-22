@@ -10,6 +10,9 @@ namespace CharleysNails.Web.Tests.Integration
     using CharleysNails.Data;
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Services.Data.Appointments;
+    using CharleysNails.Services.Data.Availability;
+    using CharleysNails.Web.Tests.Fakes;
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc.Testing;
@@ -57,6 +60,93 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.False(await db.UserLogins.AnyAsync(x => x.UserId == userId));
             Assert.False(await db.UserTokens.AnyAsync(x => x.UserId == userId));
             Assert.Equal(1, await db.Appointments.CountAsync(x => x.UserId == userId));
+        }
+
+        // Only bookings that still hold a future slot are cancelled. The clock is fixed so
+        // "upcoming" is decided by the application clock, not the machine's.
+        [Fact]
+        public async Task ClosingAnAccountShouldCancelOnlyUpcomingAppointments()
+        {
+            var now = new DateTimeOffset(2040, 1, 2, 12, 0, 0, TimeSpan.Zero);
+            using var root = new TestWebApplicationFactory("Staging");
+            using var factory = root.WithServices(clock: new FakeClock(now));
+            var userId = await factory.CreateUserAsync(Email, GlobalConstants.CustomerRoleName);
+            var otherId = await factory.CreateUserAsync("other@example.com", GlobalConstants.CustomerRoleName);
+
+            const string Pending = GlobalConstants.AppointmentStatuses.Pending;
+            const string Confirmed = GlobalConstants.AppointmentStatuses.Confirmed;
+            const string Declined = GlobalConstants.AppointmentStatuses.Declined;
+            const string Completed = GlobalConstants.AppointmentStatuses.Completed;
+            const string Cancelled = GlobalConstants.AppointmentStatuses.Cancelled;
+
+            var cases = new (string UserId, int StartOffsetMinutes, string Before, string After)[]
+            {
+                (userId, 60, Confirmed, Cancelled),
+                (userId, 2880, Pending, Cancelled),
+                (userId, 4320, Declined, Declined),
+                (userId, -10, Confirmed, Confirmed), // already started
+                (userId, -2880, Completed, Completed),
+                (userId, -4320, Confirmed, Confirmed),
+                (otherId, 120, Confirmed, Confirmed), // another customer's booking
+            };
+
+            var ids = new List<int>();
+            using (var scope = factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var serviceId = await db.Services.Select(x => x.Id).FirstAsync();
+                foreach (var item in cases)
+                {
+                    var appointment = new Appointment
+                    {
+                        UserId = item.UserId,
+                        ServiceId = serviceId,
+                        AppointmentStatusId = await db.AppointmentStatuses.Where(x => x.Name == item.Before).Select(x => x.Id).SingleAsync(),
+                        ScheduledFor = now.AddMinutes(item.StartOffsetMinutes),
+                    };
+                    db.Appointments.Add(appointment);
+                    await db.SaveChangesAsync();
+                    ids.Add(appointment.Id);
+                }
+            }
+
+            await PostDeleteAsync(await factory.SignInAsync(Email));
+
+            using var checkScope = factory.Services.CreateScope();
+            var statuses = await checkScope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
+                .Appointments
+                .Select(x => new { x.Id, x.AppointmentStatus.Name })
+                .ToDictionaryAsync(x => x.Id, x => x.Name);
+            Assert.Equal(cases.Select(x => x.After), ids.Select(id => statuses[id]));
+        }
+
+        [Fact]
+        public async Task ClosingAnAccountShouldFreeTheBookedSlot()
+        {
+            // Monday 2 January 2040; the booking is for the next day.
+            var now = new DateTimeOffset(2040, 1, 2, 12, 0, 0, TimeSpan.Zero);
+            var day = new DateOnly(2040, 1, 3);
+            using var root = new TestWebApplicationFactory("Staging");
+            using var factory = root.WithServices(clock: new FakeClock(now));
+            var userId = await factory.CreateUserAsync(Email, GlobalConstants.CustomerRoleName);
+
+            int serviceId;
+            DateTimeOffset slot;
+            using (var scope = factory.Services.CreateScope())
+            {
+                var sp = scope.ServiceProvider;
+                serviceId = await sp.GetRequiredService<ApplicationDbContext>().Services.Select(x => x.Id).FirstAsync();
+                slot = (await sp.GetRequiredService<IAvailabilityService>().GetAvailableSlotsAsync(day, serviceId, false)).First();
+                await sp.GetRequiredService<IAppointmentsService>().AddAsync(userId, serviceId, slot);
+                Assert.DoesNotContain(slot, await sp.GetRequiredService<IAvailabilityService>().GetAvailableSlotsAsync(day, serviceId, false));
+            }
+
+            await PostDeleteAsync(await factory.SignInAsync(Email));
+
+            using var checkScope = factory.Services.CreateScope();
+            Assert.Contains(
+                slot,
+                await checkScope.ServiceProvider.GetRequiredService<IAvailabilityService>().GetAvailableSlotsAsync(day, serviceId, false));
         }
 
         [Fact]

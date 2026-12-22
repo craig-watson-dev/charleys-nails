@@ -8,6 +8,7 @@
     using CharleysNails.Data;
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Services.Data.Time;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -19,17 +20,20 @@
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISystemClock _clock;
         private readonly ILogger<DeletePersonalDataModel> _logger;
 
         public DeletePersonalDataModel(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext dbContext,
+            ISystemClock clock,
             ILogger<DeletePersonalDataModel> logger)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _dbContext = dbContext;
+            _clock = clock;
             _logger = logger;
         }
 
@@ -101,6 +105,8 @@
         // delete it. Strip everything that identifies the person and soft-delete the row instead.
         private async Task<IdentityResult> CloseAccountAsync(ApplicationUser user)
         {
+            await CancelUpcomingAppointmentsAsync(user.Id);
+
             _dbContext.UserRoles.RemoveRange(await _dbContext.UserRoles.Where(x => x.UserId == user.Id).ToListAsync());
             _dbContext.UserClaims.RemoveRange(await _dbContext.UserClaims.Where(x => x.UserId == user.Id).ToListAsync());
             _dbContext.UserLogins.RemoveRange(await _dbContext.UserLogins.Where(x => x.UserId == user.Id).ToListAsync());
@@ -120,6 +126,34 @@
 
             // Saves all of the above in one transaction, and signs out the user's other sessions.
             return await _userManager.UpdateSecurityStampAsync(user);
+        }
+
+        // Nobody can be contacted about these any more, so free their slots. Appointments that have
+        // already started are history and keep their status. The caller saves the changes.
+        private async Task CancelUpcomingAppointmentsAsync(string userId)
+        {
+            var now = _clock.NowFakeUtc();
+            var upcoming = await _dbContext.Appointments
+                .Where(x => x.UserId == userId &&
+                    x.ScheduledFor > now &&
+                    (x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Pending ||
+                     x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Confirmed))
+                .ToListAsync();
+
+            if (upcoming.Count == 0)
+            {
+                return;
+            }
+
+            var cancelledStatusId = await _dbContext.AppointmentStatuses
+                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Cancelled)
+                .Select(x => x.Id)
+                .SingleAsync();
+
+            foreach (var appointment in upcoming)
+            {
+                appointment.AppointmentStatusId = cancelledStatusId;
+            }
         }
     }
 }
