@@ -30,7 +30,7 @@
 <div class="detailsPanel tileCard detailsCustomerPanel detailsServicePanel"
      data-appointment-id="@Model.Id"
      data-current-status="@Model.AppointmentStatusName"
-     data-scheduled-for="@Model.ScheduledFor.ToString("o")"
+     data-past="@(Model.IsPast ? "true" : "false")"
      data-valid-statuses="@string.Join(",", Model.AvailableStatuses)">
     <div class="detailsTileHeader">
         <a class="btn btn-brand-info detailsBackButton" href="@backUrl">Back to Appointments</a>

@@ -5,6 +5,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Services.Data.BlogPosts;
     using Microsoft.EntityFrameworkCore;
@@ -80,6 +81,53 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(0, activeBlogPostsCount);
             Assert.NotNull(deletedBlogPost);
             Assert.True(deletedBlogPost.IsDeleted);
+        }
+
+        [Fact]
+        public async Task PagingShouldOrderPostsWithTheSameDateByNewestId()
+        {
+            await this.CreateAuthorAsync();
+            var ids = new[]
+            {
+                (await this.CreateBlogPostAsync()).Id,
+                (await this.CreateBlogPostAsync()).Id,
+                (await this.CreateBlogPostAsync()).Id,
+            };
+
+            var paged = new[]
+            {
+                (await this.Service.GetAllWithPagingAsync(null, 1, 1)).Single().Id,
+                (await this.Service.GetAllWithPagingAsync(null, 1, 2)).Single().Id,
+                (await this.Service.GetAllWithPagingAsync(null, 1, 3)).Single().Id,
+            };
+
+            Assert.Equal(ids.OrderByDescending(x => x), paged);
+        }
+
+        [Theory]
+        [InlineData("Charley", false, "Charley")]
+        [InlineData("", false, GlobalConstants.SystemName)]
+        [InlineData("Deleted user", true, GlobalConstants.SystemName)]
+        public async Task AuthorShouldBeAFirstNameOrTheSalonName(string firstName, bool isDeleted, string expected)
+        {
+            await this.CreateAuthorAsync(firstName, isDeleted);
+            var post = await this.CreateBlogPostAsync();
+
+            Assert.Equal(expected, (await this.Service.GetAllAsync()).Single().Author);
+            Assert.Equal(expected, (await this.Service.GetAllWithPagingAsync(null, 1, 1)).Single().Author);
+            Assert.Equal(expected, (await this.Service.GetByIdAsync(post.Id))!.Author);
+        }
+
+        private async Task CreateAuthorAsync(string firstName = "Charley", bool isDeleted = false)
+        {
+            await this.DbContext.Users.AddAsync(new ApplicationUser
+            {
+                Id = "test-author-id",
+                UserName = "author@example.com",
+                FirstName = firstName,
+                IsDeleted = isDeleted,
+            });
+            await this.DbContext.SaveChangesAsync();
         }
 
         /*

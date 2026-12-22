@@ -9,6 +9,7 @@ namespace CharleysNails.Services.Data.Availability
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
+    using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
 
@@ -19,8 +20,6 @@ namespace CharleysNails.Services.Data.Availability
     public class AvailabilityService : IAvailabilityService
     {
         private const int BufferMinutes = GlobalConstants.AppointmentSettings.BufferMinutes;
-
-        private const int NailArtMinutes = GlobalConstants.AppointmentSettings.NailArtExtraDurationMinutes;
 
         private const int SlotGranularityMinutes = GlobalConstants.AppointmentSettings.SlotGranularityMinutes;
 
@@ -71,8 +70,7 @@ namespace CharleysNails.Services.Data.Availability
 
             // Total time the slot must hold: the service duration plus optional nail-art time.
             var requestedDuration =
-                service.DurationMinutes +
-                (hasNailArt ? NailArtMinutes : 0);
+                AppointmentDuration.GetTotalMinutes(service.DurationMinutes, hasNailArt);
 
             // Generate every candidate start time that fits within the day's opening hours.
             var (open, close) = GetWorkingHours(date.DayOfWeek);
@@ -116,8 +114,7 @@ namespace CharleysNails.Services.Data.Availability
                 .Select(a => (
                     Start: a.ScheduledFor,
                     End: a.ScheduledFor.AddMinutes(
-                        a.Service.DurationMinutes +
-                        (a.HasNailArt ? NailArtMinutes : 0) +
+                        AppointmentDuration.GetTotalMinutes(a.Service.DurationMinutes, a.HasNailArt) +
                         BufferMinutes)))
                 .ToList();
 

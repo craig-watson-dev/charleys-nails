@@ -138,11 +138,9 @@ namespace CharleysNails.Services.Data.Appointments
 
         /// <inheritdoc/>
         public async Task<IEnumerable<AppointmentViewModel>> GetAllAsync()
-            => await AppointmentMapper.ProjectToViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
-                        .OrderByDescending(x => x.ScheduledFor))
-                .ToListAsync();
+            => await this.ToViewModelsAsync(
+                    this.AppointmentsToDisplay()
+                        .OrderByDescending(x => x.ScheduledFor));
 
         /// <inheritdoc/>
         public async Task<IEnumerable<AppointmentStatusViewModel>> GetAllStatusesAsync()
@@ -154,11 +152,10 @@ namespace CharleysNails.Services.Data.Appointments
 
         /// <inheritdoc/>
         public async Task<AppointmentViewModel?> GetByIdAsync(int id)
-            => await AppointmentMapper.ProjectToViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
-                        .Where(x => x.Id == id))
-                .FirstOrDefaultAsync();
+            => (await this.ToViewModelsAsync(
+                    this.AppointmentsToDisplay()
+                        .Where(x => x.Id == id)))
+                .FirstOrDefault();
 
         /// <inheritdoc/>
         public async Task<AppointmentRatingViewModel?> GetByIdAsRatingAsync(int id)
@@ -172,8 +169,7 @@ namespace CharleysNails.Services.Data.Appointments
         public async Task<AppointmentDetailsViewModel?> GetDetailsByIdAsync(int id)
         {
             var details = await AppointmentMapper.ProjectToDetailsViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
+                    this.AppointmentsToDisplay()
                         .Where(x => x.Id == id))
                 .FirstOrDefaultAsync();
 
@@ -182,10 +178,14 @@ namespace CharleysNails.Services.Data.Appointments
                 return null;
             }
 
+            var now = this.clock.NowFakeUtc();
+
             var timeState = AppointmentStatusRules.GetTimeState(
                 details.ScheduledFor,
-                details.ServiceDurationMinutes,
-                this.clock.NowFakeUtc());
+                AppointmentDuration.GetTotalMinutes(details.ServiceDurationMinutes, details.HasNailArt),
+                now);
+
+            details.IsPast = details.ScheduledFor <= now;
 
             details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState);
 
@@ -309,14 +309,12 @@ namespace CharleysNails.Services.Data.Appointments
 
             var end = start.AddDays(1);
 
-            return await AppointmentMapper.ProjectToViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
+            return await this.ToViewModelsAsync(
+                    this.AppointmentsToDisplay()
                         .Where(x =>
                             x.ScheduledFor >= start &&
                             x.ScheduledFor < end)
-                        .OrderBy(x => x.ScheduledFor))
-                .ToListAsync();
+                        .OrderBy(x => x.ScheduledFor));
         }
 
         /// <inheritdoc/>
@@ -325,14 +323,12 @@ namespace CharleysNails.Services.Data.Appointments
         {
             var now = this.clock.NowFakeUtc();
 
-            return await AppointmentMapper.ProjectToViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
+            return await this.ToViewModelsAsync(
+                    this.AppointmentsToDisplay()
                         .Where(x =>
                             x.UserId == userId &&
                             x.ScheduledFor < now)
-                        .OrderByDescending(x => x.ScheduledFor))
-                .ToListAsync();
+                        .OrderByDescending(x => x.ScheduledFor));
         }
 
         /// <inheritdoc/>
@@ -341,25 +337,21 @@ namespace CharleysNails.Services.Data.Appointments
         {
             var now = this.clock.NowFakeUtc();
 
-            return await AppointmentMapper.ProjectToViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
+            return await this.ToViewModelsAsync(
+                    this.AppointmentsToDisplay()
                         .Where(x =>
                             x.UserId == userId &&
                             x.ScheduledFor >= now)
-                        .OrderBy(x => x.ScheduledFor))
-                .ToListAsync();
+                        .OrderBy(x => x.ScheduledFor));
         }
 
         /// <inheritdoc/>
         public async Task<IEnumerable<AppointmentViewModel>> GetAllByUserAsync(string userId)
         {
-            return await AppointmentMapper.ProjectToViewModels(
-                    this.appointmentsRepository
-                        .AllAsNoTracking()
+            return await this.ToViewModelsAsync(
+                    this.AppointmentsToDisplay()
                         .Where(x => x.UserId == userId)
-                        .OrderByDescending(x => x.ScheduledFor))
-                .ToListAsync();
+                        .OrderByDescending(x => x.ScheduledFor));
         }
 
         /// <inheritdoc/>
@@ -466,7 +458,7 @@ namespace CharleysNails.Services.Data.Appointments
 
             var timeState = AppointmentStatusRules.GetTimeState(
                 appointment.ScheduledFor,
-                appointment.Service.DurationMinutes,
+                AppointmentDuration.GetTotalMinutes(appointment.Service.DurationMinutes, appointment.HasNailArt),
                 this.clock.NowFakeUtc());
 
             if (!AppointmentStatusRules.IsValidTransition(timeState, statusName))
@@ -490,6 +482,32 @@ namespace CharleysNails.Services.Data.Appointments
             appointment.AppointmentStatusId = statusId;
 
             await this.appointmentsRepository.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Gets the non-deleted appointments, including those whose customer has since closed
+        /// their account. The normal query filters also apply to the joined user and service,
+        /// which would silently drop those appointments from every list.
+        /// </summary>
+        private IQueryable<Appointment> AppointmentsToDisplay()
+            => this.appointmentsRepository
+                .AllAsNoTrackingWithDeleted()
+                .Where(x => !x.IsDeleted);
+
+        /// <summary>
+        /// Runs the query and marks which appointments have started, by the application clock.
+        /// </summary>
+        private async Task<List<AppointmentViewModel>> ToViewModelsAsync(IQueryable<Appointment> query)
+        {
+            var appointments = await AppointmentMapper.ProjectToViewModels(query).ToListAsync();
+            var now = this.clock.NowFakeUtc();
+
+            foreach (var appointment in appointments)
+            {
+                appointment.IsPast = appointment.ScheduledFor <= now;
+            }
+
+            return appointments;
         }
     }
 }

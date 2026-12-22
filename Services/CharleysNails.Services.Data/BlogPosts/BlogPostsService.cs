@@ -106,9 +106,9 @@ namespace CharleysNails.Services.Data.BlogPosts
         public async Task<IEnumerable<BlogPostViewModel>> GetAllAsync(
             int? count = null)
         {
-            var query = this.blogPostsRepository
-                .AllAsNoTracking()
+            var query = this.VisiblePosts()
                 .OrderByDescending(x => x.PublishedOn)
+                .ThenByDescending(x => x.Id)
                 .AsQueryable();
 
             if (count.HasValue)
@@ -126,6 +126,7 @@ namespace CharleysNails.Services.Data.BlogPosts
             => await this.blogPostsRepository
                 .AllAsNoTrackingWithDeleted()
                 .OrderByDescending(x => x.PublishedOn)
+                .ThenByDescending(x => x.Id)
                 .Select(x => new StaffBlogPostViewModel
                 {
                     Content = x.Content,
@@ -143,9 +144,9 @@ namespace CharleysNails.Services.Data.BlogPosts
                 int pageSize,
                 int pageIndex)
         {
-            var query = this.blogPostsRepository
-                .AllAsNoTracking()
+            var query = this.VisiblePosts()
                 .OrderByDescending(x => x.PublishedOn)
+                .ThenByDescending(x => x.Id)
                 .AsQueryable();
 
             if (filterPostId.HasValue)
@@ -166,8 +167,7 @@ namespace CharleysNails.Services.Data.BlogPosts
         public async Task<BlogPostViewModel?> GetByIdAsync(int id)
             => await BlogPostMapper
                 .ProjectToViewModels(
-                    this.blogPostsRepository
-                        .AllAsNoTracking()
+                    this.VisiblePosts()
                         .Where(x => x.Id == id))
                 .FirstOrDefaultAsync();
 
@@ -189,8 +189,7 @@ namespace CharleysNails.Services.Data.BlogPosts
         /// <inheritdoc/>
         public async Task<int> GetCountForPaginationAsync(int? filterPostId)
         {
-            var query = this.blogPostsRepository
-                .AllAsNoTracking()
+            var query = this.VisiblePosts()
                 .AsQueryable();
 
             if (filterPostId.HasValue)
@@ -253,5 +252,14 @@ namespace CharleysNails.Services.Data.BlogPosts
                 .Replace(".", string.Empty)
                 .Replace(",", string.Empty)
                 .Replace("'", string.Empty);
+
+        /// <summary>
+        /// Gets the visible posts, including those whose author has since closed their account.
+        /// The normal query filters also apply to the joined author, which would drop those posts.
+        /// </summary>
+        private IQueryable<BlogPost> VisiblePosts()
+            => this.blogPostsRepository
+                .AllAsNoTrackingWithDeleted()
+                .Where(x => !x.IsDeleted);
     }
 }

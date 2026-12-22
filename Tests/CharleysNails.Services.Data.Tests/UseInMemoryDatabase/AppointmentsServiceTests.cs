@@ -373,6 +373,71 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         }
 
         /*
+         * Nail art adds 30 minutes, so a 60-minute service with nail art is still in
+         * progress 75 minutes after it starts. The test clock is fixed at 22 May 2026, 00:00.
+         */
+
+        [Theory]
+        [InlineData(75, true)]
+        [InlineData(91, false)]
+        public async Task NailArtAppointmentsShouldStayInProgressForTheExtraTime(int minutesSinceStart, bool inProgress)
+        {
+            await this.SeedStatusesAndServiceAsync();
+            var user = await this.CreateUserAsync();
+            var appointment = await this.CreateAppointmentAsync(
+                userId: user.Id,
+                scheduledFor: new DateTimeOffset(2026, 5, 22, 0, 0, 0, TimeSpan.Zero).AddMinutes(-minutesSinceStart),
+                hasNailArt: true);
+
+            var details = await this.Service.GetDetailsByIdAsync(appointment.Id);
+            Assert.Equal(inProgress, details!.AvailableStatuses.Contains(GlobalConstants.AppointmentStatuses.Completed));
+
+            var complete = () => this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Completed);
+            if (inProgress)
+            {
+                await complete();
+            }
+            else
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(complete);
+            }
+        }
+
+        [Fact]
+        public async Task AppointmentsOfAClosedAccountShouldStayVisibleToStaff()
+        {
+            await this.SeedStatusesAndServiceAsync();
+            var user = await this.CreateUserAsync(isDeleted: true);
+            var appointment = await this.CreateAppointmentAsync(userId: user.Id);
+
+            Assert.Contains(await this.Service.GetAllAsync(), x => x.Id == appointment.Id);
+            Assert.Contains(await this.Service.GetAllByUserAsync(user.Id), x => x.Id == appointment.Id);
+            Assert.NotNull(await this.Service.GetDetailsByIdAsync(appointment.Id));
+        }
+
+        [Fact]
+        public async Task DeletedAppointmentsShouldStayHidden()
+        {
+            await this.SeedStatusesAndServiceAsync();
+            var user = await this.CreateUserAsync();
+            var appointment = await this.CreateAppointmentAsync(userId: user.Id);
+            await this.Service.DeleteAsync(appointment.Id);
+
+            Assert.Empty(await this.Service.GetAllAsync());
+            Assert.Empty(await this.Service.GetAllByUserAsync(user.Id));
+            Assert.Null(await this.Service.GetDetailsByIdAsync(appointment.Id));
+        }
+
+        private async Task<ApplicationUser> CreateUserAsync(bool isDeleted = false)
+        {
+            var user = new ApplicationUser { UserName = "client", FirstName = "Casey", IsDeleted = isDeleted };
+            await this.DbContext.Users.AddAsync(user);
+            await this.DbContext.SaveChangesAsync();
+
+            return user;
+        }
+
+        /*
          * Seeds the appointment statuses and a service so SetStatusAsync's
          * status-name lookup and Service.DurationMinutes read both succeed.
          */

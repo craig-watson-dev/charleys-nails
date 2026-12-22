@@ -89,12 +89,12 @@
 
             // Rating panel only applies once the appointment time has passed. After a swap the
             // panel may need to appear/disappear for the newly-shown appointment.
-            var scheduledFor = new Date(tile.getAttribute('data-scheduled-for'));
+            var isPast = tile.getAttribute('data-past') === 'true';
             var ratingPanel = document.querySelector('.detailsRatingPanel');
-            if (ratingPanel) { ratingPanel.style.display = scheduledFor <= new Date() ? '' : 'none'; }
+            if (ratingPanel) { ratingPanel.style.display = isPast ? '' : 'none'; }
 
             var ratingContainer = tile.querySelector('.detailsRatingContainer');
-            if (ratingContainer) { ratingContainer.style.display = scheduledFor <= new Date() ? '' : 'none'; }
+            if (ratingContainer) { ratingContainer.style.display = isPast ? '' : 'none'; }
 
             var ratingEl = tile.querySelector('.detailsServiceRating');
             if (ratingEl) {
