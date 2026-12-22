@@ -1,5 +1,6 @@
 ﻿namespace CharleysNails.Web.Controllers
 {
+    using System;
     using System.Linq;
     using System.Threading.Tasks;
 
@@ -46,13 +47,13 @@
             this.ViewData["CurrentFilterPost"] = filterPostId;
 
             int pageSize = PageSizesConstants.BlogPosts;
-            var pageIndex = pageNumber ?? 1;
+            var count = await this.blogPostsService.GetCountForPaginationAsync(filterPostId);
+            var totalPages = (int)Math.Ceiling(count / (double)pageSize);
+            var pageIndex = Math.Clamp(pageNumber ?? 1, 1, Math.Max(totalPages, 1));
 
             var blogPosts = await this.blogPostsService
                 .GetAllWithPagingAsync(filterPostId, pageSize, pageIndex);
             var blogPostsList = blogPosts.ToList();
-
-            var count = await this.blogPostsService.GetCountForPaginationAsync(filterPostId);
 
             var viewModel = new BlogPostsPaginatedListViewModel
             {

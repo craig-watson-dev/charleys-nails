@@ -10,7 +10,7 @@ namespace CharleysNails.Web.Tests.Fakes
     using CharleysNails.Services.Messaging;
 
     /// <summary>
-    /// Records booking confirmation emails instead of sending them. Optionally throws
+    /// Records emails instead of sending them. Optionally throws
     /// to simulate an email provider outage.
     /// </summary>
     public class CapturingEmailService : IEmailService
@@ -24,11 +24,23 @@ namespace CharleysNails.Web.Tests.Fakes
 
         public List<BookingConfirmation> BookingConfirmations { get; } = new List<BookingConfirmation>();
 
+        public List<string> ConfirmationLinks { get; } = new List<string>();
+
+        public List<string> EmailChangeLinks { get; } = new List<string>();
+
         public Task SendEmailConfirmationAsync(ApplicationUser user, string callbackUrl)
-            => Task.CompletedTask;
+        {
+            this.ConfirmationLinks.Add(callbackUrl);
+
+            return Task.CompletedTask;
+        }
 
         public Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl)
-            => Task.CompletedTask;
+        {
+            this.EmailChangeLinks.Add(callbackUrl);
+
+            return Task.CompletedTask;
+        }
 
         public Task SendPasswordResetAsync(ApplicationUser user, string callbackUrl)
             => Task.CompletedTask;

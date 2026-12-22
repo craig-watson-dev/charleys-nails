@@ -1,6 +1,7 @@
 // Web/CharleysNails.Web/Areas/Staff/Controllers/BlogsController.cs
 namespace CharleysNails.Web.Areas.Staff.Controllers;
 
+using System;
 using System.Threading.Tasks;
 
 using CharleysNails.Data.Common;
@@ -51,7 +52,15 @@ public class BlogsController : StaffBaseController
     [HttpPost]
     public async Task<IActionResult> ToggleBlog(int blogId)
     {
-        await this.blogPostsService.ChangeAvailabilityAsync(blogId);
+        try
+        {
+            await this.blogPostsService.ChangeAvailabilityAsync(blogId);
+        }
+        catch (InvalidOperationException)
+        {
+            // The post no longer exists.
+            return this.NotFound(new { success = false });
+        }
 
         return this.Json(new { success = true });
     }
@@ -128,17 +137,20 @@ public class BlogsController : StaffBaseController
             return this.View(input);
         }
 
+        // Check the replacement image before saving anything, so a rejected image
+        // does not leave the text fields half-updated.
+        var hasNewImage = input.Image != null && input.Image.Length > 0;
+        if (hasNewImage && !ImageFileValidator.IsValidImage(input.Image))
+        {
+            this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
+            return this.View(input);
+        }
+
         await this.blogPostsService.UpdateAsync(id, input.Title, input.Content);
 
-        if (input.Image != null && input.Image.Length > 0)
+        if (hasNewImage)
         {
-            if (!ImageFileValidator.IsValidImage(input.Image))
-            {
-                this.ModelState.AddModelError(nameof(input.Image), ImageFileValidator.ErrorMessage);
-                return this.View(input);
-            }
-
-            var newImageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image);
+            var newImageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image!);
             await this.blogPostsService.UpdateImageAsync(id, newImageUrl);
 
             // ImageUrl is a posted field; TryDelete only removes files inside the uploads folder.

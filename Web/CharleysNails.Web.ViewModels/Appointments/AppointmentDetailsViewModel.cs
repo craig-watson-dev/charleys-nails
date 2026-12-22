@@ -34,6 +34,13 @@ namespace CharleysNails.Web.ViewModels.Appointments
         public int Id { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the appointment's start time has passed.
+        /// Set from the application clock, because times are stored as Pacific wall-clock time
+        /// and must not be compared with the server's or browser's own clock.
+        /// </summary>
+        public bool IsPast { get; set; }
+
+        /// <summary>
         /// Gets or sets the price charged at the time of booking.
         /// </summary>
         public decimal PriceAtBooking { get; set; }

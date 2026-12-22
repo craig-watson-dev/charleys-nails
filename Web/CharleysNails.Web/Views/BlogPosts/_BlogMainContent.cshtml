@@ -13,10 +13,10 @@
                 <div class="newsPostInfo">
                     <ul class="d-flex flex-row align-items-center justify-content-start">
                         <li>
-                            <a asp-area="" asp-controller="BlogPosts" asp-action="Details" asp-route-id="@blogPost.Id">by @blogPost.Author</a>
+                            <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">by @blogPost.Author</a>
                         </li>
                         <li>
-                            <a asp-area="" asp-controller="BlogPosts" asp-action="Details" asp-route-id="@blogPost.Id">@blogPost.CreatedOn.Date.ToString("D")</a>
+                            <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">@blogPost.CreatedOn.Date.ToString("D")</a>
                         </li>
                     </ul>
                 </div>

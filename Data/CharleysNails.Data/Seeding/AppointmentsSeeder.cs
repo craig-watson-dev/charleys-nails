@@ -21,19 +21,15 @@ namespace CharleysNails.Data.Seeding
     /// </summary>
     public class AppointmentsSeeder : ISeeder
     {
-        private const int AppointmentHour = 14;
         private const int DaysPerWeek = 7;
         private const int HistoryDayStep = 3;
         private const int HistoryFirstDay = 2;
-        private const int HistoryHour = 17;
         private const int HistoryNailArtModulo = 3;
-        private const int MinuteZero = 0;
         private const int NailArtRemainder = 0;
         private const int NailArtModulo = 2;
         private const int RequiredCustomerCount = 3;
         private const int RequiredServiceCount = 4;
         private const int RequiredStatusCount = 5;
-        private const int SecondZero = 0;
 
         private static readonly string[] CustomerEmails =
         {
@@ -170,10 +166,14 @@ namespace CharleysNails.Data.Seeding
 
             // History for the dashboard: completed visits on separate days in each of the
             // past twelve months, and on the days of this month that have already passed.
-            // They use a different hour from the appointments above, so no slot is shared.
+            // A day that already has one of the appointments above is swapped for the next day,
+            // so no slot is shared.
             var completedStatusId = statusIdsByName[GlobalConstants.AppointmentStatuses.Completed];
+            var bookedDates = appointments.Select(x => x.ScheduledFor.Date).ToHashSet();
             var currentMonthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
-            var today = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+
+            // The UTC date can be a day ahead of the salon's, so stop at the day before it.
+            var lastPastDay = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero).AddDays(-1);
 
             for (var monthsBack = 0; monthsBack < HistoryCountsByMonthsBack.Length; monthsBack++)
             {
@@ -182,7 +182,12 @@ namespace CharleysNails.Data.Seeding
                 for (var visit = 0; visit < HistoryCountsByMonthsBack[monthsBack]; visit++)
                 {
                     var day = monthStart.AddDays(HistoryFirstDay - 1 + (visit * HistoryDayStep));
-                    if (day >= today)
+                    if (bookedDates.Contains(day.Date))
+                    {
+                        day = day.AddDays(1);
+                    }
+
+                    if (day > lastPastDay)
                     {
                         break;
                     }
@@ -194,7 +199,7 @@ namespace CharleysNails.Data.Seeding
                         AppointmentStatusId = completedStatusId,
                         HasNailArt = visit % HistoryNailArtModulo == NailArtRemainder,
                         PriceAtBooking = service.Price,
-                        ScheduledFor = day.AddHours(HistoryHour),
+                        ScheduledFor = BuildAppointmentTime(day),
                         ServiceId = service.Id,
                         UserId = userIdByEmail[CustomerEmails[(monthsBack + visit) % CustomerEmails.Length]],
                     });
@@ -206,19 +211,18 @@ namespace CharleysNails.Data.Seeding
         }
 
         /// <summary>
-        /// Normalises an appointment date to a fixed business hour so that seeded
-        /// times fall within the salon's opening hours.
+        /// Places an appointment at opening time on the given day. Every service, with or without
+        /// nail art, then finishes before closing time on both weekdays and weekends.
         /// </summary>
         /// <param name="day">The day the appointment falls on.</param>
-        /// <returns>The appointment date set to the standard seeded hour.</returns>
+        /// <returns>The opening time on that day.</returns>
         private static DateTimeOffset BuildAppointmentTime(DateTimeOffset day)
-            => new(
-                day.Year,
-                day.Month,
-                day.Day,
-                AppointmentHour,
-                MinuteZero,
-                SecondZero,
-                TimeSpan.Zero);
+        {
+            var openingHour = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
+                ? GlobalConstants.AppointmentSettings.WeekendOpeningHour
+                : GlobalConstants.AppointmentSettings.WeekdayOpeningHour;
+
+            return new DateTimeOffset(day.Year, day.Month, day.Day, openingHour, 0, 0, TimeSpan.Zero);
+        }
     }
 }
