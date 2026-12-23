@@ -361,6 +361,8 @@ appsettings.Development.json
 # BuildBundlerMinifier outputs — regenerated on every dotnet build, do not track
 # popper.min.js is a vendor file not produced by the build, keep it tracked
 !Web/CharleysNails.Web/wwwroot/js/popper.min.js
+# Same for Font Awesome: the layout links to it, so a clean checkout needs it
+!Web/CharleysNails.Web/wwwroot/plugins/font-awesome-4.7.0/css/font-awesome.min.css
 
 # Claude Code per-machine settings
 .claude/settings.local.json

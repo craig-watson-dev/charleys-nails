@@ -20,6 +20,7 @@
 13. Login Page
 14. Manage Profile
 15. Site Header
+16. Demo Mode
 
 ******************************/
 
@@ -1002,6 +1003,7 @@ hr.bg-dark { display: none !important; }
 
 /*********************************
 15. Site Header
+16. Demo Mode
 *********************************/
 
 .siteHeaderContainer {
@@ -1013,4 +1015,34 @@ hr.bg-dark { display: none !important; }
 	align-items: center;
 	justify-content: space-between;
 	padding: 7px 1.5rem;
+}
+
+/*********************************
+16. Demo Mode
+*********************************/
+
+.demo-banner {
+	background: #4B2354;
+	color: #FFFFFF;
+	font-size: 14px;
+	padding: 6px 1rem;
+	text-align: center;
+}
+
+.demo-banner a {
+	color: #FFFFFF;
+	margin-left: 8px;
+	text-decoration: underline;
+}
+
+.demo-outbox {
+	margin: 45px auto;
+	max-width: 800px;
+	padding: 0 1rem;
+}
+
+.demo-outbox-body {
+	border: 0;
+	height: 130px;
+	width: 100%;
 }

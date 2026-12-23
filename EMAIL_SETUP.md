@@ -84,6 +84,9 @@ setx Brevo__ApiKey "xkeysib-..." /M
 If `Brevo__ApiKey` is not set in production, the app will **throw at startup** and refuse to start.
 This is intentional — it prevents production silently dropping confirmation emails.
 
+The exception is demo mode (`DemoMode=true`): it never sends email, with or without a key, and stores
+messages for its outbox page instead. See "Deploy the demo to Azure" in the README.
+
 ---
 
 ## 5. What happens with no key in development

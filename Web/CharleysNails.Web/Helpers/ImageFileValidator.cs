@@ -13,13 +13,17 @@ namespace CharleysNails.Web.Helpers
     /// </summary>
     internal static class ImageFileValidator
     {
-        internal const string ErrorMessage = "Only JPG, PNG, GIF and WebP images are allowed.";
+        internal const string ErrorMessage = "Only JPG, PNG, GIF and WebP images up to 1 MB are allowed.";
+
+        private const int MaxFileLengthInBytes = 1 * 1024 * 1024;
 
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
         internal static bool IsValidImage([NotNullWhen(true)] IFormFile? file)
         {
-            if (file == null || file.Length == 0)
+            // The input models check the size too, but the edit pages drop that result along
+            // with the "image required" error, so it is enforced here for every upload.
+            if (file == null || file.Length == 0 || file.Length > MaxFileLengthInBytes)
             {
                 return false;
             }

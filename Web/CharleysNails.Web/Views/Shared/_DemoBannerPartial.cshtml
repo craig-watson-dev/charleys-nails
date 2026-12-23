@@ -1,0 +1,9 @@
+@inject CharleysNails.Web.Demo.DemoOptions Demo
+
+@if (Demo.Enabled)
+{
+    <div class="demo-banner" role="note">
+        Demo site — data resets daily. No real bookings or emails.
+        <a asp-area="" asp-controller="DemoOutbox" asp-action="Index">Email outbox</a>
+    </div>
+}

@@ -27,11 +27,19 @@ namespace CharleysNails.Web.Tests.Infrastructure
         public const string SeedPassword = "Test#Passw0rd!";
 
         private readonly string environmentName;
+        private readonly bool keepAppEmailServices;
         private readonly string databaseName = "web-tests-" + Guid.NewGuid().ToString("N");
 
         public TestWebApplicationFactory(string environmentName)
+            : this(environmentName, keepAppEmailServices: false)
+        {
+        }
+
+        // Only for hosts that are certain not to send: the app's own choice of sender stays in place.
+        protected TestWebApplicationFactory(string environmentName, bool keepAppEmailServices)
         {
             this.environmentName = environmentName;
+            this.keepAppEmailServices = keepAppEmailServices;
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -55,10 +63,13 @@ namespace CharleysNails.Web.Tests.Infrastructure
                     options => options.UseInMemoryDatabase(this.databaseName));
 
                 // Never send real email from tests.
-                services.RemoveAll<IEmailService>();
-                services.RemoveAll<IEmailSender>();
-                services.AddTransient<IEmailService, NullEmailService>();
-                services.AddTransient<IEmailSender, NullEmailService>();
+                if (!this.keepAppEmailServices)
+                {
+                    services.RemoveAll<IEmailService>();
+                    services.RemoveAll<IEmailSender>();
+                    services.AddTransient<IEmailService, NullEmailService>();
+                    services.AddTransient<IEmailSender, NullEmailService>();
+                }
 
                 // Use a throwaway key ring instead of the developer's real (DPAPI-protected) one.
                 services.AddDataProtection().PersistKeysToFileSystem(

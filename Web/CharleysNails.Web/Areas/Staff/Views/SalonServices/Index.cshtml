@@ -11,6 +11,8 @@
 
 @Html.AntiForgeryToken()
 
+<div id="toggleMessage" class="siteAlert siteAlert-fail" role="alert"></div>
+
 @if (User.IsInRole(GlobalConstants.AdministratorRoleName))
 {
     <div class="tileCardAddBar">
@@ -89,6 +91,11 @@
                         statusSpan.className = 'text-success tileCardStatusIcon';
                         statusSpan.innerHTML = '<i class="fas fa-check"></i> Available';
                     }
+                } else if (data.message) {
+                    var message = document.getElementById('toggleMessage');
+                    message.textContent = data.message;
+                    message.classList.add('is-visible');
+                    message.scrollIntoView({ block: 'center' });
                 }
             });
         }
