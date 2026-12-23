@@ -2,6 +2,8 @@
 namespace CharleysNails.Data.Seeding
 {
     using System;
+    using System.Linq;
+    using System.Security.Cryptography;
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Common;
@@ -16,6 +18,20 @@ namespace CharleysNails.Data.Seeding
     /// </summary>
     public class AccountsSeeder : ISeeder
     {
+        private readonly bool demoMode;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AccountsSeeder"/> class.
+        /// </summary>
+        /// <param name="demoMode">
+        /// Whether the site is a public demo. Adds the Demo Admin account, gives the owner's
+        /// administrator account its own password, and keeps passwords in step with configuration.
+        /// </param>
+        public AccountsSeeder(bool demoMode = false)
+        {
+            this.demoMode = demoMode;
+        }
+
         /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
@@ -26,127 +42,118 @@ namespace CharleysNails.Data.Seeding
                 ?? throw new InvalidOperationException(
                     "SeedAccounts:Password is not configured.");
 
-            // Fictitious demo accounts. example.com is reserved for documentation, so these
-            // addresses can never belong to a real person; the phone numbers are 555 numbers.
-            await CreateUserAsync(
-                userManager,
-                "manager@example.com",
-                password,
-                GlobalConstants.SalonManagerRoleName,
-                "Morgan",
-                "Manager",
-                "604 555 0101");
+            if (!this.demoMode)
+            {
+                foreach (var account in SeedAccounts.Standard)
+                {
+                    await CreateUserAsync(userManager, account, password);
+                }
 
-            await CreateUserAsync(
-                userManager,
-                "casey.customer@example.com",
-                password,
-                firstName: "Casey",
-                lastName: "Customer",
-                phoneNumber: "604 555 0103");
+                return;
+            }
 
-            await CreateUserAsync(
-                userManager,
-                "admin@example.com",
-                password,
-                GlobalConstants.AdministratorRoleName,
-                "Alex",
-                "Admin",
-                "604 555 0100");
+            foreach (var account in SeedAccounts.Demo)
+            {
+                var user = await CreateUserAsync(userManager, account, password);
+                await MatchPasswordAsync(userManager, user, password);
+            }
 
-            await CreateUserAsync(
+            // The shared password is public in demo mode, so the owner's account never uses it.
+            var adminPassword = configuration["SeedAccounts:AdminPassword"];
+            var hasAdminPassword = !string.IsNullOrWhiteSpace(adminPassword);
+            var admin = await CreateUserAsync(
                 userManager,
-                "jordan.lee@example.com",
-                password,
-                firstName: "Jordan",
-                lastName: "Lee",
-                phoneNumber: "604 555 0104");
+                SeedAccounts.Standard.Single(x => x.Email == SeedAccounts.AdminEmail),
+                hasAdminPassword ? adminPassword! : CreateRandomPassword());
 
-            await CreateUserAsync(
-                userManager,
-                "sam.patel@example.com",
-                password,
-                firstName: "Sam",
-                lastName: "Patel",
-                phoneNumber: "604 555 0105");
-
-            await CreateUserAsync(
-                userManager,
-                "riley.chen@example.com",
-                password,
-                firstName: "Riley",
-                lastName: "Chen",
-                phoneNumber: "604 555 0106");
-
-            await CreateUserAsync(
-                userManager,
-                "taylor.brooks@example.com",
-                password,
-                firstName: "Taylor",
-                lastName: "Brooks",
-                phoneNumber: "604 555 0107");
+            if (hasAdminPassword)
+            {
+                await MatchPasswordAsync(userManager, admin, adminPassword!);
+            }
         }
 
         /// <summary>
         /// Creates a seeded application user if the account does not already exist.
         /// </summary>
         /// <param name="userManager">The ASP.NET Core Identity user manager.</param>
-        /// <param name="email">The user's email address.</param>
+        /// <param name="account">The account to create.</param>
         /// <param name="password">The seeded account password.</param>
-        /// <param name="roleName">The optional role assigned to the user.</param>
-        /// <param name="firstName">The user's first name.</param>
-        /// <param name="lastName">The user's last name.</param>
-        /// <param name="phoneNumber">The user's phone number.</param>
-        /// <returns>A task representing the asynchronous operation.</returns>
-        private static async Task CreateUserAsync(
+        /// <returns>The new or existing user.</returns>
+        private static async Task<ApplicationUser> CreateUserAsync(
             UserManager<ApplicationUser> userManager,
-            string email,
-            string password,
-            string? roleName = null,
-            string firstName = "",
-            string lastName = "",
-            string phoneNumber = "")
+            SeedAccount account,
+            string password)
         {
-            var existingUser = await userManager.FindByEmailAsync(email);
+            var user = await userManager.FindByEmailAsync(account.Email);
 
-            if (existingUser != null)
+            if (user == null)
             {
-                if (!existingUser.EmailConfirmed)
+                user = new ApplicationUser
                 {
-                    existingUser.EmailConfirmed = true;
-                    await userManager.UpdateAsync(existingUser);
-                }
+                    Email = account.Email,
+                    EmailConfirmed = true,
+                    FirstName = account.FirstName,
+                    LastName = account.LastName,
+                    PhoneNumber = account.PhoneNumber,
+                    UserName = account.Email,
+                };
 
-                await AddRoleIfMissingAsync(userManager, existingUser, GlobalConstants.CustomerRoleName);
+                ThrowIfFailed(await userManager.CreateAsync(user, password), account.Email);
+            }
+            else if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await userManager.UpdateAsync(user);
+            }
 
-                if (!string.IsNullOrWhiteSpace(roleName))
-                {
-                    await AddRoleIfMissingAsync(userManager, existingUser, roleName);
-                }
+            await AddRoleIfMissingAsync(userManager, user, GlobalConstants.CustomerRoleName);
 
+            if (account.RoleName != null)
+            {
+                await AddRoleIfMissingAsync(userManager, user, account.RoleName);
+            }
+
+            return user;
+        }
+
+        /// <summary>
+        /// Resets the stored password when configuration has changed since the account was seeded.
+        /// Sets the hash directly because demo mode blocks the usual password methods.
+        /// </summary>
+        /// <param name="userManager">The ASP.NET Core Identity user manager.</param>
+        /// <param name="user">The seeded user.</param>
+        /// <param name="password">The configured password.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        private static async Task MatchPasswordAsync(
+            UserManager<ApplicationUser> userManager,
+            ApplicationUser user,
+            string password)
+        {
+            if (await userManager.CheckPasswordAsync(user, password))
+            {
                 return;
             }
 
-            var user = new ApplicationUser
+            foreach (var validator in userManager.PasswordValidators)
             {
-                Email = email,
-                EmailConfirmed = true,
-                FirstName = firstName,
-                LastName = lastName,
-                PhoneNumber = phoneNumber,
-                UserName = email,
-            };
+                ThrowIfFailed(await validator.ValidateAsync(userManager, user, password), user.Email);
+            }
 
-            var result = await userManager.CreateAsync(user, password);
+            user.PasswordHash = userManager.PasswordHasher.HashPassword(user, password);
+            ThrowIfFailed(await userManager.UpdateSecurityStampAsync(user), user.Email);
+        }
 
-            if (result.Succeeded)
+        // 256 random bits; the suffix satisfies the password policy's character classes.
+        private static string CreateRandomPassword()
+            => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) + "aA1!";
+
+        private static void ThrowIfFailed(IdentityResult result, string? email)
+        {
+            if (!result.Succeeded)
             {
-                await AddRoleIfMissingAsync(userManager, user, GlobalConstants.CustomerRoleName);
-
-                if (!string.IsNullOrWhiteSpace(roleName))
-                {
-                    await AddRoleIfMissingAsync(userManager, user, roleName);
-                }
+                throw new InvalidOperationException(
+                    $"AccountsSeeder: could not set up {email}. " +
+                    string.Join(" ", result.Errors.Select(e => e.Description)));
             }
         }
 

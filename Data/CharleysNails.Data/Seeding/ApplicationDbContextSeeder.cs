@@ -17,16 +17,20 @@ namespace CharleysNails.Data.Seeding
     public class ApplicationDbContextSeeder : ISeeder
     {
         private readonly bool includeDemoData;
+        private readonly bool demoMode;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ApplicationDbContextSeeder"/> class.
         /// </summary>
         /// <param name="includeDemoData">
-        /// Whether to seed demo data as well as reference data. Pass true only in Development.
+        /// Whether to seed demo data as well as reference data. Pass true only in Development
+        /// or demo mode.
         /// </param>
-        public ApplicationDbContextSeeder(bool includeDemoData)
+        /// <param name="demoMode">Whether the site is a public demo; see <see cref="AccountsSeeder"/>.</param>
+        public ApplicationDbContextSeeder(bool includeDemoData, bool demoMode = false)
         {
             this.includeDemoData = includeDemoData;
+            this.demoMode = demoMode;
         }
 
         /// <summary>
@@ -63,12 +67,12 @@ namespace CharleysNails.Data.Seeding
                 new SalonsSeeder(),
             };
 
-            // Demo data: Development only. Runs after the reference data it depends on.
+            // Demo data: Development and demo mode only. Runs after the reference data it depends on.
             if (this.includeDemoData)
             {
                 seeders.AddRange(new ISeeder[]
                 {
-                    new AccountsSeeder(),
+                    new AccountsSeeder(this.demoMode),
                     new AppointmentsSeeder(),
                     new AppointmentRatingsSeeder(),
                     new BlogPostsSeeder(),

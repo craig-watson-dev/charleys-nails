@@ -30,6 +30,10 @@ namespace CharleysNails.Data.Configurations
             options.Lockout.AllowedForNewUsers = true;
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+            // AddDefaultIdentity limits key columns to 128 characters, but the migrations were
+            // created without that limit. EF refuses to migrate while the two disagree.
+            options.Stores.MaxLengthForKeys = 0;
         }
     }
 }

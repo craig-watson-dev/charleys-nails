@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
+@inject CharleysNails.Web.Demo.DemoOptions Demo
 
 <div class="loginContainer">
     <ul class="loginUl">
@@ -21,9 +22,12 @@
         }
         else
         {
-            <li>
-                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sm btn-brand-decline"><i class="fas fa-user-plus"></i> Register</a>
-            </li>
+            @if (!Demo.Enabled)
+            {
+                <li>
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sm btn-brand-decline"><i class="fas fa-user-plus"></i> Register</a>
+                </li>
+            }
             <li>
                 <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-brand-confirm"><i class="fas fa-sign-in-alt"></i> Login</a>
             </li>

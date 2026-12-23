@@ -3,11 +3,8 @@
 namespace CharleysNails.Services.Messaging.Brevo;
 
 using System;
-using System.Globalization;
-using System.Net;
 using System.Net.Http;
 using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -63,33 +60,33 @@ public class BrevoEmailSender : IEmailSender, IEmailService
     /// <inheritdoc/>
     public Task SendEmailConfirmationAsync(ApplicationUser user, string callbackUrl) =>
         this.SendCoreAsync(
-            "Confirm your email",
+            EmailTemplates.ConfirmEmailSubject,
             user.Email!,
-            $"""<p>Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.</p>""",
+            EmailTemplates.ConfirmEmailBody(EmailTemplates.Link(callbackUrl)),
             CancellationToken.None);
 
     /// <inheritdoc/>
     public Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl) =>
         this.SendCoreAsync(
-            "Confirm your new email address",
+            EmailTemplates.ConfirmNewEmailSubject,
             newEmail,
-            $"""<p>Hello {WebUtility.HtmlEncode(user.UserName)},</p><p>Please confirm your new email address by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.</p>""",
+            EmailTemplates.ConfirmNewEmailBody(user, EmailTemplates.Link(callbackUrl)),
             CancellationToken.None);
 
     /// <inheritdoc/>
     public Task SendPasswordResetAsync(ApplicationUser user, string callbackUrl) =>
         this.SendCoreAsync(
-            "Reset your password",
+            EmailTemplates.PasswordResetSubject,
             user.Email!,
-            $"""<p>Hello {WebUtility.HtmlEncode(user.UserName)},</p><p>Reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.</p>""",
+            EmailTemplates.PasswordResetBody(user, EmailTemplates.Link(callbackUrl)),
             CancellationToken.None);
 
     /// <inheritdoc/>
     public Task SendBookingConfirmationAsync(ApplicationUser user, string serviceName, string salonName, DateTime scheduledFor) =>
         this.SendCoreAsync(
-            "Your booking is confirmed",
+            EmailTemplates.BookingConfirmationSubject,
             user.Email!,
-            $"""<p>Hello {WebUtility.HtmlEncode(user.UserName)},</p><p>Your appointment for <strong>{WebUtility.HtmlEncode(serviceName)}</strong> at <strong>{WebUtility.HtmlEncode(salonName)}</strong> is confirmed for {scheduledFor.ToString("f", CultureInfo.InvariantCulture)}.</p>""",
+            EmailTemplates.BookingConfirmationBody(user, serviceName, salonName, scheduledFor),
             CancellationToken.None);
 
     /// <summary>

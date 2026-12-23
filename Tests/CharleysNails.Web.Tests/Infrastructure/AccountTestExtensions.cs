@@ -5,6 +5,7 @@ namespace CharleysNails.Web.Tests.Infrastructure
     using System.Collections.Generic;
     using System.Linq;
     using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
@@ -68,7 +69,10 @@ namespace CharleysNails.Web.Tests.Infrastructure
             return user.Id;
         }
 
-        public static async Task<HttpClient> SignInAsync(this WebApplicationFactory<Program> factory, string email)
+        public static async Task<HttpClient> SignInAsync(
+            this WebApplicationFactory<Program> factory,
+            string email,
+            string password = Password)
         {
             var client = factory.CreateClient();
             var response = await client.PostFormAsync(
@@ -76,7 +80,7 @@ namespace CharleysNails.Web.Tests.Infrastructure
                 new Dictionary<string, string>
                 {
                     ["Input.Email"] = email,
-                    ["Input.Password"] = Password,
+                    ["Input.Password"] = password,
                     ["Input.RememberMe"] = "false",
                 });
 
@@ -97,6 +101,39 @@ namespace CharleysNails.Web.Tests.Infrastructure
             var form = fields.Append(new KeyValuePair<string, string>("__RequestVerificationToken", token));
             var postUrl = handler == null ? pageUrl : pageUrl + "?handler=" + handler;
             return await client.PostAsync(postUrl, new FormUrlEncodedContent(form));
+        }
+
+        /// <summary>
+        /// Posts straight to an address, without first loading the page that has the form, and
+        /// optionally with a PNG attached as the Image field.
+        /// </summary>
+        public static async Task<HttpResponseMessage> PostWithTokenAsync(
+            this HttpClient client,
+            string url,
+            Dictionary<string, string>? fields = null,
+            int imageBytes = 0)
+        {
+            const string AnyFormPage = "/Identity/Account/ForgotPassword";
+            var page = await client.GetStringAsync(AnyFormPage);
+            var token = Regex.Match(page, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+            Assert.False(string.IsNullOrEmpty(token), "Antiforgery token not found on " + AnyFormPage);
+
+            using var form = new MultipartFormDataContent { { new StringContent(token), "__RequestVerificationToken" } };
+            foreach (var (name, value) in fields ?? new Dictionary<string, string>())
+            {
+                form.Add(new StringContent(value), name);
+            }
+
+            if (imageBytes > 0)
+            {
+                var bytes = new byte[imageBytes];
+                new byte[] { 0x89, 0x50, 0x4E, 0x47 }.CopyTo(bytes, 0);
+                var image = new ByteArrayContent(bytes);
+                image.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+                form.Add(image, "Image", "test.png");
+            }
+
+            return await client.PostAsync(url, form);
         }
     }
 }

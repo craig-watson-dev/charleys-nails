@@ -17,9 +17,11 @@ using CharleysNails.Services.Data.Services;
 using CharleysNails.Services.Data.Time;
 using CharleysNails.Services.Messaging;
 using CharleysNails.Services.Messaging.Brevo;
+using CharleysNails.Web.Demo;
 using CharleysNails.Web.Helpers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -32,11 +34,34 @@ var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 var configuration = builder.Configuration;
 
-services.AddDbContext<ApplicationDbContext>(
-    options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+// Stops startup if demo mode is on without the settings it needs to be safe.
+var demo = DemoOptions.FromConfiguration(configuration);
+services.AddSingleton(demo);
 
-services.AddDefaultIdentity<ApplicationUser>(IdentityOptionsProvider.GetIdentityOptions)
+// Retries cover short outages, such as a paused Azure SQL database waking up.
+services.AddDbContext<ApplicationDbContext>(
+    options => options.UseSqlServer(
+        configuration.GetConnectionString("DefaultConnection"),
+        sql => sql.EnableRetryOnFailure()));
+
+var identity = services.AddDefaultIdentity<ApplicationUser>(IdentityOptionsProvider.GetIdentityOptions)
     .AddRoles<ApplicationRole>().AddEntityFrameworkStores<ApplicationDbContext>();
+
+if (demo.Enabled)
+{
+    identity.AddUserManager<DemoUserManager>();
+
+    // A reset replaces every user, so sign out cookies from before it promptly.
+    services.Configure<SecurityStampValidatorOptions>(options =>
+        options.ValidationInterval = TimeSpan.FromMinutes(1));
+
+    // Applies to controllers and Razor Pages.
+    services.Configure<MvcOptions>(options =>
+    {
+        options.Filters.Add<DemoRegistrationFilter>();
+        options.Filters.Add<DemoReadOnlyFilter>();
+    });
+}
 
 services.Configure<CookiePolicyOptions>(options =>
 {
@@ -87,7 +112,13 @@ services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
 
 // Email services
 var brevoApiKey = configuration["Brevo:ApiKey"];
-if (string.IsNullOrWhiteSpace(brevoApiKey))
+if (demo.Enabled)
+{
+    // Even with a Brevo key: the demo must never send real email.
+    services.AddSingleton<IEmailService, DemoEmailService>();
+    services.AddSingleton<IEmailSender, DemoEmailService>();
+}
+else if (string.IsNullOrWhiteSpace(brevoApiKey))
 {
     if (builder.Environment.IsProduction())
     {
@@ -120,12 +151,20 @@ services.AddTransient<IAvailabilityService, AvailabilityService>();
 var app = builder.Build();
 
 // Seed on startup: reference data in every environment, demo data
-// (seeded accounts, appointments, ratings, blog posts) only in Development.
+// (seeded accounts, appointments, ratings, blog posts) only in Development and demo mode.
+// Demo mode also applies migrations and resets the data daily.
 using (var serviceScope = app.Services.CreateScope())
 {
-    var dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await new ApplicationDbContextSeeder(includeDemoData: app.Environment.IsDevelopment())
-        .SeedAsync(dbContext, serviceScope.ServiceProvider);
+    if (demo.Enabled)
+    {
+        await DemoStartup.RunAsync(serviceScope.ServiceProvider);
+    }
+    else
+    {
+        var dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await new ApplicationDbContextSeeder(includeDemoData: app.Environment.IsDevelopment())
+            .SeedAsync(dbContext, serviceScope.ServiceProvider);
+    }
 }
 
 if (app.Environment.IsDevelopment())

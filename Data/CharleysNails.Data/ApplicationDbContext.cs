@@ -56,6 +56,16 @@ namespace CharleysNails.Data
         public DbSet<BlogPost> BlogPosts { get; set; } = null!;
 
         /// <summary>
+        /// Gets or sets the demo mode outbox table. Only used when demo mode is on.
+        /// </summary>
+        public DbSet<DemoEmail> DemoEmails { get; set; } = null!;
+
+        /// <summary>
+        /// Gets or sets the demo mode reset marker table. Only used when demo mode is on.
+        /// </summary>
+        public DbSet<DemoState> DemoStates { get; set; } = null!;
+
+        /// <summary>
         /// Gets or sets the salons table.
         /// </summary>
         public DbSet<Salon> Salons { get; set; } = null!;

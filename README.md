@@ -149,8 +149,32 @@ Notes:
 ## Before deploying
 
 - Set `AllowedHosts` in `Web/CharleysNails.Web/appsettings.json` (or an environment-specific file) to the site's real host name. It is `*` today, which accepts any host name.
-- Set `Brevo:ApiKey` through the host's secret store. The app refuses to start in Production without it.
-- The seeded-accounts quick-login panel on the login page only renders in Development. Do not run a public site in the Development environment.
+- Set `Brevo:ApiKey` through the host's secret store. The app refuses to start in Production without it, unless demo mode is on (below).
+- The seeded-accounts quick-login panel on the login page only renders in Development and demo mode. Do not run a public site in the Development environment.
+
+## Deploy the demo to Azure
+
+Demo mode runs the app as a public demo with fictitious data. It is meant for Azure App Service (Linux, Free F1) with Azure SQL. The app runs in the Production environment with these app settings (Configuration → Application settings). None of the values belong in the repository.
+
+| App setting | Value |
+|-------------|-------|
+| `DemoMode` | `true` |
+| `ConnectionStrings__DefaultConnection` | The Azure SQL connection string. The database must be empty, and used only for the demo. |
+| `SeedAccounts__Password` | Password for the public demo accounts. It is shown on the login page. |
+| `SeedAccounts__AdminPassword` | Your own password for `admin@example.com`. It must differ from the one above. If it is missing, nobody can sign in to that account. |
+| `AllowedHosts` | The site's host name, for example `<app-name>.azurewebsites.net` |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, so the app sees the visitor's real address and HTTPS behind Azure's proxy |
+
+The app refuses to start if a required setting is missing or still has the local default from `appsettings.json`.
+
+Publish with `dotnet publish Web/CharleysNails.Web -c Release` from a clean checkout. Publishing from a working folder also copies any images you uploaded locally.
+
+With demo mode on:
+
+- **Database:** migrations are applied at startup. If the last reset was over 24 hours ago, **all data is wiped** and reseeded. This happens only at startup, because the free plan stops idle sites, so a site that is never idle resets later than daily. The app refuses to use a database that already has users and was not created by demo mode.
+- **Accounts:** the login page offers a Demo Admin, a Manager and five customers. They can open every page their role allows, but cannot change roles, remove services or posts, upload images, or change how they sign in. Your own `admin@example.com` account is not shown and not restricted. Both passwords return to the app settings at each start.
+- **Registration** is off, so the demo does not collect personal details.
+- **Email** is never sent, even with a Brevo key. Messages go to a public outbox page linked from the banner, with account links removed.
 
 ## Tests
 
