@@ -1,0 +1,90 @@
+# Azure DevOps pipeline: builds, tests and deploys main to Azure App Service.
+# Pull requests are checked by GitHub Actions (.github/workflows/ci.yml).
+
+trigger:
+  branches:
+    include:
+      - main
+
+# Without this, Azure DevOps also runs the pipeline for every GitHub pull request.
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  artifactName: web
+  packageName: CharleysNails.Web.zip
+
+stages:
+  - stage: Build
+    displayName: Build and test
+    jobs:
+      - job: Build
+        displayName: Build, test and package
+        timeoutInMinutes: 15
+        steps:
+          - task: UseDotNet@2
+            displayName: Set up .NET (version from global.json)
+            inputs:
+              packageType: sdk
+              useGlobalJson: true
+
+          - script: dotnet restore CharleysNails.sln
+            displayName: Restore
+
+          - script: dotnet build CharleysNails.sln --no-restore --configuration $(buildConfiguration)
+            displayName: Build
+
+          # The tests use the EF Core in-memory provider, so no database service is needed.
+          - task: DotNetCoreCLI@2
+            displayName: Test
+            inputs:
+              command: test
+              projects: CharleysNails.sln
+              arguments: --no-build --configuration $(buildConfiguration)
+              publishTestResults: true
+
+          - script: >-
+              dotnet publish Web/CharleysNails.Web --no-build
+              --configuration $(buildConfiguration)
+              --output "$(Build.BinariesDirectory)/publish"
+            displayName: Publish web app
+
+          # The app's files must be at the top level of the zip, not inside a folder.
+          - task: ArchiveFiles@2
+            displayName: Zip web app
+            inputs:
+              rootFolderOrFile: $(Build.BinariesDirectory)/publish
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/$(packageName)
+
+          - publish: $(Build.ArtifactStagingDirectory)/$(packageName)
+            artifact: $(artifactName)
+            displayName: Upload package
+
+  - stage: Deploy
+    displayName: Deploy to Azure
+    dependsOn: Build
+    # The branch check stops a manual run on another branch from deploying it.
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Deploy
+        displayName: Deploy to App Service
+        timeoutInMinutes: 15
+        steps:
+          - checkout: none
+
+          - download: current
+            artifact: $(artifactName)
+            displayName: Download package
+
+          - task: AzureWebApp@1
+            displayName: Deploy web app
+            inputs:
+              azureSubscription: azure-charleys-nails
+              appType: webAppLinux
+              appName: charleys-nails
+              package: $(Pipeline.Workspace)/$(artifactName)/$(packageName)
