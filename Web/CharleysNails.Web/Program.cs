@@ -18,6 +18,7 @@ using CharleysNails.Services.Data.Time;
 using CharleysNails.Services.Messaging;
 using CharleysNails.Services.Messaging.Brevo;
 using CharleysNails.Web.Demo;
+using CharleysNails.Web.Errors;
 using CharleysNails.Web.Helpers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -175,7 +176,7 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseStatusCodePagesWithReExecute("/Home/Error/{0}");
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandler = ServerErrorPage.CreateHandler() });
     app.UseHsts();
 }
 

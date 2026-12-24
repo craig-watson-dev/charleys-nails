@@ -23,6 +23,10 @@
     <None Remove="Areas\Manager\**" />
   </ItemGroup>
   <ItemGroup>
+    <Content Remove="Errors\ServerError.html" />
+    <EmbeddedResource Include="Errors\ServerError.html" LogicalName="CharleysNails.Web.Errors.ServerError.html" />
+  </ItemGroup>
+  <ItemGroup>
     <AdditionalFiles Include="..\..\stylecop.json" />
   </ItemGroup>
 

@@ -5,7 +5,6 @@ namespace CharleysNails.Web.ViewComponents
     using System.Threading.Tasks;
 
     using CharleysNails.Services.Data.Salons;
-    using Microsoft.AspNetCore.Diagnostics;
     using Microsoft.AspNetCore.Mvc;
 
     /// <summary>
@@ -30,12 +29,6 @@ namespace CharleysNails.Web.ViewComponents
         /// <returns>The rendered phone line.</returns>
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            // The database may be what failed, so the error page must not query it again.
-            if (this.HttpContext.Features.Get<IExceptionHandlerFeature>() != null)
-            {
-                return this.Content(string.Empty);
-            }
-
             var phone = await this.salonsService.GetSinglePhoneAsync();
 
             return string.IsNullOrWhiteSpace(phone)
