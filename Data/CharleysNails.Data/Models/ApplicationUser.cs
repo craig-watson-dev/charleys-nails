@@ -21,11 +21,13 @@ namespace CharleysNails.Data.Models
         /// <summary>
         /// Gets or sets the user's first name.
         /// </summary>
+        [PersonalData]
         public string FirstName { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the user's last name.
         /// </summary>
+        [PersonalData]
         public string LastName { get; set; } = string.Empty;
 
         /// <summary>
