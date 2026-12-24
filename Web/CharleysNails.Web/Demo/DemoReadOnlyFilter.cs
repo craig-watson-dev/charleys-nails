@@ -77,9 +77,10 @@ namespace CharleysNails.Web.Demo
                 return;
             }
 
-            if (await HasUploadAsync(request))
+            // Salon details, such as the phone number in the footer, are shown to every visitor.
+            if (IsAction(context, "Salons", "Edit") || await HasUploadAsync(request))
             {
-                // Every upload form is shown by a GET to the address it posts to.
+                // Each of these forms is shown by a GET to the address it posts to.
                 this.SetMessage(context.HttpContext);
                 context.Result = new LocalRedirectResult(request.PathBase + request.Path + request.QueryString);
                 return;
