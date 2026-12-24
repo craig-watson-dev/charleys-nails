@@ -73,6 +73,13 @@ namespace CharleysNails.Services.Data.Salons
                 .FirstOrDefaultAsync();
 
         /// <inheritdoc/>
+        public Task<string?> GetSinglePhoneAsync()
+            => this.salonsRepository
+                .AllAsNoTracking()
+                .Select(x => (string?)x.Phone)
+                .FirstOrDefaultAsync();
+
+        /// <inheritdoc/>
         public async Task UpdateAsync(
             int id,
             string name,

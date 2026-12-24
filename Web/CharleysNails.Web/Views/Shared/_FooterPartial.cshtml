@@ -72,7 +72,7 @@
                         <div class="footer-contact-details mt-4">
                             <div><a href="#" class="footer-social-icon" aria-label="Location"><i class="fas fa-map-marker-alt"></i></a> North Vancouver, BC</div>
                             <div><a href="mailto:hello@example.com" class="footer-social-icon" aria-label="Email"><i class="fas fa-envelope"></i></a> hello@example.com</div>
-                            <div><a href="tel:6045550123" class="footer-social-icon" aria-label="Phone"><i class="fas fa-phone"></i></a> (604) 555-0123</div>
+                            @await Component.InvokeAsync("FooterPhone")
                         </div>
 
                         <div class="copyright">

@@ -32,6 +32,11 @@ namespace CharleysNails.Services.Data.Salons
         Task<int?> GetSingleIdAsync();
 
         /// <summary>
+        /// Gets the phone number of the single salon, if one exists.
+        /// </summary>
+        Task<string?> GetSinglePhoneAsync();
+
+        /// <summary>
         /// Updates an existing salon.
         /// </summary>
         Task UpdateAsync(

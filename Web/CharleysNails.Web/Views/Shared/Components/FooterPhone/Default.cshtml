@@ -1,0 +1,5 @@
+@model string
+@{
+    var dialNumber = string.Concat(Model.Where(c => char.IsAsciiDigit(c) || c == '+'));
+}
+<div><a href="tel:@dialNumber" class="footer-social-icon" aria-label="Phone"><i class="fas fa-phone"></i></a> @Model</div>
