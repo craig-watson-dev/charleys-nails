@@ -7,6 +7,7 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Net.Sockets;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
@@ -122,6 +123,22 @@ namespace CharleysNails.Web.Tests.Integration
             var probe = new SqlServerProbe(provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<SqlServerProbe>.Instance);
 
             Assert.Equal(isAwake, await probe.IsAwakeAsync());
+        }
+
+        // A resuming database can also accept the connection and not answer the login in time.
+        // EF Core does not retry that, so without this check the visitor gets the error page.
+        [Fact]
+        public async Task ALoginThatTimesOutShouldCountAsAsleep()
+        {
+            using var server = new TcpListener(IPAddress.Loopback, 0);
+            server.Start();
+            var port = ((IPEndPoint)server.LocalEndpoint).Port;
+            using var provider = new ServiceCollection()
+                .AddApplicationDbContext($"Server=tcp:127.0.0.1,{port};Database=demo;User Id=test;Password=test;Encrypt=False;Connect Timeout=2")
+                .BuildServiceProvider();
+            var probe = new SqlServerProbe(provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<SqlServerProbe>.Instance);
+
+            Assert.False(await probe.IsAwakeAsync());
         }
 
         private static WebApplicationFactory<Program> WithProbe(DemoWebApplicationFactory root, IDatabaseProbe probe)
