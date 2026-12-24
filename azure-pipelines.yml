@@ -5,6 +5,12 @@ trigger:
   branches:
     include:
       - main
+  # Changes that only touch documentation do not need a deploy.
+  paths:
+    exclude:
+      - docs
+      - '*.md'
+      - '**/*.md'
 
 # Without this, Azure DevOps also runs the pipeline for every GitHub pull request.
 pr: none
