@@ -355,6 +355,43 @@ namespace CharleysNails.Services.Data.Appointments
         }
 
         /// <inheritdoc/>
+        public async Task<IReadOnlyList<AppointmentExportViewModel>> GetExportByUserAsync(string userId)
+        {
+            var appointments = await this.AppointmentsToDisplay()
+                .Where(x => x.UserId == userId)
+                .OrderByDescending(x => x.ScheduledFor)
+                .Select(x => new
+                {
+                    x.Id,
+                    Export = new AppointmentExportViewModel
+                    {
+                        ScheduledFor = x.ScheduledFor,
+                        ServiceName = x.Service.Name,
+                        StatusName = x.AppointmentStatus.Name,
+                        HasNailArt = x.HasNailArt,
+                        PriceAtBooking = x.PriceAtBooking,
+                    },
+                })
+                .ToListAsync();
+
+            var ratings = await this.appointmentRatingsRepository
+                .AllAsNoTracking()
+                .Where(x => x.Appointment.UserId == userId)
+                .ToDictionaryAsync(x => x.AppointmentId);
+
+            foreach (var appointment in appointments)
+            {
+                if (ratings.TryGetValue(appointment.Id, out var rating))
+                {
+                    appointment.Export.RatingValue = rating.RatingValue;
+                    appointment.Export.ReviewText = rating.ReviewText;
+                }
+            }
+
+            return appointments.Select(x => x.Export).ToList();
+        }
+
+        /// <inheritdoc/>
         public async Task<string?> GetOwnerUserIdAsync(int appointmentId)
         {
             return await this.appointmentsRepository

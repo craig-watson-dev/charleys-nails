@@ -100,6 +100,14 @@ namespace CharleysNails.Services.Data.Appointments
         Task<IEnumerable<AppointmentViewModel>> GetAllByUserAsync(string userId);
 
         /// <summary>
+        /// Gets all of a user's appointments with their reviews, newest first, for the
+        /// personal data download.
+        /// </summary>
+        /// <param name="userId">The user's identifier.</param>
+        /// <returns>The user's appointments.</returns>
+        Task<IReadOnlyList<AppointmentExportViewModel>> GetExportByUserAsync(string userId);
+
+        /// <summary>
         /// Gets the id of the user who booked the given appointment, or null if not found.
         /// </summary>
         /// <param name="appointmentId">The appointment id.</param>
