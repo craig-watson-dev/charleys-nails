@@ -31,13 +31,13 @@ namespace CharleysNails.Data.Seeding
         /// </summary>
         public static IReadOnlyList<SeedAccount> Standard { get; } = new[]
         {
-            new SeedAccount(AdminEmail, "Admin", GlobalConstants.AdministratorRoleName, "Alex", "Admin", "604 555 0100"),
-            new SeedAccount("manager@example.com", "Manager", GlobalConstants.SalonManagerRoleName, "Morgan", "Manager", "604 555 0101"),
-            new SeedAccount("casey.customer@example.com", "Customer", null, "Casey", "Customer", "604 555 0103"),
-            new SeedAccount("jordan.lee@example.com", "Customer", null, "Jordan", "Lee", "604 555 0104"),
-            new SeedAccount("sam.patel@example.com", "Customer", null, "Sam", "Patel", "604 555 0105"),
-            new SeedAccount("riley.chen@example.com", "Customer", null, "Riley", "Chen", "604 555 0106"),
-            new SeedAccount("taylor.brooks@example.com", "Customer", null, "Taylor", "Brooks", "604 555 0107"),
+            new SeedAccount(AdminEmail, "Admin", GlobalConstants.AdministratorRoleName, "Alex", "Admin", "604-555-0100"),
+            new SeedAccount("manager@example.com", "Manager", GlobalConstants.SalonManagerRoleName, "Morgan", "Manager", "604-555-0101"),
+            new SeedAccount("casey.customer@example.com", "Customer", null, "Casey", "Customer", "604-555-0103"),
+            new SeedAccount("jordan.lee@example.com", "Customer", null, "Jordan", "Lee", "604-555-0104"),
+            new SeedAccount("sam.patel@example.com", "Customer", null, "Sam", "Patel", "604-555-0105"),
+            new SeedAccount("riley.chen@example.com", "Customer", null, "Riley", "Chen", "604-555-0106"),
+            new SeedAccount("taylor.brooks@example.com", "Customer", null, "Taylor", "Brooks", "604-555-0107"),
         };
 
         /// <summary>
@@ -45,7 +45,7 @@ namespace CharleysNails.Data.Seeding
         /// </summary>
         public static IReadOnlyList<SeedAccount> Demo { get; } = Standard
             .Where(x => x.Email != AdminEmail)
-            .Prepend(new SeedAccount(DemoAdminEmail, "Demo Admin", GlobalConstants.AdministratorRoleName, "Dana", "Demo", "604 555 0102"))
+            .Prepend(new SeedAccount(DemoAdminEmail, "Demo Admin", GlobalConstants.AdministratorRoleName, "Dana", "Demo", "604-555-0102"))
             .ToArray();
 
         /// <summary>
