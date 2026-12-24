@@ -5,11 +5,14 @@ namespace CharleysNails.Web.Tests.Infrastructure
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
 
+    using CharleysNails.Web.Demo;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.TestHost;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
 
     /// <summary>
     /// Runs the app as it is deployed for the public demo: Production with DemoMode on. The
@@ -46,6 +49,24 @@ namespace CharleysNails.Web.Tests.Infrastructure
         public string WebRoot { get; } = Path.Combine(Path.GetTempPath(), "cn-demo-tests-" + Guid.NewGuid().ToString("N"));
 
         public string UploadsFolder => Path.Combine(this.WebRoot, "Images", "Uploads");
+
+        /// <summary>
+        /// Gets or sets a value indicating whether clients are created only once the background
+        /// startup has finished. If it fails, creating the client throws its error.
+        /// </summary>
+        public bool WaitForStartup { get; set; } = true;
+
+        protected override IHost CreateHost(IHostBuilder builder)
+        {
+            var host = base.CreateHost(builder);
+            if (this.WaitForStartup)
+            {
+                host.Services.GetServices<IHostedService>().OfType<DemoStartupService>().Single()
+                    .ExecuteTask!.WaitAsync(TimeSpan.FromMinutes(1)).GetAwaiter().GetResult();
+            }
+
+            return host;
+        }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {

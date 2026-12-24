@@ -58,6 +58,11 @@ if (demo.Enabled)
         options.Filters.Add<DemoRegistrationFilter>();
         options.Filters.Add<DemoReadOnlyFilter>();
     });
+
+    // Migrates, seeds and resets in the background, because the database may be paused.
+    services.AddSingleton<IDatabaseProbe, SqlServerProbe>();
+    services.AddSingleton<DemoDatabase>();
+    services.AddHostedService<DemoStartupService>();
 }
 
 services.Configure<CookiePolicyOptions>(options =>
@@ -149,19 +154,13 @@ var app = builder.Build();
 
 // Seed on startup: reference data in every environment, demo data
 // (seeded accounts, appointments, ratings, blog posts) only in Development and demo mode.
-// Demo mode also applies migrations and resets the data daily.
-using (var serviceScope = app.Services.CreateScope())
+// Demo mode does this in DemoStartupService, and also migrates and resets the data daily.
+if (!demo.Enabled)
 {
-    if (demo.Enabled)
-    {
-        await DemoStartup.RunAsync(serviceScope.ServiceProvider);
-    }
-    else
-    {
-        var dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await new ApplicationDbContextSeeder(includeDemoData: app.Environment.IsDevelopment())
-            .SeedAsync(dbContext, serviceScope.ServiceProvider);
-    }
+    using var serviceScope = app.Services.CreateScope();
+    var dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await new ApplicationDbContextSeeder(includeDemoData: app.Environment.IsDevelopment())
+        .SeedAsync(dbContext, serviceScope.ServiceProvider);
 }
 
 if (app.Environment.IsDevelopment())
@@ -199,6 +198,13 @@ app.Use(async (context, next) =>
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+if (demo.Enabled)
+{
+    // Before anything that needs the database, and after the static files the page uses.
+    app.UseMiddleware<DemoWakingMiddleware>();
+}
+
 app.UseCookiePolicy();
 
 app.UseRouting();

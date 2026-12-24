@@ -1109,3 +1109,41 @@ hr.bg-dark { display: none !important; }
 	height: 130px;
 	width: 100%;
 }
+
+/*********************************
+15. Demo Waking Up
+*********************************/
+
+.wakingUp {
+    margin: 60px auto;
+    max-width: 640px;
+    padding: 0 15px;
+    text-align: center;
+}
+
+.wakingUp h2 {
+    color: #330033;
+    margin-bottom: 20px;
+}
+
+.wakingUpSpinner {
+    animation: wakingUpSpin 1.2s linear infinite;
+    border: 6px solid #F6E9FA;
+    border-radius: 50%;
+    border-top-color: #BA55D3;
+    height: 64px;
+    margin: 0 auto 30px;
+    width: 64px;
+}
+
+@keyframes wakingUpSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wakingUpSpinner {
+        animation: none;
+    }
+}

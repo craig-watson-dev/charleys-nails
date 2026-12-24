@@ -25,6 +25,7 @@
   <ItemGroup>
     <Content Remove="Errors\ServerError.html" />
     <EmbeddedResource Include="Errors\ServerError.html" LogicalName="CharleysNails.Web.Errors.ServerError.html" />
+    <EmbeddedResource Include="Errors\DemoWaking.html" LogicalName="CharleysNails.Web.Errors.DemoWaking.html" />
   </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="..\..\stylecop.json" />
