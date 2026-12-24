@@ -51,7 +51,8 @@
 
             if (user == null)
             {
-                throw new InvalidOperationException($"Unable to load two-factor authentication user.");
+                // The password step was skipped or has expired, so start again.
+                return RedirectToPage("./Login", new { returnUrl });
             }
 
             ReturnUrl = returnUrl;
@@ -72,7 +73,8 @@
             var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
             if (user == null)
             {
-                throw new InvalidOperationException($"Unable to load two-factor authentication user.");
+                // The password step was skipped or has expired, so start again.
+                return RedirectToPage("./Login", new { returnUrl });
             }
 
             var authenticatorCode = Input.TwoFactorCode.Replace(" ", string.Empty).Replace("-", string.Empty);
