@@ -63,6 +63,29 @@ namespace CharleysNails.Web.Tests.Integration
             }
         }
 
+        [Theory]
+        [InlineData("Email", "Changing your email works on real accounts. It's turned off for shared demo accounts so visitors can't lock each other out. Emails the site sends appear in the <a href=\"/DemoOutbox\">Email outbox</a>.")]
+        [InlineData("ChangePassword", "Changing your password works on real accounts. It's turned off for shared demo accounts so visitors can't lock each other out.")]
+        public async Task OnlyDemoAccountsShouldSeeTheFormDisabledWithANote(string page, string note)
+        {
+            // The whole form is inside the fieldset, so this disables every field and button.
+            const string DisabledForm = "<form [^>]*method=\"post\"[^>]*>\\s*<fieldset disabled=\"disabled\"";
+            using var factory = new DemoWebApplicationFactory();
+
+            foreach (var email in new[] { SeedAccounts.DemoAdminEmail, "manager@example.com", "casey.customer@example.com" })
+            {
+                var client = await factory.SignInAsync(email, TestWebApplicationFactory.SeedPassword);
+                var body = await client.GetStringAsync(ManageUrl + page);
+                Assert.Contains(note, body, StringComparison.Ordinal);
+                Assert.Matches(DisabledForm, body);
+            }
+
+            var owner = await factory.SignInAsync(SeedAccounts.AdminEmail, DemoWebApplicationFactory.AdminPassword);
+            var ownerBody = await owner.GetStringAsync(ManageUrl + page);
+            Assert.DoesNotContain("demo-note", ownerBody, StringComparison.Ordinal);
+            Assert.Contains("<fieldset>", ownerBody, StringComparison.Ordinal);
+        }
+
         [Fact]
         public async Task TheOwnerShouldStillBeAbleToSetUpTwoFactorInDemoMode()
         {

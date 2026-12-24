@@ -1026,6 +1026,19 @@ hr.bg-dark { display: none !important; }
     }
 }
 
+.demoNote {
+    background: #F6E9FA;
+    border-color: #BA55D3;
+    color: #330033;
+}
+
+.demoNote a,
+.demoNote a:hover {
+    color: #330033;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 .twoFactorSection {
     margin-bottom: 30px;
 }

@@ -6,7 +6,6 @@
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Models;
-    using CharleysNails.Data.Seeding;
     using CharleysNails.Web.Demo;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
@@ -37,7 +36,7 @@
         /// <summary>
         /// Gets a value indicating whether this is a public demo account, which cannot use 2FA.
         /// </summary>
-        public bool IsDisabledInDemo => _demo.Enabled && SeedAccounts.IsDemoAccount(User.Identity?.Name);
+        public bool IsDisabledInDemo => _demo.IsLockedAccount(User);
 
         public bool HasAuthenticator { get; set; }
 

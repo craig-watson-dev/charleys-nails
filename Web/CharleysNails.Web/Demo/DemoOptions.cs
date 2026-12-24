@@ -5,7 +5,9 @@ namespace CharleysNails.Web.Demo
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Claims;
 
+    using CharleysNails.Data.Seeding;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Configuration.Json;
 
@@ -77,6 +79,14 @@ namespace CharleysNails.Web.Demo
 
             return options;
         }
+
+        /// <summary>
+        /// Whether this is a shared demo account, which cannot change how it signs in.
+        /// </summary>
+        /// <param name="user">The signed-in user.</param>
+        /// <returns><c>true</c> if the account's sign-in settings are locked.</returns>
+        public bool IsLockedAccount(ClaimsPrincipal user)
+            => this.Enabled && SeedAccounts.IsDemoAccount(user.Identity?.Name);
 
         private static bool IsSetOutsideCommittedFile(IConfigurationRoot configuration, string key)
         {
