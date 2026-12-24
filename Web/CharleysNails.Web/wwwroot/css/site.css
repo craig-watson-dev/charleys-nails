@@ -1026,6 +1026,14 @@ hr.bg-dark { display: none !important; }
     }
 }
 
+.twoFactorSection {
+    margin-bottom: 30px;
+}
+
+.twoFactorSection .btn {
+    margin-top: 10px;
+}
+
 /* The white padding is the quiet zone that scanners need around the code. */
 .authenticatorQrCode {
     border: 2px solid #BA55D3;

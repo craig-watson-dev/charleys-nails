@@ -8,7 +8,6 @@ namespace CharleysNails.Web.Tests.Integration
 
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Seeding;
-    using CharleysNails.Web.Demo;
     using CharleysNails.Web.Tests.Infrastructure;
     using Xunit;
 
@@ -19,7 +18,7 @@ namespace CharleysNails.Web.Tests.Integration
     {
         private const string ManageUrl = "/Identity/Account/Manage/";
         private const string TwoFactorUrl = ManageUrl + "TwoFactorAuthentication";
-        private const string AddAuthenticatorButton = "id=\"enable-authenticator\"";
+        private const string DemoNote = "Two-factor sign-in works on real accounts. It's turned off for shared demo accounts so visitors can't lock each other out.";
 
         private static readonly string[] OtherPages =
         {
@@ -37,7 +36,7 @@ namespace CharleysNails.Web.Tests.Integration
         [InlineData(SeedAccounts.DemoAdminEmail)]
         [InlineData("manager@example.com")]
         [InlineData("casey.customer@example.com")]
-        public async Task DemoAccountsShouldSeeThatTwoFactorIsDisabled(string email)
+        public async Task DemoAccountsShouldSeeTheTwoFactorPageWithItsActionsDisabled(string email)
         {
             using var factory = new DemoWebApplicationFactory();
             var client = await factory.SignInAsync(email, TestWebApplicationFactory.SeedPassword);
@@ -54,8 +53,13 @@ namespace CharleysNails.Web.Tests.Integration
 
                 Assert.True(response.StatusCode == HttpStatusCode.OK, $"{page} returned {response.StatusCode}");
                 Assert.Equal(TwoFactorUrl, response.RequestMessage!.RequestUri!.AbsolutePath);
-                Assert.Contains(DemoOptions.BlockedMessage, body, StringComparison.Ordinal);
-                Assert.DoesNotContain(AddAuthenticatorButton, body, StringComparison.Ordinal);
+                Assert.Contains(DemoNote, body, StringComparison.Ordinal);
+                Assert.Contains("<strong id=\"two-factor-status\">off</strong>", body, StringComparison.Ordinal);
+                Assert.Matches("<button [^>]*disabled>Add authenticator app</button>", body);
+                Assert.Matches("<button [^>]*disabled>Reset recovery codes</button>", body);
+
+                // Nothing on the page leads to a 2FA action.
+                Assert.DoesNotMatch("(EnableAuthenticator|Disable2fa|ResetAuthenticator|GenerateRecoveryCodes)\"", body);
             }
         }
 
@@ -68,8 +72,8 @@ namespace CharleysNails.Web.Tests.Integration
             var overview = await client.GetStringAsync(TwoFactorUrl);
             var setup = await client.GetAsync(ManageUrl + "EnableAuthenticator");
 
-            Assert.Contains(AddAuthenticatorButton, overview, StringComparison.Ordinal);
-            Assert.DoesNotContain(DemoOptions.BlockedMessage, overview, StringComparison.Ordinal);
+            Assert.Matches("<a [^>]*href=\"" + ManageUrl + "EnableAuthenticator\"[^>]*>Add authenticator app</a>", overview);
+            Assert.DoesNotContain(DemoNote, overview, StringComparison.Ordinal);
             Assert.Equal(ManageUrl + "EnableAuthenticator", setup.RequestMessage!.RequestUri!.AbsolutePath);
         }
 

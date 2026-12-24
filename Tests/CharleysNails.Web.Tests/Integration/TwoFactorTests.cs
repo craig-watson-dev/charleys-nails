@@ -52,6 +52,10 @@ namespace CharleysNails.Web.Tests.Integration
                 .Select(x => x.Groups[1].Value).ToList();
             Assert.Equal(10, recoveryCodes.Distinct().Count());
 
+            var overview = await client.GetStringAsync(ManageUrl + "/TwoFactorAuthentication");
+            Assert.Contains("<strong id=\"two-factor-status\">on</strong>", overview, StringComparison.Ordinal);
+            Assert.Contains("Codes left: 10.", overview, StringComparison.Ordinal);
+
             // Authenticator code: the password alone is no longer enough.
             await SignOutAsync(client);
             await EnterPasswordAsync(client);

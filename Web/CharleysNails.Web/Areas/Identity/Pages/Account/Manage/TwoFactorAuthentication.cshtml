@@ -9,46 +9,59 @@
 
 @if (Model.IsDisabledInDemo)
 {
-    <div class="alert alert-info" role="alert">@CharleysNails.Web.Demo.DemoOptions.BlockedMessage</div>
+    <div id="demo-note" class="alert alert-info" role="note">
+        Two-factor sign-in works on real accounts. It's turned off for shared demo accounts so visitors can't lock each other out.
+    </div>
 }
-else
-{
-    if (Model.Is2faEnabled)
-    {
-        if (Model.RecoveryCodesLeft == 0)
-        {
-            <div class="alert alert-danger">
-                <strong>You have no recovery codes left.</strong>
-                <p>You must <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
-            </div>
-        }
-        else if (Model.RecoveryCodesLeft == 1)
-        {
-            <div class="alert alert-danger">
-                <strong>You have 1 recovery code left.</strong>
-                <p>You can <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
-            </div>
-        }
-        else if (Model.RecoveryCodesLeft <= 3)
-        {
-            <div class="alert alert-warning">
-                <strong>You have @Model.RecoveryCodesLeft recovery codes left.</strong>
-                <p>You should <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
-            </div>
-        }
 
+@if (Model.Is2faEnabled)
+{
+    if (Model.RecoveryCodesLeft == 0)
+    {
+        <div class="alert alert-danger">
+            <strong>You have no recovery codes left.</strong>
+            <p>You must <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
+        </div>
+    }
+    else if (Model.RecoveryCodesLeft == 1)
+    {
+        <div class="alert alert-danger">
+            <strong>You have 1 recovery code left.</strong>
+            <p>You can <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+        </div>
+    }
+    else if (Model.RecoveryCodesLeft <= 3)
+    {
+        <div class="alert alert-warning">
+            <strong>You have @Model.RecoveryCodesLeft recovery codes left.</strong>
+            <p>You should <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+        </div>
+    }
+}
+
+<section class="twoFactorSection">
+    <h4>Status</h4>
+    <p>Two-factor authentication is <strong id="two-factor-status">@(Model.Is2faEnabled ? "on" : "off")</strong>.</p>
+    @if (Model.Is2faEnabled)
+    {
+        <a asp-page="./Disable2fa" class="btn btn-brand-confirm">Disable 2FA</a>
         if (Model.IsMachineRemembered)
         {
-            <form method="post" style="display: inline-block">
+            <form method="post" class="d-inline-block">
                 <button type="submit" class="btn btn-brand-confirm">Forget this browser</button>
             </form>
         }
-        <a asp-page="./Disable2fa" class="btn btn-brand-confirm">Disable 2FA</a>
-        <a asp-page="./GenerateRecoveryCodes" class="btn btn-brand-confirm">Reset recovery codes</a>
     }
+</section>
 
-    <h5>Authenticator app</h5>
-    if (!Model.HasAuthenticator)
+<section class="twoFactorSection">
+    <h4>Authenticator app</h4>
+    <p>An app on your phone gives you a new code each time you log in.</p>
+    @if (Model.IsDisabledInDemo)
+    {
+        <button type="button" class="btn btn-brand-confirm" aria-describedby="demo-note" disabled>Add authenticator app</button>
+    }
+    else if (!Model.HasAuthenticator)
     {
         <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-brand-confirm">Add authenticator app</a>
     }
@@ -57,7 +70,24 @@ else
         <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-brand-confirm">Setup authenticator app</a>
         <a id="reset-authenticator" asp-page="./ResetAuthenticator" class="btn btn-brand-confirm">Reset authenticator app</a>
     }
-}
+</section>
+
+<section class="twoFactorSection">
+    <h4>Recovery codes</h4>
+    @if (Model.Is2faEnabled)
+    {
+        <p>Codes left: @Model.RecoveryCodesLeft. Each one logs you in once if you lose your phone.</p>
+        <a asp-page="./GenerateRecoveryCodes" class="btn btn-brand-confirm">Reset recovery codes</a>
+    }
+    else
+    {
+        <p>You get 10 recovery codes when you add an authenticator app. Each one logs you in once if you lose your phone.</p>
+        if (Model.IsDisabledInDemo)
+        {
+            <button type="button" class="btn btn-brand-confirm" aria-describedby="demo-note" disabled>Reset recovery codes</button>
+        }
+    }
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
