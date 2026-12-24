@@ -128,5 +128,10 @@ body:has(.admin-sidebar):has(.newsPosts) main {
     body:has(.admin-sidebar) {
         padding-bottom: 56px;
     }
+
+    /* keep the sticky cookie notice above the bar, so its Accept button is not covered */
+    body:has(.admin-sidebar) .cookieContainer {
+        bottom: 56px;
+    }
 }
 
