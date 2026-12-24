@@ -22,8 +22,11 @@ namespace CharleysNails.Web.Tests.Integration
 
             var blog = await client.GetStringAsync("/BlogPosts");
             Assert.Contains("newsPostTitle", blog);
-            Assert.DoesNotContain("@example.com", blog);
-            Assert.DoesNotContain("@example.com", await client.GetStringAsync("/"));
+            Assert.DoesNotContain("@example.com", WithoutSalonAddress(blog));
+            Assert.DoesNotContain("@example.com", WithoutSalonAddress(await client.GetStringAsync("/")));
+
+            // The footer shows the salon's own address on every page. Any other address is a leak.
+            static string WithoutSalonAddress(string html) => html.Replace("hello@example.com", string.Empty);
         }
 
         [Fact]
