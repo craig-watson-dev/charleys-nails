@@ -26,7 +26,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -40,10 +39,7 @@ var demo = DemoOptions.FromConfiguration(configuration);
 services.AddSingleton(demo);
 
 // Retries cover short outages, such as a paused Azure SQL database waking up.
-services.AddDbContext<ApplicationDbContext>(
-    options => options.UseSqlServer(
-        configuration.GetConnectionString("DefaultConnection"),
-        sql => sql.EnableRetryOnFailure()));
+services.AddApplicationDbContext(configuration.GetConnectionString("DefaultConnection"));
 
 var identity = services.AddDefaultIdentity<ApplicationUser>(IdentityOptionsProvider.GetIdentityOptions)
     .AddRoles<ApplicationRole>().AddEntityFrameworkStores<ApplicationDbContext>();
