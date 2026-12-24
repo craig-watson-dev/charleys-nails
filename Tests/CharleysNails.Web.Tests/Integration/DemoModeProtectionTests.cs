@@ -165,6 +165,21 @@ namespace CharleysNails.Web.Tests.Integration
             await factory.SignInAsync(ManagerEmail, Shared);
         }
 
+        [Theory]
+        [InlineData(SeedAccounts.DemoAdminEmail)]
+        [InlineData(ManagerEmail)]
+        [InlineData("casey.customer@example.com")]
+        public async Task DemoAccountsShouldNotBeAbleToDeleteThemselves(string email)
+        {
+            const string Url = "/Identity/Account/Manage/DeletePersonalData";
+            using var factory = new DemoWebApplicationFactory();
+            var client = await factory.SignInAsync(email, Shared);
+            var fields = new Dictionary<string, string> { ["Input.Password"] = Shared };
+
+            await AssertBlockedAsync(factory, () => client.PostWithTokenAsync(Url, fields), Url);
+            await factory.SignInAsync(email, Shared);
+        }
+
         // Covers routes the filter cannot see, such as the signed-out password reset page.
         [Fact]
         public async Task TheUserManagerShouldProtectDemoAccountsButNotTheOwners()
