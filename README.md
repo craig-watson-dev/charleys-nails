@@ -1,5 +1,9 @@
 # Charley's Nails
 
+**[Live demo](https://charleys-nails-hma5b3hjabgsgqdv.westus3-01.azurewebsites.net)**
+
+Demo data resets daily, and the first load can take a minute.
+
 [![CI](https://github.com/craig-watson-dev/charleys-nails/actions/workflows/ci.yml/badge.svg)](https://github.com/craig-watson-dev/charleys-nails/actions/workflows/ci.yml)
 
 A booking site for a single nail salon, built with ASP.NET Core MVC on .NET 10, Entity Framework Core, SQL Server and ASP.NET Core Identity.
