@@ -6,6 +6,8 @@
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Models;
+    using CharleysNails.Data.Seeding;
+    using CharleysNails.Web.Demo;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -18,16 +20,24 @@
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ILogger<TwoFactorAuthenticationModel> _logger;
+        private readonly DemoOptions _demo;
 
         public TwoFactorAuthenticationModel(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            ILogger<TwoFactorAuthenticationModel> logger)
+            ILogger<TwoFactorAuthenticationModel> logger,
+            DemoOptions demo)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _logger = logger;
+            _demo = demo;
         }
+
+        /// <summary>
+        /// Gets a value indicating whether this is a public demo account, which cannot use 2FA.
+        /// </summary>
+        public bool IsDisabledInDemo => _demo.Enabled && SeedAccounts.IsDemoAccount(User.Identity?.Name);
 
         public bool HasAuthenticator { get; set; }
 

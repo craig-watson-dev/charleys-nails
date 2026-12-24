@@ -30,6 +30,17 @@ namespace CharleysNails.Web.Demo
             ManagePagesPrefix + "TwoFactorAuthentication", // only forgets the current browser
         };
 
+        // Pages for setting up or changing two-factor authentication, which demo accounts cannot
+        // do. Most of them fail or make no sense unless it is on.
+        private static readonly string[] TwoFactorPages =
+        {
+            ManagePagesPrefix + "EnableAuthenticator",
+            ManagePagesPrefix + "Disable2fa",
+            ManagePagesPrefix + "ResetAuthenticator",
+            ManagePagesPrefix + "GenerateRecoveryCodes",
+            ManagePagesPrefix + "ShowRecoveryCodes",
+        };
+
         private readonly ITempDataDictionaryFactory tempDataFactory;
 
         /// <summary>
@@ -46,10 +57,21 @@ namespace CharleysNails.Web.Demo
         {
             var request = context.HttpContext.Request;
 
-            if (HttpMethods.IsGet(request.Method) ||
-                HttpMethods.IsHead(request.Method) ||
-                !SeedAccounts.IsDemoAccount(context.HttpContext.User.Identity?.Name))
+            if (!SeedAccounts.IsDemoAccount(context.HttpContext.User.Identity?.Name))
             {
+                await next();
+                return;
+            }
+
+            if (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+            {
+                if (IsTwoFactorPage(context))
+                {
+                    // The overview page shows the message itself.
+                    context.Result = new RedirectToPageResult(ManagePagesPrefix + "TwoFactorAuthentication", new { area = "Identity" });
+                    return;
+                }
+
                 await next();
                 return;
             }
@@ -93,6 +115,9 @@ namespace CharleysNails.Web.Demo
             => context.RouteData.Values["page"] is string page
                 && page.StartsWith(ManagePagesPrefix, StringComparison.OrdinalIgnoreCase)
                 && !AllowedManagePages.Contains(page, StringComparer.OrdinalIgnoreCase);
+
+        private static bool IsTwoFactorPage(ResourceExecutingContext context)
+            => TwoFactorPages.Contains(context.RouteData.Values["page"] as string, StringComparer.OrdinalIgnoreCase);
 
         private static async Task<bool> HasUploadAsync(HttpRequest request)
             => request.HasFormContentType
