@@ -9,6 +9,7 @@
     using System.Text.Encodings.Web;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
@@ -151,7 +152,7 @@
         {
             return string.Format(
                 AuthenticatorUriFormat,
-                _urlEncoder.Encode("CharleysNails.Web"),
+                _urlEncoder.Encode(GlobalConstants.SystemName),
                 _urlEncoder.Encode(email),
                 unformattedKey);
         }

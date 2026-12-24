@@ -1026,6 +1026,16 @@ hr.bg-dark { display: none !important; }
     }
 }
 
+/* The white padding is the quiet zone that scanners need around the code. */
+.authenticatorQrCode {
+    border: 2px solid #BA55D3;
+    border-radius: 4px;
+    background: #FFFFFF;
+    margin: 15px 0;
+    padding: 16px;
+    width: 236px;
+}
+
 /* The nav stacks above the page content below Bootstrap's md breakpoint. */
 @media (max-width: 767.98px) {
     .manageNav {

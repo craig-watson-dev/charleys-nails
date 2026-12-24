@@ -74,6 +74,7 @@ It has since been reworked into a single-salon application: the multi-salon, cit
 **Accounts and security**
 - Email confirmation required to sign in
 - Account lockout after five failed sign-ins
+- Optional two-factor authentication with an authenticator app (QR code setup) and recovery codes
 - Anti-forgery validation on every POST
 - Uploaded images are checked by extension and file signature
 
