@@ -6,14 +6,12 @@ namespace CharleysNails.Web.Tests.Integration
     using System.IO;
     using System.Linq;
     using System.Net;
-    using System.Text;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
     using CharleysNails.Web.Errors;
     using CharleysNails.Web.Tests.Infrastructure;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.TestHost;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -55,21 +53,21 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         // The page is plain HTML, so nothing else would notice a renamed stylesheet or address.
-        [Fact]
-        public async Task EveryLinkOnTheErrorPageShouldWork()
+        [Theory]
+        [InlineData("ServerError.html", Heading)]
+        [InlineData("DemoWaking.html", "The demo is waking up")]
+        public async Task EveryLinkOnTheStaticPagesShouldWork(string fileName, string expectedText)
         {
-            var context = new DefaultHttpContext();
-            using var page = new MemoryStream();
-            context.Response.Body = page;
-            await ServerErrorPage.CreateHandler()(context);
-            var body = Encoding.UTF8.GetString(page.ToArray());
+            using var page = typeof(ServerErrorPage).Assembly.GetManifestResourceStream("CharleysNails.Web.Errors." + fileName)!;
+            using var reader = new StreamReader(page);
+            var body = await reader.ReadToEndAsync();
 
             using var factory = new TestWebApplicationFactory("Production");
             var client = factory.CreateClient();
 
-            Assert.Contains(Heading, body, StringComparison.Ordinal);
+            Assert.Contains(expectedText, body, StringComparison.Ordinal);
             var urls = Regex.Matches(body, "(?:href|src)=\"([^\"]+)\"").Select(x => x.Groups[1].Value).Distinct().ToList();
-            Assert.True(urls.Count > 10, "Expected stylesheets, an image and navigation links");
+            Assert.True(urls.Count > 10, "Expected stylesheets and navigation links");
 
             foreach (var url in urls)
             {

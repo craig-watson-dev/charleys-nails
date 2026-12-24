@@ -176,6 +176,7 @@ Publish with `dotnet publish Web/CharleysNails.Web -c Release` from a clean chec
 
 With demo mode on:
 
+- **Paused database:** the free Azure SQL tier pauses when idle and takes about a minute to resume. Meanwhile visitors see a "waking up" page that reloads every 10 seconds until the page they asked for is ready. Submitted forms wait instead, so nothing typed is lost.
 - **Database:** migrations are applied at startup. If the last reset was over 24 hours ago, **all data is wiped** and reseeded. This happens only at startup, because the free plan stops idle sites, so a site that is never idle resets later than daily. The app refuses to use a database that already has users and was not created by demo mode.
 - **Accounts:** the login page offers a Demo Admin, a Manager and five customers. They can open every page their role allows, but cannot change roles, edit the salon details, remove services or posts, upload images, or change how they sign in. Your own `admin@example.com` account is not shown and not restricted. Both passwords return to the app settings at each start.
 - **Registration** is off, so the demo does not collect personal details.
