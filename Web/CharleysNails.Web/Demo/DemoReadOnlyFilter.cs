@@ -67,7 +67,7 @@ namespace CharleysNails.Web.Demo
             {
                 if (IsTwoFactorPage(context))
                 {
-                    // The overview page shows the message itself.
+                    // The overview page explains why.
                     context.Result = new RedirectToPageResult(ManagePagesPrefix + "TwoFactorAuthentication", new { area = "Identity" });
                     return;
                 }
