@@ -106,6 +106,24 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Empty(Directory.GetFiles(factory.UploadsFolder));
         }
 
+        // The salon's phone number is in the footer of every page.
+        [Theory]
+        [InlineData(SeedAccounts.DemoAdminEmail)]
+        [InlineData(ManagerEmail)]
+        public async Task DemoAccountsShouldNotBeAbleToEditTheSalon(string email)
+        {
+            const string Url = "/Staff/Salons/Edit";
+            using var factory = new DemoWebApplicationFactory();
+            var client = await factory.SignInAsync(email, Shared);
+            var fields = SalonFields(await GetIdsAsync(factory));
+            fields["Phone"] = "604-555-0142";
+
+            await AssertBlockedAsync(factory, () => client.PostWithTokenAsync(Url, fields), Url);
+
+            using var scope = factory.Services.CreateScope();
+            Assert.Equal("604-555-0100", (await GetDb(scope).Salons.SingleAsync()).Phone);
+        }
+
         [Fact]
         public async Task DemoAdminShouldStillBeAbleToEditText()
         {
@@ -305,17 +323,19 @@ namespace CharleysNails.Web.Tests.Integration
             yield return ("/Staff/SalonServices/EditService/" + ids.ServiceId, ServiceFields());
             yield return ("/Staff/Blogs/AddBlog", blog);
             yield return ("/Staff/Blogs/EditBlog/" + ids.BlogId, blog);
-            yield return ("/Staff/Salons/Edit", new()
-            {
-                ["Id"] = ids.SalonId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                ["Name"] = "Edited salon",
-                ["City"] = "Vancouver",
-                ["Address"] = "1 Test Street",
-                ["Phone"] = "604-555-0100",
-                ["ContactEmail"] = "salon@example.com",
-                ["ImageUrl"] = "/Images/x.png",
-            });
+            yield return ("/Staff/Salons/Edit", SalonFields(ids));
         }
+
+        private static Dictionary<string, string> SalonFields(Ids ids) => new()
+        {
+            ["Id"] = ids.SalonId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["Name"] = "Edited salon",
+            ["City"] = "Vancouver",
+            ["Address"] = "1 Test Street",
+            ["Phone"] = "604-555-0100",
+            ["ContactEmail"] = "salon@example.com",
+            ["ImageUrl"] = "/Images/x.png",
+        };
 
         private static Dictionary<string, string> ServiceFields() => new()
         {
