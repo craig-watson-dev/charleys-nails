@@ -1,6 +1,7 @@
 // Tests/CharleysNails.Web.Tests/Integration/AccountEmailFlowTests.cs
 namespace CharleysNails.Web.Tests.Integration
 {
+    using System;
     using System.Collections.Generic;
     using System.Net;
     using System.Threading.Tasks;
@@ -63,6 +64,29 @@ namespace CharleysNails.Web.Tests.Integration
             using var scope = factory.Services.CreateScope();
             var user = await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByIdAsync(userId);
             Assert.True(user!.EmailConfirmed);
+        }
+
+        // The account may have been deleted, or an email app may have cut the link short.
+        [Theory]
+        [InlineData("ConfirmEmail", "no-such-user", "YWJj")]
+        [InlineData("ConfirmEmail", null, "YWJj")]
+        [InlineData("ConfirmEmail", null, "a")]
+        [InlineData("ConfirmEmailChange", "no-such-user", "YWJj")]
+        [InlineData("ConfirmEmailChange", null, "YWJj")]
+        [InlineData("ConfirmEmailChange", null, "a")]
+        public async Task ABadConfirmationLinkShouldExplainItselfOnANormalPage(string page, string? unknownUserId, string code)
+        {
+            using var factory = new TestWebApplicationFactory("Staging");
+            var userId = unknownUserId ?? await factory.CreateUserAsync(Email, GlobalConstants.CustomerRoleName, emailConfirmed: false);
+
+            var response = await factory.CreateClient().GetAsync(
+                $"/Identity/Account/{page}?userId={userId}&email={NewEmail}&code={code}");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var html = await response.Content.ReadAsStringAsync();
+            Assert.Contains("This link is not valid. It may have expired or already been used.", html, StringComparison.Ordinal);
+            Assert.Contains("alert-danger", html, StringComparison.Ordinal);
+            Assert.Contains("siteHeaderContainer", html, StringComparison.Ordinal);
         }
     }
 }
