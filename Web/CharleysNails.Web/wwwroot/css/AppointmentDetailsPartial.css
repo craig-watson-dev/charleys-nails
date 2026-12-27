@@ -7,7 +7,7 @@
     background: transparent;
     min-width: 80px;
     color: #B85C5C;
-    border: 1px solid #B85C5C;
+    border-color: #B85C5C;
     transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
 }
 
