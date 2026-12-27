@@ -116,7 +116,10 @@
 }
 
 /* Tom Select brand theme */
-.ts-wrapper {
+.ts-wrapper,
+.ts-wrapper.form-control {
+    border: 0;
+    box-shadow: none;
     padding: 0;
     height: auto;
 }
@@ -124,16 +127,16 @@
 .ts-control {
     background-color: #330033 !important;
     color: #fff !important;
-    border: 1px solid #330033 !important;
-    border-radius: 4px;
+    border: var(--brandBorderWidth) solid var(--brandInputBorder) !important;
+    border-radius: var(--brandRadius);
     cursor: pointer;
-    min-height: calc(1.5em + 0.75rem + 2px);
+    min-height: calc(1.5em + 0.75rem + 2 * var(--brandBorderWidth));
 }
 
 .ts-wrapper.focus .ts-control,
 .ts-wrapper.dropdown-active .ts-control {
-    border-color: #BA55D3 !important;
-    box-shadow: 0 0 0 0.2rem rgba(186, 85, 211, 0.25) !important;
+    border-color: var(--brandInputFocus) !important;
+    box-shadow: var(--brandInputGlow) !important;
 }
 
 .ts-wrapper.single .ts-control:after {
@@ -146,7 +149,6 @@
 
 .ts-wrapper.has-items .ts-control {
     background-color: #330033 !important;
-    border-color: #330033 !important;
 }
 
 .ts-control .item {
@@ -163,7 +165,8 @@
 
 .ts-dropdown {
     background-color: #330033;
-    border: 1px solid #BA55D3;
+    border: var(--brandBorderWidth) solid var(--brandInputFocus);
+    border-radius: var(--brandRadius);
     color: #fff;
 }
 
@@ -214,16 +217,17 @@
 /* Flatpickr brand overrides */
 .flatpickr-calendar {
     box-shadow: 0 4px 16px rgba(186, 85, 211, 0.15);
-    border: 1px solid #330033;
-    width: 322px !important;
-    min-width: 322px !important;
-    max-width: 322px !important;
+    border: var(--brandBorderWidth) solid var(--brandInputBorder);
+    border-radius: var(--brandRadius);
+    width: 326px !important;
+    min-width: 326px !important;
+    max-width: 326px !important;
     padding: 0 0 8px;
 }
 
 .flatpickr-calendar:focus-within {
-    border-color: #BA55D3;
-    box-shadow: 0 0 0 0.2rem rgba(186, 85, 211, 0.25), 0 4px 16px rgba(186, 85, 211, 0.15);
+    border-color: var(--brandInputFocus);
+    box-shadow: var(--brandInputGlow), 0 4px 16px rgba(186, 85, 211, 0.15);
 }
 
 .flatpickr-innerContainer {
@@ -352,6 +356,10 @@
     opacity: 1 !important;
 }
 
+.flatpickr-months .flatpickr-month {
+    border-radius: var(--brandRadius);
+}
+
 .flatpickr-months .flatpickr-month,
 .flatpickr-weekdays,
 span.flatpickr-weekday {
@@ -414,9 +422,9 @@ span.flatpickr-weekday {
     text-align: center;
     padding: 4px 8px;
     min-width: 0;
-    border: 1px solid #BDBDBD;
+    border: var(--brandBorderWidth) solid var(--brandInputBorder);
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--brandRadius);
 }
 
 .slotGrid .cell:hover {
@@ -460,5 +468,29 @@ span.flatpickr-weekday {
         align-self: start;
         padding-top: 0;
         margin: 0;
+    }
+}
+
+/* Phones: the time slots go below the calendar, because they do not fit beside it. */
+@media (max-width: 575.98px) {
+    .bookingCalendarRow {
+        flex-wrap: wrap;
+    }
+
+    .bookingSlots {
+        flex: 0 0 100%;
+        max-width: 100%;
+        min-height: 0;
+    }
+
+    #time-slot-container {
+        min-height: 0;
+    }
+
+    .slotGrid {
+        grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+        /* The calendar can stretch the row past a very narrow screen. */
+        max-width: calc(100vw - 30px);
+        width: 100%;
     }
 }

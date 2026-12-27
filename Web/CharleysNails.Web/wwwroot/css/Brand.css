@@ -239,3 +239,10 @@
     background-color: #B85C5C;
     color: #ffffff;
 }
+
+/* Form pages without a container: stop a row's negative margins pushing the fields to the edges
+   of the screen. This is here because the minifier for site.css cannot read :has(). */
+main > .row:has(.form-control) {
+    margin-left: 0;
+    margin-right: 0;
+}
