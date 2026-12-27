@@ -16,9 +16,9 @@ namespace CharleysNails.Web.Demo
     using Microsoft.Extensions.Logging;
 
     /// <summary>
-    /// Prepares the database when a demo mode site starts: applies migrations, then seeds it,
-    /// wiping it first if the last reset is too old. This runs only at startup because the free
-    /// hosting plan stops idle sites, so a background timer would not be reliable.
+    /// Prepares the demo's database: applies migrations, then seeds it, wiping it first if the
+    /// last reset is too old. <see cref="DemoStartupService"/> runs this at startup and again when
+    /// a visitor arrives after the next reset is due. A timer would wake a paused database for nobody.
     /// </summary>
     public static class DemoStartup
     {
@@ -28,13 +28,14 @@ namespace CharleysNails.Web.Demo
         /// Migrates, resets if due, and seeds the demo database.
         /// </summary>
         /// <param name="services">A scoped service provider.</param>
-        /// <returns>A task representing the asynchronous operation.</returns>
+        /// <returns>When the next reset is due (UTC).</returns>
         /// <exception cref="InvalidOperationException">
         /// The database has users but was not created by demo mode, so wiping it could lose real data.
         /// </exception>
-        public static async Task RunAsync(IServiceProvider services)
+        public static async Task<DateTime> RunAsync(IServiceProvider services)
         {
             var dbContext = services.GetRequiredService<ApplicationDbContext>();
+            var timeProvider = services.GetRequiredService<TimeProvider>();
             var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DemoStartup));
 
             // The tests use the in-memory provider, which has no migrations.
@@ -58,7 +59,7 @@ namespace CharleysNails.Web.Demo
                 await dbContext.SaveChangesAsync();
             }
 
-            var isResetDue = state.LastResetOn == null || DateTime.UtcNow - state.LastResetOn > ResetInterval;
+            var isResetDue = state.LastResetOn == null || timeProvider.GetUtcNow().UtcDateTime - state.LastResetOn > ResetInterval;
             if (isResetDue)
             {
                 // Cleared until the reseed finishes, so an interrupted reset is repeated next time.
@@ -75,9 +76,11 @@ namespace CharleysNails.Web.Demo
             if (isResetDue)
             {
                 state = await dbContext.DemoStates.SingleAsync();
-                state.LastResetOn = DateTime.UtcNow;
+                state.LastResetOn = timeProvider.GetUtcNow().UtcDateTime;
                 await dbContext.SaveChangesAsync();
             }
+
+            return state.LastResetOn!.Value + ResetInterval;
         }
 
         private static async Task WipeAsync(ApplicationDbContext dbContext, string webRootPath)

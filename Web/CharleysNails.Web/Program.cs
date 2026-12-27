@@ -28,6 +28,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -60,6 +61,7 @@ if (demo.Enabled)
     });
 
     // Migrates, seeds and resets in the background, because the database may be paused.
+    services.TryAddSingleton(TimeProvider.System);
     services.AddSingleton<IDatabaseProbe, SqlServerProbe>();
     services.AddSingleton<DemoDatabase>();
     services.AddHostedService<DemoStartupService>();
@@ -79,6 +81,9 @@ services.Configure<CookieTempDataProviderOptions>(options =>
 services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 services.AddRazorPages();
+
+// No checks are registered, so /healthz only says that the app is running.
+services.AddHealthChecks();
 
 // Request rate limits. Over-limit requests get 429 with no queueing.
 services.AddRateLimiter(options =>
@@ -195,6 +200,11 @@ app.Use(async (context, next) =>
 
     await next();
 });
+
+// For an uptime monitor, whose visits keep the free hosting plan from stopping the app. It comes
+// before everything that uses the database, so those visits let the database pause, and it
+// answers HEAD as well as GET.
+app.UseHealthChecks("/healthz");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

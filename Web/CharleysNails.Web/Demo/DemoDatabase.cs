@@ -7,10 +7,9 @@ namespace CharleysNails.Web.Demo
     using System.Threading.Tasks;
 
     /// <summary>
-    /// Tracks whether the demo's database can be used: it is awake, and startup has finished
-    /// preparing it.
+    /// Tracks whether the demo's database can be used: it is awake, prepared, and not due a reset.
     /// </summary>
-    public sealed class DemoDatabase
+    public sealed class DemoDatabase : IDisposable
     {
         // Azure SQL pauses only after at least 15 idle minutes, so a recent answer can be trusted.
         private static readonly TimeSpan TrustedFor = TimeSpan.FromMinutes(5);
@@ -18,23 +17,61 @@ namespace CharleysNails.Web.Demo
 
         private readonly object sync = new();
         private readonly IDatabaseProbe probe;
+        private readonly TimeProvider timeProvider;
+        private readonly SemaphoreSlim resetRequests = new(0);
         private Task<bool>? check;
         private DateTime trustedUntil;
-        private volatile bool isPrepared;
+        private DateTime resetDueOn;
+        private bool isPrepared;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="DemoDatabase"/> class.
         /// </summary>
         /// <param name="probe">Checks whether the database is awake.</param>
-        public DemoDatabase(IDatabaseProbe probe)
+        /// <param name="timeProvider">The clock that decides when a reset is due.</param>
+        public DemoDatabase(IDatabaseProbe probe, TimeProvider timeProvider)
         {
             this.probe = probe;
+            this.timeProvider = timeProvider;
         }
 
         /// <summary>
-        /// Records that startup has migrated and seeded the database.
+        /// Gets a value indicating whether the database is migrated and seeded, and not being reset.
         /// </summary>
-        public void MarkPrepared() => this.isPrepared = true;
+        public bool IsPrepared
+        {
+            get
+            {
+                lock (this.sync)
+                {
+                    return this.isPrepared;
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Dispose() => this.resetRequests.Dispose();
+
+        /// <summary>
+        /// Records that the database has been migrated and seeded.
+        /// </summary>
+        /// <param name="nextResetDueOn">When the data must next be reset (UTC).</param>
+        public void MarkPrepared(DateTime nextResetDueOn)
+        {
+            lock (this.sync)
+            {
+                this.resetDueOn = nextResetDueOn;
+                this.isPrepared = true;
+            }
+        }
+
+        /// <summary>
+        /// Waits until a request arrives after the reset is due.
+        /// </summary>
+        /// <param name="cancellationToken">Stops waiting.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        public Task WaitForResetRequestAsync(CancellationToken cancellationToken)
+            => this.resetRequests.WaitAsync(cancellationToken);
 
         /// <summary>
         /// Makes the next request check the database, because something has just failed.
@@ -61,19 +98,22 @@ namespace CharleysNails.Web.Demo
         }
 
         /// <summary>
-        /// Waits a limited time for the database to be awake and prepared.
+        /// Waits a limited time for the database to be awake and prepared. If a reset is due, this
+        /// requests it, and the database is not ready until it finishes.
         /// </summary>
         /// <param name="patience">The longest time to wait.</param>
         /// <param name="cancellationToken">Stops waiting.</param>
         /// <returns><c>true</c> if the database can be used.</returns>
         public async Task<bool> IsReadyAsync(TimeSpan patience, CancellationToken cancellationToken)
         {
+            this.RequestResetIfDue();
+
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(patience);
 
             try
             {
-                while (!this.isPrepared || !await this.CheckAsync().WaitAsync(timeout.Token))
+                while (!this.IsPrepared || !await this.CheckAsync().WaitAsync(timeout.Token))
                 {
                     await Task.Delay(RetryDelay, timeout.Token);
                 }
@@ -83,6 +123,19 @@ namespace CharleysNails.Web.Demo
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 return false;
+            }
+        }
+
+        // Only the first request after the due time finds the database still prepared.
+        private void RequestResetIfDue()
+        {
+            lock (this.sync)
+            {
+                if (this.isPrepared && this.timeProvider.GetUtcNow().UtcDateTime > this.resetDueOn)
+                {
+                    this.isPrepared = false;
+                    this.resetRequests.Release();
+                }
             }
         }
 
