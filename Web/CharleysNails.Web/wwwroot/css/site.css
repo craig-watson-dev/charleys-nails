@@ -835,6 +835,22 @@ section
 10. Buttons
 *********************************/
 
+/* The shape of every button. Colours come from the btn-brand-* classes in Brand.css, which
+   set only border-color, so nothing else should set a button's border width or radius.
+   See docs/style-guide.md. */
+:root {
+	--brandBorderWidth: 2px;
+	--brandRadius: 0;
+}
+
+.btn,
+.button,
+[class*="btn-brand-"] {
+	border-style: solid;
+	border-width: var(--brandBorderWidth);
+	border-radius: var(--brandRadius);
+}
+
 .buttonSpacing {
 	display: inline-block;
 	margin-bottom: 10px;

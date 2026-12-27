@@ -20,28 +20,28 @@
 
 .btn-brand-confirm {
     color: #BA55D3;
-    border: 1px solid #BA55D3;
+    border-color: #BA55D3;
 }
 
 .btn-brand-decline {
     color: #404040;
-    border: 1px solid #404040;
+    border-color: #404040;
 }
 
 .btn-brand-danger {
     color: #B85C5C;
-    border: 1px solid #B85C5C;
+    border-color: #B85C5C;
 }
 
 .btn-brand-info {
     color: #5594A5;
-    border: 1px solid #5594A5;
+    border-color: #5594A5;
     min-width: 150px;
 }
 
 .btn-brand-warning {
     color: #D9A521;
-    border: 1px solid #D9A521;
+    border-color: #D9A521;
 }
 
 .btn-brand-confirm:hover:not(:disabled),
@@ -114,6 +114,7 @@
 	width: 137px;
 	height: 54px;
 	background: #BA55D3;
+	border-color: #BA55D3;
 	overflow: hidden;
 }
 .button a

@@ -194,6 +194,7 @@ The suite covers the service layer, the email sender and the web layer (controll
 ## Documentation
 
 - [`docs/application-design.md`](docs/application-design.md) — application design
+- [`docs/style-guide.md`](docs/style-guide.md) — button styles and which class to use
 - [`docs/schema-decisions.md`](docs/schema-decisions.md) — database schema decisions
 - [`docs/review-2026-12.md`](docs/review-2026-12.md) — December 2026 code review and open findings
 - [`docs/security-audit-todo.md`](docs/security-audit-todo.md) — earlier security audit and its status
