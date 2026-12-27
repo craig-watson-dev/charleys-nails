@@ -108,8 +108,13 @@
                 padding-right: 1rem;
             }
 
-            .roleTableSurface .apptControls {
-                flex-wrap: wrap;
+            .roleTableSurface {
+                width: 100%;
+            }
+
+            .manageRolesTable {
+                min-width: 0;
+                width: 100%;
             }
         }
     </style>
@@ -125,10 +130,10 @@
                         <div class="manageRolesUserEmail">@Model.Email</div>
                     </div>
                     <div class="apptControlsRight">
-                        <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Index" asp-route-showUserRoles="true">
+                        <a class="btn btn-brand-info" asp-area="Administration" asp-controller="Roles" asp-action="Index" asp-route-showUserRoles="true">
                             <i class="fas fa-arrow-left"></i> Users
                         </a>
-                        <a class="btn btn-secondary" asp-area="Administration" asp-controller="Roles" asp-action="Index">
+                        <a class="btn btn-brand-info" asp-area="Administration" asp-controller="Roles" asp-action="Index">
                             <i class="fas fa-user-shield"></i> Roles
                         </a>
                     </div>

@@ -434,3 +434,63 @@
         max-width: 100%;
     }
 }
+
+/* Phones: the rows are stacked by AppointmentsPartial.css. */
+@media (max-width: 767.98px) {
+    .roleTablePage {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .roleAdminSections {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: stretch;
+    }
+
+    .roleTableSurface,
+    .roleAdminTable,
+    .roleUsersTable,
+    .roleInlinePanelSlot,
+    .roleUsersManagePanel {
+        max-width: 100%;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .roleInlinePanelSlot {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roleAdminActionButton {
+        min-width: 84px;
+    }
+
+    .roleAdminMergedCell,
+    .roleUsersNameCell,
+    .roleUsersEmailCell,
+    .roleUsersRolesCell {
+        display: block;
+        width: auto;
+    }
+
+    .roleUsersNameCell {
+        font-weight: 600;
+    }
+
+    .roleUsersSearchFilter {
+        flex: 1 1 100%;
+    }
+
+    .roleLink {
+        width: auto;
+    }
+
+    .roleUsersPaginationRow {
+        flex-wrap: wrap;
+    }
+
+    /* Stacked rows are taller, and the panel hides anything past its maximum. */
+    .roleUsersManagePanel.is-open {
+        max-height: 2000px;
+    }
+}

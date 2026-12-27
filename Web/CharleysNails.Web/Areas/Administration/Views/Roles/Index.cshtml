@@ -23,7 +23,7 @@
                                     <div class="roleAdminCreateMainRow">
                                         <label asp-for="NewRole.Name" class="sr-only"></label>
                                         <input asp-for="NewRole.Name" class="form-control apptFilterControl roleAdminNameInput" autocomplete="off" placeholder="Role name" />
-                                        <button type="submit" class="btn btn-info">
+                                        <button type="submit" class="btn btn-brand-confirm">
                                             <i class="fas fa-plus"></i> Add Role
                                         </button>
                                     </div>
@@ -31,7 +31,7 @@
                                 </form>
                             </div>
                             <div class="apptControlsRight">
-                                <button type="button" class="btn btn-secondary roleSectionToggle" data-role-section="userRoles">
+                                <button type="button" class="btn btn-brand-info roleSectionToggle" data-role-section="userRoles">
                                     <i class="fas fa-users-cog"></i> User Roles
                                 </button>
                             </div>
@@ -104,7 +104,7 @@
                                         <button type="submit" class="btn btn-brand-confirm">
                                             <i class="fas fa-save"></i> Save
                                         </button>
-                                        <button type="button" class="btn btn-secondary" id="roleInlineEditCancel">
+                                        <button type="button" class="btn btn-brand-decline" id="roleInlineEditCancel">
                                             Cancel
                                         </button>
                                     </div>
@@ -119,7 +119,7 @@
                                         <button type="submit" class="btn btn-brand-danger">
                                             <i class="fas fa-trash-alt"></i> Delete
                                         </button>
-                                        <button type="button" class="btn btn-secondary" id="roleInlineDeleteCancel">
+                                        <button type="button" class="btn btn-brand-decline" id="roleInlineDeleteCancel">
                                             Cancel
                                         </button>
                                     </div>
@@ -161,7 +161,7 @@
                                         }
                                     }
                                 </select>
-                                <button type="button" class="btn btn-secondary roleLink roleSectionToggle" data-role-section="roles">
+                                <button type="button" class="btn btn-brand-info roleLink roleSectionToggle" data-role-section="roles">
                                     <i class="fas fa-user-shield"></i> Roles
                                 </button>
                             </div>
@@ -196,7 +196,7 @@
                                                         }
                                                     </span>
                                                     <button type="button"
-                                                            class="btn btn-info btn-sm roleUsersManageButton"
+                                                            class="btn btn-brand-info btn-sm roleUsersManageButton"
                                                             data-user-id="@user.Id">
                                                         <i class="fas fa-user-cog"></i> Manage Roles
                                                     </button>
@@ -274,7 +274,7 @@
                                         <span class="roleUsersManageName">@user.FullName</span>
                                         <span class="roleUsersManageEmail">@user.Email</span>
                                     </div>
-                                    <button type="button" class="btn btn-secondary btn-sm roleUsersManageClose">
+                                    <button type="button" class="btn btn-brand-decline btn-sm roleUsersManageClose">
                                         Cancel
                                     </button>
                                 </div>

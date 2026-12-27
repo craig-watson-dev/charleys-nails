@@ -434,3 +434,56 @@
     margin-top: 0.75rem;
     resize: vertical;
 }
+
+/* ---- Phones ---- */
+
+@media (max-width: 767.98px) {
+    .detailsPanel {
+        padding: 1rem;
+    }
+
+    .detailsTileHeader,
+    .detailsCustomerHeader,
+    .detailsCustomerContact {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .detailsCustomerHeader,
+    .detailsCustomerContact {
+        gap: 0.25rem;
+        max-width: 100%;
+    }
+
+    .detailsTileHeader {
+        margin-bottom: 1rem;
+    }
+
+    .detailsCustomerContactSep {
+        display: none;
+    }
+
+    .detailsCustomerName {
+        font-size: 1.75rem;
+        line-height: 1.2;
+    }
+
+    .detailsCustomerName,
+    .detailsCustomerEmail {
+        overflow-wrap: anywhere;
+    }
+
+    .detailsServiceImageCol {
+        width: 100%;
+    }
+
+    .detailsInfoBox {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
+    .detailsInfoColumns {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
