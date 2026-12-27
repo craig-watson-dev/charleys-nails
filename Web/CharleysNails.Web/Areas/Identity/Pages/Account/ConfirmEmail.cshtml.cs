@@ -1,14 +1,13 @@
 ﻿namespace CharleysNails.Web.Areas.Identity.Pages.Account
 {
-    using System.Text;
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Models;
+    using CharleysNails.Web.Helpers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.RazorPages;
-    using Microsoft.AspNetCore.WebUtilities;
 
     [AllowAnonymous]
     public class ConfirmEmailModel : PageModel
@@ -31,14 +30,15 @@
             }
 
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            var token = EmailLinkCode.Decode(code);
+            if (user == null || token == null)
             {
-                return NotFound($"Unable to load user with ID '{userId}'.");
+                StatusMessage = EmailLinkCode.InvalidLinkMessage;
+                return Page();
             }
 
-            code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-            var result = await _userManager.ConfirmEmailAsync(user, code);
-            StatusMessage = result.Succeeded ? "Thank you for confirming your email." : "Error confirming your email.";
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            StatusMessage = result.Succeeded ? "Thank you for confirming your email." : EmailLinkCode.InvalidLinkMessage;
             return Page();
         }
     }
