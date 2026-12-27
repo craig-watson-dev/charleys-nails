@@ -3,37 +3,41 @@
     this.ViewData["Title"] = "Manager Dashboard";
 }
 
-<div class="row mt-4 mb-4" style="padding-left: 53px;">
-    <div class="col-6 col-xl-4 mb-3">
+@section Styles {
+    <link rel="stylesheet" href="~/css/Dashboard.css" asp-append-version="true" />
+}
+
+<div class="row mt-4 mb-4 dashboardRow">
+    <div class="col-12 col-md-6 col-xl-4 mb-3">
         <div class="card h-100" style="border: 2px solid #BA55D3;">
             <div class="card-header">Pending Appointments</div>
-            <div class="card-body text-center d-flex flex-column justify-content-center">
-                <p class="display-4 mb-0 font-weight-bold text-warning">@Model.PendingAppointmentsCount</p>
+            <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">
+                <p class="display-4 dashboardFigure mb-0 font-weight-bold text-warning">@Model.PendingAppointmentsCount</p>
                 <small class="text-muted">awaiting confirmation</small>
             </div>
         </div>
     </div>
-    <div class="col-6 col-xl-4 mb-3">
+    <div class="col-12 col-md-6 col-xl-4 mb-3">
         <div class="card h-100" style="border: 2px solid #BA55D3;">
             <div class="card-header">Appointments This Month</div>
-            <div class="card-body text-center d-flex flex-column justify-content-center">
-                <p class="display-4 mb-0 font-weight-bold text-primary">@Model.AppointmentsByMonth.Last()</p>
+            <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">
+                <p class="display-4 dashboardFigure mb-0 font-weight-bold text-primary">@Model.AppointmentsByMonth.Last()</p>
                 <small class="text-muted">confirmed or completed</small>
             </div>
         </div>
     </div>
-    <div class="col-6 col-xl-4 mb-3">
+    <div class="col-12 col-md-6 col-xl-4 mb-3">
         <div class="card h-100" style="border: 2px solid #BA55D3;">
             <div class="card-header">Revenue This Month</div>
-            <div class="card-body text-center d-flex flex-column justify-content-center">
-                <p class="display-4 mb-0 font-weight-bold text-success">$@Model.RevenueByMonth.Last().ToString("N0")</p>
+            <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">
+                <p class="display-4 dashboardFigure mb-0 font-weight-bold text-success">$@Model.RevenueByMonth.Last().ToString("N0")</p>
                 <small class="text-muted">CAD</small>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row mb-4" style="padding-left: 53px;">
+<div class="row mb-4 dashboardRow">
     <div class="col-12 col-md-6 mb-3">
         <div class="card" style="border: 2px solid #BA55D3;">
             <div class="card-header">Appointments — Last 12 Months</div>

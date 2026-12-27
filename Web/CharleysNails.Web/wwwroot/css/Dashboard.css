@@ -1,0 +1,21 @@
+/* Room for the staff sidebar, which moves to the bottom of the screen at 1255px. */
+.dashboardRow {
+    padding-left: 53px;
+}
+
+@media (max-width: 1255px) {
+    .dashboardRow {
+        padding-left: 0;
+    }
+}
+
+/* Figures stay on one line and shrink to fit their box, up to the normal display-4 size. */
+.dashboardFigureBox {
+    container-type: inline-size;
+}
+
+.dashboardFigure {
+    font-size: 2rem;
+    font-size: min(3.5rem, 15cqi);
+    white-space: nowrap;
+}
