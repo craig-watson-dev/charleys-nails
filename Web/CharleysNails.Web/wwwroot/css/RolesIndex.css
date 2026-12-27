@@ -435,7 +435,7 @@
     }
 }
 
-/* Phones: the rows are stacked by AppointmentsPartial.css. */
+/* Phones: the rows are stacked by AppointmentsTableStacked.css. */
 @media (max-width: 767.98px) {
     .roleTablePage {
         padding-left: 1rem;

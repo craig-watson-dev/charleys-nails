@@ -1,0 +1,45 @@
+/* Shows each .apptTable row, including those of the Roles tables, as a stacked block.
+   There is no media query here: the media attribute on each page's link sets the width below
+   which its table stacks. The staff list has the most columns, so it stacks sooner. */
+
+.apptTable,
+.apptTable thead,
+.apptTable tbody,
+.apptTable tr,
+.apptTable th,
+.apptTable td {
+    display: block;
+}
+
+/* The date heading stays, because it sorts the list. */
+.apptTable th:not(.apptSortDate) {
+    display: none;
+}
+
+.apptTable th.apptSortDate {
+    width: auto;
+}
+
+.apptTable tbody tr {
+    border-bottom: 1px solid #dee2e6;
+    padding: 12px;
+}
+
+.apptTable tbody tr:last-child {
+    border-bottom: 0;
+}
+
+.apptTable tbody td {
+    border: 0;
+    overflow-wrap: anywhere;
+    padding: 0;
+}
+
+.apptTable tbody td + td {
+    margin-top: 6px;
+}
+
+.apptCellDateTime {
+    font-weight: 600;
+    white-space: normal;
+}

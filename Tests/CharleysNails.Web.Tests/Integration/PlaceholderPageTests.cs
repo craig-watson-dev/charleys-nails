@@ -9,11 +9,13 @@ namespace CharleysNails.Web.Tests.Integration
     using CharleysNails.Data.Common;
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Mvc.Testing;
     using Microsoft.Extensions.DependencyInjection;
     using Xunit;
 
     /// <summary>
-    /// Shop, Design and Settings only say "Coming soon!", so no menu links to them.
+    /// Shop, Design and Settings only say "Coming soon!", so no menu links to them
+    /// and their addresses lead to the home page.
     /// Remove a page from these tests when it gets real content and a link.
     /// </summary>
     public class PlaceholderPageTests
@@ -50,14 +52,17 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         [Fact]
-        public async Task PlaceholderPagesShouldStillOpenByAddress()
+        public async Task PlaceholderPagesShouldRedirectToTheHomePage()
         {
             using var factory = new TestWebApplicationFactory("Staging");
-            var client = factory.CreateClient();
+            var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
             foreach (var page in Pages)
             {
-                Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(page)).StatusCode);
+                var response = await client.GetAsync(page);
+
+                Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+                Assert.Equal("/", response.Headers.Location?.OriginalString);
             }
         }
 

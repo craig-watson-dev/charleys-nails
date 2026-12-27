@@ -6,7 +6,9 @@ namespace CharleysNails.Web.Controllers
     {
         public IActionResult Index()
         {
-            return this.View();
+            // The view is only a placeholder. Return it again when it has real content. The
+            // redirect is temporary, so browsers do not remember it.
+            return this.RedirectToAction("Index", "Home");
         }
     }
 }
