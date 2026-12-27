@@ -14,7 +14,7 @@
 7. Page Content
 8. Tile Cards
 9. News
-10. Buttons
+10. Buttons and Inputs
 11. Star Rating
 12. Misc
 13. Login Page
@@ -832,7 +832,7 @@ section
 }
 
 /*********************************
-10. Buttons
+10. Buttons and Inputs
 *********************************/
 
 /* The shape of every button. Colours come from the btn-brand-* classes in Brand.css, which
@@ -841,6 +841,9 @@ section
 :root {
 	--brandBorderWidth: 2px;
 	--brandRadius: 0;
+	--brandInputBorder: rgba(64, 64, 64, 0.6);
+	--brandInputFocus: #BA55D3;
+	--brandInputGlow: 0 0 0 0.2rem rgba(186, 85, 211, 0.25);
 }
 
 .btn,
@@ -849,6 +852,20 @@ section
 	border-style: solid;
 	border-width: var(--brandBorderWidth);
 	border-radius: var(--brandRadius);
+}
+
+/* The shape and focus state of every text box, select and textarea. The height allows for the
+   border, so a field is as tall as a button. The booking form's pickers use the same variables
+   in Services.css. */
+.form-control {
+	border: var(--brandBorderWidth) solid var(--brandInputBorder);
+	border-radius: var(--brandRadius);
+	height: calc(1.5em + 0.75rem + 2 * var(--brandBorderWidth));
+}
+
+.form-control:focus {
+	border-color: var(--brandInputFocus);
+	box-shadow: var(--brandInputGlow);
 }
 
 .buttonSpacing {

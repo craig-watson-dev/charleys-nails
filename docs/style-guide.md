@@ -39,3 +39,23 @@ Use `btn` plus one of these. The text and border share the colour on a transpare
 ### Adding a colour
 
 Add the class to `Brand.css` and set `border-color`, not `border`, so the shared shape still applies.
+
+## Inputs
+
+Every text box, select and textarea has square corners and a 2px solid grey border, and is as tall as a button. One rule in `wwwroot/css/site.css` (section 10) sets this for `.form-control`. It shares `--brandBorderWidth` and `--brandRadius` with the buttons and adds:
+
+| Variable | Value | Used for |
+|----------|-------|----------|
+| `--brandInputBorder` | `rgba(64, 64, 64, 0.6)`, charcoal at 60% | The border |
+| `--brandInputFocus` | Purple `#BA55D3` | The border of the field in use |
+| `--brandInputGlow` | A soft purple ring | Around the field in use, in place of Bootstrap's blue |
+
+Give every new field the `form-control` class. Do not set a border, radius or focus style on a field anywhere else.
+
+```html
+<input asp-for="Name" class="form-control" />
+```
+
+The booking form's service list, calendar and time slots come from other libraries or custom markup. `Services.css` gives them the same shape with the same variables. The service list keeps its dark background.
+
+Checkboxes keep the browser's own style.
