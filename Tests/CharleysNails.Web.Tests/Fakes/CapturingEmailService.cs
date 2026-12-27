@@ -28,6 +28,8 @@ namespace CharleysNails.Web.Tests.Fakes
 
         public List<string> EmailChangeLinks { get; } = new List<string>();
 
+        public List<string> PasswordResetLinks { get; } = new List<string>();
+
         public Task SendEmailConfirmationAsync(ApplicationUser user, string callbackUrl)
         {
             this.ConfirmationLinks.Add(callbackUrl);
@@ -43,7 +45,11 @@ namespace CharleysNails.Web.Tests.Fakes
         }
 
         public Task SendPasswordResetAsync(ApplicationUser user, string callbackUrl)
-            => Task.CompletedTask;
+        {
+            this.PasswordResetLinks.Add(callbackUrl);
+
+            return Task.CompletedTask;
+        }
 
         public Task SendBookingConfirmationAsync(ApplicationUser user, string serviceName, string salonName, DateTime scheduledFor)
         {

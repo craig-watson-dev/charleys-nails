@@ -4,15 +4,14 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
-    using System.Text;
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Models;
+    using CharleysNails.Web.Helpers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.RazorPages;
-    using Microsoft.AspNetCore.WebUtilities;
 
     [AllowAnonymous]
     public class ResetPasswordModel : PageModel
@@ -26,6 +25,11 @@
 
         [BindProperty]
         public InputModel Input { get; set; } = new();
+
+        /// <summary>
+        /// Gets the message shown in place of the form when the link cannot be used.
+        /// </summary>
+        public string StatusMessage { get; private set; } = string.Empty;
 
         public class InputModel
         {
@@ -48,18 +52,15 @@
 
         public IActionResult OnGet(string? code = null)
         {
-            if (code == null)
+            var token = string.IsNullOrEmpty(code) ? null : EmailLinkCode.Decode(code);
+            if (string.IsNullOrEmpty(token))
             {
-                return BadRequest("A code must be supplied for password reset.");
-            }
-            else
-            {
-                Input = new InputModel
-                {
-                    Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code))
-                };
+                StatusMessage = EmailLinkCode.InvalidLinkMessage;
                 return Page();
             }
+
+            Input = new InputModel { Code = token };
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
@@ -80,6 +81,12 @@
             if (result.Succeeded)
             {
                 return RedirectToPage("./ResetPasswordConfirmation");
+            }
+
+            if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
+            {
+                StatusMessage = EmailLinkCode.InvalidLinkMessage;
+                return Page();
             }
 
             foreach (var error in result.Errors)
