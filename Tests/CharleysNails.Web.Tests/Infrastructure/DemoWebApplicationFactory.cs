@@ -6,6 +6,7 @@ namespace CharleysNails.Web.Tests.Infrastructure
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Threading;
 
     using CharleysNails.Web.Demo;
     using Microsoft.AspNetCore.Hosting;
@@ -61,8 +62,14 @@ namespace CharleysNails.Web.Tests.Infrastructure
             var host = base.CreateHost(builder);
             if (this.WaitForStartup)
             {
-                host.Services.GetServices<IHostedService>().OfType<DemoStartupService>().Single()
-                    .ExecuteTask!.WaitAsync(TimeSpan.FromMinutes(1)).GetAwaiter().GetResult();
+                // The service keeps running to handle resets, so its task ends only if startup fails.
+                var startup = host.Services.GetServices<IHostedService>().OfType<DemoStartupService>().Single().ExecuteTask!;
+                var database = host.Services.GetRequiredService<DemoDatabase>();
+                SpinWait.SpinUntil(() => database.IsPrepared || startup.IsCompleted, TimeSpan.FromMinutes(1));
+                if (!database.IsPrepared)
+                {
+                    startup.WaitAsync(TimeSpan.Zero).GetAwaiter().GetResult();
+                }
             }
 
             return host;
