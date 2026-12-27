@@ -131,3 +131,85 @@
     width: 300px;
     flex: 0 0 300px;
 }
+
+/* Brand.css makes info buttons at least 150px wide, which is too wide for this bar. */
+.apptControls .btn-brand-info {
+    min-width: 0;
+}
+
+/* Phones: every .apptTable, including the Roles tables, shows each row as a stacked block. */
+@media (max-width: 767.98px) {
+    .apptIndexWrapper,
+    .apptIndexWrapper.apptIndexPublic {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .apptPartialOuter {
+        padding-left: 0;
+    }
+
+    .apptControls {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .apptControlsRight {
+        flex-wrap: wrap;
+    }
+
+    .apptControlsRight .apptFilterControl {
+        flex: 1 1 130px;
+        width: auto;
+    }
+
+    .apptControlsRight .apptEmailFilter {
+        flex-basis: 100%;
+    }
+
+    .apptPagination {
+        flex-wrap: wrap;
+    }
+
+    .apptTable,
+    .apptTable thead,
+    .apptTable tbody,
+    .apptTable tr,
+    .apptTable th,
+    .apptTable td {
+        display: block;
+    }
+
+    /* The date heading stays, because it sorts the list. */
+    .apptTable th:not(.apptSortDate) {
+        display: none;
+    }
+
+    .apptTable th.apptSortDate {
+        width: auto;
+    }
+
+    .apptTable tbody tr {
+        border-bottom: 1px solid #dee2e6;
+        padding: 12px;
+    }
+
+    .apptTable tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .apptTable tbody td {
+        border: 0;
+        overflow-wrap: anywhere;
+        padding: 0;
+    }
+
+    .apptTable tbody td + td {
+        margin-top: 6px;
+    }
+
+    .apptCellDateTime {
+        font-weight: 600;
+        white-space: normal;
+    }
+}

@@ -33,7 +33,7 @@ Use `btn` plus one of these. The text and border share the colour on a transpare
 ### Other buttons
 
 - `.button` is the solid purple "Book Now" button on the home page and in the footer, with text that slides on hover.
-- The Roles pages also use Bootstrap's filled `btn-info` and `btn-secondary`. They get the same shape. Use a `btn-brand-*` class for new buttons.
+- Do not use Bootstrap's own colour classes, such as `btn-info` or `btn-secondary`.
 - In the mobile menu, Login, Register and Logout are styled as menu links, without a border.
 
 ### Adding a colour
