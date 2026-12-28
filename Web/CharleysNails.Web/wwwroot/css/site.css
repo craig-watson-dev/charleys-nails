@@ -764,17 +764,28 @@ section
 }
 
 	.newsPostImage img {
-		max-width: 100%;
+		display: block;
+		width: 100%;
+		/* 550px is everything else down to the second line of text, and the cookie notice. */
+		max-height: min(45vh, max(180px, 100vh - 550px));
+		object-fit: cover;
+		object-position: center;
 	}
 
 .newsPostContent {
-	padding-top: 36px;
+	padding-top: 16px;
 	padding-right: 2rem;
 	padding-left: 2rem;
 }
 
 .newsPostTitle {
-	margin-top: 15px;
+	margin-top: 8px;
+}
+
+@media (max-width: 575.98px) {
+	.newsPostTitle h2 {
+		font-size: 1.6rem;
+	}
 }
 
 	.newsPostTitle a {

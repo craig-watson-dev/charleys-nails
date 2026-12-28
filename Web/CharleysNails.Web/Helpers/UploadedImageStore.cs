@@ -20,8 +20,9 @@ namespace CharleysNails.Web.Helpers
         /// </summary>
         /// <param name="webRootPath">The web root (wwwroot) physical path.</param>
         /// <param name="image">The uploaded image file.</param>
+        /// <param name="createSizes">Whether to also save smaller copies; see <see cref="ImageSizes"/>.</param>
         /// <returns>The URL to store for the saved image.</returns>
-        public static async Task<string> SaveAsync(string webRootPath, IFormFile image)
+        public static async Task<string> SaveAsync(string webRootPath, IFormFile image, bool createSizes = false)
         {
             var uploadsFolder = UploadedImagePath.GetUploadsFolder(webRootPath);
             Directory.CreateDirectory(uploadsFolder);
@@ -35,11 +36,16 @@ namespace CharleysNails.Web.Helpers
                 await image.CopyToAsync(stream);
             }
 
+            if (createSizes)
+            {
+                ImageSizes.Create(filePath);
+            }
+
             return UploadedImagePath.UrlPrefix + fileName;
         }
 
         /// <summary>
-        /// Deletes a previously uploaded image, best effort. Only files directly inside the
+        /// Deletes a previously uploaded image and its smaller copies, best effort. Only files directly inside the
         /// uploads folder are deleted, so seeded images and crafted URLs are left alone.
         /// Failures are swallowed: cleanup must never block the edit that triggered it.
         /// </summary>
@@ -58,6 +64,8 @@ namespace CharleysNails.Web.Helpers
                 {
                     File.Delete(physicalPath);
                 }
+
+                ImageSizes.Delete(physicalPath!);
             }
             catch
             {

@@ -12,7 +12,7 @@
             <div class="img-thumbnail pageFormImagePlaceholder">
                 @if (!string.IsNullOrEmpty(currentImageUrl))
                 {
-                    <img src="@currentImageUrl" alt="@altText" class="pageFormImage" />
+                    <img resized-src="@currentImageUrl" sizes="450px" alt="@altText" class="pageFormImage" />
                 }
             </div>
             <div class="ml-auto pageFormImagePanel d-flex flex-column">
@@ -46,6 +46,7 @@
                     preview.className = 'pageFormImage';
                     placeholder.appendChild(preview);
                 }
+                preview.removeAttribute('srcset');
                 preview.src = e.target.result;
             };
             reader.readAsDataURL(this.files[0]);
