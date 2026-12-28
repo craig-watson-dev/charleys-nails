@@ -600,7 +600,10 @@ section
 	margin-top: 28px;
 }
 
+/* The staff sidebar is only beside the page above 1255px, where the margins keep the text clear of it. */
 .privacyPolicy {
+	max-width: 760px;
+	margin: 0 auto;
 	padding-bottom: 45px;
 }
 
@@ -610,11 +613,6 @@ section
 
 .privacyPolicy h3.contentHeading {
 	font-size: 20px;
-}
-
-.privacyPolicy p,
-.privacyPolicy ul {
-	max-width: 80ch;
 }
 
 .privacyPolicy ul {
