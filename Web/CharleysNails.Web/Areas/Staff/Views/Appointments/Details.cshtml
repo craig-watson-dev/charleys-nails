@@ -90,9 +90,39 @@
         // Status actions are delegated on document, so the handler keeps working after a tile
         // swap replaces the buttons; it reads currentAppointmentId so it hits the right record.
         document.addEventListener('click', function (e) {
-            if (!e.target.classList.contains('statusActionBtn')) { return; }
+            var button = e.target.closest('.statusActionBtn, #statusConfirmYes, #statusConfirmNo');
+            if (!button) { return; }
             e.preventDefault();
-            var status = e.target.dataset.status;
+
+            if (button.id === 'statusConfirmNo') {
+                showStatusConfirm(null);
+            } else if (button.id === 'statusConfirmYes') {
+                button.disabled = true;
+                setStatus(button.dataset.status);
+            } else if (button.dataset.confirm === 'true') {
+                showStatusConfirm(button.dataset.status);
+            } else {
+                setStatus(button.dataset.status);
+            }
+        });
+
+        // Swaps the status buttons for the "Are you sure?" question, or back again when status is null.
+        function showStatusConfirm(status) {
+            var actions = document.getElementById('statusActions');
+            var yes = document.getElementById('statusConfirmYes');
+            document.getElementById('statusConfirm').hidden = !status;
+            actions.hidden = !!status;
+            yes.disabled = false;
+            if (status) {
+                yes.dataset.status = status;
+                document.getElementById('statusConfirmName').textContent = status;
+                document.getElementById('statusConfirmNo').focus();
+            } else {
+                actions.querySelector('.statusActionBtn').focus();
+            }
+        }
+
+        function setStatus(status) {
             fetch('/Staff/Appointments/SetStatus?id=' + currentAppointmentId + '&statusName=' + encodeURIComponent(status), {
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
@@ -107,7 +137,7 @@
                     location.reload();
                 }
             });
-        });
+        }
 
         // Clicking a Customer History row swaps the top tile in place instead of navigating.
         // Capture phase + stopPropagation pre-empts initAppointmentsTable's tbody handler,

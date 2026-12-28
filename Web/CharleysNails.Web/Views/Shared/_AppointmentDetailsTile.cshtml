@@ -60,11 +60,20 @@
                             {
                                 if (status != Model.AppointmentStatusName)
                                 {
-                                    <button type="button" class="btn btn-sm statusActionBtn @AppointmentStatusStyles.GetButtonClass(status)" data-status="@status">@status</button>
+                                    <button type="button" class="btn btn-sm statusActionBtn @AppointmentStatusStyles.GetButtonClass(status)" data-confirm="@(Model.IsPast ? "true" : "false")" data-status="@status">@status</button>
                                 }
                             }
                         }
                     </div>
+                    @if (hasActions && Model.IsPast)
+                    {
+                        @* A past appointment is locked once it has been changed, so the page asks first. *@
+                        <div id="statusConfirm" class="detailsStatusConfirm" role="group" aria-labelledby="statusConfirmText" hidden>
+                            <span id="statusConfirmText" class="detailsStatusConfirmText">Are you sure? This can't be undone.</span>
+                            <button type="button" id="statusConfirmYes" class="btn btn-sm btn-brand-no-show">Yes, mark as <span id="statusConfirmName"></span></button>
+                            <button type="button" id="statusConfirmNo" class="btn btn-sm btn-brand-info" aria-describedby="statusConfirmText">Go back</button>
+                        </div>
+                    }
                     <p id="statusMessage" class="text-danger detailsStatusMessage"></p>
                 </div>
                 <hr class="detailsStatusDivider" />

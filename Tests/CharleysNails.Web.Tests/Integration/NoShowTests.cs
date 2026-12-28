@@ -55,6 +55,23 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Equal(HttpStatusCode.BadRequest, review.StatusCode);
         }
 
+        [Theory]
+        [InlineData(-2, true)]
+        [InlineData(2, false)]
+        public async Task OnlyAPastAppointmentShouldAskBeforeTheStatusChanges(int days, bool asks)
+        {
+            using var factory = new TestWebApplicationFactory("Staging");
+            await factory.CreateUserAsync(StaffEmail, GlobalConstants.AdministratorRoleName);
+            var id = await CreateAppointmentAsync(factory, days);
+            var staff = await factory.SignInAsync(StaffEmail);
+
+            var page = await staff.GetStringAsync("/Staff/Appointments/Details/" + id);
+
+            Assert.Contains("statusActionBtn", page, StringComparison.Ordinal);
+            Assert.Equal(asks, page.Contains("Are you sure? This can't be undone.", StringComparison.Ordinal));
+            Assert.Equal(asks, page.Contains("data-confirm=\"true\"", StringComparison.Ordinal));
+        }
+
         [Fact]
         public async Task CustomersCannotMarkANoShow()
         {
@@ -79,7 +96,10 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Contains("No-shows This Month", page, StringComparison.Ordinal);
         }
 
-        private static async Task<int> CreatePastAppointmentAsync(TestWebApplicationFactory factory)
+        private static Task<int> CreatePastAppointmentAsync(TestWebApplicationFactory factory)
+            => CreateAppointmentAsync(factory, -2);
+
+        private static async Task<int> CreateAppointmentAsync(TestWebApplicationFactory factory, int days)
         {
             var customerId = await factory.CreateUserAsync(CustomerEmail, GlobalConstants.CustomerRoleName);
             using var scope = factory.Services.CreateScope();
@@ -88,7 +108,7 @@ namespace CharleysNails.Web.Tests.Integration
             {
                 UserId = customerId,
                 ServiceId = await db.Services.Select(x => x.Id).FirstAsync(),
-                ScheduledFor = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(-2).AddHours(11), TimeSpan.Zero),
+                ScheduledFor = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(days).AddHours(11), TimeSpan.Zero),
                 AppointmentStatusId = await db.AppointmentStatuses
                     .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Confirmed)
                     .Select(x => x.Id)
