@@ -1,8 +1,10 @@
 @model CharleysNails.Web.ViewModels.Administration.RolesIndexViewModel
+@inject CharleysNails.Web.Demo.DemoOptions Demo
 @{
     this.ViewData["Title"] = "Manage Roles";
     var userRolesModel = this.Model.UserRoles;
     var activeSectionClass = this.Model.ShowUserRoles ? "is-user-roles-active" : "is-roles-active";
+    var isLocked = Demo.IsLockedAccount(this.User);
 }
 
 @section Styles {
@@ -14,6 +16,7 @@
 <div class="apptIndexWrapper roleTablePage roleAdminContentWrapper">
     <div class="apptPartialOuter">
         <div class="apptWidget">
+            <partial name="_DemoNote" />
             <div class="roleAdminSections @activeSectionClass" id="roleAdminSections">
                 <section class="roleAdminSection roleAdminRolesSection" aria-label="Current roles">
                     <div class="roleTableSurface">
@@ -66,7 +69,7 @@
                                                                     class="btn btn-brand-info btn-sm roleAdminActionButton roleEditTrigger"
                                                                     data-role-id="@role.Id"
                                                                     data-role-name="@role.Name"
-                                                                    disabled="@(!role.CanEdit)">
+                                                                    disabled="@(!role.CanEdit && !isLocked)">
                                                                 <i class="fas fa-edit"></i> Edit
                                                             </button>
                                                         </span>
@@ -99,10 +102,13 @@
                                                id="roleInlineEditName"
                                                class="form-control"
                                                autocomplete="off"
+                                               aria-label="Role name"
+                                               aria-describedby="@(isLocked ? "demo-note" : null)"
+                                               disabled="@isLocked"
                                                required />
                                     </div>
                                     <div class="roleInlineEditActions">
-                                        <button type="submit" class="btn btn-brand-confirm">
+                                        <button type="submit" class="btn btn-brand-confirm" disabled="@isLocked">
                                             <i class="fas fa-save"></i> Save
                                         </button>
                                         <button type="button" class="btn btn-brand-decline" id="roleInlineEditCancel">

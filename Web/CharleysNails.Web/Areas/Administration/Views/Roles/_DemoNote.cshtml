@@ -1,0 +1,7 @@
+@inject CharleysNails.Web.Demo.DemoOptions Demo
+@if (Demo.IsLockedAccount(this.User))
+{
+    <div id="demo-note" class="alert demoNote demoNoteCentered" role="note">
+        Editing roles works on real accounts. It's turned off for shared demo accounts so visitors can't lock each other out.
+    </div>
+}
