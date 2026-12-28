@@ -10,6 +10,7 @@ namespace CharleysNails.Data.Seeding
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Seeding.Common;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
     /// Seeds a balanced set of appointments so that every seeded customer has one
@@ -113,7 +114,8 @@ namespace CharleysNails.Data.Seeding
                     "AppointmentsSeeder: required appointment statuses were not found.");
             }
 
-            var now = DateTimeOffset.UtcNow;
+            var now = (serviceProvider.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow();
+            var firstOpenDay = IsOpen(now) ? now : now.AddDays(1);
             var appointments = new List<Appointment>();
             var pastIndex = 0;
             var futureIndex = 0;
@@ -137,7 +139,7 @@ namespace CharleysNails.Data.Seeding
                         HasNailArt = pastIndex % NailArtModulo == NailArtRemainder,
                         PriceAtBooking = service.Price,
                         ScheduledFor = BuildAppointmentTime(
-                            now.AddDays(-pastWeeksBack * DaysPerWeek)),
+                            firstOpenDay.AddDays(-pastWeeksBack * DaysPerWeek)),
                         ServiceId = service.Id,
                         UserId = userId,
                     });
@@ -155,7 +157,7 @@ namespace CharleysNails.Data.Seeding
                         HasNailArt = futureIndex % NailArtModulo != NailArtRemainder,
                         PriceAtBooking = service.Price,
                         ScheduledFor = BuildAppointmentTime(
-                            now.AddDays(futureWeeksAhead * DaysPerWeek)),
+                            firstOpenDay.AddDays(futureWeeksAhead * DaysPerWeek)),
                         ServiceId = service.Id,
                         UserId = userId,
                     });
@@ -166,8 +168,7 @@ namespace CharleysNails.Data.Seeding
 
             // History for the dashboard: completed visits on separate days in each of the
             // past twelve months, and on the days of this month that have already passed.
-            // A day that already has one of the appointments above is swapped for the next day,
-            // so no slot is shared.
+            // A day that is closed or already has an appointment is swapped for the next free one.
             var completedStatusId = statusIdsByName[GlobalConstants.AppointmentStatuses.Completed];
             var bookedDates = appointments.Select(x => x.ScheduledFor.Date).ToHashSet();
             var currentMonthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
@@ -182,7 +183,7 @@ namespace CharleysNails.Data.Seeding
                 for (var visit = 0; visit < HistoryCountsByMonthsBack[monthsBack]; visit++)
                 {
                     var day = monthStart.AddDays(HistoryFirstDay - 1 + (visit * HistoryDayStep));
-                    if (bookedDates.Contains(day.Date))
+                    while (!IsOpen(day) || bookedDates.Contains(day.Date))
                     {
                         day = day.AddDays(1);
                     }
@@ -191,6 +192,8 @@ namespace CharleysNails.Data.Seeding
                     {
                         break;
                     }
+
+                    bookedDates.Add(day.Date);
 
                     var service = services[((monthsBack * 2) + visit) % services.Count];
 
@@ -210,17 +213,18 @@ namespace CharleysNails.Data.Seeding
             await dbContext.SaveChangesAsync();
         }
 
+        private static bool IsOpen(DateTimeOffset day)
+            => GlobalConstants.AppointmentSettings.GetOpeningHours(day.DayOfWeek) != null;
+
         /// <summary>
         /// Places an appointment at opening time on the given day. Every service, with or without
-        /// nail art, then finishes before closing time on both weekdays and weekends.
+        /// nail art, then finishes before closing time.
         /// </summary>
         /// <param name="day">The day the appointment falls on.</param>
         /// <returns>The opening time on that day.</returns>
         private static DateTimeOffset BuildAppointmentTime(DateTimeOffset day)
         {
-            var openingHour = day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
-                ? GlobalConstants.AppointmentSettings.WeekendOpeningHour
-                : GlobalConstants.AppointmentSettings.WeekdayOpeningHour;
+            var openingHour = GlobalConstants.AppointmentSettings.GetOpeningHours(day.DayOfWeek)!.Value.Open;
 
             return new DateTimeOffset(day.Year, day.Month, day.Day, openingHour, 0, 0, TimeSpan.Zero);
         }

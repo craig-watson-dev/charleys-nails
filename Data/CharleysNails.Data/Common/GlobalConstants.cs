@@ -1,6 +1,8 @@
 ﻿// CharleysNails.Data/Common/GlobalConstants.cs
 namespace CharleysNails.Data.Common
 {
+    using System;
+
     using CharleysNails.Data.Models;
 
     /// <summary>
@@ -34,7 +36,7 @@ namespace CharleysNails.Data.Common
         public static class AppointmentSettings
         {
             /// <summary>
-            /// Gets the cleanup/preparation time added after each appointment.
+            /// Gets the cleanup/preparation time kept free before and after each appointment.
             /// </summary>
             public const int BufferMinutes = 10;
 
@@ -49,11 +51,6 @@ namespace CharleysNails.Data.Common
             public const int DefaultSecond = 0;
 
             /// <summary>
-            /// Gets the minute value of the final standard appointment slot.
-            /// </summary>
-            public const int LastStandardSlotMinute = 30;
-
-            /// <summary>
             /// Gets the extra appointment duration added when nail art is requested.
             /// </summary>
             public const int NailArtExtraDurationMinutes = 30;
@@ -64,44 +61,38 @@ namespace CharleysNails.Data.Common
             public const int SlotGranularityMinutes = 30;
 
             /// <summary>
-            /// Gets the closing hour used for weekday schedules.
+            /// Gets the hour the salon opens on Saturday.
             /// </summary>
-            public const int WeekdayClosingHour = 20;
+            public const int SaturdayOpeningHour = 10;
 
             /// <summary>
-            /// Gets the hour of the final available weekday standard slot.
+            /// Gets the hour the salon closes on Saturday.
             /// </summary>
-            public const int WeekdayLastStandardSlotHour = 19;
+            public const int SaturdayClosingHour = 18;
 
             /// <summary>
-            /// Gets the opening hour used for weekday schedules.
+            /// Gets the hour the salon opens from Monday to Friday.
             /// </summary>
-            public const int WeekdayOpeningHour = 16;
+            public const int WeekdayOpeningHour = 10;
 
             /// <summary>
-            /// Gets the expected number of available weekday slots for a standard appointment.
+            /// Gets the hour the salon closes from Monday to Friday.
             /// </summary>
-            public const int WeekdayStandardSlotCount = 8;
+            public const int WeekdayClosingHour = 19;
 
             /// <summary>
-            /// Gets the closing hour used for weekend schedules.
+            /// Gets the opening and closing hours for a day. Slots, the calendar and the footer all
+            /// use this, so they cannot disagree.
             /// </summary>
-            public const int WeekendClosingHour = 18;
-
-            /// <summary>
-            /// Gets the opening hour used for weekend schedules.
-            /// </summary>
-            public const int WeekendOpeningHour = 10;
-
-            /// <summary>
-            /// Gets the number of available weekend slots for a standard appointment.
-            /// </summary>
-            public const int WeekendStandardSlotCount = 16;
-
-            /// <summary>
-            /// Gets the hour of the final available weekend standard slot.
-            /// </summary>
-            public const int WeekendLastStandardSlotHour = 17;
+            /// <param name="day">The day of the week.</param>
+            /// <returns>The hours, or null if the salon is closed that day.</returns>
+            public static (int Open, int Close)? GetOpeningHours(DayOfWeek day)
+                => day switch
+                {
+                    DayOfWeek.Sunday => null,
+                    DayOfWeek.Saturday => (SaturdayOpeningHour, SaturdayClosingHour),
+                    _ => (WeekdayOpeningHour, WeekdayClosingHour),
+                };
         }
 
         /// <summary>
