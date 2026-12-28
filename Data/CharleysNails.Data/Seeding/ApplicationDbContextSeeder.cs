@@ -12,7 +12,7 @@ namespace CharleysNails.Data.Seeding
     /// <summary>
     /// Orchestrates the application seed pipeline. Reference data the app needs in order to
     /// run (roles, appointment statuses, services, the salon) is always seeded; demo data
-    /// (accounts, appointments, ratings, blog posts) only when <c>includeDemoData</c> is set.
+    /// (a custom role, accounts, appointments, ratings, blog posts) only when <c>includeDemoData</c> is set.
     /// </summary>
     public class ApplicationDbContextSeeder : ISeeder
     {
@@ -72,6 +72,7 @@ namespace CharleysNails.Data.Seeding
             {
                 seeders.AddRange(new ISeeder[]
                 {
+                    new CustomRolesSeeder(),
                     new AccountsSeeder(this.demoMode),
                     new AppointmentsSeeder(),
                     new AppointmentRatingsSeeder(),

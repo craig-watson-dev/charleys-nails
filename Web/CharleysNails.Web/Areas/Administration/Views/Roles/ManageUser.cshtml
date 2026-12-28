@@ -1,6 +1,8 @@
 @model CharleysNails.Web.ViewModels.Administration.ManageUserRolesViewModel
+@inject CharleysNails.Web.Demo.DemoOptions Demo
 @{
     this.ViewData["Title"] = "User Roles";
+    var isLocked = Demo.IsLockedAccount(this.User);
 }
 
 @section Styles {
@@ -178,7 +180,7 @@
                                                 <form asp-area="Administration" asp-controller="Roles" asp-action="UnassignRole" method="post" class="d-inline">
                                                     <input type="hidden" name="userId" value="@Model.UserId" />
                                                     <input type="hidden" name="roleName" value="@role.RoleName" />
-                                                    <button type="submit" class="btn btn-brand-decline btn-sm manageRolesActionButton">
+                                                    <button type="submit" class="btn btn-brand-decline btn-sm manageRolesActionButton" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)">
                                                         <i class="fas fa-user-minus"></i> Unassign
                                                     </button>
                                                 </form>
@@ -193,7 +195,7 @@
                                             <form asp-area="Administration" asp-controller="Roles" asp-action="AssignRole" method="post" class="d-inline">
                                                 <input type="hidden" name="userId" value="@Model.UserId" />
                                                 <input type="hidden" name="roleName" value="@role.RoleName" />
-                                                <button type="submit" class="btn btn-brand-confirm btn-sm manageRolesActionButton">
+                                                <button type="submit" class="btn btn-brand-confirm btn-sm manageRolesActionButton" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)">
                                                     <i class="fas fa-user-plus"></i> Assign
                                                 </button>
                                             </form>

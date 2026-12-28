@@ -1,0 +1,14 @@
+@* The account pages used when signed out: one centred column, the same as the Login form. *@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center login-content-row">
+    <div class="col-md-3 login-form-column accountColumn">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

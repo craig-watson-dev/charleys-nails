@@ -15,6 +15,13 @@
     visibility: hidden;
 }
 
+/* The two sections share a grid cell. The hidden one must not make the page taller. */
+.roleAdminSections.is-roles-active .roleAdminUserRolesSection,
+.roleAdminSections.is-user-roles-active .roleAdminRolesSection {
+    height: 0;
+    overflow: hidden;
+}
+
 .roleAdminSections.is-roles-active .roleAdminRolesSection,
 .roleAdminSections.is-user-roles-active .roleAdminUserRolesSection {
     opacity: 1;

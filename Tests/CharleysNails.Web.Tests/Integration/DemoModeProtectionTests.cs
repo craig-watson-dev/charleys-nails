@@ -9,6 +9,7 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Net;
     using System.Net.Http;
     using System.Text.Json;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
@@ -102,7 +103,26 @@ namespace CharleysNails.Web.Tests.Integration
                 Assert.Matches(DisabledSave, body);
             }
 
+            // Every button that would change a role is disabled: Add, and Assign or Unassign on each row.
+            const string RoleChangeButton = "<button type=\"submit\"[^>]*>\\s*<i class=\"fas fa-(plus|user-plus|user-minus|trash-alt)\">";
+            foreach (var url in new[] { RolesUrl, manageUserUrl })
+            {
+                var buttons = Regex.Matches(await demo.GetStringAsync(url), RoleChangeButton);
+                Assert.NotEmpty(buttons);
+                Assert.All(buttons, x => Assert.Contains(" disabled=\"disabled\"", x.Value, StringComparison.Ordinal));
+            }
+
+            Assert.Contains("title=\"Built-in roles cannot be renamed\"", demoIndex, StringComparison.Ordinal);
+            Assert.Contains(CustomRolesSeeder.ReceptionistRoleName + " (0)", demoIndex, StringComparison.Ordinal);
+
             var owner = await factory.SignInAsync(SeedAccounts.AdminEmail, DemoWebApplicationFactory.AdminPassword);
+            foreach (var url in new[] { RolesUrl, manageUserUrl })
+            {
+                var buttons = Regex.Matches(await owner.GetStringAsync(url), RoleChangeButton);
+                Assert.NotEmpty(buttons);
+                Assert.All(buttons, x => Assert.DoesNotContain(" disabled", x.Value, StringComparison.Ordinal));
+            }
+
             foreach (var url in new[] { RolesUrl, customEditUrl, manageUserUrl })
             {
                 var body = await owner.GetStringAsync(url);
