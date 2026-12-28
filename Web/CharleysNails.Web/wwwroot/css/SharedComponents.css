@@ -148,15 +148,24 @@ span.field-validation-error {
 .tileCardAddBar {
     margin-top: 16px;
     margin-bottom: 16px;
-    padding-left: 70px;
+    padding-left: 15px;
 }
 
+/* The left margin matches the 15px to the right of the last card. */
 .tileCardRow {
     display: flex;
     flex-wrap: wrap;
     align-items: stretch;
-    padding-left: 70px;
+    padding-left: 15px;
     margin-top: 20px;
+}
+
+/* Clear the staff sidebar, which is on the left only above 1255px. */
+@media (min-width: 1255.02px) {
+    body:has(.admin-sidebar) .tileCardRow,
+    body:has(.admin-sidebar) .tileCardAddBar {
+        padding-left: 70px;
+    }
 }
 
 .tileCardCol {
@@ -330,11 +339,6 @@ span.field-validation-error {
 @media (max-width: 767px) {
     .tileCardCol {
         width: 100%;
-    }
-
-    .tileCardRow,
-    .tileCardAddBar {
-        padding-left: 16px;
     }
 }
 

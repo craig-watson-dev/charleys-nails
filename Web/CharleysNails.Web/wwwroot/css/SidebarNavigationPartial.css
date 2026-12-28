@@ -118,6 +118,13 @@ body:has(.admin-sidebar):has(.newsPosts) main {
     padding-left: 60px;
 }
 
+/* The same for the privacy policy. Below this width the sidebar is a bar at the bottom. */
+@media (min-width: 1255.02px) {
+    body:has(.admin-sidebar):has(.privacyPolicy) main {
+        padding-left: 60px;
+    }
+}
+
 @media (max-width: 1255px) {
     .admin-sidebar {
         position: fixed !important;
