@@ -115,13 +115,13 @@ namespace CharleysNails.Web.Tests.Helpers
         }
 
         [Fact]
-        public async Task ABlogUploadGetsCopiesAndDeletingItRemovesThem()
+        public async Task AnUploadGetsCopiesAndDeletingItRemovesThem()
         {
             this.WriteImage("upload.png", 700, 350);
             using var content = File.OpenRead(Path.Combine(this.webRoot, "upload.png"));
             var file = new FormFile(content, 0, content.Length, "Image", "upload.png");
 
-            var url = await UploadedImageStore.SaveAsync(this.webRoot, file, createSizes: true);
+            var url = await UploadedImageStore.SaveAsync(this.webRoot, file);
             Assert.Equal(3, ImageSizes.Find(this.webRoot, url).Count);
 
             UploadedImageStore.TryDelete(this.webRoot, url);

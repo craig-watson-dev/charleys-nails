@@ -174,7 +174,7 @@ The app refuses to start if a required setting is missing or still has the local
 
 Publish with `dotnet publish Web/CharleysNails.Web -c Release` from a clean checkout. Publishing from a working folder also copies any images you uploaded locally.
 
-Blog images are served as smaller WebP copies, stored next to each original. Uploads get theirs when they are saved. After adding or changing a file in `wwwroot/Images/Blog`, run `dotnet run tools/resize-blog-images.cs` and commit the copies.
+Images are served as smaller WebP copies, stored next to each original. Uploads get theirs when they are saved. After adding or changing an image that comes with the site, run `dotnet run tools/resize-images.cs` and commit the copies.
 
 The startup command must be `bash /home/site/wwwroot/start.sh`; the pipeline sets it. A deploy overwrites the site's files while the old version is still running, which used to make every page fail for about 30 seconds. `start.sh` runs the app from its own copy of the code, so the old version keeps working until Azure replaces it. To go back to Azure's default, clear the startup command (Configuration → General settings) and remove `startUpCommand` from `azure-pipelines.yml`.
 
