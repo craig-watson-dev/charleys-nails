@@ -7,7 +7,7 @@
 {
     <!-- Latest News Post -->
     <a class="latestPost tileCard d-flex flex-row align-items-start justify-content-start" asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">
-        <div class="latestPostImage"><img src="@blogPost.ImageUrl" alt=""></div>
+        <div class="latestPostImage"><img loading="lazy" resized-src="@blogPost.ImageUrl" sizes="184px" alt="" /></div>
         <div class="latestPostContent">
             <div class="latestPostTitle">
                 @blogPost.Title

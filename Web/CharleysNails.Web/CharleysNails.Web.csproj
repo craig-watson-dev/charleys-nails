@@ -48,6 +48,8 @@
     <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="2.0.96" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.16" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556" PrivateAssets="all">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
@@ -61,5 +63,15 @@
   </ItemGroup>
 
   <Target Name="BundleBeforeStaticWebAssets" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="BundleMinify" />
+
+  <!-- SkiaSharp brings its library for every platform, about 480 MB. The site runs on Linux and
+       Windows x64, so only those two are published. -->
+  <Target Name="TrimSkiaSharpFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_SkiaSharpFile Include="@(ResolvedFileToPublish)" Condition="'%(Filename)' == 'libSkiaSharp'" />
+      <_SkiaSharpFile Remove="@(_SkiaSharpFile)" Condition="'%(_SkiaSharpFile.RelativePath)' == 'runtimes/linux-x64/native/libSkiaSharp.so' Or '%(_SkiaSharpFile.RelativePath)' == 'runtimes/win-x64/native/libSkiaSharp.dll' Or '%(_SkiaSharpFile.RelativePath)' == 'runtimes\linux-x64\native\libSkiaSharp.so' Or '%(_SkiaSharpFile.RelativePath)' == 'runtimes\win-x64\native\libSkiaSharp.dll'" />
+      <ResolvedFileToPublish Remove="@(_SkiaSharpFile)" />
+    </ItemGroup>
+  </Target>
 
 </Project>
