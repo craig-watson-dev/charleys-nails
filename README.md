@@ -1,6 +1,6 @@
 # Charley's Nails
 
-**[Live demo](https://charleys-nails-hma5b3hjabgsgqdv.westus3-01.azurewebsites.net)**
+**[Live demo: charleysnails.com](https://charleysnails.com)**
 
 Demo data resets daily, and the first load can take a minute.
 
