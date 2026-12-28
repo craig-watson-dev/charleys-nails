@@ -1,136 +1,101 @@
-﻿@{
+﻿@inject CharleysNails.Web.Demo.DemoOptions Demo
+@{
     this.ViewData["Title"] = "Privacy Policy";
 }
 
+@* Describes what the code does. Update it when the site stores something new, sets a new cookie or
+   uses another company's service. The demo and a normal site store different things. *@
 <div class="col-lg-12 privacyPolicy">
 
-    <div class="contentHeading"><h2>How We Handle Your Data</h2></div>
-    <p>
-        This privacy policy ("policy") will help you understand how <strong>Charley's Nails</strong> ("us", "we", "our") uses and protects the data you provide to us when you visit and use this website ("website", "service").
-    </p>
-    <p>
-        We reserve the right to change this policy at any given time, of which you will be promptly updated. If you want to make sure that you are up to date with the latest changes, we advise you to frequently visit this page.
-    </p>
-    <div class="contentHeading">
-        <h3>
-            What User Data We Collect
-        </h3>
-    </div>
+    <h2 class="contentHeading">How We Handle Your Data</h2>
+    @if (Demo.Enabled)
+    {
+        <p>
+            This is a demo site. Bookings are not real, and no emails are sent. Its accounts are shared, so other visitors can see what you enter. Please don't type real personal details.
+        </p>
+    }
+    else
+    {
+        <p>
+            This page explains what Charley's Nails stores about you when you use this website, why, and what you can do about it.
+        </p>
+    }
 
-    <p>
-        When you visit the website, we may collect the following data:
-    </p>
-    <p>
-        <ul>
-            <li>
-                &#8226;
-                Your IP address.
-            </li>
-            <li>
-                &#8226;
-                Your contact information and email address.
-            </li>
-            <li>
-                &#8226;
-                Other information such as interests and preferences.
-            </li>
-            <li>
-                &#8226;
-                Data profile regarding your online behavior on our website.
-            </li>
-        </ul>
-    </p>
-    <div class="contentHeading">
-        <h3>
-            Why We Collect Your Data
-        </h3>
-    </div>
+    <h3 class="contentHeading">What We Store</h3>
+    <ul>
+        @if (Demo.Enabled)
+        {
+            <li><strong>Account details.</strong> You can't create an account here. The demo accounts come with made-up names, email addresses and phone numbers. If you change a phone number, the new one is saved.</li>
+        }
+        else
+        {
+            <li><strong>Account details.</strong> Your name, email address and phone number. Your password is stored in a scrambled form that we can't read. If you turn on two-factor authentication, we also store the key and recovery codes it needs.</li>
+        }
+        <li><strong>Appointments.</strong> The service, date and time, price, whether you added nail art, and the status, such as confirmed or cancelled.</li>
+        <li><strong>Reviews.</strong> The star rating you give a past appointment, and your comment if you write one.</li>
+        @if (Demo.Enabled)
+        {
+            <li><strong>Changes made with the staff accounts.</strong> For example, edits to a service or a blog post.</li>
+        }
+    </ul>
+    <p>We never ask for payment details.</p>
 
-    <p>
-        We are collecting your data for several reasons:
-    </p>
-    <p>
-        <ul>
-            <li>
-                &#8226;
-                To better understand your needs.
-            </li>
-            <li>
-                &#8226;
-                To improve our services and products.
-            </li>
-            <li>
-                &#8226;
-                To send you promotional emails containing the information we think you will find interesting.
-            </li>
-            <li>
-                &#8226;
-                To contact you to fill out surveys and participate in other types of market research.
-            </li>
-            <li>
-                &#8226;
-                To customize our website according to your online behavior and personal preferences.
-            </li>
-        </ul>
-    </p>
-    <div class="contentHeading">
-        <h3>
-            Safeguarding and Securing the Data
-        </h3>
-    </div>
+    <h3 class="contentHeading">Who Can See It</h3>
+    @if (Demo.Enabled)
+    {
+        <p>
+            Anyone who signs in to the same demo account can see its appointments and reviews. Anyone who signs in to a demo staff account can see them for every customer.
+        </p>
+    }
+    else
+    {
+        <p>
+            You can see your own details, appointments and reviews when you sign in. Salon staff can see them too, so they can run your appointments. Other customers can't see your name or your comments, but your star ratings count towards each service's average. We don't sell your details or send marketing emails.
+        </p>
+    }
 
-    <p>
-        <strong>Charley's Nails</strong> is committed to securing your data and keeping it confidential. <strong>Charley's Nails</strong> has done all in its power to prevent data theft, unauthorized access, and disclosure by implementing the latest technologies and software, which help us safeguard all the information we collect online.
-    </p>
-    <div class="contentHeading">
-        <h3>
-            Our Cookie Policy
-        </h3>
-    </div>
+    @if (Demo.Enabled)
+    {
+        <h3 class="contentHeading">The Email Outbox</h3>
+        <p>
+            Emails the site would have sent, such as booking confirmations, are saved to the <a asp-area="" asp-controller="DemoOutbox" asp-action="Index">email outbox</a> instead. Anyone can open it, without signing in. It shows the demo account's email address and the message, with account links removed.
+        </p>
 
-    <p>
-        Once you agree to allow our website to use cookies, you also agree to use the data it collects regarding your online behavior (analyze web traffic, web pages you spend the most time on, and websites you visit).
-    </p>
-    <p>
-        The data we collect by using cookies is used to customize our website to your needs. After we use the data for statistical analysis, the data is completely removed from our systems.
-    </p>
-    <p>
-        Please note that cookies don't allow us to gain control of your computer in any way. They are strictly used to monitor which pages you find useful and which you do not so that we can provide a better experience for you.
-    </p><p>
-        If you want to disable cookies, you can do it by accessing the settings of your internet browser. (Provide links for cookie settings for major internet browsers).
-    </p>
-    <div class="contentHeading">
-        <h3>
-            Links to Other Websites
-        </h3>
-    </div>
+        <h3 class="contentHeading">The Daily Reset</h3>
+        <p>
+            About once a day, the site deletes its accounts, appointments, reviews, outbox emails and staff changes, and puts the sample data back. The reset runs when someone visits after 24 hours have passed, so it can take longer when the site is quiet.
+        </p>
+    }
+    else
+    {
+        <h3 class="contentHeading">Emails</h3>
+        <p>
+            We email you to confirm your email address, to reset your password, and to confirm a booking. A company called Brevo sends these for us, so it receives your name, your email address and the message.
+        </p>
 
-    <p>
-        Our website contains links that lead to other websites. If you click on these links <strong>Charley's Nails</strong> is not held responsible for your data and privacy protection. Visiting those websites is not governed by this privacy policy agreement. Make sure to read the privacy policy documentation of the website you go to from our website.
-    </p>
-    <div class="contentHeading">
-        <h3>
-            Restricting the Collection of your Personal Data
-        </h3>
-    </div>
+        <h3 class="contentHeading">Seeing or Deleting Your Data</h3>
+        <p>
+            We keep your data until you close your account. Sign in and open <a asp-area="Identity" asp-page="/Account/Manage/PersonalData">Personal data</a> to download a copy or to close it. Closing it removes your name, email address, phone number and password, and cancels your upcoming appointments. Past appointments and reviews are kept without your name.
+        </p>
+    }
 
+    <h3 class="contentHeading">Cookies</h3>
+    <p>We only use cookies the site needs to work. None of them track you or show you ads.</p>
+    <ul>
+        <li><strong>Signing in.</strong> Keeps you signed in as you move between pages.</li>
+        <li><strong>Security.</strong> Checks that a form was sent from this site.</li>
+        <li><strong>Messages.</strong> Carries a short message to the next page, such as "Your appointment has been booked!"</li>
+        <li><strong>Cookie notice.</strong> If you select Accept, a cookie remembers that for a year, so the notice stays hidden. If you don't, the site still works and the notice stays.</li>
+    </ul>
+
+    <h3 class="contentHeading">Technical Information</h3>
     <p>
-        At some point, you might wish to restrict the use and collection of your personal data. You can achieve this by doing the following:
+        Your browser sends your IP address to every website it visits. We use it for a short time to stop anyone sending too many requests, and we don't save it with your account or appointments. The site also keeps a technical log of errors and account activity, such as sign-ins.
     </p>
     <p>
-        <ul>
-            <li>
-                &#8226;
-                When you are filling the forms on the website, make sure to check if there is a box which you can leave unchecked, if you don't want to disclose your personal information.
-            </li>
-            <li>
-                &#8226;
-                If you have already agreed to share your information with us, feel free to contact us via email and we will be more than happy to change this for you.
-            </li>
-        </ul>
+        Microsoft Azure hosts the site and its database. Fonts, icons and some scripts load from Google Fonts, Cloudflare and jsDelivr. These companies receive your IP address and may keep their own logs.
     </p>
-    <p>
-        <strong>Charley's Nails</strong> will not lease, sell or distribute your personal information to any third parties, unless we have your permission. We might do so if the law forces us. Your personal information will be used when we need to send you promotional materials if you agree to this privacy policy.
-    </p>
+
+    <p><em>Last updated December 28, 2026.</em></p>
 
 </div>
