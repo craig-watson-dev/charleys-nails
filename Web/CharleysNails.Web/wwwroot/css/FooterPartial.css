@@ -262,7 +262,6 @@ Footer social / book now / contact
 }
 
 .footer-hours-title {
-    color: #F0D58C;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.5;
@@ -275,8 +274,9 @@ Footer social / book now / contact
     align-items: flex-start;
 }
 
-/* The header logo, in colours that show on the dark photo. */
-.footer .brandLinkText {
+/* The footer's accent colour: the logo and headings, light enough to show on the dark photo. */
+.footer .brandLinkText,
+.footer-hours-title {
     color: #E3A8F0;
 }
 
