@@ -5,8 +5,6 @@
     ViewData["ActivePage"] = ManageNavPages.PersonalData;
 }
 
-<h4>@ViewData["Title"]</h4>
-
 <div class="alert alert-warning" role="alert">
     <p>
         <strong>This closes your account and permanently removes your name, email address, phone number and password. It cannot be undone.</strong>
@@ -18,7 +16,7 @@
 
 <div>
     <form id="delete-user" method="post" class="form-group">
-        <div asp-validation-summary="All" class="text-danger"></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         @if (Model.RequirePassword)
         {
             <div class="form-group">

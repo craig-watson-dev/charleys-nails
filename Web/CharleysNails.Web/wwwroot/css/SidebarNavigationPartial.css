@@ -6,7 +6,26 @@
 *
 *****************************************************************************************************/
 
-/* Ensure admin page content has enough height to cover the sidebar */
+/* The sidebar is centred in the window, so its icons end at half the window's height plus half
+   their own. The page is at least that tall above the footer, so the footer starts below them. */
+@media (min-width: 1255.02px) {
+    .siteContainer:has(.admin-sidebar) {
+        --sidebarItems: 5;
+        --aboveMain: 235px;             /* header, navigation and title banner */
+    }
+
+    .siteContainer:has(.admin-sidebar-item:nth-child(6)) {
+        --sidebarItems: 6;
+    }
+
+    .siteContainer:has(.admin-sidebar):has(.demo-banner) {
+        --aboveMain: 268px;
+    }
+
+    .siteContainer:has(.admin-sidebar) > main {
+        min-height: calc(50vh + (var(--sidebarItems) * 54px + 10px) / 2 + 24px - var(--aboveMain));
+    }
+}
 
 /* Admin vertical sidebar */
 .admin-sidebar {
@@ -76,6 +95,10 @@ body:has(#appointmentsChart) main {
 
 /* 404 illustration 50% larger. It has no explicit size (img-thumbnail fills its .col-7
    column), so set an explicit 150% width and lift the thumbnail's max-width:100% cap. */
+main:has(.error404Image) {
+    padding-bottom: 45px;
+}
+
 .error404Image {
     width: 100%;
     max-width: none;

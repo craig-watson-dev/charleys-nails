@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="~/css/RolesIndex.css" asp-append-version="true" />
 }
 
-<div class="apptIndexWrapper roleTablePage roleAdminContentWrapper">
+<div class="apptIndexWrapper roleTablePage">
     <div class="apptPartialOuter">
         <div class="apptWidget">
             <partial name="_DemoNote" />
@@ -26,8 +26,8 @@
                                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                                     <div class="roleAdminCreateMainRow">
                                         <label asp-for="NewRole.Name" class="sr-only"></label>
-                                        <input asp-for="NewRole.Name" class="form-control apptFilterControl roleAdminNameInput" autocomplete="off" placeholder="Role name" />
-                                        <button type="submit" class="btn btn-brand-confirm">
+                                        <input asp-for="NewRole.Name" class="form-control apptFilterControl roleAdminNameInput" autocomplete="off" placeholder="Role name" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)" />
+                                        <button type="submit" class="btn btn-brand-confirm" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)">
                                             <i class="fas fa-plus"></i> Add Role
                                         </button>
                                     </div>
@@ -123,7 +123,7 @@
                                     <input type="hidden" name="id" id="roleInlineDeleteId" />
                                     <h3 class="roleInlinePanelHeading roleInlinePanelHeadingDelete">Delete Role "<span class="roleInlineDeleteName" id="roleInlineDeleteName"></span>"</h3>
                                     <div class="roleInlineDeleteActions">
-                                        <button type="submit" class="btn btn-brand-danger">
+                                        <button type="submit" class="btn btn-brand-danger" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)">
                                             <i class="fas fa-trash-alt"></i> Delete
                                         </button>
                                         <button type="button" class="btn btn-brand-decline" id="roleInlineDeleteCancel">
@@ -324,7 +324,7 @@
                                                                     <input type="hidden" name="userId" value="@user.Id" />
                                                                     <input type="hidden" name="roleName" value="@role.RoleName" />
                                                                     <input type="hidden" name="returnUrl" value="@manageReturnUrl" />
-                                                                    <button type="submit" class="btn btn-brand-decline btn-sm manageRolesActionButton">
+                                                                    <button type="submit" class="btn btn-brand-decline btn-sm manageRolesActionButton" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)">
                                                                         <i class="fas fa-user-minus"></i> Unassign
                                                                     </button>
                                                                 </form>
@@ -340,7 +340,7 @@
                                                                 <input type="hidden" name="userId" value="@user.Id" />
                                                                 <input type="hidden" name="roleName" value="@role.RoleName" />
                                                                 <input type="hidden" name="returnUrl" value="@manageReturnUrl" />
-                                                                <button type="submit" class="btn btn-brand-confirm btn-sm manageRolesActionButton">
+                                                                <button type="submit" class="btn btn-brand-confirm btn-sm manageRolesActionButton" disabled="@isLocked" aria-describedby="@(isLocked ? "demo-note" : null)">
                                                                     <i class="fas fa-user-plus"></i> Assign
                                                                 </button>
                                                             </form>

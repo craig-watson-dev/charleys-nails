@@ -50,10 +50,6 @@ body
 	color: #a5a5a5;
 	overflow-x: hidden;
 }
-main
-{
-	min-height: 400px;
-}
 /* Overrides Bootstrap 4's "flex: 1 1 auto", so card bodies do not stretch to fill the card. */
 .card-body
 {
@@ -143,8 +139,12 @@ section
 	position: relative;
 	box-sizing: border-box;
 }
+/* On a page shorter than the window, the footer grows to fill what is left. */
 .siteContainer
 {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
 	width: 100%;
 	overflow-x: clip;
 }
@@ -929,12 +929,13 @@ hr.bg-dark { display: none !important; }
 #dev-panel .badge {
     border-radius: 50rem;
     color: #ffffff !important;
+    box-sizing: border-box;
+    flex: 0 0 auto;
     padding: 6px 12px;
     font-size: 0.85em;
     transition: all 200ms ease;
     border: 1px solid transparent;
-    min-width: 100px;
-    width: 100px;
+    width: 120px;
     text-align: center;
     display: inline-block;
 }
@@ -953,6 +954,21 @@ hr.bg-dark { display: none !important; }
 #dev-panel .badge-success ~ a.dev-login { color: #5594A5; border-bottom-color: #5594A5; }
 #dev-panel .badge-success ~ a.dev-login:hover { background-color: #5594A5; color: #ffffff; }
 
+
+/* The first line starts level with the first field on the Login page. */
+.accountColumn {
+    padding-top: 20px;
+    padding-bottom: 45px;
+}
+
+.accountColumn > p,
+.accountColumn > form > p {
+    margin-bottom: 12px;
+}
+
+.dev-panel-column {
+    padding-bottom: 45px;
+}
 
 /* Login page links */
 #account a,
@@ -1015,6 +1031,27 @@ hr.bg-dark { display: none !important; }
 
     #dev-panel {
         min-width: 0;
+        max-width: 100%;
+    }
+}
+
+/* On a phone the pill and the longest email fit on one line. */
+@media (max-width: 479.98px) {
+    #dev-panel .card-body {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #dev-panel .badge {
+        padding-left: 6px;
+        padding-right: 6px;
+        width: 100px;
+    }
+
+    #dev-panel a.dev-login {
+        font-size: 13px;
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 }
 
