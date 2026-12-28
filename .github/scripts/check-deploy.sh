@@ -2,7 +2,8 @@
 # Overwrites the published app's files while it runs, as a deploy does, and checks that it keeps
 # answering. Usage: check-deploy.sh <publish folder>
 #
-# The database does not exist, so pages answer with the waking page (503).
+# The database accepts connections but never answers, like a paused one, so pages answer with the
+# waking page (503).
 
 site="$1"
 url=http://localhost:5400
@@ -10,7 +11,7 @@ log="$(mktemp)"
 
 export ASPNETCORE_ENVIRONMENT=Production ASPNETCORE_URLS=$url AllowedHosts=localhost DemoMode=true
 export SeedAccounts__Password='Check#Shared1' SeedAccounts__AdminPassword='Check#Owner1'
-export ConnectionStrings__DefaultConnection='Server=127.0.0.1,1;Database=None;User Id=none;Password=none;Connect Timeout=2'
+export ConnectionStrings__DefaultConnection='Server=127.0.0.1,14330;Database=None;User Id=none;Password=none;Connect Timeout=2'
 
 status() { curl -s -m 15 -o /dev/null -w '%{http_code}' "$url$1"; }
 
@@ -20,6 +21,10 @@ fail() {
     kill -9 "$pid" 2>/dev/null
     exit 1
 }
+
+python3 -c 'import socket, time; s = socket.create_server(("127.0.0.1", 14330)); time.sleep(300)' &
+database=$!
+trap 'kill "$database"' EXIT
 
 bash "$site/start.sh" > "$log" 2>&1 &
 pid=$!
