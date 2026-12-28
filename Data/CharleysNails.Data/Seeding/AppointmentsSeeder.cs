@@ -30,7 +30,7 @@ namespace CharleysNails.Data.Seeding
         private const int NailArtModulo = 2;
         private const int RequiredCustomerCount = 3;
         private const int RequiredServiceCount = 4;
-        private const int RequiredStatusCount = 5;
+        private const int RequiredStatusCount = 6;
 
         private static readonly string[] CustomerEmails =
         {
@@ -41,7 +41,7 @@ namespace CharleysNails.Data.Seeding
 
         /// <summary>
         /// Terminal, realistic statuses applied to past appointments — mostly
-        /// completed, with the occasional cancelled or declined booking mixed in.
+        /// completed, with the occasional cancelled, declined or no-show booking mixed in.
         /// </summary>
         private static readonly string[] PastStatusCycle =
         {
@@ -49,7 +49,7 @@ namespace CharleysNails.Data.Seeding
             GlobalConstants.AppointmentStatuses.Completed,
             GlobalConstants.AppointmentStatuses.Completed,
             GlobalConstants.AppointmentStatuses.Cancelled,
-            GlobalConstants.AppointmentStatuses.Completed,
+            GlobalConstants.AppointmentStatuses.NoShow,
             GlobalConstants.AppointmentStatuses.Completed,
             GlobalConstants.AppointmentStatuses.Declined,
             GlobalConstants.AppointmentStatuses.Completed,

@@ -9,9 +9,8 @@ namespace CharleysNails.Services.Data.Appointments
     using CharleysNails.Data.Common;
 
     /// <summary>
-    /// Pure domain rules governing how an appointment's status may change based solely on
-    /// where the appointment sits in time. The current status does NOT constrain the change;
-    /// only the time state does. This is the single source of truth used both by the service
+    /// Pure domain rules governing how an appointment's status may change, based on where the
+    /// appointment sits in time. The current status only matters for No-show. This is the single source of truth used both by the service
     /// (to enforce status changes) and by the details view model (to present valid options).
     /// </summary>
     public static class AppointmentStatusRules
@@ -52,43 +51,63 @@ namespace CharleysNails.Services.Data.Appointments
         }
 
         /// <summary>
-        /// Gets the set of status names an appointment may be changed to, given its time state.
+        /// Gets the set of status names an appointment may be changed to.
         /// Future appointments may be confirmed, declined, or cancelled; in-progress appointments
-        /// may be completed or cancelled; past appointments are locked (empty).
+        /// may be completed or cancelled; past appointments are locked. The exception is No-show,
+        /// which is allowed at any time after the start of an appointment that was confirmed.
         /// </summary>
         /// <param name="timeState">
         /// The appointment's current time state.
         /// </param>
-        /// <returns>The valid target status names for that time state.</returns>
-        public static IReadOnlyList<string> GetValidTransitions(AppointmentTimeState timeState)
-            => timeState switch
+        /// <param name="currentStatusName">
+        /// The appointment's current status.
+        /// </param>
+        /// <returns>The valid target status names.</returns>
+        public static IReadOnlyList<string> GetValidTransitions(
+            AppointmentTimeState timeState,
+            string currentStatusName)
+        {
+            // Confirmed appointments become Completed when they end, so Completed counts as well.
+            var canBeNoShow = currentStatusName is
+                GlobalConstants.AppointmentStatuses.Confirmed or
+                GlobalConstants.AppointmentStatuses.Completed;
+            string[] noShow = canBeNoShow ? [GlobalConstants.AppointmentStatuses.NoShow] : [];
+
+            return timeState switch
             {
-                AppointmentTimeState.Future => new[]
-                {
+                AppointmentTimeState.Future =>
+                [
                     GlobalConstants.AppointmentStatuses.Confirmed,
                     GlobalConstants.AppointmentStatuses.Declined,
                     GlobalConstants.AppointmentStatuses.Cancelled,
-                },
-                AppointmentTimeState.InProgress => new[]
-                {
+                ],
+                AppointmentTimeState.InProgress =>
+                [
                     GlobalConstants.AppointmentStatuses.Completed,
+                    .. noShow,
                     GlobalConstants.AppointmentStatuses.Cancelled,
-                },
-                _ => Array.Empty<string>(),
+                ],
+                _ => noShow,
             };
+        }
 
         /// <summary>
-        /// Determines whether an appointment in the given time state may be changed to the
-        /// given status. Enforcement is time-based only; the current status is irrelevant.
+        /// Determines whether an appointment may be changed to the given status.
         /// </summary>
         /// <param name="timeState">
         /// The appointment's current time state.
+        /// </param>
+        /// <param name="currentStatusName">
+        /// The appointment's current status.
         /// </param>
         /// <param name="targetStatusName">
         /// The status the appointment would be changed to.
         /// </param>
         /// <returns>True if the transition is allowed; otherwise false.</returns>
-        public static bool IsValidTransition(AppointmentTimeState timeState, string targetStatusName)
-            => GetValidTransitions(timeState).Contains(targetStatusName);
+        public static bool IsValidTransition(
+            AppointmentTimeState timeState,
+            string currentStatusName,
+            string targetStatusName)
+            => GetValidTransitions(timeState, currentStatusName).Contains(targetStatusName);
     }
 }

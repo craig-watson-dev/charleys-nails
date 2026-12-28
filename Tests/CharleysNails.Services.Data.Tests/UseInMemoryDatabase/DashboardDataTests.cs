@@ -52,6 +52,23 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Equal(155m, dashboard.RevenueByMonth.Sum());
         }
 
+        [Fact]
+        public async Task NoShowsCountAsAppointmentsButNotAsRevenue()
+        {
+            await this.SeedStatusesAndServiceAsync();
+            await this.AddAppointmentAsync(GlobalConstants.AppointmentStatuses.Completed, ThisMonth, 60m);
+            await this.AddAppointmentAsync(GlobalConstants.AppointmentStatuses.NoShow, ThisMonth, 40m);
+            await this.AddAppointmentAsync(GlobalConstants.AppointmentStatuses.NoShow, LastMonth, 40m);
+
+            var dashboard = await this.Service.GetDashboardDataAsync();
+
+            Assert.Equal(1, dashboard.NoShowsThisMonthCount);
+            Assert.Equal(2, dashboard.AppointmentsByMonth.Last());
+            Assert.Equal(60m, dashboard.RevenueByMonth.Last());
+            Assert.Equal(3, dashboard.AppointmentsByMonth.Sum());
+            Assert.Equal(60m, dashboard.RevenueByMonth.Sum());
+        }
+
         [Theory]
         [InlineData(GlobalConstants.AppointmentStatuses.Pending)]
         [InlineData(GlobalConstants.AppointmentStatuses.Declined)]
@@ -102,6 +119,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 GlobalConstants.AppointmentStatuses.Declined,
                 GlobalConstants.AppointmentStatuses.Cancelled,
                 GlobalConstants.AppointmentStatuses.Completed,
+                GlobalConstants.AppointmentStatuses.NoShow,
             };
 
             for (var i = 0; i < names.Length; i++)

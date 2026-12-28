@@ -40,6 +40,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                     GlobalConstants.AppointmentStatuses.Declined,
                     GlobalConstants.AppointmentStatuses.Cancelled,
                     GlobalConstants.AppointmentStatuses.Completed,
+                    GlobalConstants.AppointmentStatuses.NoShow,
                 }.Select(x => new AppointmentStatus { Name = x }));
             this.DbContext.Users.AddRange(
                 new[] { "sam.patel@example.com", "casey.customer@example.com", "jordan.lee@example.com" }

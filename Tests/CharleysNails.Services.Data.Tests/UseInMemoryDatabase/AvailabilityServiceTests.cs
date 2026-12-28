@@ -342,6 +342,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [InlineData(GlobalConstants.AppointmentStatuses.Pending)]
         [InlineData(GlobalConstants.AppointmentStatuses.Confirmed)]
         [InlineData(GlobalConstants.AppointmentStatuses.Completed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.NoShow)]
         public async Task ActiveAppt_StillBlocksSlot(string statusName)
         {
             var serviceId = await this.SeedServiceAsync(

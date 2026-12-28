@@ -19,3 +19,7 @@
     font-size: min(3.5rem, 15cqi);
     white-space: nowrap;
 }
+
+.dashboardNoShows {
+    color: #6B2D6B;
+}

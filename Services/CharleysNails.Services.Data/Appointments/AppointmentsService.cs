@@ -196,7 +196,7 @@ namespace CharleysNails.Services.Data.Appointments
 
             details.IsPast = details.ScheduledFor <= now;
 
-            details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState);
+            details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState, details.AppointmentStatusName);
 
             var rating = await this.appointmentRatingsRepository
                 .AllAsNoTracking()
@@ -230,20 +230,22 @@ namespace CharleysNails.Services.Data.Appointments
             var rangeStart = currentMonthStart.AddMonths(-11);
             var nextMonthStart = currentMonthStart.AddMonths(1);
 
-            // Confirmed bookings and completed visits both count. A confirmed appointment
+            // Confirmed bookings, completed visits and no-shows all count. A confirmed appointment
             // becomes Completed once it has taken place, so counting Confirmed alone would
-            // drop every past visit from the totals and the revenue.
+            // drop every past visit from the totals. No-shows bring in no revenue.
             var countedAppointments = await this.appointmentsRepository
                 .AllAsNoTracking()
                 .Where(x =>
                     x.ScheduledFor >= rangeStart &&
                     x.ScheduledFor < nextMonthStart &&
                     (x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Confirmed ||
-                     x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Completed))
+                     x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Completed ||
+                     x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.NoShow))
                 .Select(x => new
                 {
                     x.ScheduledFor,
                     x.PriceAtBooking,
+                    IsNoShow = x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.NoShow,
                 })
                 .ToListAsync();
 
@@ -283,6 +285,7 @@ namespace CharleysNails.Services.Data.Appointments
                 revenueByMonth.Add(
                     countedAppointments
                         .Where(x =>
+                            !x.IsNoShow &&
                             x.ScheduledFor >= monthStart &&
                             x.ScheduledFor < monthEnd)
                         .Sum(x => x.PriceAtBooking));
@@ -304,6 +307,9 @@ namespace CharleysNails.Services.Data.Appointments
                 ServiceCountsByMonth = serviceGroups
                     .Select(x => x.Count())
                     .ToList(),
+                NoShowsThisMonthCount = countedAppointments.Count(x =>
+                    x.IsNoShow &&
+                    x.ScheduledFor >= currentMonthStart),
                 PendingAppointmentsCount = pendingAppointmentsCount,
             };
         }
@@ -446,8 +452,9 @@ namespace CharleysNails.Services.Data.Appointments
                 ? null
                 : reviewText.Trim();
 
+            // An appointment has one rating row, which a no-show may have removed.
             var rating = await this.appointmentRatingsRepository
-                .All()
+                .AllWithDeleted()
                 .FirstOrDefaultAsync(x => x.AppointmentId == id);
 
             if (rating == null)
@@ -465,29 +472,12 @@ namespace CharleysNails.Services.Data.Appointments
             {
                 rating.RatingValue = (byte)rateValue;
                 rating.ReviewText = normalizedReview;
+                this.appointmentRatingsRepository.Undelete(rating);
             }
 
             await this.appointmentRatingsRepository.SaveChangesAsync();
 
-            var service = await this.servicesRepository
-                .All()
-                .FirstOrDefaultAsync(x => x.Id == appointment.ServiceId);
-
-            if (service != null)
-            {
-                var ratings = await this.appointmentRatingsRepository
-                    .AllAsNoTracking()
-                    .Where(r => r.Appointment.ServiceId == service.Id)
-                    .Select(r => (int)r.RatingValue)
-                    .ToListAsync();
-
-                service.ReviewCount = ratings.Count;
-                service.AverageRating = ratings.Count > 0
-                    ? Math.Round((decimal)ratings.Sum() / ratings.Count, 2, MidpointRounding.AwayFromZero)
-                    : 0m;
-
-                await this.servicesRepository.SaveChangesAsync();
-            }
+            await this.UpdateServiceRatingAsync(appointment.ServiceId);
         }
 
         /// <inheritdoc/>
@@ -507,10 +497,11 @@ namespace CharleysNails.Services.Data.Appointments
 
         private async Task ChangeStatusAsync(int id, string statusName)
         {
+            // Includes appointments whose customer or service has since been removed.
             var appointment = await this.appointmentsRepository
-                .All()
+                .AllWithDeleted()
                 .Include(x => x.Service)
-                .FirstOrDefaultAsync(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
 
             if (appointment == null)
             {
@@ -527,10 +518,16 @@ namespace CharleysNails.Services.Data.Appointments
                 totalMinutes,
                 this.clock.NowFakeUtc());
 
-            if (!AppointmentStatusRules.IsValidTransition(timeState, statusName))
+            var currentStatusName = await this.appointmentStatusesRepository
+                .AllAsNoTracking()
+                .Where(x => x.Id == appointment.AppointmentStatusId)
+                .Select(x => x.Name)
+                .FirstAsync();
+
+            if (!AppointmentStatusRules.IsValidTransition(timeState, currentStatusName, statusName))
             {
                 throw new InvalidOperationException(
-                    $"Cannot change appointment '{id}' to status '{statusName}' for its current time state ({timeState}).");
+                    $"Cannot change appointment '{id}' from '{currentStatusName}' to '{statusName}' for its current time state ({timeState}).");
             }
 
             var statusId = await this.appointmentStatusesRepository
@@ -548,7 +545,7 @@ namespace CharleysNails.Services.Data.Appointments
             // A declined or cancelled appointment gave up its time, so it may only be confirmed
             // again if nobody else has taken it. A pending one still holds its time.
             if (statusName == GlobalConstants.AppointmentStatuses.Confirmed &&
-                await this.HasGivenUpItsTimeAsync(appointment) &&
+                currentStatusName is GlobalConstants.AppointmentStatuses.Declined or GlobalConstants.AppointmentStatuses.Cancelled &&
                 !await this.availabilityService.IsTimeFreeAsync(appointment.ScheduledFor, totalMinutes, id))
             {
                 throw new SlotTakenException(id);
@@ -556,16 +553,46 @@ namespace CharleysNails.Services.Data.Appointments
 
             appointment.AppointmentStatusId = statusId;
 
+            // A visit that did not happen cannot be reviewed, so a review left before staff marked
+            // it stops counting.
+            var rating = statusName == GlobalConstants.AppointmentStatuses.NoShow
+                ? await this.appointmentRatingsRepository.All().FirstOrDefaultAsync(x => x.AppointmentId == id)
+                : null;
+            if (rating != null)
+            {
+                this.appointmentRatingsRepository.Delete(rating);
+            }
+
             await this.appointmentsRepository.SaveChangesAsync();
+
+            if (rating != null)
+            {
+                await this.UpdateServiceRatingAsync(appointment.ServiceId);
+            }
         }
 
-        private async Task<bool> HasGivenUpItsTimeAsync(Appointment appointment)
-            => await this.appointmentStatusesRepository
-                .AllAsNoTracking()
-                .AnyAsync(x =>
-                    x.Id == appointment.AppointmentStatusId &&
-                    (x.Name == GlobalConstants.AppointmentStatuses.Declined ||
-                     x.Name == GlobalConstants.AppointmentStatuses.Cancelled));
+        private async Task UpdateServiceRatingAsync(int serviceId)
+        {
+            var service = await this.servicesRepository
+                .All()
+                .FirstOrDefaultAsync(x => x.Id == serviceId);
+
+            if (service != null)
+            {
+                var ratings = await this.appointmentRatingsRepository
+                    .AllAsNoTracking()
+                    .Where(r => r.Appointment.ServiceId == service.Id)
+                    .Select(r => (int)r.RatingValue)
+                    .ToListAsync();
+
+                service.ReviewCount = ratings.Count;
+                service.AverageRating = ratings.Count > 0
+                    ? Math.Round((decimal)ratings.Sum() / ratings.Count, 2, MidpointRounding.AwayFromZero)
+                    : 0m;
+
+                await this.servicesRepository.SaveChangesAsync();
+            }
+        }
 
         /// <summary>
         /// Marks confirmed appointments that have ended as Completed. It runs before appointments

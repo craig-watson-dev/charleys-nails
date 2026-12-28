@@ -55,7 +55,7 @@ It has since been reworked into a single-salon application: the multi-salon, cit
 - View their own appointments and history; rate and review completed appointments
 
 **Staff** (Manager and Administrator roles)
-- Dashboard with appointment and revenue charts
+- Dashboard with appointment and revenue charts, and this month's no-shows
 - View all appointments and change their status
 - Turn services on or off for booking; edit salon contact details
 - Write and manage blog posts
@@ -70,6 +70,7 @@ It has since been reworked into a single-salon application: the multi-salon, cit
 - Slots start every 30 minutes, with a 10-minute buffer before and after each appointment
 - Declined and cancelled appointments free their slot; they can only be confirmed again while it is still free
 - Confirmed appointments become completed once they have ended
+- Staff can mark a confirmed appointment as a no-show from its start time on, even after it has ended; a no-show cannot be reviewed
 - The price is stored on the appointment at booking time
 
 **Accounts and security**

@@ -121,6 +121,11 @@ namespace CharleysNails.Data.Common
             public const string Declined = "Declined";
 
             /// <summary>
+            /// Gets the status name for a confirmed appointment that the customer did not come to.
+            /// </summary>
+            public const string NoShow = "No-show";
+
+            /// <summary>
             /// Gets the pending appointment status name.
             /// </summary>
             public const string Pending = "Pending";

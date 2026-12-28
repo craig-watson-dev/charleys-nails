@@ -8,7 +8,7 @@
 }
 
 <div class="row mt-4 mb-4 dashboardRow">
-    <div class="col-12 col-md-6 col-xl-4 mb-3">
+    <div class="col-12 col-md-6 col-xl-3 mb-3">
         <div class="card h-100" style="border: 2px solid #BA55D3;">
             <div class="card-header">Pending Appointments</div>
             <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">
@@ -17,16 +17,25 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-md-6 col-xl-4 mb-3">
+    <div class="col-12 col-md-6 col-xl-3 mb-3">
         <div class="card h-100" style="border: 2px solid #BA55D3;">
             <div class="card-header">Appointments This Month</div>
             <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">
                 <p class="display-4 dashboardFigure mb-0 font-weight-bold text-primary">@Model.AppointmentsByMonth.Last()</p>
-                <small class="text-muted">confirmed or completed</small>
+                <small class="text-muted">confirmed, completed or no-show</small>
             </div>
         </div>
     </div>
-    <div class="col-12 col-md-6 col-xl-4 mb-3">
+    <div class="col-12 col-md-6 col-xl-3 mb-3">
+        <div class="card h-100" style="border: 2px solid #BA55D3;">
+            <div class="card-header">No-shows This Month</div>
+            <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">
+                <p class="display-4 dashboardFigure dashboardNoShows mb-0 font-weight-bold">@Model.NoShowsThisMonthCount</p>
+                <small class="text-muted">not counted in revenue</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3 mb-3">
         <div class="card h-100" style="border: 2px solid #BA55D3;">
             <div class="card-header">Revenue This Month</div>
             <div class="card-body dashboardFigureBox text-center d-flex flex-column justify-content-center">

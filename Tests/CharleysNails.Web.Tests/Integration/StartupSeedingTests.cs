@@ -8,6 +8,7 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
+    using CharleysNails.Data.Seeding;
     using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.EntityFrameworkCore;
@@ -34,7 +35,7 @@ namespace CharleysNails.Web.Tests.Integration
 
             // Reference data
             Assert.Equal(3, await db.Roles.CountAsync());
-            Assert.Equal(5, await db.AppointmentStatuses.CountAsync());
+            Assert.Equal(6, await db.AppointmentStatuses.CountAsync());
             Assert.Equal(4, await db.Services.CountAsync());
             Assert.Equal(1, await db.Salons.CountAsync());
 
@@ -43,6 +44,27 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Equal(0, await db.Appointments.CountAsync());
             Assert.Equal(0, await db.AppointmentRatings.CountAsync());
             Assert.Equal(0, await db.BlogPosts.CountAsync());
+        }
+
+        // A database from before the No-show status was added has only the older ones.
+        [Fact]
+        public async Task SeedingShouldAddMissingStatusesToAnExistingDatabase()
+        {
+            using var factory = new TestWebApplicationFactory("Staging");
+            factory.CreateClient();
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Remove(await db.AppointmentStatuses.SingleAsync(x => x.Name == "No-show"));
+            await db.SaveChangesAsync();
+            var before = await db.AppointmentStatuses.Select(x => x.Id).ToListAsync();
+
+            await new AppointmentStatusesSeeder().SeedAsync(db, scope.ServiceProvider);
+            await db.SaveChangesAsync();
+
+            var after = await db.AppointmentStatuses.OrderBy(x => x.DisplayOrder).ToListAsync();
+            Assert.Equal(6, after.Count);
+            Assert.Equal("No-show", after[^1].Name);
+            Assert.Subset(after.Select(x => x.Id).ToHashSet(), before.ToHashSet());
         }
 
         [Fact]
@@ -54,7 +76,7 @@ namespace CharleysNails.Web.Tests.Integration
             using var scope = factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            Assert.Equal(5, await db.AppointmentStatuses.CountAsync());
+            Assert.Equal(6, await db.AppointmentStatuses.CountAsync());
             Assert.Equal(4, await db.Services.CountAsync());
             Assert.Equal(1, await db.Salons.CountAsync());
 

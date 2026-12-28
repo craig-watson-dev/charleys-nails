@@ -37,42 +37,17 @@
         // initTile() on load and after each AJAX swap, so the status actions below always
         // target the appointment on screen — not the one the page was first rendered for.
         var currentAppointmentId = '@Model.Id';
-        var currentStatus = '@Model.AppointmentStatusName';
-        var validStatuses = [];
 
-        function badgeClassFor(status) {
-            switch (status) {
-                case 'Confirmed': return 'badge-brand-confirmed';
-                case 'Declined': return 'badge-brand-declined';
-                case 'Completed': return 'badge-brand-completed';
-                case 'Cancelled': return 'badge-brand-cancelled';
-                default: return 'badge-brand-pending';
-            }
-        }
-
-        function btnClassFor(status) {
-            switch (status) {
-                case 'Confirmed': return 'btn-brand-confirm';
-                case 'Declined': return 'btn-brand-decline';
-                case 'Cancelled': return 'btn-brand-cancel';
-                case 'Completed': return 'btn-brand-info';
-                default: return 'btn-brand-info';
-            }
-        }
-
-        function renderActions() {
-            var container = document.getElementById('statusActions');
-            if (!container) { return; }
-            container.innerHTML = '';
-            validStatuses.forEach(function (status) {
-                if (status === currentStatus) { return; }
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn btn-sm statusActionBtn ' + btnClassFor(status);
-                btn.setAttribute('data-status', status);
-                btn.textContent = status;
-                container.appendChild(btn);
-            });
+        // Replaces the details tile with a fresh copy from the server.
+        function loadTile(id) {
+            return fetch('/Staff/Appointments/DetailsPanel/' + id)
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    var tile = detailsWrapper.querySelector('.tileCard');
+                    if (!tile) { return; }
+                    tile.outerHTML = html;
+                    initTile();
+                });
         }
 
         // Read per-appointment state from the current details tile's data-* attributes and
@@ -82,11 +57,6 @@
             if (!tile) { return; }
 
             currentAppointmentId = tile.getAttribute('data-appointment-id') || currentAppointmentId;
-            currentStatus = tile.getAttribute('data-current-status') || '';
-            validStatuses = (tile.getAttribute('data-valid-statuses') || '')
-                .split(',')
-                .filter(function (s) { return s.length > 0; });
-
             // Render a 5-star rating (filled / half / empty) from the data-rating attribute.
             var ratingEl = tile.querySelector('.detailsServiceRating');
             if (ratingEl) {
@@ -130,11 +100,8 @@
                 var msg = document.getElementById('statusMessage');
                 if (msg) { msg.textContent = data.message || ''; }
                 if (data.success) {
-                    currentStatus = data.statusName || status;
-                    var badge = document.getElementById('statusBadge');
-                    badge.className = 'badge badge-pill apptStatusBadge ' + badgeClassFor(currentStatus);
-                    badge.textContent = currentStatus;
-                    renderActions();
+                    // The new status changes which buttons, notes and reviews the tile shows.
+                    loadTile(currentAppointmentId);
                 } else if (!data.message) {
                     if (msg) { msg.textContent = 'That change is no longer allowed — refreshing.'; }
                     location.reload();
@@ -157,14 +124,7 @@
                 var id = href.split('/').pop();
                 if (!id) { return; }
 
-                fetch('/Staff/Appointments/DetailsPanel/' + id)
-                    .then(function (r) { return r.text(); })
-                    .then(function (html) {
-                        var tile = detailsWrapper.querySelector('.tileCard');
-                        if (!tile) { return; }
-                        tile.outerHTML = html;
-                        initTile();
-                    });
+                loadTile(id);
             }, true);
         }
 

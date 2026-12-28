@@ -23,7 +23,7 @@ Use `btn` plus one of these. The text and border share the colour on a transpare
 | `btn-brand-warning` | Amber `#D9A521` (hover `#B8881A`) | Risky actions that can be put right | Disable 2FA, Reset authenticator key |
 | `btn-brand-danger` | Rose `#B85C5C` | Deleting something | Delete role |
 
-`btn-brand-cancel` is the same rose. It is only for cancelling an appointment on the appointment details pages, where its colour matches the "Cancelled" status.
+`btn-brand-cancel` is the same rose. It is only for cancelling an appointment on the appointment details pages, where its colour matches the "Cancelled" status. `btn-brand-no-show` is plum `#6B2D6B`, for the "No-show" status in the same place.
 
 ```html
 <button type="submit" class="btn btn-brand-confirm">Save</button>

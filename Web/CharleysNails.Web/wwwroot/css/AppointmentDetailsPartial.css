@@ -28,6 +28,31 @@
     box-shadow: none;
 }
 
+.btn-brand-no-show {
+    background: transparent;
+    min-width: 80px;
+    color: #6B2D6B;
+    border-color: #6B2D6B;
+    transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease;
+}
+
+.btn-brand-no-show:hover:not(:disabled) {
+    color: #ffffff;
+    background: #6B2D6B;
+    box-shadow: 0px 4px 15px rgba(107,45,107,0.4);
+}
+
+.btn-brand-no-show:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.btn-brand-no-show:focus,
+.btn-brand-no-show:active {
+    outline: none;
+    box-shadow: none;
+}
+
 /* Status badge sizing — mirrors .apptStatusBadge in AppointmentsPartial.css so the
    pill renders identically on the list and details pages. (Backlog: consolidate this
    shared brand-pill rule into Brand.css.) */
