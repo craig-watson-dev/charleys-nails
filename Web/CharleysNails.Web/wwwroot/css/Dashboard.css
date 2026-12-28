@@ -20,6 +20,7 @@
     white-space: nowrap;
 }
 
+/* !important beats the grey that site.css sets on every p, as the other figures' classes do. */
 .dashboardNoShows {
-    color: #6B2D6B;
+    color: #6B2D6B !important;
 }
