@@ -24,8 +24,8 @@
     **********************************************************************************************************************************************-->
 
 <footer class="footer">
-    <div class="backgroundImage" style="background-image:url(@GlobalConstants.Images.FooterBrand)"></div>
     <div class="footer_content">
+        <div class="backgroundImage" style="background-image:url(@GlobalConstants.Images.FooterBrand)"></div>
         <div class="container">
             <div class="row">
 
@@ -69,20 +69,22 @@
                             }
                         </div>
 
-                        <!-- Contact Info -->
-                        <div class="footer-contact-details mt-4">
-                            <div><a href="#" class="footer-social-icon" aria-label="Location"><i class="fas fa-map-marker-alt"></i></a> North Vancouver, BC</div>
-                            <div><a href="mailto:hello@example.com" class="footer-social-icon" aria-label="Email"><i class="fas fa-envelope"></i></a> hello@example.com</div>
-                            @await Component.InvokeAsync("FooterPhone")
-                        </div>
+                        <div class="footer-columns">
+                            <!-- Contact Info -->
+                            <div class="footer-contact-details mt-4">
+                                <div><a href="#" class="footer-social-icon" aria-label="Location"><i class="fas fa-map-marker-alt"></i></a> North Vancouver, BC</div>
+                                <div><a href="mailto:hello@example.com" class="footer-social-icon" aria-label="Email"><i class="fas fa-envelope"></i></a> hello@example.com</div>
+                                @await Component.InvokeAsync("FooterPhone")
+                            </div>
 
-                        <!-- Opening Hours -->
-                        <div class="footer-hours mt-4">
-                            <h2 class="footer-hours-title">Opening Hours</h2>
-                            @foreach (var (days, hours) in OpeningHoursText.GetLines())
-                            {
-                                <div>@days · @hours</div>
-                            }
+                            <!-- Opening Hours -->
+                            <div class="footer-hours mt-4">
+                                <h2 class="footer-hours-title">Opening Hours</h2>
+                                @foreach (var (days, hours) in OpeningHoursText.GetLines())
+                                {
+                                    <div>@days · @hours</div>
+                                }
+                            </div>
                         </div>
 
                         <div class="copyright">

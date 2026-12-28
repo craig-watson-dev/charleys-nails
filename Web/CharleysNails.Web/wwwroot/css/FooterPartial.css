@@ -12,12 +12,55 @@
     flex-direction: column;
     position: relative;
     width: 100%;
-    padding-top: 114px;
 }
 
+/* The colour is that of the photo's left edge, for screens wider than the photo. */
 .footer_content {
     flex: 1 0 auto;
+    position: relative;
+    padding-top: 114px;
     padding-bottom: 100px;
+    background: #1B1346;
+}
+
+.footer_content > .container {
+    position: relative;
+}
+
+/* The model's face fills the right quarter of the photo, from top to bottom. Showing the photo's
+   full height, from the right, keeps all of it in view at any width. */
+.footer .backgroundImage {
+    background-size: auto 100%;
+    background-position: right top;
+}
+
+/* On narrower screens a full-height face would cover the text, so only the face is shown, beside
+   the contact details. Its top and left edges fade into a background in the photo's colours. */
+@media (max-width: 991.98px) {
+    .footer_content {
+        background: radial-gradient(circle at 35% 40%, #752C76, #1B1346 75%);
+    }
+
+    .footer .backgroundImage {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: auto;
+        width: auto;
+        height: 340px;
+        aspect-ratio: 6 / 5;
+        -webkit-mask-image: linear-gradient(transparent, #000 10%), linear-gradient(to right, transparent, #000 30%);
+        -webkit-mask-composite: source-in;
+        mask-image: linear-gradient(transparent, #000 10%), linear-gradient(to right, transparent, #000 30%);
+        mask-composite: intersect;
+    }
+}
+
+/* The face is about three quarters as wide as the photo is high; 232px is the width of the hours. */
+@media (max-width: 767.98px) {
+    .footer .backgroundImage {
+        height: min(420px, (100vw - 232px) / 0.752);
+    }
 }
 
 .footer_about {
@@ -254,6 +297,18 @@ Footer social / book now / contact
         font-size: 1.26rem;
         margin-right: 10px;
     }
+
+/* Side by side, or stacked on phones. */
+.footer-columns {
+    display: flex;
+    column-gap: 48px;
+}
+
+@media (max-width: 767.98px) {
+    .footer-columns {
+        flex-direction: column;
+    }
+}
 
 .footer-hours {
     color: #d3d3d3;
