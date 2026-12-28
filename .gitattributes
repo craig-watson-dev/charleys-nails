@@ -8,6 +8,7 @@
 *.css    text eol=lf
 *.json   text eol=lf
 *.html   text eol=lf
+*.sh     text eol=lf
 
 # Treat minified bundles as binary — no eol conversion, no diff noise
 *.min.css binary !eol

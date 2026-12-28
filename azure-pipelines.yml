@@ -94,3 +94,5 @@ stages:
               appType: webAppLinux
               appName: charleys-nails
               package: $(Pipeline.Workspace)/$(artifactName)/$(packageName)
+              # Runs the app from a copy, so replacing its files does not break the old version.
+              startUpCommand: bash /home/site/wwwroot/start.sh

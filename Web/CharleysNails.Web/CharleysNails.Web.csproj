@@ -28,6 +28,9 @@
     <EmbeddedResource Include="Errors\DemoWaking.html" LogicalName="CharleysNails.Web.Errors.DemoWaking.html" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="start.sh" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <AdditionalFiles Include="..\..\stylecop.json" />
   </ItemGroup>
 
