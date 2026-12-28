@@ -85,40 +85,9 @@ namespace CharleysNails.Services.Data.Availability
                 return Enumerable.Empty<DateTimeOffset>();
             }
 
-            // Load the day's existing bookings so candidate slots can be checked for conflicts.
-            // Declined and cancelled bookings no longer hold their time, so they are excluded.
-            var dayStart = new DateTimeOffset(
-                date.Year,
-                date.Month,
-                date.Day,
-                0,
-                GlobalConstants.AppointmentSettings.DefaultMinute,
-                GlobalConstants.AppointmentSettings.DefaultSecond,
-                TimeSpan.Zero);
+            var bookings = await this.GetActiveBookingsAsync(date);
 
-            var dayEnd = dayStart.AddDays(1);
-
-            var existingAppointments = await this.appointmentsRepository
-                .AllAsNoTracking()
-                .Include(a => a.Service)
-                .Where(a =>
-                    a.ScheduledFor >= dayStart &&
-                    a.ScheduledFor < dayEnd &&
-                    a.AppointmentStatus.Name != GlobalConstants.AppointmentStatuses.Declined &&
-                    a.AppointmentStatus.Name != GlobalConstants.AppointmentStatuses.Cancelled)
-                .ToListAsync();
-
-            // Convert each booking into a blocked time window (its duration plus a cleanup buffer).
-            var blockedWindows = existingAppointments
-                .Where(a => a.Service != null)
-                .Select(a => (
-                    Start: a.ScheduledFor,
-                    End: a.ScheduledFor.AddMinutes(
-                        AppointmentDuration.GetTotalMinutes(a.Service.DurationMinutes, a.HasNailArt) +
-                        BufferMinutes)))
-                .ToList();
-
-            // Keep only candidate slots that do not overlap any blocked window.
+            // Keep only candidate slots that are clear of every existing booking.
             var results = new List<DateTimeOffset>(candidates.Count);
 
             foreach (var slot in candidates)
@@ -132,14 +101,7 @@ namespace CharleysNails.Services.Data.Availability
                     GlobalConstants.AppointmentSettings.DefaultSecond,
                     TimeSpan.Zero);
 
-                var slotEnd = slotStart.AddMinutes(requestedDuration);
-
-                // Two intervals overlap when each starts before the other ends.
-                var overlaps = blockedWindows.Any(window =>
-                    slotStart < window.End &&
-                    slotEnd > window.Start);
-
-                if (!overlaps)
+                if (IsClear(slotStart, requestedDuration, bookings))
                 {
                     results.Add(slotStart);
                 }
@@ -156,6 +118,28 @@ namespace CharleysNails.Services.Data.Availability
             }
 
             return results;
+        }
+
+        /// <inheritdoc/>
+        public async Task<bool> IsTimeFreeAsync(DateTimeOffset start, int totalMinutes, int ignoredAppointmentId)
+            => IsClear(
+                start,
+                totalMinutes,
+                await this.GetActiveBookingsAsync(DateOnly.FromDateTime(start.DateTime), ignoredAppointmentId));
+
+        /// <summary>
+        /// Checks that a time leaves the cleanup buffer free before and after every booking.
+        /// </summary>
+        private static bool IsClear(
+            DateTimeOffset start,
+            int totalMinutes,
+            List<(DateTimeOffset Start, DateTimeOffset End)> bookings)
+        {
+            var end = start.AddMinutes(totalMinutes);
+
+            return bookings.All(booking =>
+                start >= booking.End.AddMinutes(BufferMinutes) ||
+                end.AddMinutes(BufferMinutes) <= booking.Start);
         }
 
         /// <summary>
@@ -209,6 +193,37 @@ namespace CharleysNails.Services.Data.Availability
             }
 
             return slots;
+        }
+
+        /// <summary>
+        /// Gets the start and end of each booking on a day. Declined and cancelled bookings no
+        /// longer hold their time, so they are left out.
+        /// </summary>
+        private async Task<List<(DateTimeOffset Start, DateTimeOffset End)>> GetActiveBookingsAsync(
+            DateOnly date,
+            int? ignoredAppointmentId = null)
+        {
+            var dayStart = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var dayEnd = dayStart.AddDays(1);
+
+            var appointments = await this.appointmentsRepository
+                .AllAsNoTracking()
+                .Include(a => a.Service)
+                .Where(a =>
+                    a.Id != ignoredAppointmentId &&
+                    a.ScheduledFor >= dayStart &&
+                    a.ScheduledFor < dayEnd &&
+                    a.AppointmentStatus.Name != GlobalConstants.AppointmentStatuses.Declined &&
+                    a.AppointmentStatus.Name != GlobalConstants.AppointmentStatuses.Cancelled)
+                .ToListAsync();
+
+            return appointments
+                .Where(a => a.Service != null)
+                .Select(a => (
+                    Start: a.ScheduledFor,
+                    End: a.ScheduledFor.AddMinutes(
+                        AppointmentDuration.GetTotalMinutes(a.Service.DurationMinutes, a.HasNailArt))))
+                .ToList();
         }
     }
 }

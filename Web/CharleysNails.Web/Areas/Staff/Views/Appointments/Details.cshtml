@@ -127,14 +127,15 @@
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
             }).then(function (r) { return r.json(); }).then(function (data) {
+                var msg = document.getElementById('statusMessage');
+                if (msg) { msg.textContent = data.message || ''; }
                 if (data.success) {
                     currentStatus = data.statusName || status;
                     var badge = document.getElementById('statusBadge');
                     badge.className = 'badge badge-pill apptStatusBadge ' + badgeClassFor(currentStatus);
                     badge.textContent = currentStatus;
                     renderActions();
-                } else {
-                    var msg = document.getElementById('statusMessage');
+                } else if (!data.message) {
                     if (msg) { msg.textContent = 'That change is no longer allowed — refreshing.'; }
                     location.reload();
                 }

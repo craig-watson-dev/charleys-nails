@@ -67,8 +67,9 @@ It has since been reworked into a single-salon application: the multi-salon, cit
 
 **Booking rules**
 - Opening hours: weekdays 4:00 pm to 8:00 pm, weekends 10:00 am to 6:00 pm (Pacific time)
-- Slots start every 30 minutes, with a 10-minute buffer after each appointment
-- Declined and cancelled appointments free their slot
+- Slots start every 30 minutes, with a 10-minute buffer before and after each appointment
+- Declined and cancelled appointments free their slot; they can only be confirmed again while it is still free
+- Confirmed appointments become completed once they have ended
 - The price is stored on the appointment at booking time
 
 **Accounts and security**

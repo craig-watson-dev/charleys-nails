@@ -23,11 +23,6 @@ namespace CharleysNails.Web.Controllers
     /// </summary>
     public class ServicesController : BaseController
     {
-        // Serializes "is the slot still free?" + "save the booking" so two requests for the
-        // same slot cannot both pass the check. Process-wide: correct while the app runs as a
-        // single instance. Scaling out would need a database-level guard instead.
-        private static readonly System.Threading.SemaphoreSlim BookingGate = new(1, 1);
-
         private readonly IServicesService servicesService;
         private readonly IAppointmentsService appointmentsService;
         private readonly IAvailabilityService availabilityService;
@@ -171,7 +166,7 @@ namespace CharleysNails.Web.Controllers
             int id;
 
             // The availability check and the insert must run as one step; see BookingGate.
-            await BookingGate.WaitAsync();
+            await BookingGate.Instance.WaitAsync();
             try
             {
                 var availableSlots = await this.availabilityService.GetAvailableSlotsAsync(requestDate, input.ServiceId, input.HasNailArt);
@@ -186,7 +181,7 @@ namespace CharleysNails.Web.Controllers
             }
             finally
             {
-                BookingGate.Release();
+                BookingGate.Instance.Release();
             }
 
             await this.TrySendBookingConfirmationAsync(id);

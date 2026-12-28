@@ -131,13 +131,32 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
-            Assert.Equal(5, slots.Count);
+            Assert.Equal(4, slots.Count);
             Assert.Contains(CreateDateTime(Monday, 16), slots);
-            Assert.Contains(CreateDateTime(Monday, 16, 30), slots);
+            Assert.DoesNotContain(CreateDateTime(Monday, 16, 30), slots);
             Assert.DoesNotContain(CreateDateTime(Monday, 17), slots);
             Assert.DoesNotContain(CreateDateTime(Monday, 17, 30), slots);
             Assert.DoesNotContain(CreateDateTime(Monday, 18), slots);
             Assert.Contains(CreateDateTime(Monday, 18, 30), slots);
+        }
+
+        // A booking at 5:30 pm needs 10 minutes free before it, so a 4:30 pm visit may last at
+        // most 50 minutes. Nail art adds 30.
+        [Theory]
+        [InlineData(50, false, true)]
+        [InlineData(51, false, false)]
+        [InlineData(60, false, false)]
+        [InlineData(20, true, true)]
+        [InlineData(30, true, false)]
+        public async Task SlotBeforeABooking_NeedsTheBuffer(int durationMinutes, bool hasNailArt, bool isOffered)
+        {
+            var existingServiceId = await this.SeedServiceAsync(durationMinutes: 30);
+            await this.SeedAppointmentAsync(CreateDateTime(Monday, 17, 30), existingServiceId);
+            var serviceId = await this.SeedServiceAsync(durationMinutes);
+
+            var slots = await this.Service.GetAvailableSlotsAsync(Monday, serviceId, hasNailArt);
+
+            Assert.Equal(isOffered, slots.Contains(CreateDateTime(Monday, 16, 30)));
         }
 
         /*

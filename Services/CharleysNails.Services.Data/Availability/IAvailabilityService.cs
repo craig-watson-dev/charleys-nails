@@ -29,5 +29,15 @@ namespace CharleysNails.Services.Data.Availability
             DateOnly date,
             int serviceId,
             bool hasNailArt = false);
+
+        /// <summary>
+        /// Checks whether a time is clear of other active bookings, including the buffer that is
+        /// kept before and after each one. Opening hours are not checked.
+        /// </summary>
+        /// <param name="start">The start time.</param>
+        /// <param name="totalMinutes">The full length in minutes, including any nail art.</param>
+        /// <param name="ignoredAppointmentId">The appointment the time is for, which cannot conflict with itself.</param>
+        /// <returns>True if no other active booking is in the way; otherwise false.</returns>
+        Task<bool> IsTimeFreeAsync(DateTimeOffset start, int totalMinutes, int ignoredAppointmentId);
     }
 }

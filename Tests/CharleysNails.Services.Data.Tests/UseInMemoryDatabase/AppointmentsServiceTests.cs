@@ -17,6 +17,10 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
     {
         private const decimal TestServicePrice = 55.00m;
 
+        // The test clock's time, and a bookable time a few days later.
+        private static readonly DateTimeOffset TestNow = new(2026, 5, 22, 0, 0, 0, TimeSpan.Zero);
+        private static readonly DateTimeOffset TestStart = new(2026, 5, 25, 18, 0, 0, TimeSpan.Zero);
+
         private static int nextAppointmentId = 1;
 
         private IAppointmentsService Service =>
@@ -183,6 +187,128 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 .FirstAsync();
             var updated = await this.DbContext.Appointments.FirstAsync(x => x.Id == appointment.Id);
             Assert.Equal(completedId, updated.AppointmentStatusId);
+        }
+
+        /*
+         * A declined or cancelled appointment gave up its time, so confirming it again must not
+         * double-book. The service lasts 60 minutes and 10 are kept free on each side.
+         */
+
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, 0)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Declined, 0)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, 69)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, -69)]
+        public async Task ConfirmingAgainShouldFailWhenTheTimeIsTaken(string statusName, int otherOffsetMinutes)
+        {
+            var appointment = await this.CreateWithStatusAsync(statusName, TestStart);
+            await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Confirmed,
+                TestStart.AddMinutes(otherOffsetMinutes));
+
+            await Assert.ThrowsAsync<SlotTakenException>(
+                () => this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Confirmed));
+
+            Assert.Equal(statusName, await this.GetStatusNameAsync(appointment.Id));
+        }
+
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, 70)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, -70)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, 0)]
+        public async Task ConfirmingAgainShouldWorkWhenTheTimeIsFree(string otherStatusName, int otherOffsetMinutes)
+        {
+            var appointment = await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Cancelled,
+                TestStart);
+            await this.CreateWithStatusAsync(otherStatusName, TestStart.AddMinutes(otherOffsetMinutes));
+
+            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Confirmed);
+
+            Assert.Equal(
+                GlobalConstants.AppointmentStatuses.Confirmed,
+                await this.GetStatusNameAsync(appointment.Id));
+        }
+
+        // Bookings made before the buffer applied on both sides can be back to back. Those hold
+        // their time already, so staff can still confirm them.
+        [Fact]
+        public async Task ConfirmingAPendingAppointmentShouldNotNeedAFreeTime()
+        {
+            var appointment = await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Pending,
+                TestStart);
+            await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Confirmed,
+                TestStart.AddMinutes(60));
+
+            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.Confirmed);
+
+            Assert.Equal(
+                GlobalConstants.AppointmentStatuses.Confirmed,
+                await this.GetStatusNameAsync(appointment.Id));
+        }
+
+        /*
+         * Confirmed appointments become Completed once they have ended. The service lasts 60
+         * minutes, or 90 with nail art.
+         */
+
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, 60, false, GlobalConstants.AppointmentStatuses.Completed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, 59, false, GlobalConstants.AppointmentStatuses.Confirmed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, 89, true, GlobalConstants.AppointmentStatuses.Confirmed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, 90, true, GlobalConstants.AppointmentStatuses.Completed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, -60, false, GlobalConstants.AppointmentStatuses.Confirmed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Pending, 600, false, GlobalConstants.AppointmentStatuses.Pending)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, 600, false, GlobalConstants.AppointmentStatuses.Cancelled)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Declined, 600, false, GlobalConstants.AppointmentStatuses.Declined)]
+        public async Task PastConfirmedAppointmentsShouldBecomeCompleted(
+            string statusName, int minutesSinceStart, bool hasNailArt, string expected)
+        {
+            var user = await this.CreateUserAsync();
+            var appointment = await this.CreateWithStatusAsync(
+                statusName, TestNow.AddMinutes(-minutesSinceStart), user.Id, hasNailArt);
+
+            Assert.Equal(expected, Assert.Single(await this.Service.GetAllAsync()).AppointmentStatusName);
+            Assert.Equal(expected, await this.GetStatusNameAsync(appointment.Id));
+        }
+
+        // Every page that shows a status must show the up-to-date one, whichever is opened first.
+        [Theory]
+        [InlineData("details")]
+        [InlineData("customer")]
+        [InlineData("past")]
+        [InlineData("export")]
+        public async Task EveryReadShouldShowPastAppointmentsAsCompleted(string read)
+        {
+            var user = await this.CreateUserAsync();
+            var id = (await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Confirmed, TestNow.AddDays(-1), user.Id)).Id;
+
+            var statusName = read switch
+            {
+                "details" => (await this.Service.GetDetailsByIdAsync(id))!.AppointmentStatusName,
+                "customer" => (await this.Service.GetAllByUserAsync(user.Id)).Single().AppointmentStatusName,
+                "past" => (await this.Service.GetPastByUserAsync(user.Id)).Single().AppointmentStatusName,
+                _ => (await this.Service.GetExportByUserAsync(user.Id)).Single().StatusName,
+            };
+
+            Assert.Equal(GlobalConstants.AppointmentStatuses.Completed, statusName);
+        }
+
+        [Fact]
+        public async Task PastAppointmentsOfAClosedAccountShouldBecomeCompleted()
+        {
+            var user = await this.CreateUserAsync(isDeleted: true);
+            var appointment = await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Confirmed, TestNow.AddDays(-1), user.Id);
+
+            await this.Service.GetAllAsync();
+
+            Assert.Equal(
+                GlobalConstants.AppointmentStatuses.Completed,
+                await this.GetStatusNameAsync(appointment.Id));
         }
 
         /*
@@ -427,6 +553,32 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Empty(await this.Service.GetAllByUserAsync(user.Id));
             Assert.Null(await this.Service.GetDetailsByIdAsync(appointment.Id));
         }
+
+        private async Task<Appointment> CreateWithStatusAsync(
+            string statusName,
+            DateTimeOffset scheduledFor,
+            string? userId = null,
+            bool hasNailArt = false)
+        {
+            await this.SeedStatusesAndServiceAsync();
+            var statusId = await this.DbContext.AppointmentStatuses
+                .Where(x => x.Name == statusName)
+                .Select(x => x.Id)
+                .SingleAsync();
+
+            return await this.CreateAppointmentAsync(
+                userId: userId,
+                scheduledFor: scheduledFor,
+                hasNailArt: hasNailArt,
+                appointmentStatusId: statusId);
+        }
+
+        private async Task<string> GetStatusNameAsync(int id)
+            => await this.DbContext.Appointments
+                .IgnoreQueryFilters()
+                .Where(x => x.Id == id)
+                .Select(x => x.AppointmentStatus.Name)
+                .SingleAsync();
 
         private async Task<ApplicationUser> CreateUserAsync(bool isDeleted = false)
         {
