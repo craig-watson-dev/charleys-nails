@@ -9,7 +9,7 @@
             <a asp-area="Staff" asp-controller="Salons" asp-action="Details"
                asp-route-id="@salon.Id" style="text-decoration:none;color:inherit;">
                 <div class="tileCard">
-                    <div class="tileImage"><img src="@salon.ImageUrl" alt=""></div>
+                    <div class="tileImage"><img resized-src="@salon.ImageUrl" sizes="(min-width: 1200px) 33vw, (min-width: 768px) 50vw, 100vw" alt="" /></div>
                     <div class="tileContent">
                         <div class="tileName" style="font-size:18px;">@salon.Name</div>
                         <div class="tileSubtitle">@salon.CityName</div>

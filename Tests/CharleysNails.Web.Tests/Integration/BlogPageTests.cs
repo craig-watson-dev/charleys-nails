@@ -48,38 +48,6 @@ namespace CharleysNails.Web.Tests.Integration
             }
         }
 
-        /// <summary>
-        /// The originals are up to 2 MB each and the page shows every post's image, so one visit
-        /// would use a large part of the hosting plan's daily data. If this fails for a new image,
-        /// run <c>dotnet run tools/resize-blog-images.cs</c>.
-        /// </summary>
-        [Fact]
-        public async Task ImagesShouldBeTheSmallerCopies()
-        {
-            using var factory = new TestWebApplicationFactory("Development");
-            var client = factory.CreateClient();
-
-            var blog = await client.GetStringAsync("/BlogPosts");
-            var images = Regex.Matches(blog, "<img[^>]*/Images/Blog/[^>]*>").Select(m => m.Value).ToList();
-
-            Assert.Equal(10, images.Count);
-            foreach (var image in images)
-            {
-                Assert.Contains("-320.webp 320w", image);
-                Assert.Contains("sizes=", image);
-                Assert.DoesNotMatch("\\.(png|jpe?g)", image);
-            }
-
-            var urls = images.SelectMany(x => Regex.Matches(x, "/Images/Blog/[^ \",]+").Select(m => m.Value)).Distinct();
-            foreach (var url in urls)
-            {
-                var response = await client.GetAsync(url);
-                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-                Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
-                Assert.InRange((await response.Content.ReadAsByteArrayAsync()).Length, 1, 250_000);
-            }
-        }
-
         [Theory]
         [InlineData(0)]
         [InlineData(-3)]

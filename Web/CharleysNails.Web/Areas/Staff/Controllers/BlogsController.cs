@@ -94,7 +94,7 @@ public class BlogsController : StaffBaseController
             return this.View(input);
         }
 
-        var imageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image!, createSizes: true);
+        var imageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image!);
         var authorId = this.userManager.GetUserId(this.User) ?? string.Empty;
 
         await this.blogPostsService.AddAsync(
@@ -150,7 +150,7 @@ public class BlogsController : StaffBaseController
 
         if (hasNewImage)
         {
-            var newImageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image!, createSizes: true);
+            var newImageUrl = await UploadedImageStore.SaveAsync(this.webHostEnvironment.WebRootPath, input.Image!);
             await this.blogPostsService.UpdateImageAsync(id, newImageUrl);
 
             // ImageUrl is a posted field; TryDelete only removes files inside the uploads folder.

@@ -16,13 +16,13 @@ namespace CharleysNails.Web.Helpers
     {
         /// <summary>
         /// Writes an uploaded image to the uploads folder under a new random file name,
-        /// keeping the original extension. The caller validates the image first.
+        /// keeping the original extension, and its smaller copies (see <see cref="ImageSizes"/>).
+        /// The caller validates the image first.
         /// </summary>
         /// <param name="webRootPath">The web root (wwwroot) physical path.</param>
         /// <param name="image">The uploaded image file.</param>
-        /// <param name="createSizes">Whether to also save smaller copies; see <see cref="ImageSizes"/>.</param>
         /// <returns>The URL to store for the saved image.</returns>
-        public static async Task<string> SaveAsync(string webRootPath, IFormFile image, bool createSizes = false)
+        public static async Task<string> SaveAsync(string webRootPath, IFormFile image)
         {
             var uploadsFolder = UploadedImagePath.GetUploadsFolder(webRootPath);
             Directory.CreateDirectory(uploadsFolder);
@@ -36,10 +36,7 @@ namespace CharleysNails.Web.Helpers
                 await image.CopyToAsync(stream);
             }
 
-            if (createSizes)
-            {
-                ImageSizes.Create(filePath);
-            }
+            ImageSizes.Create(filePath);
 
             return UploadedImagePath.UrlPrefix + fileName;
         }
