@@ -37,7 +37,7 @@ namespace CharleysNails.Services.Data.Tests.Appointments
         [Fact]
         public void GetValidTransitionsForFutureAllowsConfirmDeclineCancel()
         {
-            var result = AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.Future);
+            var result = AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.Future, GlobalConstants.AppointmentStatuses.Pending);
 
             Assert.Equal(3, result.Count);
             Assert.Contains(GlobalConstants.AppointmentStatuses.Confirmed, result);
@@ -48,19 +48,47 @@ namespace CharleysNails.Services.Data.Tests.Appointments
         [Fact]
         public void GetValidTransitionsForInProgressAllowsCompleteAndCancel()
         {
-            var result = AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.InProgress);
+            var result = AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.InProgress, GlobalConstants.AppointmentStatuses.Pending);
 
             Assert.Equal(2, result.Count);
             Assert.Contains(GlobalConstants.AppointmentStatuses.Completed, result);
             Assert.Contains(GlobalConstants.AppointmentStatuses.Cancelled, result);
         }
 
-        [Fact]
-        public void GetValidTransitionsForPastIsEmpty()
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Pending)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Declined)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled)]
+        [InlineData(GlobalConstants.AppointmentStatuses.NoShow)]
+        public void GetValidTransitionsForPastIsEmpty(string currentStatusName)
         {
-            var result = AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.Past);
+            Assert.Empty(AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.Past, currentStatusName));
+        }
 
-            Assert.Empty(result);
+        // Confirmed appointments become Completed when they end, so both must allow it.
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Completed)]
+        public void NoShowIsTheOnlyChangeForAPastConfirmedAppointment(string currentStatusName)
+        {
+            Assert.Equal(
+                new[] { GlobalConstants.AppointmentStatuses.NoShow },
+                AppointmentStatusRules.GetValidTransitions(AppointmentTimeState.Past, currentStatusName));
+        }
+
+        [Theory]
+        [InlineData(AppointmentTimeState.Future, GlobalConstants.AppointmentStatuses.Confirmed, false)]
+        [InlineData(AppointmentTimeState.InProgress, GlobalConstants.AppointmentStatuses.Confirmed, true)]
+        [InlineData(AppointmentTimeState.InProgress, GlobalConstants.AppointmentStatuses.Pending, false)]
+        [InlineData(AppointmentTimeState.InProgress, GlobalConstants.AppointmentStatuses.Cancelled, false)]
+        public void NoShowNeedsAConfirmedAppointmentThatHasStarted(
+            AppointmentTimeState timeState,
+            string currentStatusName,
+            bool expected)
+        {
+            Assert.Equal(
+                expected,
+                AppointmentStatusRules.IsValidTransition(timeState, currentStatusName, GlobalConstants.AppointmentStatuses.NoShow));
         }
 
         [Theory]
@@ -77,18 +105,17 @@ namespace CharleysNails.Services.Data.Tests.Appointments
             string targetStatusName,
             bool expected)
         {
-            var result = AppointmentStatusRules.IsValidTransition(timeState, targetStatusName);
+            var result = AppointmentStatusRules.IsValidTransition(timeState, GlobalConstants.AppointmentStatuses.Confirmed, targetStatusName);
 
             Assert.Equal(expected, result);
         }
 
         [Theory]
-        [InlineData(AppointmentTimeState.Future, GlobalConstants.AppointmentStatuses.Cancelled)]
-        public void IsValidTransitionIgnoresCurrentStatus(AppointmentTimeState timeState, string targetStatusName)
+        [InlineData(AppointmentTimeState.Future, GlobalConstants.AppointmentStatuses.Confirmed)]
+        public void CancelledFutureAppointmentsCanStillBeChanged(AppointmentTimeState timeState, string targetStatusName)
         {
-            // Time gates the change; the appointment's current status is irrelevant.
             // A future appointment that is already Cancelled can still be moved to another valid status.
-            var result = AppointmentStatusRules.IsValidTransition(timeState, targetStatusName);
+            var result = AppointmentStatusRules.IsValidTransition(timeState, GlobalConstants.AppointmentStatuses.Cancelled, targetStatusName);
 
             Assert.True(result);
         }

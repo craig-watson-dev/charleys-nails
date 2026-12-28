@@ -263,6 +263,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [InlineData(GlobalConstants.AppointmentStatuses.Pending, 600, false, GlobalConstants.AppointmentStatuses.Pending)]
         [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, 600, false, GlobalConstants.AppointmentStatuses.Cancelled)]
         [InlineData(GlobalConstants.AppointmentStatuses.Declined, 600, false, GlobalConstants.AppointmentStatuses.Declined)]
+        [InlineData(GlobalConstants.AppointmentStatuses.NoShow, 600, false, GlobalConstants.AppointmentStatuses.NoShow)]
         public async Task PastConfirmedAppointmentsShouldBecomeCompleted(
             string statusName, int minutesSinceStart, bool hasNailArt, string expected)
         {
@@ -272,6 +273,84 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             Assert.Equal(expected, Assert.Single(await this.Service.GetAllAsync()).AppointmentStatusName);
             Assert.Equal(expected, await this.GetStatusNameAsync(appointment.Id));
+        }
+
+        /*
+         * Staff can mark a confirmed appointment as a no-show from its start on. After it ends it
+         * has become Completed, and No-show is the only change left.
+         */
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(30)]
+        [InlineData(60)]
+        [InlineData(100000)]
+        public async Task NoShowShouldBeAllowedOnceAConfirmedAppointmentHasStarted(int minutesSinceStart)
+        {
+            var user = await this.CreateUserAsync();
+            var appointment = await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Confirmed, TestNow.AddMinutes(-minutesSinceStart), user.Id);
+            var before = await this.Service.GetDetailsByIdAsync(appointment.Id);
+            Assert.Contains(GlobalConstants.AppointmentStatuses.NoShow, before!.AvailableStatuses);
+
+            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.NoShow);
+
+            var after = await this.Service.GetDetailsByIdAsync(appointment.Id);
+            Assert.Equal(GlobalConstants.AppointmentStatuses.NoShow, after!.AppointmentStatusName);
+            Assert.DoesNotContain(GlobalConstants.AppointmentStatuses.NoShow, after.AvailableStatuses);
+        }
+
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed, -1)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Pending, 30)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Pending, 600)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled, 600)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Declined, 600)]
+        public async Task NoShowShouldBeRefusedOtherwise(string statusName, int minutesSinceStart)
+        {
+            var appointment = await this.CreateWithStatusAsync(statusName, TestNow.AddMinutes(-minutesSinceStart));
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.NoShow));
+
+            Assert.Equal(statusName, await this.GetStatusNameAsync(appointment.Id));
+        }
+
+        [Theory]
+        [InlineData(GlobalConstants.AppointmentStatuses.Completed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Confirmed)]
+        [InlineData(GlobalConstants.AppointmentStatuses.Cancelled)]
+        public async Task APastNoShowShouldBeLocked(string targetStatusName)
+        {
+            var appointment = await this.CreateWithStatusAsync(GlobalConstants.AppointmentStatuses.NoShow, TestNow.AddDays(-1));
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => this.Service.SetStatusAsync(appointment.Id, targetStatusName));
+        }
+
+        // A customer can review as soon as the appointment ends, before staff mark the no-show.
+        [Fact]
+        public async Task NoShowShouldRemoveTheReviewFromTheServiceRating()
+        {
+            var user = await this.CreateUserAsync();
+            var visited = await this.CreateWithStatusAsync(GlobalConstants.AppointmentStatuses.Completed, TestNow.AddDays(-2), user.Id);
+            var missed = await this.CreateWithStatusAsync(GlobalConstants.AppointmentStatuses.Completed, TestNow.AddMinutes(-30), user.Id);
+            await this.Service.RateAppointmentAsync(visited.Id, 5, "Lovely");
+            await this.Service.RateAppointmentAsync(missed.Id, 1, "Never went");
+
+            await this.Service.SetStatusAsync(missed.Id, GlobalConstants.AppointmentStatuses.NoShow);
+
+            Assert.Null((await this.Service.GetDetailsByIdAsync(missed.Id))!.RatingValue);
+            var service = await this.DbContext.Services.SingleAsync();
+            Assert.Equal(1, service.ReviewCount);
+            Assert.Equal(5m, service.AverageRating);
+
+            // Corrected before the end: the customer can review again, in the same row.
+            await this.Service.SetStatusAsync(missed.Id, GlobalConstants.AppointmentStatuses.Completed);
+            await this.Service.RateAppointmentAsync(missed.Id, 3);
+
+            Assert.Equal(3, (await this.Service.GetDetailsByIdAsync(missed.Id))!.RatingValue);
+            Assert.Equal(2, await this.DbContext.AppointmentRatings.IgnoreQueryFilters().CountAsync());
         }
 
         // Every page that shows a status must show the up-to-date one, whichever is opened first.
@@ -603,7 +682,8 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                     new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Confirmed, DisplayOrder = 2, IsTerminalStatus = false },
                     new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Declined, DisplayOrder = 3, IsTerminalStatus = true },
                     new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Cancelled, DisplayOrder = 4, IsTerminalStatus = true },
-                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Completed, DisplayOrder = 5, IsTerminalStatus = true });
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.Completed, DisplayOrder = 5, IsTerminalStatus = true },
+                    new AppointmentStatus { Name = GlobalConstants.AppointmentStatuses.NoShow, DisplayOrder = 6, IsTerminalStatus = true });
             }
 
             if (!this.DbContext.Services.Any(x => x.Id == 1))

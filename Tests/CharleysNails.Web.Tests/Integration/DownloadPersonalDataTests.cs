@@ -55,6 +55,13 @@ namespace CharleysNails.Web.Tests.Integration
                       "Status": "Confirmed"
                     },
                     {
+                      "Date": "December 20, 2039, 11:00 AM",
+                      "Service": "Gel & Shine",
+                      "Nail art": "No",
+                      "Price": "$45.00",
+                      "Status": "No-show"
+                    },
+                    {
                       "Date": "December 1, 2039, 10:00 AM",
                       "Service": "Old Manicure",
                       "Nail art": "Yes",
@@ -145,9 +152,10 @@ namespace CharleysNails.Web.Tests.Integration
             var oldest = Create(userId, current, new DateTimeOffset(2039, 11, 1, 9, 0, 0, TimeSpan.Zero), 40m, GlobalConstants.AppointmentStatuses.Completed);
             var middle = Create(userId, removed, new DateTimeOffset(2039, 12, 1, 10, 0, 0, TimeSpan.Zero), 30.5m, GlobalConstants.AppointmentStatuses.Completed, nailArt: true);
             var upcoming = Create(userId, current, new DateTimeOffset(2040, 1, 5, 14, 30, 0, TimeSpan.Zero), 45m, GlobalConstants.AppointmentStatuses.Confirmed);
+            var missed = Create(userId, current, new DateTimeOffset(2039, 12, 20, 11, 0, 0, TimeSpan.Zero), 45m, GlobalConstants.AppointmentStatuses.NoShow);
             var other = Create(otherId, current, new DateTimeOffset(2039, 12, 2, 10, 0, 0, TimeSpan.Zero), 45m, GlobalConstants.AppointmentStatuses.Completed);
 
-            db.Appointments.AddRange(oldest, middle, upcoming, other);
+            db.Appointments.AddRange(oldest, middle, upcoming, missed, other);
             db.AppointmentRatings.AddRange(
                 new AppointmentRating { Appointment = oldest, RatingValue = 4 },
                 new AppointmentRating { Appointment = middle, RatingValue = 5, ReviewText = "Lovely, I'll be back!" },

@@ -20,6 +20,11 @@ namespace CharleysNails.Web.ViewModels.Administration
         public ICollection<string> MonthLabels { get; set; } = new List<string>();
 
         /// <summary>
+        /// Gets or sets the number of appointments this month that the customer did not come to.
+        /// </summary>
+        public int NoShowsThisMonthCount { get; set; }
+
+        /// <summary>
         /// Gets or sets the total number of pending appointments.
         /// </summary>
         public int PendingAppointmentsCount { get; set; }

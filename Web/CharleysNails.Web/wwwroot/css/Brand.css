@@ -240,6 +240,11 @@
     color: #ffffff;
 }
 
+.badge-brand-no-show {
+    background-color: #6B2D6B;
+    color: #ffffff;
+}
+
 /* Form pages without a container: stop a row's negative margins pushing the fields to the edges
    of the screen. This is here because the minifier for site.css cannot read :has(). */
 main > .row:has(.form-control) {

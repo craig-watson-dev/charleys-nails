@@ -1,3 +1,4 @@
+@using CharleysNails.Web.Helpers
 @model CharleysNails.Web.ViewModels.Appointments.AppointmentsListViewModel
 @{
     // Rows are clickable (navigate to the Staff Details page) by default. Public pages that
@@ -30,14 +31,7 @@
         @foreach (var a in Model.Appointments)
         {
             string statusText = a.AppointmentStatusName;
-            string badgeClass = statusText switch
-            {
-                "Confirmed" => "badge-brand-confirmed",
-                "Declined" => "badge-brand-declined",
-                "Completed" => "badge-brand-completed",
-                "Cancelled" => "badge-brand-cancelled",
-                _ => "badge-brand-pending",
-            };
+            string badgeClass = AppointmentStatusStyles.GetBadgeClass(statusText);
 
             <tr class="apptRow" data-href="@(rowClickable ? detailsUrlPrefix + a.Id : null)" data-status="@statusText" data-email="@a.UserEmail" data-service="@a.ServiceName" data-past="@(a.IsPast ? "true" : "false")" style="@(a.IsPast ? "opacity:0.65;" : "")">
                 <td class="apptCellDateTime">@a.ScheduledFor.ToString("f")</td>

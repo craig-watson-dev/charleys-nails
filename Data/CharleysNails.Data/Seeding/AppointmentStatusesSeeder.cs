@@ -8,6 +8,7 @@ namespace CharleysNails.Data.Seeding
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Seeding.Common;
+    using Microsoft.EntityFrameworkCore;
 
     /// <summary>
     /// Seeds the default appointment workflow statuses used by the application.
@@ -17,11 +18,6 @@ namespace CharleysNails.Data.Seeding
         /// <inheritdoc/>
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
-            if (dbContext.AppointmentStatuses.Any())
-            {
-                return;
-            }
-
             var statuses = new AppointmentStatus[]
             {
                 new AppointmentStatus
@@ -59,9 +55,18 @@ namespace CharleysNails.Data.Seeding
                     IsTerminalStatus = true,
                     Name = GlobalConstants.AppointmentStatuses.Completed,
                 },
+                new AppointmentStatus
+                {
+                    Description = "The customer did not come to the appointment.",
+                    DisplayOrder = 6,
+                    IsTerminalStatus = true,
+                    Name = GlobalConstants.AppointmentStatuses.NoShow,
+                },
             };
 
-            await dbContext.AppointmentStatuses.AddRangeAsync(statuses);
+            // Only the missing ones, so a status added later also reaches existing databases.
+            var existingNames = await dbContext.AppointmentStatuses.Select(x => x.Name).ToListAsync();
+            await dbContext.AppointmentStatuses.AddRangeAsync(statuses.Where(x => !existingNames.Contains(x.Name)));
         }
     }
 }
