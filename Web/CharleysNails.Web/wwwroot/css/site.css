@@ -600,6 +600,35 @@ section
 	margin-top: 28px;
 }
 
+.privacyPolicy {
+	padding-bottom: 45px;
+}
+
+.privacyPolicy h2.contentHeading {
+	font-size: 28px;
+}
+
+.privacyPolicy h3.contentHeading {
+	font-size: 20px;
+}
+
+.privacyPolicy p,
+.privacyPolicy ul {
+	max-width: 80ch;
+}
+
+.privacyPolicy ul {
+	list-style: disc;
+	padding-left: 1.25rem;
+	margin-bottom: 1rem;
+}
+
+.privacyPolicy li {
+	font-size: 14px;
+	line-height: 2.14;
+	color: #838383;
+}
+
 /*********************************
 8. Tile Cards
 *********************************/
