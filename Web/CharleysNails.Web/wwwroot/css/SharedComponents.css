@@ -275,7 +275,10 @@ span.field-validation-error {
     margin-bottom: 12px;
 }
 
+/* The space after the price shrinks on narrow cards, so nothing in the row wraps. */
 .tileCardPrice {
+    flex: 0 1 100px;
+    min-width: max-content;
     font-size: 14px;
     font-weight: 600;
     color: #330033;
@@ -284,7 +287,12 @@ span.field-validation-error {
 .tileCardDuration {
     font-size: 15px;
     font-weight: 500;
-    padding-left: 50px;
+    white-space: nowrap;
+}
+
+.tileCardPriceRow .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .tileCardToggleForm {
