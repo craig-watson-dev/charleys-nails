@@ -7,6 +7,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
     using CharleysNails.Data;
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Web.Demo;
     using CharleysNails.Web.ViewModels.Administration;
     using CharleysNails.Web.ViewModels.Common.Pagination;
     using Microsoft.AspNetCore.Identity;
@@ -57,7 +58,7 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
             return this.View(viewModel);
         }
 
-        public async Task<IActionResult> Edit(string id)
+        public async Task<IActionResult> Edit(string id, [FromServices] DemoOptions demo)
         {
             var role = await this.roleManager.FindByIdAsync(id);
             if (role == null)
@@ -65,7 +66,8 @@ namespace CharleysNails.Web.Areas.Administration.Controllers
                 return this.NotFound();
             }
 
-            if (IsBuiltInRole(role.Name))
+            // Demo accounts get the form read-only, so they may open any role.
+            if (IsBuiltInRole(role.Name) && !demo.IsLockedAccount(this.User))
             {
                 this.SetFailMessage(BuiltInRoleMessage);
                 return this.RedirectToAction(nameof(this.Index));

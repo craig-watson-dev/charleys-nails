@@ -63,6 +63,58 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         [Fact]
+        public async Task OnlyDemoAdminShouldSeeRolesReadOnlyWithANote()
+        {
+            const string RolesUrl = "/Administration/Roles";
+            const string Note = "Editing roles works on real accounts. It's turned off for shared demo accounts so visitors can't lock each other out.";
+            const string DisabledSave = "<button type=\"submit\" class=\"btn btn-brand-confirm\" disabled=\"disabled\">\\s*<i class=\"fas fa-save\">";
+            const string DisabledEdit = "<button [^>]*roleEditTrigger[^>]*disabled=";
+            using var factory = new DemoWebApplicationFactory();
+            var ids = await GetIdsAsync(factory);
+            string builtInRoleId;
+            using (var scope = factory.Services.CreateScope())
+            {
+                builtInRoleId = await GetDb(scope).Roles
+                    .Where(x => x.Name == GlobalConstants.CustomerRoleName).Select(x => x.Id).SingleAsync();
+            }
+
+            var customEditUrl = RolesUrl + "/Edit/" + ids.CustomRoleId;
+            var builtInEditUrl = RolesUrl + "/Edit/" + builtInRoleId;
+            var manageUserUrl = RolesUrl + "/ManageUser/" + ids.CustomerId;
+
+            var demo = await factory.SignInAsync(SeedAccounts.DemoAdminEmail, Shared);
+            foreach (var url in new[] { RolesUrl, customEditUrl, builtInEditUrl, manageUserUrl })
+            {
+                var response = await demo.GetAsync(url);
+                Assert.Equal(url, response.RequestMessage!.RequestUri!.AbsolutePath);
+                Assert.Contains(Note, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+            }
+
+            var demoIndex = await demo.GetStringAsync(RolesUrl);
+            Assert.DoesNotMatch(DisabledEdit, demoIndex);
+            Assert.Matches("<input [^>]*id=\"roleInlineEditName\"[^>]*disabled=", demoIndex);
+            Assert.Matches(DisabledSave, demoIndex);
+
+            foreach (var url in new[] { customEditUrl, builtInEditUrl })
+            {
+                var body = await demo.GetStringAsync(url);
+                Assert.Matches("<input [^>]*disabled=\"disabled\"[^>]*name=\"Name\"", body);
+                Assert.Matches(DisabledSave, body);
+            }
+
+            var owner = await factory.SignInAsync(SeedAccounts.AdminEmail, DemoWebApplicationFactory.AdminPassword);
+            foreach (var url in new[] { RolesUrl, customEditUrl, manageUserUrl })
+            {
+                var body = await owner.GetStringAsync(url);
+                Assert.DoesNotContain("demo-note", body, StringComparison.Ordinal);
+                Assert.DoesNotMatch(DisabledSave, body);
+            }
+
+            Assert.Matches(DisabledEdit, await owner.GetStringAsync(RolesUrl));
+            Assert.Equal(RolesUrl, (await owner.GetAsync(builtInEditUrl)).RequestMessage!.RequestUri!.AbsolutePath);
+        }
+
+        [Fact]
         public async Task DemoAdminShouldNotBeAbleToChangeRoles()
         {
             using var factory = new DemoWebApplicationFactory();
