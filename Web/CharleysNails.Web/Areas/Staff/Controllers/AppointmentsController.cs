@@ -87,7 +87,8 @@ public class AppointmentsController : StaffBaseController
     /// <param name="id">The id of the appointment to update.</param>
     /// <param name="statusName">The target status name.</param>
     /// <returns>
-    /// A JSON result indicating success and echoing the new status name.
+    /// A JSON result indicating success and echoing the new status name, or a message for
+    /// staff when another booking has taken the appointment's time.
     /// </returns>
     [HttpPost]
     public async Task<IActionResult> SetStatus(int id, string statusName)
@@ -95,6 +96,14 @@ public class AppointmentsController : StaffBaseController
         try
         {
             await this.appointmentsService.SetStatusAsync(id, statusName);
+        }
+        catch (SlotTakenException)
+        {
+            return this.Json(new
+            {
+                success = false,
+                message = "Another booking now has this time, so this appointment can't be confirmed.",
+            });
         }
         catch (InvalidOperationException)
         {

@@ -10,6 +10,7 @@ namespace CharleysNails.Services.Data.Appointments
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Repositories.Common;
+    using CharleysNails.Services.Data.Availability;
     using CharleysNails.Services.Data.Time;
     using CharleysNails.Services.Mapping.Mappers;
     using CharleysNails.Web.ViewModels.Administration;
@@ -25,6 +26,7 @@ namespace CharleysNails.Services.Data.Appointments
         private readonly IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository;
         private readonly IRepository<AppointmentStatus> appointmentStatusesRepository;
         private readonly IDeletableEntityRepository<Service> servicesRepository;
+        private readonly IAvailabilityService availabilityService;
         private readonly ISystemClock clock;
 
         /// <summary>
@@ -44,6 +46,9 @@ namespace CharleysNails.Services.Data.Appointments
         /// The services repository, used to capture the price at booking time
         /// and to keep service rating totals up to date.
         /// </param>
+        /// <param name="availabilityService">
+        /// Checks that a time is still free before an appointment takes it back.
+        /// </param>
         /// <param name="clock">
         /// The system clock abstraction for resolving the current time.
         /// </param>
@@ -52,12 +57,14 @@ namespace CharleysNails.Services.Data.Appointments
             IDeletableEntityRepository<AppointmentRating> appointmentRatingsRepository,
             IRepository<AppointmentStatus> appointmentStatusesRepository,
             IDeletableEntityRepository<Service> servicesRepository,
+            IAvailabilityService availabilityService,
             ISystemClock clock)
         {
             this.appointmentsRepository = appointmentsRepository;
             this.appointmentRatingsRepository = appointmentRatingsRepository;
             this.appointmentStatusesRepository = appointmentStatusesRepository;
             this.servicesRepository = servicesRepository;
+            this.availabilityService = availabilityService;
             this.clock = clock;
         }
 
@@ -168,6 +175,8 @@ namespace CharleysNails.Services.Data.Appointments
         /// <inheritdoc/>
         public async Task<AppointmentDetailsViewModel?> GetDetailsByIdAsync(int id)
         {
+            await this.CompletePastAppointmentsAsync();
+
             var details = await AppointmentMapper.ProjectToDetailsViewModels(
                     this.AppointmentsToDisplay()
                         .Where(x => x.Id == id))
@@ -357,6 +366,8 @@ namespace CharleysNails.Services.Data.Appointments
         /// <inheritdoc/>
         public async Task<IReadOnlyList<AppointmentExportViewModel>> GetExportByUserAsync(string userId)
         {
+            await this.CompletePastAppointmentsAsync();
+
             var appointments = await this.AppointmentsToDisplay()
                 .Where(x => x.UserId == userId)
                 .OrderByDescending(x => x.ScheduledFor)
@@ -482,6 +493,20 @@ namespace CharleysNails.Services.Data.Appointments
         /// <inheritdoc/>
         public async Task SetStatusAsync(int id, string statusName)
         {
+            // Checking that the time is free and taking it must run as one step; see BookingGate.
+            await BookingGate.Instance.WaitAsync();
+            try
+            {
+                await this.ChangeStatusAsync(id, statusName);
+            }
+            finally
+            {
+                BookingGate.Instance.Release();
+            }
+        }
+
+        private async Task ChangeStatusAsync(int id, string statusName)
+        {
             var appointment = await this.appointmentsRepository
                 .All()
                 .Include(x => x.Service)
@@ -493,9 +518,13 @@ namespace CharleysNails.Services.Data.Appointments
                     $"Appointment with id '{id}' was not found.");
             }
 
+            var totalMinutes = AppointmentDuration.GetTotalMinutes(
+                appointment.Service.DurationMinutes,
+                appointment.HasNailArt);
+
             var timeState = AppointmentStatusRules.GetTimeState(
                 appointment.ScheduledFor,
-                AppointmentDuration.GetTotalMinutes(appointment.Service.DurationMinutes, appointment.HasNailArt),
+                totalMinutes,
                 this.clock.NowFakeUtc());
 
             if (!AppointmentStatusRules.IsValidTransition(timeState, statusName))
@@ -516,7 +545,69 @@ namespace CharleysNails.Services.Data.Appointments
                     $"Appointment status '{statusName}' was not found.");
             }
 
+            // A declined or cancelled appointment gave up its time, so it may only be confirmed
+            // again if nobody else has taken it. A pending one still holds its time.
+            if (statusName == GlobalConstants.AppointmentStatuses.Confirmed &&
+                await this.HasGivenUpItsTimeAsync(appointment) &&
+                !await this.availabilityService.IsTimeFreeAsync(appointment.ScheduledFor, totalMinutes, id))
+            {
+                throw new SlotTakenException(id);
+            }
+
             appointment.AppointmentStatusId = statusId;
+
+            await this.appointmentsRepository.SaveChangesAsync();
+        }
+
+        private async Task<bool> HasGivenUpItsTimeAsync(Appointment appointment)
+            => await this.appointmentStatusesRepository
+                .AllAsNoTracking()
+                .AnyAsync(x =>
+                    x.Id == appointment.AppointmentStatusId &&
+                    (x.Name == GlobalConstants.AppointmentStatuses.Declined ||
+                     x.Name == GlobalConstants.AppointmentStatuses.Cancelled));
+
+        /// <summary>
+        /// Marks confirmed appointments that have ended as Completed. It runs before appointments
+        /// are read rather than on a timer, which would keep a paused demo database awake.
+        /// Pending appointments are left alone: nobody confirmed that they would take place.
+        /// </summary>
+        private async Task CompletePastAppointmentsAsync()
+        {
+            var now = this.clock.NowFakeUtc();
+
+            // Includes appointments whose customer or service has since been removed.
+            var started = await this.appointmentsRepository
+                .AllWithDeleted()
+                .Include(x => x.Service)
+                .Where(x =>
+                    !x.IsDeleted &&
+                    x.ScheduledFor <= now &&
+                    x.AppointmentStatus.Name == GlobalConstants.AppointmentStatuses.Confirmed)
+                .ToListAsync();
+
+            var ended = started
+                .Where(x => AppointmentStatusRules.GetTimeState(
+                    x.ScheduledFor,
+                    AppointmentDuration.GetTotalMinutes(x.Service.DurationMinutes, x.HasNailArt),
+                    now) == AppointmentTimeState.Past)
+                .ToList();
+
+            if (ended.Count == 0)
+            {
+                return;
+            }
+
+            var completedStatusId = await this.appointmentStatusesRepository
+                .AllAsNoTracking()
+                .Where(x => x.Name == GlobalConstants.AppointmentStatuses.Completed)
+                .Select(x => x.Id)
+                .FirstAsync();
+
+            foreach (var appointment in ended)
+            {
+                appointment.AppointmentStatusId = completedStatusId;
+            }
 
             await this.appointmentsRepository.SaveChangesAsync();
         }
@@ -536,6 +627,8 @@ namespace CharleysNails.Services.Data.Appointments
         /// </summary>
         private async Task<List<AppointmentViewModel>> ToViewModelsAsync(IQueryable<Appointment> query)
         {
+            await this.CompletePastAppointmentsAsync();
+
             var appointments = await AppointmentMapper.ProjectToViewModels(query).ToListAsync();
             var now = this.clock.NowFakeUtc();
 

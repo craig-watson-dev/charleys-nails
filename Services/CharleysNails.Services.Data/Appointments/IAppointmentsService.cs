@@ -135,7 +135,8 @@ namespace CharleysNails.Services.Data.Appointments
         /// Changes the given appointment's status to the named status, enforcing the
         /// time-based transition rules. Throws if the transition is not permitted for the
         /// appointment's current time state (e.g. changing a past appointment, or marking a
-        /// future appointment Completed).
+        /// future appointment Completed). Throws <see cref="SlotTakenException"/> when a declined or
+        /// cancelled appointment cannot be confirmed because another booking now holds its time.
         /// </summary>
         /// <param name="id">The id of the appointment to update.</param>
         /// <param name="statusName">The target status name.</param>
