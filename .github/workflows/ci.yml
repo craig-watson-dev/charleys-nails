@@ -36,3 +36,8 @@ jobs:
       # The tests use the EF Core in-memory provider, so no database service is needed.
       - name: Test
         run: dotnet test CharleysNails.sln --no-build --configuration Release --logger "console;verbosity=normal"
+
+      - name: Check that a deploy does not break the running app
+        run: |
+          dotnet publish Web/CharleysNails.Web --no-build --configuration Release --output "$RUNNER_TEMP/publish"
+          bash .github/scripts/check-deploy.sh "$RUNNER_TEMP/publish"

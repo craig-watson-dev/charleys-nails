@@ -174,6 +174,8 @@ The app refuses to start if a required setting is missing or still has the local
 
 Publish with `dotnet publish Web/CharleysNails.Web -c Release` from a clean checkout. Publishing from a working folder also copies any images you uploaded locally.
 
+The startup command must be `bash /home/site/wwwroot/start.sh`; the pipeline sets it. A deploy overwrites the site's files while the old version is still running, which used to make every page fail for about 30 seconds. `start.sh` runs the app from its own copy of the code, so the old version keeps working until Azure replaces it. To go back to Azure's default, clear the startup command (Configuration → General settings) and remove `startUpCommand` from `azure-pipelines.yml`.
+
 With demo mode on:
 
 - **Paused database:** the free Azure SQL tier pauses when idle and takes about a minute to resume. Meanwhile visitors see a "waking up" page that reloads every 10 seconds until the page they asked for is ready. Submitted forms wait instead, so nothing typed is lost.
