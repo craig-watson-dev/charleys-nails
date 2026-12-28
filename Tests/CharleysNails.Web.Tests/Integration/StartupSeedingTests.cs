@@ -107,10 +107,11 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.NotEmpty(appointments);
             Assert.All(appointments, x =>
             {
-                var isWeekend = x.Start.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+                var hours = AppointmentSettings.GetOpeningHours(x.Start.DayOfWeek);
+                Assert.True(hours != null, $"{x.Start:ddd yyyy-MM-dd} is a closed day");
                 var day = new DateTimeOffset(x.Start.Date, TimeSpan.Zero);
-                var open = day.AddHours(isWeekend ? AppointmentSettings.WeekendOpeningHour : AppointmentSettings.WeekdayOpeningHour);
-                var close = day.AddHours(isWeekend ? AppointmentSettings.WeekendClosingHour : AppointmentSettings.WeekdayClosingHour);
+                var open = day.AddHours(hours!.Value.Open);
+                var close = day.AddHours(hours.Value.Close);
 
                 Assert.True(x.Start >= open && x.End <= close, $"{x.Start:ddd yyyy-MM-dd HH:mm} to {x.End:HH:mm} is outside opening hours");
             });

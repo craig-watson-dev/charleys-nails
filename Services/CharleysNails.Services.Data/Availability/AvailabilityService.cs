@@ -73,11 +73,14 @@ namespace CharleysNails.Services.Data.Availability
                 AppointmentDuration.GetTotalMinutes(service.DurationMinutes, hasNailArt);
 
             // Generate every candidate start time that fits within the day's opening hours.
-            var (open, close) = GetWorkingHours(date.DayOfWeek);
+            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date.DayOfWeek) is not { } hours)
+            {
+                return Enumerable.Empty<DateTimeOffset>();
+            }
 
             var candidates = GenerateCandidateSlots(
-                open,
-                close,
+                new TimeOnly(hours.Open, 0),
+                new TimeOnly(hours.Close, 0),
                 requestedDuration);
 
             if (candidates.Count == 0)
@@ -141,30 +144,6 @@ namespace CharleysNails.Services.Data.Availability
                 start >= booking.End.AddMinutes(BufferMinutes) ||
                 end.AddMinutes(BufferMinutes) <= booking.Start);
         }
-
-        /// <summary>
-        /// Gets the salon's opening and closing times for a given day of week,
-        /// using the weekend hours for Saturday and Sunday and the weekday hours otherwise.
-        /// </summary>
-        /// <param name="day">The day of week to get hours for.</param>
-        /// <returns>A tuple of the opening and closing times for that day.</returns>
-        private static (TimeOnly Open, TimeOnly Close) GetWorkingHours(
-            DayOfWeek day)
-            => day is DayOfWeek.Saturday or DayOfWeek.Sunday
-                ? (
-                    new TimeOnly(
-                        GlobalConstants.AppointmentSettings.WeekendOpeningHour,
-                        GlobalConstants.AppointmentSettings.DefaultMinute),
-                    new TimeOnly(
-                        GlobalConstants.AppointmentSettings.WeekendClosingHour,
-                        GlobalConstants.AppointmentSettings.DefaultMinute))
-                : (
-                    new TimeOnly(
-                        GlobalConstants.AppointmentSettings.WeekdayOpeningHour,
-                        GlobalConstants.AppointmentSettings.DefaultMinute),
-                    new TimeOnly(
-                        GlobalConstants.AppointmentSettings.WeekdayClosingHour,
-                        GlobalConstants.AppointmentSettings.DefaultMinute));
 
         /// <summary>
         /// Generates every candidate start time between the opening and closing times,

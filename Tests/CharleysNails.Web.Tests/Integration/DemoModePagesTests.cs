@@ -134,6 +134,11 @@ namespace CharleysNails.Web.Tests.Integration
             {
                 serviceId = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Services.Select(x => x.Id).FirstAsync();
                 var day = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(3));
+                if (day.DayOfWeek == DayOfWeek.Sunday)
+                {
+                    day = day.AddDays(1);
+                }
+
                 slot = (await scope.ServiceProvider.GetRequiredService<IAvailabilityService>()
                     .GetAvailableSlotsAsync(day, serviceId, false)).Last();
             }

@@ -66,7 +66,7 @@ It has since been reworked into a single-salon application: the multi-salon, cit
 - Create roles and assign them to users; the built-in roles cannot be renamed or deleted
 
 **Booking rules**
-- Opening hours: weekdays 4:00 pm to 8:00 pm, weekends 10:00 am to 6:00 pm (Pacific time)
+- Opening hours: Monday to Friday 10 am to 7 pm, Saturday 10 am to 6 pm, closed Sunday (Pacific time); set once in `AppointmentSettings`, which the footer also reads
 - Slots start every 30 minutes, with a 10-minute buffer before and after each appointment
 - Declined and cancelled appointments free their slot; they can only be confirmed again while it is still free
 - Confirmed appointments become completed once they have ended

@@ -129,34 +129,6 @@
     margin-top: -5px;
 }
 
-.footer_hours {
-    background: rgba(22,22,23,0.61);
-    padding-left: 27px;
-    padding-top: 17px;
-    padding-bottom: 60px;
-    padding-right: 30px;
-}
-
-.footer_hours_title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #FFFFFF;
-}
-
-.hours_list {
-    margin-top: 47px;
-}
-
-    .hours_list li div {
-        font-size: 14px;
-        font-weight: 500;
-        color: #FFFFFF;
-    }
-
-    .hours_list li:not(:last-child) {
-        margin-bottom: 27px;
-    }
-
 .footer_phone span {
     font-size: 14px;
     font-weight: 600;
@@ -282,6 +254,20 @@ Footer social / book now / contact
         font-size: 1.26rem;
         margin-right: 10px;
     }
+
+.footer-hours {
+    color: #d3d3d3;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.footer-hours-title {
+    color: #F0D58C;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 4px;
+}
 
 .footer-logo-wrapper {
     display: inline-flex;

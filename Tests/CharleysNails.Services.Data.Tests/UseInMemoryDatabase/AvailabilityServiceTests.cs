@@ -29,51 +29,41 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
          */
 
         [Fact]
-        public async Task EmptyWeekday_30MinService_Returns8Slots()
+        public async Task EmptyWeekday_30MinService_Returns18Slots()
         {
             var serviceId = await this.SeedServiceAsync(
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayStandardSlotCount, slots.Count);
-            Assert.Equal(CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour), slots[0]);
-            Assert.Equal(
-                CreateDateTime(
-                    Monday,
-                    GlobalConstants.AppointmentSettings.WeekdayLastStandardSlotHour,
-                    GlobalConstants.AppointmentSettings.LastStandardSlotMinute),
-                slots[^1]);
+            Assert.Equal(18, slots.Count);
+            Assert.Equal(CreateDateTime(Monday, 10), slots[0]);
+            Assert.Equal(CreateDateTime(Monday, 18, 30), slots[^1]);
         }
 
         [Fact]
-        public async Task EmptyWeekend_30MinService_Returns16Slots()
+        public async Task EmptySaturday_30MinService_Returns16Slots()
         {
             var serviceId = await this.SeedServiceAsync(
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Saturday, serviceId)).ToList();
 
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekendStandardSlotCount, slots.Count);
-            Assert.Equal(CreateDateTime(Saturday, GlobalConstants.AppointmentSettings.WeekendOpeningHour), slots[0]);
-            Assert.Equal(
-                CreateDateTime(
-                    Saturday,
-                    GlobalConstants.AppointmentSettings.WeekendLastStandardSlotHour,
-                    GlobalConstants.AppointmentSettings.LastStandardSlotMinute),
-                slots[^1]);
+            Assert.Equal(16, slots.Count);
+            Assert.Equal(CreateDateTime(Saturday, 10), slots[0]);
+            Assert.Equal(CreateDateTime(Saturday, 17, 30), slots[^1]);
         }
 
         [Fact]
-        public async Task EmptyWeekday_90MinService_Returns6Slots()
+        public async Task EmptyWeekday_90MinService_Returns16Slots()
         {
             var serviceId = await this.SeedServiceAsync(durationMinutes: 90);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
-            Assert.Equal(6, slots.Count);
-            Assert.Equal(CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour), slots[0]);
-            Assert.Equal(CreateDateTime(Monday, 18, 30), slots[^1]);
+            Assert.Equal(16, slots.Count);
+            Assert.Equal(CreateDateTime(Monday, 10), slots[0]);
+            Assert.Equal(CreateDateTime(Monday, 17, 30), slots[^1]);
         }
 
         /*
@@ -84,10 +74,10 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [Fact]
         public async Task SingleApptCoversEntireDay_ReturnsEmpty()
         {
-            var existingServiceId = await this.SeedServiceAsync(durationMinutes: 240);
+            var existingServiceId = await this.SeedServiceAsync(durationMinutes: 540);
 
             await this.SeedAppointmentAsync(
-                CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour),
+                CreateDateTime(Monday, 10),
                 existingServiceId);
 
             var requestedServiceId = await this.SeedServiceAsync(
@@ -105,19 +95,14 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
 
             await this.SeedAppointmentAsync(
-                CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour),
+                CreateDateTime(Monday, 10),
                 serviceId);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
-            Assert.Equal(6, slots.Count);
-            Assert.Equal(CreateDateTime(Monday, 17), slots[0]);
-            Assert.Equal(
-                CreateDateTime(
-                    Monday,
-                    GlobalConstants.AppointmentSettings.WeekdayLastStandardSlotHour,
-                    GlobalConstants.AppointmentSettings.LastStandardSlotMinute),
-                slots[^1]);
+            Assert.Equal(16, slots.Count);
+            Assert.Equal(CreateDateTime(Monday, 11), slots[0]);
+            Assert.Equal(CreateDateTime(Monday, 18, 30), slots[^1]);
         }
 
         [Fact]
@@ -131,7 +116,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
-            Assert.Equal(4, slots.Count);
+            Assert.Equal(14, slots.Count);
             Assert.Contains(CreateDateTime(Monday, 16), slots);
             Assert.DoesNotContain(CreateDateTime(Monday, 16, 30), slots);
             Assert.DoesNotContain(CreateDateTime(Monday, 17), slots);
@@ -172,25 +157,25 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
             Assert.NotEmpty(slots);
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayOpeningHour, slots[0].Hour);
+            Assert.Equal(10, slots[0].Hour);
             Assert.Equal(GlobalConstants.AppointmentSettings.DefaultMinute, slots[0].Minute);
         }
 
         [Fact]
         public async Task ServiceFillsWindowExactly_ReturnsOneSlot()
         {
-            var serviceId = await this.SeedServiceAsync(durationMinutes: 240);
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 540);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
             Assert.Single(slots);
-            Assert.Equal(CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour), slots[0]);
+            Assert.Equal(CreateDateTime(Monday, 10), slots[0]);
         }
 
         [Fact]
         public async Task ServiceOneMinuteOverClose_ReturnsEmpty()
         {
-            var serviceId = await this.SeedServiceAsync(durationMinutes: 241);
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 541);
 
             var slots = await this.Service.GetAvailableSlotsAsync(Monday, serviceId);
 
@@ -200,7 +185,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [Fact]
         public async Task ServiceLongerThanWeekdayWindow_ReturnsEmpty()
         {
-            var serviceId = await this.SeedServiceAsync(durationMinutes: 300);
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 600);
 
             var slots = await this.Service.GetAvailableSlotsAsync(Monday, serviceId);
 
@@ -208,7 +193,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         }
 
         [Fact]
-        public async Task ServiceLongerThanWeekendWindow_ReturnsEmpty()
+        public async Task ServiceLongerThanSaturdayWindow_ReturnsEmpty()
         {
             var serviceId = await this.SeedServiceAsync(durationMinutes: 500);
 
@@ -233,9 +218,9 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 serviceId,
                 hasNailArt: true)).ToList();
 
-            Assert.Equal(7, slots.Count);
-            Assert.Equal(CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour), slots[0]);
-            Assert.Equal(CreateDateTime(Monday, 19), slots[^1]);
+            Assert.Equal(17, slots.Count);
+            Assert.Equal(CreateDateTime(Monday, 10), slots[0]);
+            Assert.Equal(CreateDateTime(Monday, 18), slots[^1]);
         }
 
         [Fact]
@@ -245,7 +230,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
 
             await this.SeedAppointmentAsync(
-                CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour),
+                CreateDateTime(Monday, 10),
                 existingServiceId,
                 hasNailArt: true);
 
@@ -254,14 +239,9 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, requestedServiceId)).ToList();
 
-            Assert.Equal(5, slots.Count);
-            Assert.Equal(CreateDateTime(Monday, 17, 30), slots[0]);
-            Assert.Equal(
-                CreateDateTime(
-                    Monday,
-                    GlobalConstants.AppointmentSettings.WeekdayLastStandardSlotHour,
-                    GlobalConstants.AppointmentSettings.LastStandardSlotMinute),
-                slots[^1]);
+            Assert.Equal(15, slots.Count);
+            Assert.Equal(CreateDateTime(Monday, 11, 30), slots[0]);
+            Assert.Equal(CreateDateTime(Monday, 18, 30), slots[^1]);
         }
 
         /*
@@ -269,7 +249,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
          */
 
         [Fact]
-        public async Task WeekdaySlots_StartAt4PMAndEndAt730PM()
+        public async Task WeekdaySlots_StartAt10AMAndEndAt630PM()
         {
             var serviceId = await this.SeedServiceAsync(
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
@@ -277,14 +257,14 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
             Assert.NotEmpty(slots);
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayOpeningHour, slots.First().Hour);
+            Assert.Equal(10, slots.First().Hour);
             Assert.Equal(GlobalConstants.AppointmentSettings.DefaultMinute, slots.First().Minute);
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayLastStandardSlotHour, slots.Last().Hour);
-            Assert.Equal(GlobalConstants.AppointmentSettings.LastStandardSlotMinute, slots.Last().Minute);
+            Assert.Equal(18, slots.Last().Hour);
+            Assert.Equal(30, slots.Last().Minute);
         }
 
         [Fact]
-        public async Task WeekendSlots_StartAt10AMAndEndAt530PM()
+        public async Task SaturdaySlots_StartAt10AMAndEndAt530PM()
         {
             var serviceId = await this.SeedServiceAsync(
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
@@ -292,15 +272,27 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var slots = (await this.Service.GetAvailableSlotsAsync(Saturday, serviceId)).ToList();
 
             Assert.NotEmpty(slots);
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekendOpeningHour, slots.First().Hour);
+            Assert.Equal(10, slots.First().Hour);
             Assert.Equal(GlobalConstants.AppointmentSettings.DefaultMinute, slots.First().Minute);
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekendLastStandardSlotHour, slots.Last().Hour);
-            Assert.Equal(GlobalConstants.AppointmentSettings.LastStandardSlotMinute, slots.Last().Minute);
+            Assert.Equal(17, slots.Last().Hour);
+            Assert.Equal(30, slots.Last().Minute);
         }
 
         /*
          * These tests verify special availability cases.
          */
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Sunday_ReturnsNoSlots(bool hasNailArt)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var slots = await this.Service.GetAvailableSlotsAsync(Saturday.AddDays(1), serviceId, hasNailArt);
+
+            Assert.Empty(slots);
+        }
 
         [Fact]
         public async Task UnknownServiceId_ReturnsEmpty()
@@ -317,7 +309,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var existingServiceId = await this.SeedServiceAsync(durationMinutes: 240);
 
             await this.SeedAppointmentAsync(
-                CreateDateTime(tuesday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour),
+                CreateDateTime(tuesday, 10),
                 existingServiceId);
 
             var requestedServiceId = await this.SeedServiceAsync(
@@ -325,7 +317,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, requestedServiceId)).ToList();
 
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayStandardSlotCount, slots.Count);
+            Assert.Equal(18, slots.Count);
         }
 
         [Theory]
@@ -336,14 +328,14 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var serviceId = await this.SeedServiceAsync(
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
 
-            var openingSlot = CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour);
+            var openingSlot = CreateDateTime(Monday, 10);
 
             await this.SeedAppointmentAsync(openingSlot, serviceId, statusName: statusName);
 
             var slots = (await this.Service.GetAvailableSlotsAsync(Monday, serviceId)).ToList();
 
             Assert.Contains(openingSlot, slots);
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekdayStandardSlotCount, slots.Count);
+            Assert.Equal(18, slots.Count);
         }
 
         [Theory]
@@ -355,7 +347,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var serviceId = await this.SeedServiceAsync(
                 GlobalConstants.AppointmentSettings.SlotGranularityMinutes);
 
-            var openingSlot = CreateDateTime(Monday, GlobalConstants.AppointmentSettings.WeekdayOpeningHour);
+            var openingSlot = CreateDateTime(Monday, 10);
 
             await this.SeedAppointmentAsync(openingSlot, serviceId, statusName: statusName);
 
@@ -372,7 +364,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var before = (await this.Service.GetAvailableSlotsAsync(Saturday, serviceId)).ToList();
 
-            Assert.Equal(GlobalConstants.AppointmentSettings.WeekendStandardSlotCount, before.Count);
+            Assert.Equal(16, before.Count);
 
             var bookedSlot = before[0];
 

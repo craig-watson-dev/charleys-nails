@@ -1,6 +1,7 @@
 ﻿@using CharleysNails.Data.Common
 @using Microsoft.AspNetCore.Identity
 @using CharleysNails.Data.Models
+@using CharleysNails.Web.Helpers
 @inject SignInManager<ApplicationUser> SignInManager
 
 <!--**********************************************************************************************************************************************
@@ -14,6 +15,8 @@
     *    ├── Book Now
     *    │
     *    ├── Contact Info
+    *    │
+    *    ├── Opening Hours
     *    │
     *    └── Footer Navigation   (Partial)
     *
@@ -71,6 +74,15 @@
                             <div><a href="#" class="footer-social-icon" aria-label="Location"><i class="fas fa-map-marker-alt"></i></a> North Vancouver, BC</div>
                             <div><a href="mailto:hello@example.com" class="footer-social-icon" aria-label="Email"><i class="fas fa-envelope"></i></a> hello@example.com</div>
                             @await Component.InvokeAsync("FooterPhone")
+                        </div>
+
+                        <!-- Opening Hours -->
+                        <div class="footer-hours mt-4">
+                            <h2 class="footer-hours-title">Opening Hours</h2>
+                            @foreach (var (days, hours) in OpeningHoursText.GetLines())
+                            {
+                                <div>@days · @hours</div>
+                            }
                         </div>
 
                         <div class="copyright">
