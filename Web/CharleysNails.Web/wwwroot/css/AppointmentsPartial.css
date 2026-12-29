@@ -53,8 +53,9 @@
     width: 100px;
 }
 
+/* Long dates wrap into two even lines when the column is too narrow for them. */
 .apptCellDateTime {
-    white-space: nowrap;
+    text-wrap: balance;
 }
 
 .apptCellClient {

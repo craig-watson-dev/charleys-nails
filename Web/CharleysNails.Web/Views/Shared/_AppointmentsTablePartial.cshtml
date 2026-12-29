@@ -34,7 +34,7 @@
             string badgeClass = AppointmentStatusStyles.GetBadgeClass(statusText);
 
             <tr class="apptRow" data-href="@(rowClickable ? detailsUrlPrefix + a.Id : null)" data-status="@statusText" data-email="@a.UserEmail" data-service="@a.ServiceName" data-past="@(a.IsPast ? "true" : "false")" style="@(a.IsPast ? "opacity:0.65;" : "")">
-                <td class="apptCellDateTime">@a.ScheduledFor.ToString("f")</td>
+                <td class="apptCellDateTime">@a.ScheduledFor.ToDisplayString()</td>
                 @if (showClientColumn)
                 {
                     <td class="apptCellClient">

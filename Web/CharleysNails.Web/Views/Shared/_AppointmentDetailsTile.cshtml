@@ -90,7 +90,7 @@
                         </div>
                     </div>
                     <div class="detailsAppointmentCol">
-                        <div class="detailsApptDate">@Model.ScheduledFor.ToString("f")</div>
+                        <div class="detailsApptDate">@Model.ScheduledFor.ToDisplayString()</div>
                         <div class="detailsFieldRow">
                             <span class="detailsLabel">Nail art:</span>
                             <span>@(Model.HasNailArt ? "Yes" : "No")</span>

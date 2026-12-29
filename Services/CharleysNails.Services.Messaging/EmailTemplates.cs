@@ -3,10 +3,10 @@
 namespace CharleysNails.Services.Messaging;
 
 using System;
-using System.Globalization;
 using System.Net;
 using System.Text.Encodings.Web;
 
+using CharleysNails.Data.Common;
 using CharleysNails.Data.Models;
 
 /// <summary>
@@ -35,7 +35,7 @@ internal static class EmailTemplates
         Page($"{Greeting(user)}<p>Reset your password by {linkHtml}.</p>");
 
     internal static string BookingConfirmationBody(ApplicationUser user, string serviceName, string salonName, DateTime scheduledFor) =>
-        Page($"{Greeting(user)}<p>Your appointment for <strong>{WebUtility.HtmlEncode(serviceName)}</strong> at <strong>{WebUtility.HtmlEncode(salonName)}</strong> is confirmed for {scheduledFor.ToString("f", CultureInfo.InvariantCulture)}.</p>");
+        Page($"{Greeting(user)}<p>Your appointment for <strong>{WebUtility.HtmlEncode(serviceName)}</strong> at <strong>{WebUtility.HtmlEncode(salonName)}</strong> is confirmed for {scheduledFor.ToDisplayString()}.</p>");
 
     /// <summary>
     /// Wraps an email's content in the site's look. Email programs that don't load web fonts show

@@ -148,7 +148,7 @@ namespace CharleysNails.Web.Tests.Integration
             {
                 ["ServiceId"] = serviceId.ToString(CultureInfo.InvariantCulture),
                 ["Date"] = slot.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture),
-                ["Time"] = slot.ToString("h:mmtt", CultureInfo.InvariantCulture),
+                ["Time"] = slot.ToString("h:mm tt", CultureInfo.InvariantCulture),
                 ["HasNailArt"] = "false",
             });
 
@@ -156,15 +156,16 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Contains("Your booking is confirmed", outbox, StringComparison.Ordinal);
             Assert.Contains("To " + CustomerEmail, outbox, StringComparison.Ordinal);
             Assert.Contains("sandbox=\"\"", outbox, StringComparison.Ordinal);
+            Assert.Contains(slot.ToString("h:mm tt", CultureInfo.InvariantCulture), outbox, StringComparison.Ordinal);
             Assert.Contains("Hello Casey,", outbox, StringComparison.Ordinal);
             Assert.Contains("Montserrat, Arial, sans-serif", outbox, StringComparison.Ordinal);
         }
 
         // British Columbia is 7 hours behind UTC all year since March 2026. Before that, winters were 8.
         [Theory]
-        [InlineData("2026-07-02T03:30:00", "2026-07-01T20:30:00")]
-        [InlineData("2026-12-28T23:05:00", "2026-12-28T16:05:00")]
-        [InlineData("2026-01-15T20:00:00", "2026-01-15T12:00:00")]
+        [InlineData("2026-07-02T03:30:00", "Wednesday, 01 July 2026 8:30 PM")]
+        [InlineData("2026-12-28T23:05:00", "Monday, 28 December 2026 4:05 PM")]
+        [InlineData("2026-01-15T20:00:00", "Thursday, 15 January 2026 12:00 PM")]
         public async Task TheOutboxShouldShowPacificTime(string sentUtc, string expectedPacific)
         {
             using var factory = new DemoWebApplicationFactory();
@@ -183,8 +184,7 @@ namespace CharleysNails.Web.Tests.Integration
 
             var outbox = WebUtility.HtmlDecode(await factory.CreateClient().GetStringAsync(OutboxUrl));
 
-            var expected = DateTime.Parse(expectedPacific, CultureInfo.InvariantCulture).ToString("f", CultureInfo.CurrentCulture);
-            Assert.Contains($"To {CustomerEmail}, {expected} Pacific time", outbox, StringComparison.Ordinal);
+            Assert.Contains($"To {CustomerEmail}, {expectedPacific} Pacific time", outbox, StringComparison.Ordinal);
         }
 
         // The outbox is public: a reset link in it would hand over the owner's account.

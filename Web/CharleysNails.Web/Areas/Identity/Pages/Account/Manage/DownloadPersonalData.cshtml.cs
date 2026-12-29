@@ -8,6 +8,7 @@
     using System.Text.Json;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Services.Data.Time;
@@ -78,7 +79,7 @@
             ["Two-factor enabled"] = YesOrNo(user.TwoFactorEnabled),
             ["Appointments"] = appointments.Select(x => new Dictionary<string, string?>
             {
-                ["Date"] = FormatDate(x.ScheduledFor),
+                ["Date"] = x.ScheduledFor.ToDisplayString(),
                 ["Service"] = x.ServiceName,
                 ["Nail art"] = YesOrNo(x.HasNailArt),
                 ["Price"] = x.PriceAtBooking.ToString("$0.00", CultureInfo.InvariantCulture),
@@ -87,14 +88,11 @@
             ["Reviews"] = appointments.Where(x => x.RatingValue != null).Select(x => new Dictionary<string, string?>
             {
                 ["Service"] = x.ServiceName,
-                ["Appointment date"] = FormatDate(x.ScheduledFor),
+                ["Appointment date"] = x.ScheduledFor.ToDisplayString(),
                 ["Rating"] = $"{x.RatingValue} out of 5",
                 ["Review"] = x.ReviewText,
             }),
         };
-
-        private static string FormatDate(DateTimeOffset date)
-            => date.ToString("MMMM d, yyyy, h:mm tt", CultureInfo.InvariantCulture);
 
         private static string YesOrNo(bool value) => value ? "Yes" : "No";
     }

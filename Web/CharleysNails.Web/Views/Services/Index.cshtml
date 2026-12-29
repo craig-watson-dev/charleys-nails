@@ -198,14 +198,13 @@
                         var h12 = h % 12 || 12;
                         var mStr = String(m).padStart(2, '0');
                         var display = h12 + ':' + mStr + ' ' + ampm;
-                        var value = h12 + ':' + mStr + ampm;
                         $('<div class="cell"></div>')
                             .text(display)
                             .on('click', function() {
                                 $('.cell').removeClass('select');
                                 $(this).addClass('select');
                                 $('#Date').val(displayDate);
-                                $('#Time').val(value);
+                                $('#Time').val(display);
                                 clearBookingFieldError('Date');
                                 clearBookingFieldError('Time');
                             })

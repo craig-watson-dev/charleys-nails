@@ -25,9 +25,9 @@ namespace CharleysNails.Web.Tests.Integration
         private static readonly DateTimeOffset Now = new(2040, 1, 2, 12, 0, 0, TimeSpan.Zero);
 
         [Theory]
-        [InlineData(-60, "true")]
-        [InlineData(60, "false")]
-        public async Task PagesShouldUseTheApplicationClock(int startOffsetMinutes, string expected)
+        [InlineData(-60, "true", "Monday, 02 January 2040 11:00 AM")]
+        [InlineData(60, "false", "Monday, 02 January 2040 1:00 PM")]
+        public async Task PagesShouldUseTheApplicationClock(int startOffsetMinutes, string expected, string expectedTime)
         {
             using var root = new TestWebApplicationFactory("Staging");
             using var factory = root.WithServices(clock: new FakeClock(Now));
@@ -51,8 +51,12 @@ namespace CharleysNails.Web.Tests.Integration
 
             var client = await factory.SignInAsync(Email);
 
-            Assert.Contains($"data-past=\"{expected}\"", await client.GetStringAsync("/Appointments"));
-            Assert.Contains($"data-past=\"{expected}\"", await client.GetStringAsync($"/Appointments/Details/{id}"));
+            foreach (var url in new[] { "/Appointments", $"/Appointments/Details/{id}" })
+            {
+                var html = await client.GetStringAsync(url);
+                Assert.Contains($"data-past=\"{expected}\"", html);
+                Assert.Contains(expectedTime, html);
+            }
         }
     }
 }

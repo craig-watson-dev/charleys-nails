@@ -144,7 +144,7 @@ namespace CharleysNails.Web.Controllers
             {
                 dateTime = DateTimeOffset.ParseExact(
                     $"{input.Date} {input.Time}",
-                    "dd-MM-yyyy h:mmtt",
+                    GlobalConstants.DateTimeFormats.DateTimeFormat,
                     System.Globalization.CultureInfo.InvariantCulture,
                     System.Globalization.DateTimeStyles.AssumeUniversal);
             }
