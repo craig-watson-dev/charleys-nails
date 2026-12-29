@@ -86,16 +86,18 @@ public class AppointmentsController : StaffBaseController
     /// </summary>
     /// <param name="id">The id of the appointment to update.</param>
     /// <param name="statusName">The target status name.</param>
+    /// <param name="confirmed">Whether staff answered yes to "Are you sure?".</param>
     /// <returns>
-    /// A JSON result indicating success and echoing the new status name, or a message for
-    /// staff when another booking has taken the appointment's time.
+    /// A JSON result indicating success and echoing the new status name, a message for
+    /// staff when another booking has taken the appointment's time, or a request to ask
+    /// "Are you sure?" when the appointment has ended and the change was not confirmed.
     /// </returns>
     [HttpPost]
-    public async Task<IActionResult> SetStatus(int id, string statusName)
+    public async Task<IActionResult> SetStatus(int id, string statusName, bool confirmed = false)
     {
         try
         {
-            await this.appointmentsService.SetStatusAsync(id, statusName);
+            await this.appointmentsService.SetStatusAsync(id, statusName, confirmed);
         }
         catch (SlotTakenException)
         {
@@ -104,6 +106,10 @@ public class AppointmentsController : StaffBaseController
                 success = false,
                 message = "Another booking now has this time, so this appointment can't be confirmed.",
             });
+        }
+        catch (ConfirmationRequiredException)
+        {
+            return this.Json(new { success = false, confirm = true });
         }
         catch (InvalidOperationException)
         {

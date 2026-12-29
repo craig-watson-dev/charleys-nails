@@ -28,7 +28,7 @@ namespace CharleysNails.Services.Mapping.Mappers
         // [MapperIgnoreTarget] config cannot live on a queryable ProjectTo* method (RMG065), so this
         // object-mapping method must exist to ignore the computed AvailableStatuses target used by
         // ProjectToDetailsViewModels. Not called directly.
-        // IsPast, RatingValue and ReviewText are not on Appointment; AppointmentsService fills them
+        // IsPast, HasEnded, RatingValue and ReviewText are not on Appointment; AppointmentsService fills them
         // in after the projection.
 
         /// <summary>
@@ -36,6 +36,7 @@ namespace CharleysNails.Services.Mapping.Mappers
         /// </summary>
         [MapperIgnoreTarget(nameof(AppointmentDetailsViewModel.AvailableStatuses))]
         [MapperIgnoreTarget(nameof(AppointmentDetailsViewModel.IsPast))]
+        [MapperIgnoreTarget(nameof(AppointmentDetailsViewModel.HasEnded))]
         [MapperIgnoreTarget(nameof(AppointmentDetailsViewModel.RatingValue))]
         [MapperIgnoreTarget(nameof(AppointmentDetailsViewModel.ReviewText))]
         public static partial AppointmentDetailsViewModel ToDetailsViewModel(Appointment source);

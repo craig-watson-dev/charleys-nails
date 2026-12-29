@@ -315,6 +315,31 @@
     margin-left: auto;
 }
 
+/* "Are you sure?" question that takes the place of the status buttons. */
+.detailsStatusConfirm {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.detailsStatusActions[hidden],
+.detailsStatusConfirm[hidden] {
+    display: none;
+}
+
+/* Narrow enough for both buttons to share a line. */
+.detailsStatusConfirm .btn {
+    min-width: 90px;
+}
+
+.detailsStatusConfirmText {
+    margin-right: 0.5rem;
+    font-weight: 600;
+    color: #330033;
+}
+
 /* Divider separating the status row from the info grid below it. */
 .detailsStatusDivider {
     margin: 0.75rem 0 0.25rem 0;
