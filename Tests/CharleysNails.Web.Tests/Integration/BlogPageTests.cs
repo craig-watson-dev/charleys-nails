@@ -53,16 +53,18 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         [Fact]
-        public async Task PostDatesShouldUseTheSharedStyleInThePostAndTheSidebar()
+        public async Task PostDatesShouldBePacificInThePostAndTheSidebar()
         {
             using var factory = new TestWebApplicationFactory("Development");
             var client = factory.CreateClient();
             using (var scope = factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                // Already 6 January in UTC, but still the evening of 5 January in Pacific time.
                 foreach (var post in await db.BlogPosts.ToListAsync())
                 {
-                    post.CreatedOn = new DateTime(2040, 1, 5, 14, 30, 0, DateTimeKind.Utc);
+                    post.CreatedOn = new DateTime(2040, 1, 6, 6, 30, 0, DateTimeKind.Utc);
                 }
 
                 await db.SaveChangesAsync();

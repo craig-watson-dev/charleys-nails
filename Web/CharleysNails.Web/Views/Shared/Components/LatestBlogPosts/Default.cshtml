@@ -1,4 +1,5 @@
-﻿@model CharleysNails.Web.ViewModels.BlogPosts.BlogPostsListViewModel
+﻿@using CharleysNails.Services.Data.Time
+@model CharleysNails.Web.ViewModels.BlogPosts.BlogPostsListViewModel
 @{
     this.ViewData["Title"] = "Default";
 }
@@ -15,7 +16,7 @@
             <div class="latestPostInfo">
                 <ul class="d-flex flex-row align-items-start justify-content-start">
                     <li>by @blogPost.Author</li>
-                    <li>@blogPost.CreatedOn.ToDateDisplayString()</li>
+                    <li>@PacificClock.FromUtc(blogPost.CreatedOn).ToDateDisplayString()</li>
                 </ul>
             </div>
         </div>

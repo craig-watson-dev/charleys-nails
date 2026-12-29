@@ -1,3 +1,4 @@
+@using CharleysNails.Services.Data.Time
 @model CharleysNails.Web.ViewModels.BlogPosts.BlogPostsPaginatedListViewModel
 <div class="newsPosts">
     @foreach (var blogPost in Model.BlogPosts)
@@ -16,7 +17,7 @@
                             <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">by @blogPost.Author</a>
                         </li>
                         <li>
-                            <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">@blogPost.CreatedOn.ToDateDisplayString()</a>
+                            <a asp-area="" asp-controller="BlogPosts" asp-action="Index" asp-route-filterPostId="@blogPost.Id">@PacificClock.FromUtc(blogPost.CreatedOn).ToDateDisplayString()</a>
                         </li>
                     </ul>
                 </div>
