@@ -1224,6 +1224,13 @@ hr.bg-dark { display: none !important; }
 	width: 100%;
 }
 
+/* The text wraps onto more lines on phones. */
+@media (max-width: 575.98px) {
+	.demo-outbox-body {
+		height: 160px;
+	}
+}
+
 /*********************************
 15. Demo Waking Up
 *********************************/

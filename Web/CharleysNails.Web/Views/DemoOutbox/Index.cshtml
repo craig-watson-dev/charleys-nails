@@ -1,3 +1,4 @@
+@using CharleysNails.Services.Data.Time
 @model IReadOnlyList<CharleysNails.Data.Models.DemoEmail>
 @{
     this.ViewData["Title"] = "Email outbox";
@@ -17,7 +18,7 @@
         <div class="card mb-3">
             <div class="card-header">
                 <strong>@email.Subject</strong><br />
-                <span class="text-muted">To @email.ToEmail, @email.SentOn.ToString("d MMM yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</span>
+                <span class="text-muted">To @email.ToEmail, @PacificClock.FromUtc(email.SentOn).ToString("f") Pacific time</span>
             </div>
             @* An empty sandbox blocks scripts, forms and navigation in the email body. *@
             <iframe class="demo-outbox-body" sandbox="" srcdoc="@email.HtmlBody" title="@email.Subject"></iframe>
