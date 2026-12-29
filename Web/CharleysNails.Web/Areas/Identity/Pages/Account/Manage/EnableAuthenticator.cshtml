@@ -48,12 +48,10 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
-            integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="~/lib/qrcodejs/qrcode.min.js" asp-append-version="true"></script>
     <script>
         (function () {
-            // If the CDN is unavailable the box stays hidden; the key above still works.
+            // If the script does not load, the box stays hidden; the key above still works.
             if (!window.QRCode) {
                 return;
             }

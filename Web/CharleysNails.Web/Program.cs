@@ -182,7 +182,7 @@ else
 
 // Baseline security headers on every response, including static files.
 // A Content-Security-Policy is deliberately not set here: the views rely on
-// inline scripts and several CDNs, so it needs its own pass.
+// inline scripts, and on fonts and icons from other sites, so it needs its own pass.
 app.Use(async (context, next) =>
 {
     context.Response.OnStarting(() =>
