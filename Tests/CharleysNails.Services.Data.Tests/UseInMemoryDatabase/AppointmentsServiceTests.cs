@@ -293,11 +293,33 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             var before = await this.Service.GetDetailsByIdAsync(appointment.Id);
             Assert.Contains(GlobalConstants.AppointmentStatuses.NoShow, before!.AvailableStatuses);
 
-            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.NoShow);
+            await this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.NoShow, confirmed: true);
 
             var after = await this.Service.GetDetailsByIdAsync(appointment.Id);
             Assert.Equal(GlobalConstants.AppointmentStatuses.NoShow, after!.AppointmentStatusName);
             Assert.DoesNotContain(GlobalConstants.AppointmentStatuses.NoShow, after.AvailableStatuses);
+        }
+
+        // The service lasts 60 minutes; from then on the change is final, so it must be confirmed.
+        [Theory]
+        [InlineData(59, false)]
+        [InlineData(60, true)]
+        public async Task NoShowShouldNeedConfirmingOnceTheAppointmentHasEnded(int minutesSinceStart, bool needsConfirming)
+        {
+            var appointment = await this.CreateWithStatusAsync(
+                GlobalConstants.AppointmentStatuses.Confirmed, TestNow.AddMinutes(-minutesSinceStart));
+            var markNoShow = () => this.Service.SetStatusAsync(appointment.Id, GlobalConstants.AppointmentStatuses.NoShow);
+
+            if (needsConfirming)
+            {
+                await Assert.ThrowsAsync<ConfirmationRequiredException>(markNoShow);
+                Assert.Equal(GlobalConstants.AppointmentStatuses.Confirmed, await this.GetStatusNameAsync(appointment.Id));
+            }
+            else
+            {
+                await markNoShow();
+                Assert.Equal(GlobalConstants.AppointmentStatuses.NoShow, await this.GetStatusNameAsync(appointment.Id));
+            }
         }
 
         [Theory]

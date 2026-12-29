@@ -10,6 +10,7 @@ namespace CharleysNails.Web.Tests.Integration
     using CharleysNails.Data;
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
+    using CharleysNails.Web.Tests.Fakes;
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ namespace CharleysNails.Web.Tests.Integration
     {
         private const string StaffEmail = "no-show-staff@example.com";
         private const string CustomerEmail = "no-show-customer@example.com";
+        private const string Question = "Are you sure? This can't be undone.";
         private const string NoShowButton = "data-status=\"No-show\">No-show</button>";
         private const string NoShowBadge = "badge-brand-no-show\">No-show</span>";
 
@@ -36,7 +38,7 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Contains(NoShowButton, await staff.GetStringAsync(staffPage), StringComparison.Ordinal);
             Assert.DoesNotContain(NoShowButton, await customer.GetStringAsync("/Appointments/Details/" + id), StringComparison.Ordinal);
 
-            var response = await staff.PostWithTokenAsync($"/Staff/Appointments/SetStatus?id={id}&statusName=No-show");
+            var response = await staff.PostWithTokenAsync($"/Staff/Appointments/SetStatus?id={id}&statusName=No-show&confirmed=true");
 
             Assert.Contains("\"success\":true", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
             var tile = await staff.GetStringAsync(staffPage);
@@ -68,8 +70,35 @@ namespace CharleysNails.Web.Tests.Integration
             var page = await staff.GetStringAsync("/Staff/Appointments/Details/" + id);
 
             Assert.Contains("statusActionBtn", page, StringComparison.Ordinal);
-            Assert.Equal(asks, page.Contains("Are you sure? This can't be undone.", StringComparison.Ordinal));
+            Assert.Equal(asks, page.Contains(Question, StringComparison.Ordinal));
             Assert.Equal(asks, page.Contains("data-confirm=\"true\"", StringComparison.Ordinal));
+        }
+
+        // Staff open the page during the appointment and click No-show after it has ended.
+        [Fact]
+        public async Task AnAppointmentThatEndedWhileThePageWasOpenShouldAskFirst()
+        {
+            using var root = new TestWebApplicationFactory("Staging");
+            await root.CreateUserAsync(StaffEmail, GlobalConstants.AdministratorRoleName);
+            var id = await CreatePastAppointmentAsync(root);
+            var start = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(-2).AddHours(11), TimeSpan.Zero);
+            var clock = new FakeClock(start.AddMinutes(1));
+            using var factory = root.WithServices(clock: clock);
+            var staff = await factory.SignInAsync(StaffEmail);
+            var panel = "/Staff/Appointments/DetailsPanel/" + id;
+            var setNoShow = $"/Staff/Appointments/SetStatus?id={id}&statusName=No-show";
+            Assert.DoesNotContain(Question, await staff.GetStringAsync(panel), StringComparison.Ordinal);
+
+            clock.Now = start.AddDays(1);
+            var response = await staff.PostWithTokenAsync(setNoShow + "&confirmed=false");
+
+            Assert.Equal("{\"success\":false,\"confirm\":true}", await response.Content.ReadAsStringAsync());
+            var tile = await staff.GetStringAsync(panel);
+            Assert.DoesNotContain(NoShowBadge, tile, StringComparison.Ordinal);
+            Assert.Contains(Question, tile, StringComparison.Ordinal);
+
+            await staff.PostWithTokenAsync(setNoShow + "&confirmed=true");
+            Assert.Contains(NoShowBadge, await staff.GetStringAsync(panel), StringComparison.Ordinal);
         }
 
         [Fact]
@@ -79,7 +108,7 @@ namespace CharleysNails.Web.Tests.Integration
             var id = await CreatePastAppointmentAsync(factory);
             var customer = await factory.SignInAsync(CustomerEmail);
 
-            await customer.PostWithTokenAsync($"/Staff/Appointments/SetStatus?id={id}&statusName=No-show");
+            await customer.PostWithTokenAsync($"/Staff/Appointments/SetStatus?id={id}&statusName=No-show&confirmed=true");
 
             Assert.DoesNotContain(NoShowBadge, await customer.GetStringAsync("/Appointments/Details/" + id), StringComparison.Ordinal);
         }

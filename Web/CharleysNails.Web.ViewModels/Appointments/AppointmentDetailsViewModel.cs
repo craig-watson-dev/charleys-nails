@@ -41,6 +41,12 @@ namespace CharleysNails.Web.ViewModels.Appointments
         public bool IsPast { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the appointment has ended, so that a change to
+        /// its status is final. <see cref="IsPast"/> is already true once it has started.
+        /// </summary>
+        public bool HasEnded { get; set; }
+
+        /// <summary>
         /// Gets or sets the price charged at the time of booking.
         /// </summary>
         public decimal PriceAtBooking { get; set; }

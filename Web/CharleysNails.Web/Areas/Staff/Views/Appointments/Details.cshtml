@@ -98,11 +98,11 @@
                 showStatusConfirm(null);
             } else if (button.id === 'statusConfirmYes') {
                 button.disabled = true;
-                setStatus(button.dataset.status);
+                setStatus(button.dataset.status, true);
             } else if (button.dataset.confirm === 'true') {
                 showStatusConfirm(button.dataset.status);
             } else {
-                setStatus(button.dataset.status);
+                setStatus(button.dataset.status, false);
             }
         });
 
@@ -122,8 +122,8 @@
             }
         }
 
-        function setStatus(status) {
-            fetch('/Staff/Appointments/SetStatus?id=' + currentAppointmentId + '&statusName=' + encodeURIComponent(status), {
+        function setStatus(status, confirmed) {
+            fetch('/Staff/Appointments/SetStatus?id=' + currentAppointmentId + '&statusName=' + encodeURIComponent(status) + '&confirmed=' + confirmed, {
                 method: 'POST',
                 headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
             }).then(function (r) { return r.json(); }).then(function (data) {
@@ -132,6 +132,11 @@
                 if (data.success) {
                     // The new status changes which buttons, notes and reviews the tile shows.
                     loadTile(currentAppointmentId);
+                } else if (data.confirm) {
+                    // The appointment ended while this page was open. The fresh tile has the question.
+                    loadTile(currentAppointmentId).then(function () {
+                        if (document.getElementById('statusConfirm')) { showStatusConfirm(status); }
+                    });
                 } else if (!data.message) {
                     if (msg) { msg.textContent = 'That change is no longer allowed — refreshing.'; }
                     location.reload();

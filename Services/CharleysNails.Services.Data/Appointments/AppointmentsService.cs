@@ -195,6 +195,7 @@ namespace CharleysNails.Services.Data.Appointments
                 now);
 
             details.IsPast = details.ScheduledFor <= now;
+            details.HasEnded = timeState == AppointmentTimeState.Past;
 
             details.AvailableStatuses = AppointmentStatusRules.GetValidTransitions(timeState, details.AppointmentStatusName);
 
@@ -481,13 +482,13 @@ namespace CharleysNails.Services.Data.Appointments
         }
 
         /// <inheritdoc/>
-        public async Task SetStatusAsync(int id, string statusName)
+        public async Task SetStatusAsync(int id, string statusName, bool confirmed = false)
         {
             // Checking that the time is free and taking it must run as one step; see BookingGate.
             await BookingGate.Instance.WaitAsync();
             try
             {
-                await this.ChangeStatusAsync(id, statusName);
+                await this.ChangeStatusAsync(id, statusName, confirmed);
             }
             finally
             {
@@ -495,7 +496,7 @@ namespace CharleysNails.Services.Data.Appointments
             }
         }
 
-        private async Task ChangeStatusAsync(int id, string statusName)
+        private async Task ChangeStatusAsync(int id, string statusName, bool confirmed)
         {
             // Includes appointments whose customer or service has since been removed.
             var appointment = await this.appointmentsRepository
@@ -528,6 +529,12 @@ namespace CharleysNails.Services.Data.Appointments
             {
                 throw new InvalidOperationException(
                     $"Cannot change appointment '{id}' from '{currentStatusName}' to '{statusName}' for its current time state ({timeState}).");
+            }
+
+            // The page asks too, but it may have been opened before the appointment ended.
+            if (timeState == AppointmentTimeState.Past && !confirmed)
+            {
+                throw new ConfirmationRequiredException(id);
             }
 
             var statusId = await this.appointmentStatusesRepository

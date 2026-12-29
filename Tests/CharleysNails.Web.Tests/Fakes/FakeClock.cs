@@ -7,18 +7,18 @@ namespace CharleysNails.Web.Tests.Fakes
     using CharleysNails.Services.Data.Time;
 
     /// <summary>
-    /// Fixed clock so availability checks are deterministic.
+    /// Clock that only moves when a test sets it, so time checks are deterministic.
     /// </summary>
     public class FakeClock : ISystemClock
     {
-        private readonly DateTimeOffset now;
-
         public FakeClock(DateTimeOffset now)
         {
-            this.now = now;
+            this.Now = now;
         }
 
+        public DateTimeOffset Now { get; set; }
+
         public DateTimeOffset NowFakeUtc()
-            => this.now;
+            => this.Now;
     }
 }

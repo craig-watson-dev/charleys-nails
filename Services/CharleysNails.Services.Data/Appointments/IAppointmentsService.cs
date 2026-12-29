@@ -137,10 +137,13 @@ namespace CharleysNails.Services.Data.Appointments
         /// appointment's current time state (e.g. changing a past appointment, or marking a
         /// future appointment Completed). Throws <see cref="SlotTakenException"/> when a declined or
         /// cancelled appointment cannot be confirmed because another booking now holds its time.
+        /// Throws <see cref="ConfirmationRequiredException"/> when the appointment has ended and the
+        /// change was not confirmed.
         /// </summary>
         /// <param name="id">The id of the appointment to update.</param>
         /// <param name="statusName">The target status name.</param>
+        /// <param name="confirmed">Whether staff confirmed a change that cannot be undone.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
-        Task SetStatusAsync(int id, string statusName);
+        Task SetStatusAsync(int id, string statusName, bool confirmed = false);
     }
 }
