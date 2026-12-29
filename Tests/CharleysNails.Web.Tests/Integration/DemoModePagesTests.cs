@@ -160,10 +160,11 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Contains("Montserrat, Arial, sans-serif", outbox, StringComparison.Ordinal);
         }
 
-        // Pacific time is 7 hours behind UTC in summer and 8 in winter.
+        // British Columbia is 7 hours behind UTC all year since March 2026. Before that, winters were 8.
         [Theory]
         [InlineData("2026-07-02T03:30:00", "2026-07-01T20:30:00")]
-        [InlineData("2026-12-28T23:05:00", "2026-12-28T15:05:00")]
+        [InlineData("2026-12-28T23:05:00", "2026-12-28T16:05:00")]
+        [InlineData("2026-01-15T20:00:00", "2026-01-15T12:00:00")]
         public async Task TheOutboxShouldShowPacificTime(string sentUtc, string expectedPacific)
         {
             using var factory = new DemoWebApplicationFactory();

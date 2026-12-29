@@ -39,13 +39,14 @@ namespace CharleysNails.Services.Data.Time
         /// Pacific timezone definition.
         /// </summary>
         /// <remarks>
-        /// Uses the IANA timezone id first for Linux and modern .NET environments,
-        /// then falls back to the Windows registry timezone id.
+        /// British Columbia stays at UTC-7 all year since March 2026, unlike the US Pacific zone.
+        /// On Windows, .NET treats America/Vancouver as the US zone, so Windows' own zone for
+        /// British Columbia comes first. Linux uses the IANA id. The US zone is the last resort,
+        /// for a Windows without the 2026 time zone update.
         /// </remarks>
         private static readonly TimeZoneInfo PacificZone =
-            TimeZoneInfo.TryFindSystemTimeZoneById(
-                "America/Vancouver",
-                out var timezone)
+            TimeZoneInfo.TryFindSystemTimeZoneById("British Columbia Standard Time", out var timezone) ||
+            TimeZoneInfo.TryFindSystemTimeZoneById("America/Vancouver", out timezone)
                     ? timezone
                     : TimeZoneInfo.FindSystemTimeZoneById(
                         "Pacific Standard Time");
