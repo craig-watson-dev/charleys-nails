@@ -230,7 +230,7 @@ namespace CharleysNails.Data.Common
             /// <summary>
             /// Gets the combined date/time format used by appointment forms.
             /// </summary>
-            public const string DateTimeFormat = "dd-MM-yyyy h:mmtt";
+            public const string DateTimeFormat = DateFormat + " " + TimeFormat;
 
             /// <summary>
             /// Gets the date format used by appointment forms.
@@ -238,9 +238,15 @@ namespace CharleysNails.Data.Common
             public const string DateFormat = "dd-MM-yyyy";
 
             /// <summary>
-            /// Gets the time format used by appointment forms.
+            /// Gets the 12-hour time format used everywhere, such as "9:39 PM".
             /// </summary>
-            public const string TimeFormat = "h:mmtt";
+            public const string TimeFormat = "h:mm tt";
+
+            /// <summary>
+            /// Gets the format of dates with times on pages, in emails and in downloads.
+            /// Use it through <see cref="DateTimeDisplayExtensions"/>.
+            /// </summary>
+            public const string DisplayFormat = "dddd, dd MMMM yyyy " + TimeFormat;
         }
 
         /// <summary>

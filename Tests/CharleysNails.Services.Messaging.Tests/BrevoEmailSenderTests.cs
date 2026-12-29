@@ -215,7 +215,7 @@ public class BrevoEmailSenderTests
         var html = ParseBody(calls[0].Body).GetProperty("htmlContent").GetString();
 
         Assert.Contains("<strong>Manicure</strong> at <strong>", html);
-        Assert.Contains("</strong> is confirmed for", html);
+        Assert.Contains("</strong> is confirmed for Saturday, 06 June 2026 4:00 PM.", html);
     }
 
     /*

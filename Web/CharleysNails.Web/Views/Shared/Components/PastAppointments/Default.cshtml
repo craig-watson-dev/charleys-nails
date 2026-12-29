@@ -20,7 +20,7 @@
             @foreach (var appointment in this.Model.Appointments)
             {
                 <tr>
-                    <th scope="row">@appointment.ScheduledFor.ToString("f")</th>
+                    <th scope="row">@appointment.ScheduledFor.ToDisplayString()</th>
                     <td>@appointment.ServiceName</td>
                     <td>
                         <a class="btn btn-brand-confirm btn-sm"

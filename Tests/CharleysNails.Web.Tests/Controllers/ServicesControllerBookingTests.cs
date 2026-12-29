@@ -152,7 +152,7 @@ namespace CharleysNails.Web.Tests.Controllers
             {
                 ServiceId = serviceId,
                 Date = "25-05-2026",
-                Time = "4:00PM",
+                Time = "4:00 PM",
                 HasNailArt = false,
             };
 
