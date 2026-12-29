@@ -111,13 +111,27 @@
 
             function setBookingFieldError(fieldName, message) {
                 var errorSelector = '#booking' + fieldName + 'Error';
-                var inputSelector = fieldName === 'Service' ? '#bookingServiceSelect' : '#' + fieldName;
+                var inputSelector = { Service: '#bookingServiceSelect', Date: '#DateText' }[fieldName] || '#' + fieldName;
                 $(errorSelector).text(message || '');
                 $(inputSelector).toggleClass('bookingFieldInvalid', !!message);
 
                 if (fieldName === 'Service') {
                     $(tsSelect.wrapper).toggleClass('bookingFieldInvalid', !!message);
                 }
+            }
+
+            // The form submits the date as dd-MM-yyyy. The visible box shows it in words, in the
+            // same style as GlobalConstants.DateTimeFormats.DateDisplayFormat.
+            function setBookingDate(value) {
+                var parts = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+                var text = '';
+                if (parts) {
+                    var date = new Date(+parts[3], +parts[2] - 1, +parts[1]);
+                    text = date.toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + date.getDate() + ' ' +
+                        date.toLocaleDateString('en-US', { month: 'long' }) + ' ' + date.getFullYear();
+                }
+                $('#Date').val(parts ? value : '');
+                $('#DateText').val(text);
             }
 
             function clearBookingFieldError(fieldName) {
@@ -183,7 +197,7 @@
                     .then(function(slots) { slotsCache[key] = slots; return slots; });
             }
 
-            function showTimeSlots(slots, displayDate) {
+            function showTimeSlots(slots, dateValue) {
                 $('#time-slot-picker').remove();
                 var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>');
                 if (slots.length === 0) {
@@ -203,7 +217,7 @@
                             .on('click', function() {
                                 $('.cell').removeClass('select');
                                 $(this).addClass('select');
-                                $('#Date').val(displayDate);
+                                setBookingDate(dateValue);
                                 $('#Time').val(display);
                                 clearBookingFieldError('Date');
                                 clearBookingFieldError('Time');
@@ -215,7 +229,7 @@
             }
 
             function clearSelectedDateAndTime(clearCalendarSelection) {
-                $('#Date').val('');
+                setBookingDate('');
                 $('#Time').val('');
                 $('#time-slot-container').empty();
                 $('.cell').removeClass('select');
@@ -332,16 +346,16 @@
                         var dateKey = d.getFullYear() + '-' +
                             String(d.getMonth() + 1).padStart(2, '0') + '-' +
                             String(d.getDate()).padStart(2, '0');
-                        var displayDate = String(d.getDate()).padStart(2, '0') + '-' +
+                        var dateValue = String(d.getDate()).padStart(2, '0') + '-' +
                             String(d.getMonth() + 1).padStart(2, '0') + '-' +
                             d.getFullYear();
-                        $('#Date').val(displayDate);
+                        setBookingDate(dateValue);
                         $('#Time').val('');
                         clearBookingFieldError('Date');
                         $('#time-slot-picker').remove();
                         fetchAvailableSlots(currentServiceId, currentHasNailArt, dateKey)
                             .then(function(slots) {
-                                showTimeSlots(slots, displayDate);
+                                showTimeSlots(slots, dateValue);
                             })
                             .catch(function() { });
                     }
@@ -463,7 +477,7 @@
                     loadMonthAndInit(errorServiceId, errorHasNailArt, now.getFullYear(), now.getMonth() + 1)
                         .then(function() {
                             if (errorDate) {
-                                $('#Date').val(errorDate);
+                                setBookingDate(errorDate);
                                 if (errorTime) $('#Time').val(errorTime);
                             }
                         });

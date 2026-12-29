@@ -20,7 +20,8 @@
                         <span id="bookingServiceError" class="bookingFieldError" data-server-message="@TempData["BookingServiceError"]">@TempData["BookingServiceError"]</span>
                     </div>
                     <div class="form-group">
-                        <input type="text" id="Date" name="Date" value="" class="form-control" placeholder="Date" aria-label="Date" required readonly />
+                        <input type="hidden" id="Date" name="Date" value="" />
+                        <input type="text" id="DateText" class="form-control" placeholder="Date" aria-label="Date" required readonly />
                         <span id="bookingDateError" class="bookingFieldError" data-server-message="@TempData["BookingDateError"]">@TempData["BookingDateError"]</span>
                     </div>
                     <div class="form-group">

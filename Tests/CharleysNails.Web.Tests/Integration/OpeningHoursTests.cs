@@ -31,6 +31,20 @@ namespace CharleysNails.Web.Tests.Integration
                 StringComparison.Ordinal);
         }
 
+        // The visible box shows the date in words, which the server does not accept.
+        [Fact]
+        public async Task TheBookingFormShouldSubmitTheHiddenDateAndNotTheDateInWords()
+        {
+            using var factory = new TestWebApplicationFactory("Staging");
+
+            var html = await factory.CreateClient().GetStringAsync("/Services");
+
+            Assert.Contains("type=\"hidden\" id=\"Date\" name=\"Date\"", html, StringComparison.Ordinal);
+            var visible = Regex.Match(html, "<input[^>]*id=\"DateText\"[^>]*>").Value;
+            Assert.NotEmpty(visible);
+            Assert.DoesNotContain("name=", visible, StringComparison.Ordinal);
+        }
+
         // The calendar only lets customers pick the days in this list.
         [Fact]
         public async Task TheCalendarShouldOfferEveryDayExceptSundays()
