@@ -1,12 +1,16 @@
 // Tests/CharleysNails.Web.Tests/Integration/BlogPageTests.cs
 namespace CharleysNails.Web.Tests.Integration
 {
+    using System;
     using System.Linq;
     using System.Net;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data;
     using CharleysNails.Web.Tests.Infrastructure;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.DependencyInjection;
     using Xunit;
 
     /// <summary>
@@ -45,6 +49,31 @@ namespace CharleysNails.Web.Tests.Integration
                 var href = Regex.Match(link, "href=\"([^\"]+)\"").Groups[1].Value;
                 Assert.NotEmpty(href);
                 Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(href)).StatusCode);
+            }
+        }
+
+        [Fact]
+        public async Task PostDatesShouldUseTheSharedStyleInThePostAndTheSidebar()
+        {
+            using var factory = new TestWebApplicationFactory("Development");
+            var client = factory.CreateClient();
+            using (var scope = factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                foreach (var post in await db.BlogPosts.ToListAsync())
+                {
+                    post.CreatedOn = new DateTime(2040, 1, 5, 14, 30, 0, DateTimeKind.Utc);
+                }
+
+                await db.SaveChangesAsync();
+            }
+
+            var blog = await client.GetStringAsync("/BlogPosts");
+
+            foreach (var section in new[] { "newsPostInfo", "latestPostInfo" })
+            {
+                var info = Regex.Match(blog, section + ".*?</ul>", RegexOptions.Singleline).Value;
+                Assert.Matches(">Thursday, 5 January 2040</", info);
             }
         }
 
