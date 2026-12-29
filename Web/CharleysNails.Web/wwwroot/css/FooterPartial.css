@@ -287,15 +287,33 @@ Footer social / book now / contact
         opacity: 1;
     }
 
-.footer-contact-details {
+/* The two columns share their text and heading styles, so that their rows line up. */
+.footer-contact-details,
+.footer-hours {
     color: #d3d3d3;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.8;
 }
 
+.footer-column-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 4px;
+}
+
+.footer-contact-details > div {
+    display: flex;
+    align-items: center;
+}
+
+    /* Shorter than a line of text, so the icons don't make their rows taller. */
     .footer-contact-details .footer-social-icon {
+        width: 20px;
+        margin-right: 14px;
         font-size: 1.26rem;
-        margin-right: 10px;
+        line-height: 1;
+        text-align: center;
     }
 
 /* Side by side, or stacked on phones. */
@@ -310,19 +328,6 @@ Footer social / book now / contact
     }
 }
 
-.footer-hours {
-    color: #d3d3d3;
-    font-size: 14px;
-    line-height: 1.8;
-}
-
-.footer-hours-title {
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.5;
-    margin-bottom: 4px;
-}
-
 .footer-logo-wrapper {
     display: inline-flex;
     flex-direction: column;
@@ -331,7 +336,7 @@ Footer social / book now / contact
 
 /* The footer's accent colour: the logo and headings, light enough to show on the dark photo. */
 .footer .brandLinkText,
-.footer-hours-title {
+.footer-column-title {
     color: #E3A8F0;
 }
 
