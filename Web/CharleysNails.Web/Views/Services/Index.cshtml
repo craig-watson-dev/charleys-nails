@@ -68,7 +68,6 @@
             var daysCache = {};
             var slotsCache = {};
             var tsSelect = null;
-            var changingMonthByAdjacentDayClick = false;
             var minCalendarDate = new Date();
             minCalendarDate = new Date(minCalendarDate.getFullYear(), minCalendarDate.getMonth(), 1);
 
@@ -274,9 +273,16 @@
                 updateMonthDropdownBounds(instance);
             }
 
-            function refreshCalendarMonthAvailability(instance, preserveSelection) {
+            // Picking a day from the previous or next month's rows also changes the month, and from
+            // December or January the year. The picked day is already selected by then.
+            function isSelectedDayInShownMonth(instance) {
+                var day = instance.selectedDates[0];
+                return !!day && day.getFullYear() === instance.currentYear && day.getMonth() === instance.currentMonth;
+            }
+
+            function refreshCalendarMonthAvailability(instance) {
                 keepCalendarInBookableRange(instance);
-                if (!preserveSelection) {
+                if (!isSelectedDayInShownMonth(instance)) {
                     clearSelectedDateAndTime(true);
                 }
                 if (!currentServiceId) return;
@@ -322,23 +328,12 @@
                                 setBookingFieldError('Service', 'Please select a service.');
                             }
                         });
-
-                        if (dayElem.classList.contains('prevMonthDay') ||
-                            dayElem.classList.contains('nextMonthDay')) {
-                            var markAdjacentDayClick = function() {
-                                changingMonthByAdjacentDayClick = true;
-                            };
-                            dayElem.addEventListener('pointerdown', markAdjacentDayClick);
-                            dayElem.addEventListener('mousedown', markAdjacentDayClick);
-                        }
                     },
                     onMonthChange: function(selectedDates, dateStr, instance) {
-                        var preserveSelection = changingMonthByAdjacentDayClick;
-                        changingMonthByAdjacentDayClick = false;
-                        refreshCalendarMonthAvailability(instance, preserveSelection);
+                        refreshCalendarMonthAvailability(instance);
                     },
                     onYearChange: function(selectedDates, dateStr, instance) {
-                        refreshCalendarMonthAvailability(instance, false);
+                        refreshCalendarMonthAvailability(instance);
                     },
                     onChange: function(selectedDates) {
                         if (selectedDates.length === 0) return;
