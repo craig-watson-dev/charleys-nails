@@ -4,7 +4,7 @@ namespace CharleysNails.Data.Common
     using System.Globalization;
 
     /// <summary>
-    /// Formats dates with times the same way on every page, in emails and in downloads.
+    /// Formats dates, with or without times, the same way on every page, in emails and in downloads.
     /// The culture is fixed, so the server's own settings cannot switch the times to 24-hour.
     /// </summary>
     public static class DateTimeDisplayExtensions
@@ -24,5 +24,13 @@ namespace CharleysNails.Data.Common
         /// <returns>The formatted text.</returns>
         public static string ToDisplayString(this DateTimeOffset value)
             => value.DateTime.ToDisplayString();
+
+        /// <summary>
+        /// Formats a date without its time, such as "Tuesday, 29 December 2026".
+        /// </summary>
+        /// <param name="value">The date to show.</param>
+        /// <returns>The formatted text.</returns>
+        public static string ToDateDisplayString(this DateTime value)
+            => value.ToString(GlobalConstants.DateTimeFormats.DateDisplayFormat, CultureInfo.InvariantCulture);
     }
 }

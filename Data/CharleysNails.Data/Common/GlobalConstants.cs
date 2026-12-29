@@ -243,10 +243,16 @@ namespace CharleysNails.Data.Common
             public const string TimeFormat = "h:mm tt";
 
             /// <summary>
+            /// Gets the format of dates shown without a time, such as blog post dates.
+            /// Use it through <see cref="DateTimeDisplayExtensions"/>.
+            /// </summary>
+            public const string DateDisplayFormat = "dddd, d MMMM yyyy";
+
+            /// <summary>
             /// Gets the format of dates with times on pages, in emails and in downloads.
             /// Use it through <see cref="DateTimeDisplayExtensions"/>.
             /// </summary>
-            public const string DisplayFormat = "dddd, d MMMM yyyy " + TimeFormat;
+            public const string DisplayFormat = DateDisplayFormat + " " + TimeFormat;
         }
 
         /// <summary>
