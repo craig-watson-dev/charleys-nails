@@ -6,10 +6,11 @@
 * 
 *************************************/
 
+/* The logo keeps its normal size from 390px up and shrinks to fit narrower phones. */
 .brandLink {
     display: flex;
     align-items: flex-start;
-    font-size: 30px;
+    font-size: min(30px, 7.7vw);
     font-weight: 700;
     line-height: normal;
     text-transform: uppercase;
@@ -18,7 +19,7 @@
 
 .brandLinkText {
     position: relative;
-    font-size: 45px;
+    font-size: min(45px, 11.54vw);
     color: #BA55D3;
     line-height: normal;
 }

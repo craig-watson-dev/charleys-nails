@@ -335,15 +335,6 @@ Footer social / book now / contact
     color: #E3A8F0;
 }
 
-/* The logo keeps its normal size from 375px up and shrinks to fit narrower phones. */
-.footer .brandLink {
-    font-size: min(30px, 8vw);
-}
-
-.footer .brandLinkText {
-    font-size: min(45px, 12vw);
-}
-
 .footer .brandLinkSubText {
     color: #FFFFFF;
 }
