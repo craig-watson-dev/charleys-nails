@@ -68,6 +68,14 @@ namespace CharleysNails.Services.Data.Time
                 TimeSpan.Zero);
         }
 
+        /// <summary>
+        /// Converts a real UTC time, such as when an email was sent, to Pacific time for display.
+        /// </summary>
+        /// <param name="utc">The time in UTC. The database returns it without a kind.</param>
+        /// <returns>The Pacific wall-clock time.</returns>
+        public static DateTime FromUtc(DateTime utc)
+            => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), PacificZone);
+
         /// <inheritdoc/>
         DateTimeOffset ISystemClock.NowFakeUtc()
             => NowFakeUtc();

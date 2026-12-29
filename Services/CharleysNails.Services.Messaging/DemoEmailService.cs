@@ -40,11 +40,11 @@ public class DemoEmailService : IEmailSender, IEmailService
 
     /// <inheritdoc/>
     public Task SendEmailAsync(string email, string subject, string htmlMessage)
-        => this.StoreAsync(email, subject, "<p>The content of this email is hidden in the demo.</p>");
+        => this.StoreAsync(email, subject, EmailTemplates.Page("<p>The content of this email is hidden in the demo.</p>"));
 
     /// <inheritdoc/>
     public Task SendEmailConfirmationAsync(ApplicationUser user, string callbackUrl)
-        => this.StoreAsync(user.Email!, EmailTemplates.ConfirmEmailSubject, EmailTemplates.ConfirmEmailBody(HiddenLink));
+        => this.StoreAsync(user.Email!, EmailTemplates.ConfirmEmailSubject, EmailTemplates.ConfirmEmailBody(user, HiddenLink));
 
     /// <inheritdoc/>
     public Task SendEmailChangeConfirmationAsync(ApplicationUser user, string newEmail, string callbackUrl)

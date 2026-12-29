@@ -62,7 +62,7 @@ public class BrevoEmailSender : IEmailSender, IEmailService
         this.SendCoreAsync(
             EmailTemplates.ConfirmEmailSubject,
             user.Email!,
-            EmailTemplates.ConfirmEmailBody(EmailTemplates.Link(callbackUrl)),
+            EmailTemplates.ConfirmEmailBody(user, EmailTemplates.Link(callbackUrl)),
             CancellationToken.None);
 
     /// <inheritdoc/>

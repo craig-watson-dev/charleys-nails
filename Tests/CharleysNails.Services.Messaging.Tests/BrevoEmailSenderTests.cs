@@ -219,6 +219,37 @@ public class BrevoEmailSenderTests
     }
 
     /*
+     * These tests verify what every email shares: the site font and the greeting.
+     */
+
+    [Theory]
+    [InlineData("Casey", "Hello Casey,")]
+    [InlineData(" Casey ", "Hello Casey,")]
+    [InlineData("<b>Casey</b>", "Hello &lt;b&gt;Casey&lt;/b&gt;,")]
+    [InlineData("", "Hello user@example.com,")]
+    [InlineData("  ", "Hello user@example.com,")]
+    [InlineData(null, "Hello user@example.com,")]
+    public async Task EveryEmailShouldUseTheSiteFontAndGreetByFirstName(string? firstName, string greeting)
+    {
+        var (sender, calls) = CreateSender();
+        var user = UserWith();
+        user.FirstName = firstName!;
+
+        await sender.SendEmailConfirmationAsync(user, TestCallbackUrl);
+        await sender.SendEmailChangeConfirmationAsync(user, "new@example.com", TestCallbackUrl);
+        await sender.SendPasswordResetAsync(user, TestCallbackUrl);
+        await sender.SendBookingConfirmationAsync(user, "Manicure", "Charley's Nails", new DateTime(2026, 6, 6, 16, 0, 0));
+
+        Assert.Equal(4, calls.Count);
+        Assert.All(calls, call =>
+        {
+            var html = ParseBody(call.Body).GetProperty("htmlContent").GetString();
+            Assert.Contains($"<p>{greeting}</p>", html);
+            Assert.Contains("font-family: Montserrat, Arial, sans-serif", html);
+        });
+    }
+
+    /*
      * These tests verify optional reply-to behavior.
      */
 

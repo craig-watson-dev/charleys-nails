@@ -11,6 +11,7 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
+    using CharleysNails.Data.Models;
     using CharleysNails.Data.Seeding;
     using CharleysNails.Services.Data.Availability;
     using CharleysNails.Services.Messaging;
@@ -155,6 +156,34 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Contains("Your booking is confirmed", outbox, StringComparison.Ordinal);
             Assert.Contains("To " + CustomerEmail, outbox, StringComparison.Ordinal);
             Assert.Contains("sandbox=\"\"", outbox, StringComparison.Ordinal);
+            Assert.Contains("Hello Casey,", outbox, StringComparison.Ordinal);
+            Assert.Contains("Montserrat, Arial, sans-serif", outbox, StringComparison.Ordinal);
+        }
+
+        // Pacific time is 7 hours behind UTC in summer and 8 in winter.
+        [Theory]
+        [InlineData("2026-07-02T03:30:00", "2026-07-01T20:30:00")]
+        [InlineData("2026-12-28T23:05:00", "2026-12-28T15:05:00")]
+        public async Task TheOutboxShouldShowPacificTime(string sentUtc, string expectedPacific)
+        {
+            using var factory = new DemoWebApplicationFactory();
+            using (var scope = factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                db.DemoEmails.Add(new DemoEmail
+                {
+                    ToEmail = CustomerEmail,
+                    Subject = "Subject",
+                    HtmlBody = "Body",
+                    SentOn = DateTime.Parse(sentUtc, CultureInfo.InvariantCulture),
+                });
+                await db.SaveChangesAsync();
+            }
+
+            var outbox = WebUtility.HtmlDecode(await factory.CreateClient().GetStringAsync(OutboxUrl));
+
+            var expected = DateTime.Parse(expectedPacific, CultureInfo.InvariantCulture).ToString("f", CultureInfo.CurrentCulture);
+            Assert.Contains($"To {CustomerEmail}, {expected} Pacific time", outbox, StringComparison.Ordinal);
         }
 
         // The outbox is public: a reset link in it would hand over the owner's account.
