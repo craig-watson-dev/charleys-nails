@@ -17,7 +17,7 @@ namespace CharleysNails.Web.Tests.Integration
     public class OpeningHoursTests
     {
         [Fact]
-        public async Task TheFooterShouldShowTheOpeningHoursUnderThePhone()
+        public async Task TheFooterShouldShowTheContactDetailsAndOpeningHours()
         {
             using var factory = new TestWebApplicationFactory("Staging");
 
@@ -25,7 +25,8 @@ namespace CharleysNails.Web.Tests.Integration
             var text = Regex.Replace(WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]+>", " ")), "\\s+", " ");
 
             Assert.Contains(
-                "604-555-0100 Opening Hours Monday–Friday · 10 am–7 pm Saturday · 10 am–6 pm Sunday · Closed",
+                "Contact North Vancouver, BC hello@example.com 604-555-0100 " +
+                "Opening Hours Monday–Friday · 10 am–7 pm Saturday · 10 am–6 pm Sunday · Closed",
                 text,
                 StringComparison.Ordinal);
         }
