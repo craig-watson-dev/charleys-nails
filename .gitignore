@@ -353,7 +353,7 @@ MigrationBackup/
 .ionide/
 
 # Custom ignores
-**/wwwroot/lib/
+**/wwwroot/lib/*
 appsettings.Production.json
 appsettings.Development.json
 *.min.css
@@ -363,6 +363,9 @@ appsettings.Development.json
 !Web/CharleysNails.Web/wwwroot/js/popper.min.js
 # Same for Font Awesome: the layout links to it, so a clean checkout needs it
 !Web/CharleysNails.Web/wwwroot/plugins/font-awesome-4.7.0/css/font-awesome.min.css
+# flatpickr is committed, not restored by LibMan, so neither a build nor a page needs its CDN
+!Web/CharleysNails.Web/wwwroot/lib/flatpickr/
+!Web/CharleysNails.Web/wwwroot/lib/flatpickr/dist/*.min.*
 
 # Claude Code per-machine settings
 .claude/settings.local.json

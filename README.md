@@ -197,6 +197,12 @@ dotnet test
 
 The suite covers the service layer, the email sender and the web layer (controller tests and in-process integration tests). Tests run against the EF Core in-memory provider, so they need no database.
 
+The booking calendar is also tested in a real browser, which needs Google Chrome and internet access. GitHub Actions runs these tests on every pull request. The Azure deploy pipeline skips them, and so can you:
+
+```bash
+dotnet test --filter "Category!=Browser"
+```
+
 ## Documentation
 
 - [`docs/application-design.md`](docs/application-design.md) — application design

@@ -44,12 +44,13 @@ stages:
             displayName: Build
 
           # The tests use the EF Core in-memory provider, so no database service is needed.
+          # The browser tests run only in GitHub Actions, so a browser problem cannot block a deploy.
           - task: DotNetCoreCLI@2
             displayName: Test
             inputs:
               command: test
               projects: CharleysNails.sln
-              arguments: --no-build --configuration $(buildConfiguration)
+              arguments: --no-build --configuration $(buildConfiguration) --filter "Category!=Browser"
               publishTestResults: true
 
           - script: >-
