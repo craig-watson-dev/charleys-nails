@@ -246,7 +246,7 @@ namespace CharleysNails.Data.Common
             /// Gets the format of dates with times on pages, in emails and in downloads.
             /// Use it through <see cref="DateTimeDisplayExtensions"/>.
             /// </summary>
-            public const string DisplayFormat = "dddd, dd MMMM yyyy " + TimeFormat;
+            public const string DisplayFormat = "dddd, d MMMM yyyy " + TimeFormat;
         }
 
         /// <summary>

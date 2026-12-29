@@ -48,7 +48,7 @@ namespace CharleysNails.Web.Tests.Integration
                   "Two-factor enabled": "No",
                   "Appointments": [
                     {
-                      "Date": "Thursday, 05 January 2040 2:30 PM",
+                      "Date": "Thursday, 5 January 2040 2:30 PM",
                       "Service": "Gel & Shine",
                       "Nail art": "No",
                       "Price": "$45.00",
@@ -62,14 +62,14 @@ namespace CharleysNails.Web.Tests.Integration
                       "Status": "No-show"
                     },
                     {
-                      "Date": "Thursday, 01 December 2039 10:00 AM",
+                      "Date": "Thursday, 1 December 2039 10:00 AM",
                       "Service": "Old Manicure",
                       "Nail art": "Yes",
                       "Price": "$30.50",
                       "Status": "Completed"
                     },
                     {
-                      "Date": "Tuesday, 01 November 2039 9:00 AM",
+                      "Date": "Tuesday, 1 November 2039 9:00 AM",
                       "Service": "Gel & Shine",
                       "Nail art": "No",
                       "Price": "$40.00",
@@ -79,13 +79,13 @@ namespace CharleysNails.Web.Tests.Integration
                   "Reviews": [
                     {
                       "Service": "Old Manicure",
-                      "Appointment date": "Thursday, 01 December 2039 10:00 AM",
+                      "Appointment date": "Thursday, 1 December 2039 10:00 AM",
                       "Rating": "5 out of 5",
                       "Review": "Lovely, I'll be back!"
                     },
                     {
                       "Service": "Gel & Shine",
-                      "Appointment date": "Tuesday, 01 November 2039 9:00 AM",
+                      "Appointment date": "Tuesday, 1 November 2039 9:00 AM",
                       "Rating": "4 out of 5",
                       "Review": null
                     }
