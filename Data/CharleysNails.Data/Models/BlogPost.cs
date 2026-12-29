@@ -40,7 +40,7 @@ namespace CharleysNails.Data.Models
         public string ImageUrl { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the UTC date and time when the blog post was published.
+        /// Gets or sets the Pacific date and time when the blog post was published.
         /// </summary>
         public DateTime PublishedOn { get; set; }
 

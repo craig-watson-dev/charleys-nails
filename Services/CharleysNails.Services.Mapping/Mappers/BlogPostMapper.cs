@@ -26,9 +26,9 @@ namespace CharleysNails.Services.Mapping.Mappers
                     ? GlobalConstants.SystemName
                     : x.Author.FirstName,
                 Content = x.Content,
-                CreatedOn = x.CreatedOn,
                 Id = x.Id,
                 ImageUrl = x.ImageUrl,
+                PublishedOn = x.PublishedOn,
                 Title = x.Title,
             });
     }

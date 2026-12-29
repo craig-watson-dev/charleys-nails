@@ -53,7 +53,7 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         [Fact]
-        public async Task PostDatesShouldBePacificInThePostAndTheSidebar()
+        public async Task ThePublishDateShouldShowInThePostAndTheSidebar()
         {
             using var factory = new TestWebApplicationFactory("Development");
             var client = factory.CreateClient();
@@ -61,10 +61,11 @@ namespace CharleysNails.Web.Tests.Integration
             {
                 var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                // Already 6 January in UTC, but still the evening of 5 January in Pacific time.
+                // Publish dates are stored in Pacific time, so an evening one must not move to the next day.
                 foreach (var post in await db.BlogPosts.ToListAsync())
                 {
-                    post.CreatedOn = new DateTime(2040, 1, 6, 6, 30, 0, DateTimeKind.Utc);
+                    post.CreatedOn = new DateTime(2040, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+                    post.PublishedOn = new DateTime(2040, 1, 5, 22, 30, 0);
                 }
 
                 await db.SaveChangesAsync();
