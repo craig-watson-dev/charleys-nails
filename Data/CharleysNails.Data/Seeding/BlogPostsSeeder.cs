@@ -9,6 +9,7 @@ namespace CharleysNails.Data.Seeding
     using CharleysNails.Data.Models;
     using CharleysNails.Data.Seeding.Common;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.DependencyInjection;
 
     /// <summary>
     /// Seeds the initial blog posts if none exist in the database.
@@ -36,7 +37,8 @@ namespace CharleysNails.Data.Seeding
                     "BlogPostsSeeder: seeded blog author account was not found.");
             }
 
-            var publishedOn = DateTime.UtcNow;
+            var timeProvider = serviceProvider.GetService<TimeProvider>() ?? TimeProvider.System;
+            var publishedOn = PacificTime.FromUtc(timeProvider.GetUtcNow().UtcDateTime);
 
             var blogPosts = new BlogPost[]
             {

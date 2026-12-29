@@ -19,11 +19,6 @@ namespace CharleysNails.Web.ViewModels.BlogPosts
         public string Content { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the UTC date and time the blog post was created.
-        /// </summary>
-        public DateTime CreatedOn { get; set; }
-
-        /// <summary>
         /// Gets or sets the blog post id.
         /// </summary>
         public int Id { get; set; }
@@ -32,6 +27,11 @@ namespace CharleysNails.Web.ViewModels.BlogPosts
         /// Gets or sets the blog post image URL.
         /// </summary>
         public string ImageUrl { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the Pacific date and time when the blog post was published.
+        /// </summary>
+        public DateTime PublishedOn { get; set; }
 
         /// <summary>
         /// Gets or sets the blog post title.
