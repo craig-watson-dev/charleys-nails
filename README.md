@@ -21,7 +21,7 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 - ASP.NET Core Identity with confirmed email, account lockout and role-based areas for staff and administrators
 - Anti-forgery validation on every POST, rate limits on the availability and booking endpoints, and baseline security response headers
 - Uploads checked by extension and file signature; deletes are restricted to the uploads folder
-- Built-in roles cannot be renamed or deleted, and CDN assets are pinned with `integrity` hashes
+- Built-in roles cannot be renamed or deleted, and JavaScript libraries are served from the site; the icon stylesheet comes from a CDN, pinned with an `integrity` hash
 - Findings and their fixes are tracked in [`docs/review-2026-12.md`](docs/review-2026-12.md)
 
 **Testing**
@@ -197,7 +197,7 @@ dotnet test
 
 The suite covers the service layer, the email sender and the web layer (controller tests and in-process integration tests). Tests run against the EF Core in-memory provider, so they need no database.
 
-The booking calendar is also tested in a real browser, which needs Google Chrome and internet access. GitHub Actions runs these tests on every pull request. The Azure deploy pipeline skips them, and so can you:
+The booking calendar is also tested in a real browser, which needs Google Chrome. GitHub Actions runs these tests on every pull request. The Azure deploy pipeline skips them, and so can you:
 
 ```bash
 dotnet test --filter "Category!=Browser"

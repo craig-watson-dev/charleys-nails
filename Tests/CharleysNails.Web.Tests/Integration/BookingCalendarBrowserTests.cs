@@ -15,8 +15,8 @@ namespace CharleysNails.Web.Tests.Integration
 
     /// <summary>
     /// Uses the booking calendar in a real browser, because its behaviour is all in the page's script.
-    /// Needs Google Chrome, which the build machines have, and Cloudflare's CDN, which serves the
-    /// service list's script. Requests to the site itself are answered by the in-memory test app.
+    /// Needs Google Chrome, which the build machines have. The in-memory test app answers every
+    /// request, and anything from another site is blocked, so the tests do not need the internet.
     /// The Azure pipeline skips the Browser category, so a browser problem cannot block a deploy.
     /// </summary>
     [Trait("Category", "Browser")]
@@ -24,7 +24,6 @@ namespace CharleysNails.Web.Tests.Integration
     {
         private const string Email = "calendar-test@example.com";
         private const string Site = "http://localhost";
-        private const string ScriptHost = "cdnjs.cloudflare.com";
 
         // Saturday 15 December 2040, so the first clicks also change the year.
         private static readonly DateTime Now = new(2040, 12, 15, 9, 0, 0);
@@ -93,12 +92,6 @@ namespace CharleysNails.Web.Tests.Integration
         private static async Task AnswerAsync(IRoute route, HttpClient client)
         {
             var url = new Uri(route.Request.Url);
-            if (url.Host == ScriptHost)
-            {
-                await route.ContinueAsync();
-                return;
-            }
-
             if (url.Host != "localhost")
             {
                 await route.AbortAsync();
