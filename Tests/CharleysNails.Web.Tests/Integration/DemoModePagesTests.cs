@@ -163,7 +163,7 @@ namespace CharleysNails.Web.Tests.Integration
 
         // British Columbia is 7 hours behind UTC all year since March 2026. Before that, winters were 8.
         [Theory]
-        [InlineData("2026-07-02T03:30:00", "Wednesday, 01 July 2026 8:30 PM")]
+        [InlineData("2026-07-02T03:30:00", "Wednesday, 1 July 2026 8:30 PM")]
         [InlineData("2026-12-28T23:05:00", "Monday, 28 December 2026 4:05 PM")]
         [InlineData("2026-01-15T20:00:00", "Thursday, 15 January 2026 12:00 PM")]
         public async Task TheOutboxShouldShowPacificTime(string sentUtc, string expectedPacific)

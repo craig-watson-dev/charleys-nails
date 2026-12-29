@@ -25,8 +25,8 @@ namespace CharleysNails.Web.Tests.Integration
         private static readonly DateTimeOffset Now = new(2040, 1, 2, 12, 0, 0, TimeSpan.Zero);
 
         [Theory]
-        [InlineData(-60, "true", "Monday, 02 January 2040 11:00 AM")]
-        [InlineData(60, "false", "Monday, 02 January 2040 1:00 PM")]
+        [InlineData(-60, "true", "Monday, 2 January 2040 11:00 AM")]
+        [InlineData(60, "false", "Monday, 2 January 2040 1:00 PM")]
         public async Task PagesShouldUseTheApplicationClock(int startOffsetMinutes, string expected, string expectedTime)
         {
             using var root = new TestWebApplicationFactory("Staging");
