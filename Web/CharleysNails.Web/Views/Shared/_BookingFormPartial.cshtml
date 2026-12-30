@@ -1,10 +1,17 @@
 @model IEnumerable<CharleysNails.Web.ViewModels.SalonServices.StaffServiceViewModel>
+@using CharleysNails.Web.ViewModels.Appointments
+@{
+    // The page's script fills this in. It is empty if no time was chosen in the address.
+    var prefill = this.ViewData["BookingPrefill"] is AppointmentInputModel input
+        ? System.Text.Json.JsonSerializer.Serialize(input, System.Text.Json.JsonSerializerOptions.Web)
+        : string.Empty;
+}
 
 @if (TempData["BookingError"] != null)
 {
     <div class="alert alert-danger mx-3 mt-4 mb-0" role="alert">@TempData["BookingError"]</div>
 }
-<div id="bookingFormPanel" class="bookingPanel" style="display:none;">
+<div id="bookingFormPanel" class="bookingPanel" data-prefill="@prefill" style="display:none;">
     <div class="container-fluid">
         <div class="bookingContent">
             <div class="bookingDetails">

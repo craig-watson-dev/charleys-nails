@@ -133,7 +133,7 @@ namespace CharleysNails.Services.Data.Tests.Assistant
         {
             var ai = new FakeChatClient(Searches("Manicure", Monday), Says("Two o'clock."));
             this.availability.Answer = search => OpenSlotsResult.Found(
-                [new OpenSlot(search.ServiceId, new DateTime(2026, 5, 25, 14, 0, 0), "Monday, 25 May 2026 2:00 PM", false)]);
+                [new OpenSlot(search.ServiceId, "Manicure", new DateTime(2026, 5, 25, 14, 0, 0), "Monday, 25 May 2026 2:00 PM", false)]);
 
             await this.AskAsync(ai);
 

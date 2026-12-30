@@ -112,6 +112,36 @@ services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
+
+    options.AddFixedWindowLimiter(RateLimitPolicies.BookingAssistant, limiter =>
+    {
+        limiter.PermitLimit = RateLimitPolicies.BookingAssistantPermitsPerMinute;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
+
+    // The assistant's limit for each visitor. An endpoint can only have one policy, and the global
+    // limiter runs before it, so a message rejected here does not count towards the shared limit.
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+    {
+        var policy = context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
+
+        if (policy != RateLimitPolicies.BookingAssistant)
+        {
+            return RateLimitPartition.GetNoLimiter(string.Empty);
+        }
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = RateLimitPolicies.BookingAssistantPermitsPerVisitorPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            });
+    });
 });
 
 // Data repositories

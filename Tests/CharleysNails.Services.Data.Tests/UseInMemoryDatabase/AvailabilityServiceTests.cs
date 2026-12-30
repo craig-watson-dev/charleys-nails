@@ -471,8 +471,8 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             Assert.Null(result.Error);
             Assert.Equal(
                 [
-                    new OpenSlot(serviceId, new DateTime(2026, 5, 23, 14, 0, 0), "Saturday, 23 May 2026 2:00 PM", false),
-                    new OpenSlot(serviceId, new DateTime(2026, 5, 23, 14, 30, 0), "Saturday, 23 May 2026 2:30 PM", false),
+                    new OpenSlot(serviceId, "Test Service", new DateTime(2026, 5, 23, 14, 0, 0), "Saturday, 23 May 2026 2:00 PM", false),
+                    new OpenSlot(serviceId, "Test Service", new DateTime(2026, 5, 23, 14, 30, 0), "Saturday, 23 May 2026 2:30 PM", false),
                 ],
                 result.Slots);
             Assert.All(result.Slots, x => Assert.Equal(DateTimeKind.Unspecified, x.Start.Kind));

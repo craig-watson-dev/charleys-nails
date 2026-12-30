@@ -1,0 +1,18 @@
+@using CharleysNails.Services.Data.Assistant
+
+<section class="bookingAssistant" aria-labelledby="bookingAssistantHeading">
+    <h2 id="bookingAssistantHeading" class="bookingAssistantHeading">Ask our booking assistant</h2>
+    <form id="bookingAssistantForm" class="bookingAssistantForm" method="post" asp-area="" asp-controller="BookingAssistant" asp-action="Ask">
+        <input type="text" name="message" class="form-control" maxlength="@BookingAssistant.MaxMessageLength" required
+               autocomplete="off" placeholder="gel nails Saturday afternoon" aria-label="What would you like, and when?" />
+        <button type="submit" class="btn btn-brand-confirm">Find Times</button>
+    </form>
+    <div aria-live="polite">
+        <p id="bookingAssistantReply" class="bookingAssistantReply" hidden></p>
+        <p id="bookingAssistantError" class="bookingAssistantReply" hidden>
+            The assistant isn't available right now.
+            <a asp-area="" asp-controller="Services" asp-action="Index" asp-route-openBooking="true">Use the booking form</a>
+        </p>
+    </div>
+    <div id="bookingAssistantSlots" class="bookingAssistantSlots" hidden></div>
+</section>
