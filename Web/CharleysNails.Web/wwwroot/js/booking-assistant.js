@@ -3,6 +3,8 @@
 (function () {
     var form = document.getElementById('bookingAssistantForm');
     var button = form.querySelector('button');
+    var input = form.querySelector('[name="message"]');
+    var missing = document.getElementById('bookingAssistantMissing');
     var reply = document.getElementById('bookingAssistantReply');
     var error = document.getElementById('bookingAssistantError');
     var slots = document.getElementById('bookingAssistantSlots');
@@ -31,8 +33,27 @@
         slots.hidden = items.length === 0;
     }
 
+    function showMissing(text) {
+        missing.textContent = text;
+        input.classList.toggle('bookingFieldInvalid', !!text);
+        input.setAttribute('aria-invalid', String(!!text));
+    }
+
+    input.addEventListener('input', function () {
+        if (input.value.trim()) showMissing('');
+    });
+
+    // Cancel closes the assistant too.
+    document.getElementById('closeBookingForm').addEventListener('click', function () { showMissing(''); });
+
     form.addEventListener('submit', function (event) {
         event.preventDefault();
+
+        if (!input.value.trim()) {
+            showMissing("Type what you're looking for.");
+            input.focus();
+            return;
+        }
 
         // Pressing Enter does nothing either while the button is disabled.
         button.disabled = true;

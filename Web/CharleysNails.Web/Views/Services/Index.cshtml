@@ -13,6 +13,11 @@
 }
 @await Html.PartialAsync("_BookingFormPartial", Model)
 <div class="tileCardRow" id="serviceTileGrid">
+    @{
+        // Staff see the services, but do not book them here.
+        var canBook = !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+            !this.User.IsInRole(GlobalConstants.SalonManagerRoleName);
+    }
     @foreach (var service in Model)
     {
         <div class="tileCardCol">
@@ -23,15 +28,24 @@
                     <img resized-src="@service.ImageUrl" sizes="(min-width: 1200px) max(25vw, 330px), (min-width: 768px) 50vw, 100vw" alt="@service.Name" />
                 </div>
                 <div class="tileCardContent">
-                    <div class="tileCardName">@service.Name</div>
+                    <div class="tileCardName">
+                        @if (canBook)
+                        {
+                            @* Covers the whole card, so a click anywhere on it chooses the service. *@
+                            <button type="button" class="tileCardSelectBtn" data-service-id="@service.ServiceId">@service.Name</button>
+                        }
+                        else
+                        {
+                            @service.Name
+                        }
+                    </div>
                     <div class="tileCardDescription">@service.Description</div>
                     <div class="tileCardPriceRow">
                         <span class="tileCardPrice">$@service.Price.ToString("0.00")</span>
                         <span class="tileCardDuration">@service.DurationMinutes min</span>
 
                         @* Signed-out visitors log in when they submit the form, which keeps their choices. *@
-                        @if (!this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
-                            !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
+                        @if (canBook)
                         {
                             <button type="button"
                                     class="btn btn-brand-confirm btn-sm ml-auto bookNowBtn"
@@ -58,7 +72,7 @@
             var daysCache = {};
             var slotsCache = {};
             var slotsRequest = 0;
-            var slotsSlide = 0;
+            var bookingDateText = '';
             var tsSelect = null;
             var minCalendarDate = new Date();
             minCalendarDate = new Date(minCalendarDate.getFullYear(), minCalendarDate.getMonth(), 1);
@@ -103,8 +117,8 @@
 
             // When a day is picked first, the service is the next thing to choose.
             function updateServicePrompt() {
-                var isNext = !currentServiceId && !!$('#Date').val();
-                var day = $('#DateText').val().replace(/ \d{4}$/, '');
+                var isNext = !currentServiceId && !!$('#Date').val() && !$('#bookingServiceError').text();
+                var day = bookingDateText.replace(/ \d{4}$/, '');
                 $('#bookingServicePrompt').text(isNext ? 'Now choose a service to see times for ' + day + '.' : '');
             }
 
@@ -138,18 +152,21 @@
                 }
             }
 
-            function setBookingFieldError(fieldName, message) {
-                var errorSelector = '#booking' + fieldName + 'Error';
-                var inputSelector = { Service: '#bookingServiceSelect', Date: '#DateText' }[fieldName] || '#' + fieldName;
-                $(errorSelector).text(message || '');
-                $(inputSelector).toggleClass('bookingFieldInvalid', !!message);
+            // What the customer sees and uses for each field.
+            function bookingField(fieldName) {
+                return $({ Service: tsSelect.wrapper, Date: '#flatpickr-container', Time: '#time-slot-list' }[fieldName]);
+            }
 
+            function setBookingFieldError(fieldName, message) {
+                $('#booking' + fieldName + 'Error').text(message || '');
+                bookingField(fieldName).toggleClass('bookingFieldInvalid', !!message);
                 if (fieldName === 'Service') {
-                    $(tsSelect.wrapper).toggleClass('bookingFieldInvalid', !!message);
+                    tsSelect.control_input.setAttribute('aria-invalid', String(!!message));
+                    updateServicePrompt();
                 }
             }
 
-            // The form submits the date as dd-MM-yyyy. The visible box shows it in words, in the
+            // The form submits the date as dd-MM-yyyy. The summary shows it in words, in the
             // same style as GlobalConstants.DateTimeFormats.DateDisplayFormat.
             function setBookingDate(value) {
                 var parts = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
@@ -160,8 +177,21 @@
                         date.toLocaleDateString('en-US', { month: 'long' }) + ' ' + date.getFullYear();
                 }
                 $('#Date').val(parts ? value : '');
-                $('#DateText').val(text);
+                bookingDateText = text;
+                updateSummary();
                 updateServicePrompt();
+            }
+
+            function setBookingTime(value) {
+                $('#Time').val(value);
+                updateSummary();
+            }
+
+            function updateSummary() {
+                var time = $('#Time').val();
+                var text = 'Pick a day and a time';
+                if (bookingDateText) text = bookingDateText + (time ? ' at ' + time : '. Pick a time.');
+                $('#bookingSummary').text(text);
             }
 
             function clearBookingFieldError(fieldName) {
@@ -181,25 +211,34 @@
                 });
             }
 
-            function validateBookingForm() {
-                var isValid = true;
+            // Marks every missing field, and returns the name of the first one.
+            function findMissingField() {
+                var missing = [];
+                if (!tsSelect.getValue()) missing.push(['Service', 'Please choose a service.']);
+                if (!$('#Date').val()) missing.push(['Date', 'Please pick a day.']);
+                if (!$('#Time').val()) missing.push(['Time', 'Please pick a time.']);
+                missing.forEach(function(field) { setBookingFieldError(field[0], field[1]); });
 
-                if (!tsSelect.getValue()) {
-                    setBookingFieldError('Service', 'Please select a service.');
-                    isValid = false;
+                // With a day, the summary already asks for the time, so the times are only outlined.
+                if ($('#Date').val() && !$('#Time').val()) {
+                    clearBookingFieldError('Time');
+                    bookingField('Time').addClass('bookingFieldInvalid');
                 }
+                return missing.length ? missing[0][0] : null;
+            }
 
-                if (!$('#Date').val()) {
-                    setBookingFieldError('Date', 'Please choose a date.');
-                    isValid = false;
+            // On a phone the fields are far above the button.
+            function focusBookingField(fieldName) {
+                if (fieldName === 'Service') {
+                    focusServiceBox();
+                    return;
                 }
-
-                if (!$('#Time').val()) {
-                    setBookingFieldError('Time', 'Please choose an available time.');
-                    isValid = false;
-                }
-
-                return isValid;
+                var $field = bookingField(fieldName);
+                // The first free day or time. Without one, the month or the message.
+                var $target = $field.find(fieldName === 'Date' ? '.flatpickr-day:not(.flatpickr-disabled)' : '.cell').first();
+                if (!$target.length) $target = fieldName === 'Date' ? $field.find('.flatpickr-monthDropdown-months') : $field;
+                $target[0].focus({ preventScroll: true });
+                $field[0].scrollIntoView({ block: 'nearest' });
             }
 
             function daysCacheKey(serviceId, hasNailArt, year, month) {
@@ -227,50 +266,18 @@
                     .then(function(slots) { slotsCache[key] = slots; return slots; });
             }
 
-            // On a phone the times push the form down, and the slide needs to know how far.
-            function measureTimeSlots() {
-                $('.bookingSlots')[0].style.setProperty(
-                    '--bookingSlotsHeight', $('#time-slot-container').outerHeight() + 'px');
-            }
-            new ResizeObserver(measureTimeSlots).observe($('#time-slot-container')[0]);
-
-            // The times slide out from behind the calendar and push the form away. Another day's
-            // times replace them in place.
-            function slideTimeSlotsOut() {
-                slotsSlide++;
+            // Fills the place of the times when there are none.
+            function showSlotsMessage(text) {
                 $('#time-slot-container').removeClass('isLoading');
-                measureTimeSlots();
-                $('.bookingContent').addClass('isOpen');
-            }
-
-            function waitForSlide() {
-                return Promise.all($('.bookingContent')[0].getAnimations({ subtree: true })
-                    .filter(function(animation) { return animation instanceof CSSTransition; })
-                    .map(function(animation) { return animation.finished; }))
-                    .catch(function() { });
-            }
-
-            // The times stay until they are back behind the calendar. Without an animation, for
-            // example with reduced motion, they are removed at once.
-            function slideTimeSlotsBack() {
-                var slide = ++slotsSlide;
-                var container = $('#time-slot-container')[0];
-                var removeTimes = function() {
-                    if (slide === slotsSlide) $('#time-slot-list, #bookingTimeTaken').empty();
-                };
-                $('.bookingContent').removeClass('isOpen');
-                Promise.all(container.getAnimations().map(function(animation) { return animation.finished; }))
-                    .then(removeTimes, removeTimes);
+                $('#time-slot-list').empty().append($('<div class="bookingSlotsMessage"></div>').text(text));
             }
 
             function showTimeSlots(slots, dateValue) {
                 var chosenTime = $('#Time').val();
                 var isStillOffered = false;
-                $('#time-slot-list').empty();
-                var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>')
-                    .toggleClass('slotGridThree', slots.length > 14);
+                var $picker = $('<div id="time-slot-picker" class="slotGrid"></div>');
                 if (slots.length === 0) {
-                    $picker.html('<p class="text-muted py-2 mb-0">No times available.</p>');
+                    showSlotsMessage('No times available.');
                 } else {
                     slots.forEach(function(s) {
                         var parts = s.split('T');
@@ -283,24 +290,24 @@
                         var display = h12 + ':' + mStr + ' ' + ampm;
                         var isChosen = display === chosenTime;
                         isStillOffered = isStillOffered || isChosen;
-                        $('<div class="cell"></div>')
+                        $('<button type="button" class="cell"></button>')
                             .text(display)
                             .toggleClass('select', isChosen)
                             .on('click', function() {
                                 $('.cell').removeClass('select');
                                 $(this).addClass('select');
                                 setBookingDate(dateValue);
-                                $('#Time').val(display);
+                                setBookingTime(display);
                                 $('#bookingTimeTaken').empty();
                                 clearBookingFieldError('Date');
                                 clearBookingFieldError('Time');
                             })
                             .appendTo($picker);
                     });
+                    $('#time-slot-container').removeClass('isLoading');
+                    $('#time-slot-list').empty().append($picker);
                 }
-                if (!isStillOffered) $('#Time').val('');
-                $('#time-slot-list').append($picker);
-                slideTimeSlotsOut();
+                if (!isStillOffered) setBookingTime('');
             }
 
             // Loads the times for the date in the form (dd-MM-yyyy). A time that is already chosen
@@ -322,10 +329,8 @@
                     })
                     .catch(function() {
                         if (request !== slotsRequest) return;
-                        $('#Time').val('');
-                        $('#time-slot-list').html(
-                            '<p class="text-danger py-2 mb-0">Couldn\'t load available times.</p>');
-                        slideTimeSlotsOut();
+                        setBookingTime('');
+                        showSlotsMessage('Couldn\'t load available times.');
                     });
             }
 
@@ -336,10 +341,9 @@
             function clearSelectedDateAndTime(clearCalendarSelection) {
                 slotsRequest++; // ignore times that are still loading
                 setBookingDate('');
-                $('#Time').val('');
-                slideTimeSlotsBack();
-                clearBookingFieldError('Date');
-                clearBookingFieldError('Time');
+                setBookingTime('');
+                $('#bookingTimeTaken').empty();
+                showSlotsMessage('Pick a day to see times.');
                 if (clearCalendarSelection && fp) {
                     fp.selectedDates = [];
                     fp.latestSelectedDateObj = undefined;
@@ -454,12 +458,14 @@
                             String(d.getMonth() + 1).padStart(2, '0') + '-' +
                             d.getFullYear();
                         setBookingDate(dateValue);
-                        $('#Time').val('');
+                        setBookingTime('');
                         clearBookingFieldError('Date');
+                        clearBookingFieldError('Time');
                         $('.cell').removeClass('select');
                         if (currentServiceId) {
                             loadTimeSlots(dateValue);
                         } else {
+                            showSlotsMessage('Choose a service to see times.');
                             setTimeout(focusServiceBox, 0); // after the calendar has moved the focus to the day
                         }
                     }
@@ -494,7 +500,7 @@
                 setCurrentService(serviceId);
                 $('#ServiceId').val(serviceId);
                 setServiceSelect(serviceId);
-                clearBookingErrors();
+                clearBookingFieldError('Service');
                 $('.tileCard').removeClass('tileCardSelected');
                 $('.tileCard[data-service-id="' + serviceId + '"]').addClass('tileCardSelected');
                 if (fp) {
@@ -519,10 +525,20 @@
                 $('#bookingFormPanel').stop(true, true).slideDown(300);
             }
 
+            // Selects the day in the calendar and loads its times.
+            function showChosenDay(date, time) {
+                var dateKey = toDateKey(date);
+                setBookingDate(date);
+                setBookingTime(time);
+                initCalendar([dateKey]);
+                fp.setDate(dateKey, false);
+                loadShownMonths(fp);
+                return loadTimeSlots(date);
+            }
+
             // Fills in the form with a time from the address bar, which the server found to be free,
             // or with one that the assistant found.
             function openWithPrefill(prefill) {
-                var dateKey = toDateKey(prefill.date);
                 clearBookingErrors();
                 currentHasNailArt = prefill.hasNailArt;
                 $('#HasNailArt').prop('checked', prefill.hasNailArt);
@@ -530,13 +546,8 @@
                 setServiceSelect(prefill.serviceId);
                 $('.tileCard').removeClass('tileCardSelected');
                 $('.tileCard[data-service-id="' + prefill.serviceId + '"]').addClass('tileCardSelected');
-                setBookingDate(prefill.date);
-                $('#Time').val(prefill.time);
                 $('#bookingFormPanel').show();
-                initCalendar([dateKey]);
-                fp.setDate(dateKey, false);
-                loadShownMonths(fp);
-                var loading = loadTimeSlots(prefill.date);
+                var loading = showChosenDay(prefill.date, prefill.time);
                 if (!prefill.time) $('#bookingTimeTaken').text('Sorry, that time was just booked. Please pick another.');
                 return loading;
             }
@@ -547,20 +558,18 @@
             // Signed-out visitors follow the link instead: they log in and come back to the filled-in form.
             $('#bookingAssistantSlots').on('click', 'a', function (event) {
                 event.preventDefault();
-                openWithPrefill($(this).data('booking')).then(waitForSlide).then(function() {
-                    // On a narrow screen the form is below the assistant, and may be out of sight.
-                    // The times are above it there, so it is only in its place once they are shown.
-                    var details = $('.bookingDetails')[0];
+                openWithPrefill($(this).data('booking')).then(function() {
+                    // Where the form is below the assistant, it may be out of sight.
                     var assistant = $('.bookingAssistant')[0];
-                    if (details.getBoundingClientRect().top >= assistant.getBoundingClientRect().bottom) {
-                        details.scrollIntoView({ behavior: 'smooth' });
+                    if ($('.bookingService')[0].getBoundingClientRect().top >= assistant.getBoundingClientRect().bottom) {
+                        $('.bookingDetails')[0].scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
                 </text>
             }
 
-            $('.bookNowBtn').on('click', function () {
+            $('.bookNowBtn, .tileCardSelectBtn').on('click', function () {
                 openForService($(this).data('service-id'))
                     .then(showBookingPanel);
             });
@@ -600,9 +609,10 @@
             $('#bookingAppointmentForm').on('submit', function (event) {
                 clearBookingErrors();
 
-                if (!validateBookingForm()) {
+                var missingField = findMissingField();
+                if (missingField) {
                     event.preventDefault();
-                    if (!tsSelect.getValue()) focusServiceBox(); // on a phone it is far above the button
+                    focusBookingField(missingField);
                 }
             });
 
@@ -637,14 +647,12 @@
                     var now = new Date();
                     loadMonthAndInit(errorServiceId, errorHasNailArt, now.getFullYear(), now.getMonth() + 1)
                         .then(function() {
-                            if (errorDate) {
-                                setBookingDate(errorDate);
-                                if (errorTime) $('#Time').val(errorTime);
-                            }
+                            // A time that is no longer free is not kept.
+                            if (/^\d{2}-\d{2}-\d{4}$/.test(errorDate)) showChosenDay(errorDate, errorTime);
                         });
                 }
             } else if ($('#bookingFormPanel').data('prefill')) {
-                openWithPrefill($('#bookingFormPanel').data('prefill')).then(waitForSlide).then(function() {
+                openWithPrefill($('#bookingFormPanel').data('prefill')).then(function() {
                     // On a phone the times are far down the page.
                     var message = $('#bookingTimeTaken:not(:empty)')[0];
                     if (message && message.getBoundingClientRect().bottom > window.innerHeight) {

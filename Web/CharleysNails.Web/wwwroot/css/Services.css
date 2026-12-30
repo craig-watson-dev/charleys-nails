@@ -3,32 +3,26 @@
     --bookingBarHeight: 36px; /* with the border */
     --bookingBarFontSize: 18.9px;
     --bookingBarFontWeight: 300;
-    --bookingSlideTime: 300ms;
+    --bookingWidth: 800px;
     background-color: var(--color-surface, #fff);
     padding-top: 1.5rem;
     scroll-margin-top: 60px; /* below the sticky menu */
 }
 
+/* One column on phones: the service, the calendar, the times, and then the summary and the buttons. */
 .bookingContent {
-    --bookingSlotsGap: 5px;
-    --bookingSlotsWidth: 220px;
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 0.5rem;
-    column-gap: 1.5rem;
-    justify-content: flex-start;
-    max-width: 560px;
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
     margin-left: auto;
     margin-right: auto;
+    max-width: var(--bookingWidth);
 }
 
 .bookingCalendar {
-    flex: 0 0 auto;
-    width: 322px;
-    display: flex;
-    flex-direction: column;
     position: relative;
-    z-index: 1; /* the times slide out from behind it */
+    width: 326px; /* with the border */
+    z-index: 1; /* keeps the month arrows' own z-index in here, below the open service list */
 }
 
 /* The numbered label above each part of the form. */
@@ -43,72 +37,59 @@
     color: #BA55D3;
 }
 
-/* These sit in the space above, so the calendar and the times stay level. */
-.bookingCalendar .bookingStep,
-#time-slot-container .bookingStep {
-    bottom: 100%;
-    left: 0;
-    position: absolute;
-}
-
-#time-slot-container .bookingStep {
-    bottom: calc(100% + 2px); /* the times start 2px lower */
-}
-
 .bookingService {
-    flex: 0 0 100%;
-    max-width: 100%;
     position: relative;
     z-index: 3; /* the list opens over the calendar and the times */
 }
 
 .bookingService .form-group {
     margin-bottom: 0;
+    min-height: calc(var(--bookingBarHeight) + 1.5rem); /* an error does not move the calendar */
 }
 
 .bookingService .ts-control input {
     scroll-margin-top: 90px; /* below the sticky menu, when it gets the focus */
 }
 
+/* The last day's times stay in sight until the new ones arrive, but cannot be chosen. */
+#time-slot-container.isLoading {
+    pointer-events: none;
+}
+
+#flatpickr-container,
+#time-slot-list {
+    scroll-margin: 90px 0 2rem; /* below the sticky menu, with the message in sight */
+}
+
+#time-slot-list:focus {
+    outline: 0;
+}
+
+.bookingSlotsMessage {
+    align-items: center;
+    border: 1px dashed #BA55D3;
+    border-radius: var(--brandRadius);
+    color: #330033;
+    display: flex;
+    justify-content: center;
+    min-height: 80px;
+    padding: 0.5rem;
+    text-align: center;
+}
+
 .bookingDetails {
-    flex: 0 0 100%;
-    max-width: 100%;
-    padding-top: 2px; /* level with the calendar, which flatpickr moves down 2px */
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    justify-content: space-between;
     scroll-margin-top: 80px; /* below the sticky menu, when a chosen slot scrolls here */
 }
 
-.bookingCalendarRow {
-    flex: 0 0 100%;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: var(--bookingSlotsGap);
-    /* The time list grows and shrinks, so the calendar must not be placed by its height. */
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding-top: 1.5rem; /* room for the label */
-}
-
-/* Always wide enough for three columns of times, so another day's times do not move the form. */
-.bookingSlots {
-    flex: 0 0 var(--bookingSlotsWidth);
-    clip-path: inset(-2rem -20px -100vh -20px); /* the times' label must not slide over the calendar's */
-    max-width: var(--bookingSlotsWidth);
-    padding-top: 2px; /* level with the calendar */
-}
-
-/* Closed, the times are behind the calendar. The script adds isOpen when a day has been picked. */
-#time-slot-container {
-    pointer-events: none;
-    transform: translateX(calc(-1 * (var(--bookingSlotsWidth) + var(--bookingSlotsGap))));
-    transition: transform var(--bookingSlideTime) ease-out, visibility 0s var(--bookingSlideTime);
-    visibility: hidden;
-}
-
-.bookingContent.isOpen #time-slot-container {
-    pointer-events: auto;
-    transform: none;
-    transition: transform var(--bookingSlideTime) ease-out;
-    visibility: visible;
+.bookingSummary {
+    color: #330033;
+    font-weight: 600;
+    line-height: 1.5rem;
 }
 
 .bookingTimeTaken {
@@ -122,49 +103,31 @@
     display: none;
 }
 
-/* The last day's times stay in sight until the new ones arrive, but cannot be chosen. */
-.bookingContent.isOpen #time-slot-container.isLoading {
-    pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .bookingPanel {
-        --bookingSlideTime: 0s;
-    }
-}
-
 .bookingBox {
     width: 100%;
 }
 
-.bookingDetails .form-group {
-    margin-bottom: 0.55rem;
-}
-
-.bookingDetails .form-control {
-    min-height: 34px;
-}
-
-.bookingDetails .form-group:last-of-type {
-    margin-bottom: 0;
-}
-
+/* The message under a field that still has to be filled in. */
 .bookingFieldError {
-    box-sizing: border-box;
-    color: #dc3545;
+    color: #A000C0;
     display: block;
     font-size: 0.9rem;
-    height: 1.35rem;
+    font-weight: 600;
     line-height: 1.1rem;
-    overflow: hidden;
-    padding-top: 0.15rem;
+    padding-top: 0.3rem; /* clear of the outline */
 }
 
 .bookingFieldError:empty {
-    visibility: hidden;
+    display: none;
 }
 
-/* Shown in the space for the error when a day is picked before a service. */
+/* Has room for one line, so a message does not move the form. */
+#bookingTimeError {
+    display: block;
+    min-height: 1.5rem;
+}
+
+/* Shown when a day is picked before a service. */
 .bookingServicePrompt {
     color: #330033;
     display: block;
@@ -173,13 +136,14 @@
 }
 
 .bookingServicePrompt:not(:empty) {
-    margin-top: -1.35rem; /* the height of the error */
-    min-height: 1.35rem;
-    padding-top: 0.25rem; /* clear of the outline */
+    padding-top: 0.3rem;
 }
 
-.bookingFieldError:not(:empty) + .bookingServicePrompt {
-    display: none;
+.bookingFieldInvalid.form-control,
+.bookingFieldInvalid.ts-wrapper .ts-control,
+.bookingFieldInvalid .flatpickr-calendar,
+#time-slot-list.bookingFieldInvalid {
+    outline: 3px solid #BA55D3;
 }
 
 /* Until a service is chosen, the box asks for attention. */
@@ -206,20 +170,6 @@
     }
 }
 
-@media (min-width: 620px) {
-    .bookingServicePrompt {
-        white-space: nowrap; /* there are no times yet, so there is room beside the form */
-    }
-}
-
-.bookingFieldInvalid {
-    border-color: #dc3545 !important;
-}
-
-.ts-wrapper.bookingFieldInvalid .ts-control {
-    border-color: #dc3545 !important;
-}
-
 .bookingDetails #HasNailArt {
     accent-color: #BA55D3;
     transform: scale(2);
@@ -232,21 +182,15 @@
 }
 
 .bookingActions {
-    flex: 0 0 100%;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    gap: 10px;
 }
 
-.bookingActions .btn-brand-info {
-    flex: 0 0 60%;
+.bookingActions .btn {
+    flex: 1 1 auto;
+    font-size: 1.1rem;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
-    white-space: nowrap;
-}
-
-.bookingActions .btn-brand-decline {
-    flex: 0 0 30%;
     white-space: nowrap;
 }
 
@@ -350,9 +294,58 @@
     color: #fff !important;
 }
 
+/* The purple border is drawn by ::after, inside the card. The card's own transparent border would
+   show as a white gap around it. */
+#serviceTileGrid .tileCard {
+    border: 0;
+}
+
 .tileCardSelected {
-    border-color: #BA55D3 !important;
     box-shadow: 0 0 0 3px rgba(186, 85, 211, 0.25);
+}
+
+.tileCardSelected::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+.tileCardSelectBtn {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-align: left;
+}
+
+/* The whole card is the button. */
+.tileCardSelectBtn::before {
+    content: '';
+    inset: 0;
+    position: absolute;
+    z-index: 1;
+}
+
+/* site.css makes every div relative, which would keep the button inside them. */
+#serviceTileGrid .tileCardContent,
+#serviceTileGrid .tileCardName {
+    position: static;
+}
+
+#serviceTileGrid .bookNowBtn {
+    position: relative;
+    z-index: 2; /* above the card's button */
+}
+
+/* The outline goes around the card instead of the name. */
+.tileCardSelectBtn:focus {
+    outline: 0;
+}
+
+.tileCard:has(.tileCardSelectBtn:focus-visible) {
+    outline: 3px solid #330033;
+    outline-offset: 3px;
 }
 
 #flatpickr-container {
@@ -362,6 +355,7 @@
 
 /* Flatpickr brand overrides */
 .flatpickr-calendar {
+    top: 0 !important; /* flatpickr moves it down 2px */
     box-shadow: 0 4px 16px rgba(186, 85, 211, 0.15);
     border: var(--brandBorderWidth) solid #330033;
     border-radius: var(--brandRadius);
@@ -525,6 +519,11 @@ span.flatpickr-weekday {
     color: #fff;
 }
 
+/* The days are a fraction of a pixel narrower than the calendar, which left a line beside the bar. */
+.flatpickr-rContainer {
+    flex: 1 0 auto;
+}
+
 .flatpickr-weekdays {
     margin: 0 -7px;
     width: calc(100% + 14px);
@@ -567,25 +566,20 @@ span.flatpickr-weekday {
     border-top-color: #fff !important;
 }
 
-.bookingCalendarRow {
-    justify-content: space-between;
-    gap: 0;
-}
-
 #fp-inline {
     display: none !important;
 }
 
 .slotGrid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(80px, 1fr));
-    gap: 8px;
-    margin-top: 0 !important;
-    padding: 0;
-    width: 100%;
+    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .slotGrid .cell {
+    background: #fff;
+    color: inherit;
+    font: inherit;
     white-space: nowrap;
     text-align: center;
     padding: 4px 8px;
@@ -595,19 +589,18 @@ span.flatpickr-weekday {
     border-radius: var(--brandRadius);
 }
 
-/* More than 14 times. */
-.slotGridThree {
-    gap: 8px 6px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.slotGridThree .cell {
-    font-size: 13px;
-    padding: 4px 2px;
-}
-
 .slotGrid .cell:hover {
     border-color: #BA55D3;
+}
+
+.slotGrid .cell:focus {
+    outline: 0;
+}
+
+/* For the keyboard only. */
+.slotGrid .cell:focus-visible {
+    outline: 2px solid #330033;
+    outline-offset: 1px;
 }
 
 .slotGrid .cell.select {
@@ -616,120 +609,45 @@ span.flatpickr-weekday {
     border-color: #BA55D3;
 }
 
-@media (min-width: 1100px) {
-    /* Room for the label above the service box, clear of the banner. */
-    .bookingPanel {
-        padding-top: 3rem;
+/* The service and the calendar on the left, and the times and the form on the right. */
+@media (min-width: 660px) {
+    .bookingContent {
+        grid-template-columns: 326px minmax(0, 1fr);
+        grid-template-rows: auto 1fr; /* a high right side must not move the calendar */
+        row-gap: 0;
     }
 
-    .bookingContent {
-        --bookingSlotsGap: 15px;
-        --bookingSlotsWidth: 274px;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr); /* a long message must not widen the form */
-        /* A long time list only stretches the last row, so the buttons stay where they are. */
-        grid-template-rows: auto auto 1fr;
-        column-gap: 1.5rem;
-        row-gap: 0;
-        max-width: 1094px;
+    /* As high as the left side, so the buttons end level with the calendar. */
+    .bookingChoices {
+        display: flex;
+        flex-direction: column;
+        grid-column: 2;
+        grid-row: 1 / 3;
     }
-    /* Without times the form is beside the calendar. It is only moved, by as much as the times,
-       so its width stays the same and nothing else on the page changes. */
-    .bookingDetails,
-    .bookingActions {
-        transform: translateX(calc(-1 * (var(--bookingSlotsWidth) + var(--bookingSlotsGap))));
-        transition: transform var(--bookingSlideTime) ease-out;
+
+    .bookingCalendar {
+        align-self: start;
     }
-    .bookingContent.isOpen .bookingDetails,
-    .bookingContent.isOpen .bookingActions {
-        transform: none;
+
+    /* In the space below the form, where a message moves nothing. */
+    .bookingPanel {
+        padding-bottom: 0.5rem;
     }
-    .bookingService {
-        grid-column: 1;
-        grid-row: 1;
-        padding-top: 2px; /* level with the assistant */
-        width: 326px; /* as wide as the calendar with its border */
-    }
-    .bookingService .bookingStep {
-        bottom: 100%;
+
+    .bookingDayMessages {
         left: 0;
         position: absolute;
-    }
-    .bookingDetails {
-        grid-column: 2;
-        grid-row: 2;
-        align-self: start;
-        max-width: 550px;
-        padding-top: calc(1.5rem + 2px); /* level with the calendar */
-    }
-    .bookingDetails .form-group:last-of-type {
-        margin-top: calc(1rem + 33px);
-        margin-bottom: calc(1rem + 38px); /* the buttons end level with the calendar */
-    }
-    .bookingCalendarRow {
-        grid-column: 1;
-        grid-row: 2 / 4;
-        justify-content: flex-start;
-        gap: var(--bookingSlotsGap);
-    }
-    .slotGridThree {
-        gap: 8px;
-    }
-    .slotGridThree .cell {
-        font-size: inherit;
-        padding: 4px 8px;
-    }
-    .bookingActions {
-        grid-column: 2;
-        grid-row: 3;
-        align-self: start;
-        padding-top: 0;
-        margin: 0;
-    }
-}
-
-/* Phones: the time slots go below the calendar, because they do not fit beside it. */
-@media (max-width: 619.98px) {
-    .bookingCalendarRow {
-        flex-wrap: wrap;
+        top: 100%;
+        white-space: nowrap;
     }
 
-    /* The form is below the times here, so they push it down. The script measures their height. */
-    .bookingSlots {
-        flex: 0 0 100%;
-        clip-path: inset(0); /* the times are wider than the calendar, so it cannot hide them all */
-        height: 0;
-        max-width: 100%;
-        padding-top: 0;
-        transition: height var(--bookingSlideTime) ease-out;
+    /* As high as a full day's six rows of times, so the form below does not move. */
+    #time-slot-list {
+        min-height: 228px;
     }
 
-    .bookingContent.isOpen .bookingSlots {
-        height: var(--bookingSlotsHeight);
-    }
-
-    .bookingDetails {
-        padding-top: 0.75rem;
-    }
-
-    /* The message takes two lines here. With room for it, the calendar does not move. */
-    .bookingService .form-group {
-        min-height: calc(var(--bookingBarHeight) + 2.45rem);
-    }
-
-    /* Down from behind the calendar, because the times go below it. */
-    #time-slot-container {
-        padding-top: 0.5rem;
-        transform: translateY(-100%);
-    }
-
-    #time-slot-container .bookingStep {
-        position: static;
-    }
-
-    .slotGrid {
-        /* The calendar can stretch the row past a very narrow screen. */
-        max-width: calc(100vw - 30px);
+    .bookingSlotsMessage {
+        min-height: 228px;
     }
 }
 
@@ -742,7 +660,7 @@ span.flatpickr-weekday {
     border: var(--brandBorderWidth) solid #330033;
     border-radius: var(--brandRadius);
     margin: 0 auto 1rem;
-    max-width: 560px; /* the same as the form */
+    max-width: var(--bookingWidth); /* the same as the form */
     padding: 1rem;
 }
 
@@ -760,14 +678,14 @@ span.flatpickr-weekday {
 
 /* The button goes below the input when they do not fit side by side. */
 .bookingAssistantForm {
+    align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
 
-.bookingAssistantForm .form-control {
+.bookingAssistantField {
     flex: 999 1 230px;
-    width: auto;
 }
 
 .bookingAssistantForm .btn {
@@ -803,13 +721,6 @@ span.flatpickr-weekday {
     display: none;
 }
 
-@media (min-width: 1100px) {
-    .bookingAssistant {
-        margin-bottom: 3rem; /* room for the label above the service box */
-        max-width: 1094px;
-    }
-}
-
 /* Clear the staff sidebar, the same as the service cards below. */
 @media (min-width: 1255.02px) {
     body:has(.admin-sidebar) .bookingPanel {
@@ -827,51 +738,12 @@ span.flatpickr-weekday {
 
     .bookingAssistant {
         flex: 0 0 auto;
-        margin: 2px 0 0; /* level with the top of the form's first box */
+        margin: 1.5rem 0 0; /* level with the service box, below its label */
         width: clamp(320px, 22cqw, 360px);
     }
 
     .bookingContent {
         flex: 1 1 0;
         margin: 0;
-    }
-
-    /* The form is narrower beside the assistant, so the buttons share the space by their text. */
-    .bookingActions {
-        gap: 10px;
-    }
-
-    .bookingActions .btn-brand-info,
-    .bookingActions .btn-brand-decline {
-        flex: 1 1 auto;
-        font-size: 1.1rem;
-        min-width: 0;
-    }
-}
-
-/* Just enough room for both, so everything beside the assistant is closer together. */
-@container (min-width: 1230px) and (max-width: 1339.98px) {
-    .bookingLayout {
-        column-gap: 1rem;
-    }
-
-    .bookingContent {
-        --bookingSlotsGap: 12px;
-        --bookingSlotsWidth: 220px;
-        column-gap: 1.25rem;
-    }
-
-    .slotGridThree {
-        gap: 8px 6px;
-    }
-
-    .slotGridThree .cell {
-        font-size: 13px;
-        padding: 4px 2px;
-    }
-
-    .bookingActions .btn-brand-info,
-    .bookingActions .btn-brand-decline {
-        font-size: 1rem;
     }
 }
