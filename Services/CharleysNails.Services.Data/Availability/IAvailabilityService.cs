@@ -31,6 +31,38 @@ namespace CharleysNails.Services.Data.Availability
             bool hasNailArt = false);
 
         /// <summary>
+        /// Gets the days in a date range that have at least one available start time.
+        /// </summary>
+        /// <param name="serviceId">The id of the requested service.</param>
+        /// <param name="hasNailArt">Whether nail art duration should be added.</param>
+        /// <param name="from">The first day to check.</param>
+        /// <param name="to">The last day to check, included in the range.</param>
+        /// <returns>The available days, earliest first.</returns>
+        Task<IReadOnlyList<DateOnly>> GetAvailableDaysAsync(
+            int serviceId,
+            bool hasNailArt,
+            DateOnly from,
+            DateOnly to);
+
+        /// <summary>
+        /// Finds the first available start times within a window of hours on one day.
+        /// </summary>
+        /// <param name="serviceId">The id of the requested service.</param>
+        /// <param name="date">The Pacific date to search.</param>
+        /// <param name="fromHour">The hour the window opens, 0 to 23. A slot may start exactly then.</param>
+        /// <param name="toHour">The hour the window closes, 0 to 23. A slot must start before then, but may end later.</param>
+        /// <param name="maxResults">The most slots to return, at least 1.</param>
+        /// <param name="hasNailArt">Whether nail art duration should be added.</param>
+        /// <returns>The slots, or the reason the search was not run.</returns>
+        Task<OpenSlotsResult> FindOpenSlotsAsync(
+            int serviceId,
+            DateOnly date,
+            int fromHour,
+            int toHour,
+            int maxResults = 5,
+            bool hasNailArt = false);
+
+        /// <summary>
         /// Checks whether a time is clear of other active bookings, including the buffer that is
         /// kept before and after each one. Opening hours are not checked.
         /// </summary>

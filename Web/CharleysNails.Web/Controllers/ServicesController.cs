@@ -1,7 +1,6 @@
 namespace CharleysNails.Web.Controllers
 {
     using System;
-    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
 
@@ -106,20 +105,13 @@ namespace CharleysNails.Web.Controllers
                 return this.BadRequest("Year or month is out of range.");
             }
 
-            var days = new List<string>();
-            var daysInMonth = DateTime.DaysInMonth(year, month);
+            var days = await this.availabilityService.GetAvailableDaysAsync(
+                serviceId,
+                hasNailArt,
+                new DateOnly(year, month, 1),
+                new DateOnly(year, month, DateTime.DaysInMonth(year, month)));
 
-            for (var day = 1; day <= daysInMonth; day++)
-            {
-                var date = new DateOnly(year, month, day);
-                var daySlots = await this.availabilityService.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
-                if (daySlots.Any())
-                {
-                    days.Add(date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
-                }
-            }
-
-            return this.Json(days);
+            return this.Json(days.Select(x => x.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         /// <summary>

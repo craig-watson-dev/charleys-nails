@@ -51,6 +51,11 @@ namespace CharleysNails.Data.Common
             public const int DefaultSecond = 0;
 
             /// <summary>
+            /// Gets how many days ahead of today a search for open slots may look.
+            /// </summary>
+            public const int MaxSearchDaysAhead = 60;
+
+            /// <summary>
             /// Gets the extra appointment duration added when nail art is requested.
             /// </summary>
             public const int NailArtExtraDurationMinutes = 30;
