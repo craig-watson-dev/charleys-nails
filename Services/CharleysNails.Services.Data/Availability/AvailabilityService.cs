@@ -190,7 +190,7 @@ namespace CharleysNails.Services.Data.Availability
             return OpenSlotsResult.Found(slots
                 .Where(s => s.Hour >= fromHour && s.Hour < toHour)
                 .Take(maxResults)
-                .Select(s => new OpenSlot(serviceId, s.DateTime, s.ToDisplayString()))
+                .Select(s => new OpenSlot(serviceId, s.DateTime, s.ToDisplayString(), hasNailArt))
                 .ToList());
         }
 

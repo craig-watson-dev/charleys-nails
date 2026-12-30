@@ -34,8 +34,9 @@ jobs:
         run: dotnet build CharleysNails.sln --no-restore --configuration Release
 
       # The tests use the EF Core in-memory provider, so no database service is needed.
+      # The LiveAi tests call the real Anthropic API, so they only run locally.
       - name: Test
-        run: dotnet test CharleysNails.sln --no-build --configuration Release --logger "console;verbosity=normal"
+        run: dotnet test CharleysNails.sln --no-build --configuration Release --filter "Category!=LiveAi" --logger "console;verbosity=normal"
 
       - name: Check that a deploy does not break the running app
         run: |

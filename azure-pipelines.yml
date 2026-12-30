@@ -45,12 +45,13 @@ stages:
 
           # The tests use the EF Core in-memory provider, so no database service is needed.
           # The browser tests run only in GitHub Actions, so a browser problem cannot block a deploy.
+          # The LiveAi tests call the real Anthropic API, so they only run locally.
           - task: DotNetCoreCLI@2
             displayName: Test
             inputs:
               command: test
               projects: CharleysNails.sln
-              arguments: --no-build --configuration $(buildConfiguration) --filter "Category!=Browser"
+              arguments: --no-build --configuration $(buildConfiguration) --filter "Category!=Browser&Category!=LiveAi"
               publishTestResults: true
 
           - script: >-
