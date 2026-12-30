@@ -71,5 +71,14 @@ namespace CharleysNails.Services.Data.Availability
         /// <param name="ignoredAppointmentId">The appointment the time is for, which cannot conflict with itself.</param>
         /// <returns>True if no other active booking is in the way; otherwise false.</returns>
         Task<bool> IsTimeFreeAsync(DateTimeOffset start, int totalMinutes, int ignoredAppointmentId);
+
+        /// <summary>
+        /// Checks whether a time would be offered if no other booking was in the way.
+        /// </summary>
+        /// <param name="start">The start time.</param>
+        /// <param name="serviceId">The id of the requested service.</param>
+        /// <param name="hasNailArt">Whether nail art duration should be added.</param>
+        /// <returns>True if only another booking is in the way; false if the time is free, or was never offered.</returns>
+        Task<bool> IsTimeTakenAsync(DateTimeOffset start, int serviceId, bool hasNailArt);
     }
 }

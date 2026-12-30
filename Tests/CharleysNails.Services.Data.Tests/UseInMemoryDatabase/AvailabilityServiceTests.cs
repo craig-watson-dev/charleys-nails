@@ -621,6 +621,41 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             => await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
                 () => this.Service.FindOpenSlotsAsync(1, Monday, 0, 23, maxResults: 0));
 
+        // The service takes 30 minutes, or 60 with nail art. The booking is at 14:00.
+        [Theory]
+        [InlineData(14, 0, false, true)]
+        [InlineData(13, 0, true, true)] // only with nail art
+        [InlineData(13, 0, false, false)]
+        [InlineData(16, 0, false, false)] // free
+        [InlineData(14, 10, false, false)] // not a start time
+        [InlineData(20, 0, false, false)] // closed
+        public async Task TakenTime_IsOneThatOnlyABookingIsInTheWayOf(int hour, int minute, bool hasNailArt, bool expected)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            await this.SeedAppointmentAsync(CreateDateTime(Monday, 14), serviceId);
+
+            Assert.Equal(expected, await this.Service.IsTimeTakenAsync(CreateDateTime(Monday, hour, minute), serviceId, hasNailArt));
+            Assert.False(await this.Service.IsTimeTakenAsync(CreateDateTime(Monday, hour, minute), 9999, hasNailArt));
+        }
+
+        [Fact]
+        public async Task TakenTime_IsNotInThePast()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            var yesterday = CreateDateTime(Today.AddDays(-1), 14);
+            await this.SeedAppointmentAsync(yesterday, serviceId);
+
+            Assert.False(await this.Service.IsTimeTakenAsync(yesterday, serviceId, false));
+        }
+
+        [Fact]
+        public async Task AvailableSlots_CanBeOnTheLastDateThereIs()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            Assert.NotEmpty(await this.Service.GetAvailableSlotsAsync(DateOnly.MaxValue, serviceId));
+        }
+
         /*
          * Test helpers.
          */

@@ -60,7 +60,7 @@ namespace CharleysNails.Web.Controllers
 
         /// <summary>
         /// Displays the public grid of available services. The booking form can be opened with a time
-        /// already chosen, which is ignored if it is not valid or no longer free.
+        /// already chosen. If it has been taken, the form asks for another; if it is not valid, it is ignored.
         /// </summary>
         /// <param name="openBooking">Whether to open the booking form.</param>
         /// <param name="serviceId">The service to choose.</param>
@@ -75,22 +75,28 @@ namespace CharleysNails.Web.Controllers
             TimeOnly? time = null,
             bool nailArt = false)
         {
-            if (openBooking && this.ModelState.IsValid && serviceId != null && date != null && time != null &&
-                await this.IsFreeAsync(serviceId.Value, date.Value.ToDateTime(time.Value), nailArt))
+            if (openBooking && this.ModelState.IsValid && serviceId != null && date != null && time != null)
             {
-                if (this.User.Identity?.IsAuthenticated != true)
+                // The same check as when the form is submitted.
+                var start = new DateTimeOffset(date.Value.ToDateTime(time.Value), TimeSpan.Zero);
+                var isFree = (await this.availabilityService.GetAvailableSlotsAsync(date.Value, serviceId.Value, nailArt)).Contains(start);
+                if (isFree && this.User.Identity?.IsAuthenticated != true)
                 {
                     // The login page returns to this address, so the choices are kept.
                     return this.Challenge();
                 }
 
-                this.ViewData["BookingPrefill"] = new AppointmentInputModel
+                if (isFree || await this.availabilityService.IsTimeTakenAsync(start, serviceId.Value, nailArt))
                 {
-                    ServiceId = serviceId.Value,
-                    Date = date.Value.ToString(GlobalConstants.DateTimeFormats.DateFormat, CultureInfo.InvariantCulture),
-                    Time = time.Value.ToString(GlobalConstants.DateTimeFormats.TimeFormat, CultureInfo.InvariantCulture),
-                    HasNailArt = nailArt,
-                };
+                    // Without a time, the page says that it was just booked.
+                    this.ViewData["BookingPrefill"] = new AppointmentInputModel
+                    {
+                        ServiceId = serviceId.Value,
+                        Date = date.Value.ToString(GlobalConstants.DateTimeFormats.DateFormat, CultureInfo.InvariantCulture),
+                        Time = isFree ? time.Value.ToString(GlobalConstants.DateTimeFormats.TimeFormat, CultureInfo.InvariantCulture) : string.Empty,
+                        HasNailArt = nailArt,
+                    };
+                }
             }
 
             var services = await this.servicesService.GetAllAvailableAsync();
@@ -209,21 +215,6 @@ namespace CharleysNails.Web.Controllers
 
             this.TempData["BookingSuccess"] = "Your appointment has been booked!";
             return this.RedirectToAction("Details", "Appointments", new { id });
-        }
-
-        /// <summary>
-        /// Checks a time from the address bar with the same search the assistant uses.
-        /// </summary>
-        private async Task<bool> IsFreeAsync(int serviceId, DateTime start, bool hasNailArt)
-        {
-            var result = await this.availabilityService.FindOpenSlotsAsync(
-                serviceId,
-                DateOnly.FromDateTime(start),
-                start.Hour,
-                start.Hour + 1,
-                hasNailArt: hasNailArt);
-
-            return result.Slots.Any(slot => slot.Start == start);
         }
 
         /// <summary>

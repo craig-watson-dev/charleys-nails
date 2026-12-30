@@ -208,7 +208,6 @@ namespace CharleysNails.Web.Tests.Integration
         [InlineData("serviceId={id}&date=2040-13-45&time=14:30")]
         [InlineData("serviceId={id}&date=2040-12-14&time=14:30")] // past
         [InlineData("serviceId={id}&date=2040-12-16&time=14:30")] // closed on Sunday
-        [InlineData("serviceId={id}&date=2041-06-03&time=14:30")] // too far ahead
         [InlineData("serviceId={id}&date=9999-12-31&time=23:59")]
         [InlineData("serviceId={id}&date=2040-12-17&time=14:10")] // not a start time
         [InlineData("serviceId={id}&date=2040-12-17&time=<script>")]
@@ -225,11 +224,26 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Null(GetPrefill(await response.Content.ReadAsStringAsync()));
         }
 
+        // The calendar has no last day, so the assistant's limit of 60 days must not apply.
         [Fact]
-        public async Task ATimeThatHasBeenTakenShouldBeIgnored()
+        public async Task AFreeTimeFarAheadShouldBeFilledIn()
         {
             var client = await this.SignInAsync();
             var id = await this.GetServiceIdAsync();
+
+            var prefill = GetPrefill(await client.GetStringAsync($"/Services?openBooking=true&serviceId={id}&date=2041-06-03&time=14:30"));
+
+            Assert.Equal("03-06-2041", prefill!.Value.GetProperty("date").GetString());
+            Assert.Equal("2:30 PM", prefill.Value.GetProperty("time").GetString());
+        }
+
+        // The page then says that the time was just booked.
+        [Fact]
+        public async Task ATimeThatIsTakenDuringLoginShouldBeLeftOut()
+        {
+            await this.app.CreateUserAsync(Email, GlobalConstants.CustomerRoleName);
+            var id = await this.GetServiceIdAsync();
+            var login = await this.BookSignedOutAsync(id);
             using (var scope = this.app.Services.CreateScope())
             {
                 var userId = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
@@ -238,7 +252,15 @@ namespace CharleysNails.Web.Tests.Integration
                     .AddAsync(userId, id, new DateTimeOffset(Slot.Start, TimeSpan.Zero), true);
             }
 
-            Assert.Null(GetPrefill(await client.GetStringAsync($"/Services?openBooking=true&serviceId={id}&{FreeTime}")));
+            var response = await this.app.CreateClient().PostFormAsync(login, LoginFields());
+
+            Assert.Equal("/Services", response.RequestMessage!.RequestUri!.AbsolutePath);
+            var prefill = GetPrefill(await response.Content.ReadAsStringAsync());
+            Assert.NotNull(prefill);
+            Assert.Equal(id, prefill.Value.GetProperty("serviceId").GetInt32());
+            Assert.Equal("17-12-2040", prefill.Value.GetProperty("date").GetString());
+            Assert.Equal(string.Empty, prefill.Value.GetProperty("time").GetString());
+            Assert.True(prefill.Value.GetProperty("hasNailArt").GetBoolean());
         }
 
         [Fact]
