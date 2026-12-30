@@ -26,7 +26,7 @@ namespace CharleysNails.Web.Tests.Integration
     /// </summary>
     public class DemoModePagesTests
     {
-        private const string BannerText = "Demo site — data resets daily. No real bookings or emails.";
+        private const string BannerText = "This is a demo site. Data resets daily. No real bookings or emails.";
         private const string LoginUrl = "/Identity/Account/Login";
         private const string OutboxUrl = "/DemoOutbox";
         private const string CustomerEmail = "casey.customer@example.com";
