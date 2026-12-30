@@ -10,6 +10,7 @@ using CharleysNails.Data.Repositories;
 using CharleysNails.Data.Repositories.Common;
 using CharleysNails.Data.Seeding;
 using CharleysNails.Services.Data.Appointments;
+using CharleysNails.Services.Data.Assistant;
 using CharleysNails.Services.Data.Availability;
 using CharleysNails.Services.Data.BlogPosts;
 using CharleysNails.Services.Data.Salons;
@@ -154,6 +155,7 @@ services.AddTransient<ISalonsService, SalonsService>();
 services.AddTransient<IAppointmentsService, AppointmentsService>();
 services.AddSingleton<ISystemClock, PacificClock>();
 services.AddTransient<IAvailabilityService, AvailabilityService>();
+services.AddBookingAssistant(configuration);
 
 var app = builder.Build();
 
