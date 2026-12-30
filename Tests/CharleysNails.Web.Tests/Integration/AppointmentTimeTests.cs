@@ -25,9 +25,9 @@ namespace CharleysNails.Web.Tests.Integration
         private static readonly DateTimeOffset Now = new(2040, 1, 2, 12, 0, 0, TimeSpan.Zero);
 
         [Theory]
-        [InlineData(-60, "true", "Monday, 2 January 2040 11:00 AM")]
-        [InlineData(60, "false", "Monday, 2 January 2040 1:00 PM")]
-        public async Task PagesShouldUseTheApplicationClock(int startOffsetMinutes, string expected, string expectedTime)
+        [InlineData(-60, "true", "Monday, 2 January 2040", "11:00 AM")]
+        [InlineData(60, "false", "Monday, 2 January 2040", "1:00 PM")]
+        public async Task PagesShouldUseTheApplicationClock(int startOffsetMinutes, string expected, string date, string time)
         {
             using var root = new TestWebApplicationFactory("Staging");
             using var factory = root.WithServices(clock: new FakeClock(Now));
@@ -51,11 +51,16 @@ namespace CharleysNails.Web.Tests.Integration
 
             var client = await factory.SignInAsync(Email);
 
-            foreach (var url in new[] { "/Appointments", $"/Appointments/Details/{id}" })
+            // The details page must not split the time from its AM or PM.
+            foreach (var (url, dateAndTime) in new[]
+            {
+                ("/Appointments", $"{date} {time}"),
+                ($"/Appointments/Details/{id}", $"{date} <span class=\"text-nowrap\">{time}</span>"),
+            })
             {
                 var html = await client.GetStringAsync(url);
                 Assert.Contains($"data-past=\"{expected}\"", html);
-                Assert.Contains(expectedTime, html);
+                Assert.Contains(dateAndTime, html);
             }
         }
     }

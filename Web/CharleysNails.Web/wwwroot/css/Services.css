@@ -19,6 +19,17 @@
     width: 322px;
     display: flex;
     flex-direction: column;
+    position: relative;
+}
+
+/* Sits in the space above the calendar, so the calendar does not move when it is hidden. */
+.bookingServiceHint {
+    bottom: 100%;
+    left: 0;
+    line-height: 1.5rem;
+    margin: 0;
+    position: absolute;
+    white-space: nowrap;
 }
 
 .bookingDetails {
@@ -34,15 +45,15 @@
     display: flex;
     flex-wrap: nowrap;
     gap: 5px;
-    align-items: flex-end;
+    /* The time list grows and shrinks, so the calendar must not be placed by its height. */
+    align-items: flex-start;
     justify-content: flex-start;
+    padding-top: 1.5rem; /* room for the hint */
 }
 
 .bookingSlots {
     flex: 0 0 180px;
     max-width: 180px;
-    min-height: 220px;
-    padding-top: 0.5rem;
 }
 
 .bookingBox {
@@ -209,15 +220,10 @@
     flex-direction: column;
 }
 
-#time-slot-container {
-    min-height: 100px;
-    padding-top: 0.5rem;
-}
-
 /* Flatpickr brand overrides */
 .flatpickr-calendar {
     box-shadow: 0 4px 16px rgba(186, 85, 211, 0.15);
-    border: var(--brandBorderWidth) solid var(--brandInputBorder);
+    border: var(--brandBorderWidth) solid #330033;
     border-radius: var(--brandRadius);
     width: 326px !important;
     min-width: 326px !important;
@@ -226,8 +232,7 @@
 }
 
 .flatpickr-calendar:focus-within {
-    border-color: var(--brandInputFocus);
-    box-shadow: var(--brandInputGlow), 0 4px 16px rgba(186, 85, 211, 0.15);
+    box-shadow: 0 0 0 3px rgba(51, 0, 51, 0.25), 0 4px 16px rgba(186, 85, 211, 0.15);
 }
 
 .flatpickr-innerContainer {
@@ -438,10 +443,16 @@ span.flatpickr-weekday {
 }
 
 @media (min-width: 1100px) {
+    /* Room for the hint above the calendar, clear of the banner. */
+    .bookingPanel {
+        padding-top: 3rem;
+    }
+
     .bookingContent {
         display: grid;
         grid-template-columns: 1fr auto;
-        grid-template-rows: auto auto;
+        /* A long time list only stretches the second row, so the buttons stay where they are. */
+        grid-template-rows: auto 1fr;
         column-gap: 1.5rem;
         row-gap: 0;
         max-width: 1000px;
@@ -461,6 +472,7 @@ span.flatpickr-weekday {
         grid-row: 1 / 3;
         justify-content: flex-start;
         gap: 15px;
+        padding-top: 0; /* the panel has the room for the hint */
     }
     .bookingActions {
         grid-column: 1;
@@ -480,11 +492,7 @@ span.flatpickr-weekday {
     .bookingSlots {
         flex: 0 0 100%;
         max-width: 100%;
-        min-height: 0;
-    }
-
-    #time-slot-container {
-        min-height: 0;
+        padding-top: 0.5rem;
     }
 
     .slotGrid {
