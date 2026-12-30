@@ -55,6 +55,21 @@
     bottom: calc(100% + 2px); /* the times start 2px lower */
 }
 
+.bookingService {
+    flex: 0 0 100%;
+    max-width: 100%;
+    position: relative;
+    z-index: 3; /* the list opens over the calendar and the times */
+}
+
+.bookingService .form-group {
+    margin-bottom: 0;
+}
+
+.bookingService .ts-control input {
+    scroll-margin-top: 90px; /* below the sticky menu, when it gets the focus */
+}
+
 .bookingDetails {
     flex: 0 0 100%;
     max-width: 100%;
@@ -70,7 +85,7 @@
     /* The time list grows and shrinks, so the calendar must not be placed by its height. */
     align-items: flex-start;
     justify-content: flex-start;
-    padding-top: 1.5rem; /* room for the hint */
+    padding-top: 1.5rem; /* room for the label */
 }
 
 /* Always wide enough for three columns of times, so another day's times do not move the form. */
@@ -94,6 +109,17 @@
     transform: none;
     transition: transform var(--bookingSlideTime) ease-out;
     visibility: visible;
+}
+
+.bookingTimeTaken {
+    color: #dc3545;
+    font-size: 0.9rem;
+    line-height: 1.1rem;
+    padding: 0.25rem 0;
+}
+
+.bookingTimeTaken:empty {
+    display: none;
 }
 
 /* The last day's times stay in sight until the new ones arrive, but cannot be chosen. */
@@ -242,7 +268,7 @@
     min-height: calc(1.5em + 0.75rem + 2 * var(--brandBorderWidth));
 }
 
-.bookingDetails .ts-control {
+.bookingService .ts-control {
     align-items: center;
     flex-wrap: nowrap;
     height: var(--bookingBarHeight);
@@ -251,8 +277,8 @@
     padding-top: 0 !important;
 }
 
-.bookingDetails .ts-control,
-.bookingDetails .ts-control input {
+.bookingService .ts-control,
+.bookingService .ts-control input {
     font-size: var(--bookingBarFontSize);
     font-weight: var(--bookingBarFontWeight);
     line-height: calc(var(--bookingBarHeight) - 2 * var(--brandBorderWidth));
@@ -591,7 +617,7 @@ span.flatpickr-weekday {
 }
 
 @media (min-width: 1100px) {
-    /* Room for the hint above the calendar, clear of the banner. */
+    /* Room for the label above the service box, clear of the banner. */
     .bookingPanel {
         padding-top: 3rem;
     }
@@ -601,8 +627,8 @@ span.flatpickr-weekday {
         --bookingSlotsWidth: 274px;
         display: grid;
         grid-template-columns: auto minmax(0, 1fr); /* a long message must not widen the form */
-        /* A long time list only stretches the second row, so the buttons stay where they are. */
-        grid-template-rows: auto 1fr;
+        /* A long time list only stretches the last row, so the buttons stay where they are. */
+        grid-template-rows: auto auto 1fr;
         column-gap: 1.5rem;
         row-gap: 0;
         max-width: 1094px;
@@ -618,28 +644,33 @@ span.flatpickr-weekday {
     .bookingContent.isOpen .bookingActions {
         transform: none;
     }
-    .bookingDetails .bookingStep {
+    .bookingService {
+        grid-column: 1;
+        grid-row: 1;
+        padding-top: 2px; /* level with the assistant */
+        width: 326px; /* as wide as the calendar with its border */
+    }
+    .bookingService .bookingStep {
         bottom: 100%;
         left: 0;
         position: absolute;
     }
     .bookingDetails {
-        z-index: 2; /* the service list opens over the buttons */
         grid-column: 2;
-        grid-row: 1;
+        grid-row: 2;
         align-self: start;
         max-width: 550px;
+        padding-top: calc(1.5rem + 2px); /* level with the calendar */
     }
     .bookingDetails .form-group:last-of-type {
-        margin-top: 1rem;
-        margin-bottom: calc(1rem + 5px); /* the buttons end level with the calendar */
+        margin-top: calc(1rem + 33px);
+        margin-bottom: calc(1rem + 38px); /* the buttons end level with the calendar */
     }
     .bookingCalendarRow {
         grid-column: 1;
-        grid-row: 1 / 3;
+        grid-row: 2 / 4;
         justify-content: flex-start;
         gap: var(--bookingSlotsGap);
-        padding-top: 0; /* the panel has the room for the hint */
     }
     .slotGridThree {
         gap: 8px;
@@ -650,7 +681,7 @@ span.flatpickr-weekday {
     }
     .bookingActions {
         grid-column: 2;
-        grid-row: 2;
+        grid-row: 3;
         align-self: start;
         padding-top: 0;
         margin: 0;
@@ -679,6 +710,11 @@ span.flatpickr-weekday {
 
     .bookingDetails {
         padding-top: 0.75rem;
+    }
+
+    /* The message takes two lines here. With room for it, the calendar does not move. */
+    .bookingService .form-group {
+        min-height: calc(var(--bookingBarHeight) + 2.45rem);
     }
 
     /* Down from behind the calendar, because the times go below it. */
@@ -769,7 +805,7 @@ span.flatpickr-weekday {
 
 @media (min-width: 1100px) {
     .bookingAssistant {
-        margin-bottom: 3rem; /* room for the hint above the calendar */
+        margin-bottom: 3rem; /* room for the label above the service box */
         max-width: 1094px;
     }
 }

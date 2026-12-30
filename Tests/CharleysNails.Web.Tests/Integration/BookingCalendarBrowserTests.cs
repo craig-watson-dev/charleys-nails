@@ -8,8 +8,13 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Threading.Tasks;
 
     using CharleysNails.Data.Common;
+    using CharleysNails.Data.Models;
+    using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Web.Tests.Fakes;
     using CharleysNails.Web.Tests.Infrastructure;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.AspNetCore.Mvc.Testing;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Playwright;
     using Xunit;
 
@@ -332,8 +337,9 @@ namespace CharleysNails.Web.Tests.Integration
                 {
                     // Read together, because the page can still be moving.
                     var tops = await page.EvaluateAsync<double[]>(
-                        "() => ['.flatpickr-calendar', '.bookingAssistant', '.ts-control'].map(s => document.querySelector(s).getBoundingClientRect().top)");
-                    Assert.All(tops, top => Assert.Equal(tops[0], top, 0.1));
+                        "() => ['.bookingAssistant', '.ts-control', '.flatpickr-calendar', '#DateText'].map(s => document.querySelector(s).getBoundingClientRect().top)");
+                    Assert.Equal(tops[0], tops[1], 0.1);
+                    Assert.Equal(tops[2], tops[3], 0.1);
                 }
             }
         }
@@ -373,15 +379,15 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
             await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(id!);
 
-            // The whole form is in sight, and the sticky menu does not cover its first box.
-            var isServiceInSight = """
-                () => {
-                    const service = document.querySelector('.ts-control');
-                    const box = service.getBoundingClientRect();
-                    return service.contains(document.elementFromPoint(box.x + 20, box.y + 2));
-                }
+            // The date, the time and the buttons are in sight, and the sticky menu does not cover the date.
+            var isFormInSight = """
+                () => ['#DateText', '.bookingActions .btn'].every(s => {
+                    const part = document.querySelector(s);
+                    const box = part.getBoundingClientRect();
+                    return part.contains(document.elementFromPoint(box.x + 20, box.y + 2));
+                })
                 """;
-            await page.WaitForFunctionAsync(isServiceInSight);
+            await page.WaitForFunctionAsync(isFormInSight);
 
             // The buttons stay, so another one can be chosen. This one goes back a month and a year.
             await page.GetByText("11:00 AM", new() { Exact = true }).First.ClickAsync();
@@ -443,15 +449,16 @@ namespace CharleysNails.Web.Tests.Integration
 
             var box = await assistant.BoundingBoxAsync();
             var calendar = await page.Locator(".flatpickr-calendar").BoundingBoxAsync();
+            var service = await page.Locator(".ts-control").BoundingBoxAsync();
             if (isBeside)
             {
                 Assert.InRange(box!.Width, 320, 360);
                 Assert.True(box.X + box.Width < calendar!.X);
-                Assert.Equal(calendar.Y, box.Y, 1.0);
+                Assert.Equal(service!.Y, box.Y, 1.0);
             }
             else
             {
-                Assert.True(box!.Y + box.Height < calendar!.Y);
+                Assert.True(box!.Y + box.Height < service!.Y);
             }
 
             // Nothing is wider than the screen, and the buttons' text fits.
@@ -529,14 +536,12 @@ namespace CharleysNails.Web.Tests.Integration
             await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
             Assert.True(await page.EvaluateAsync<bool>(
                 "() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#bookingServicePrompt').getBoundingClientRect().right <= innerWidth"));
-            if (width >= 620)
-            {
-                Assert.Equal(dateBox, await PositionAsync(page.Locator("#DateText")));
-            }
+            Assert.Equal(dateBox, await PositionAsync(page.Locator("#DateText")));
 
             // Submitting too early shows the error in the same place.
             await page.Locator(".bookingActions button[type='submit']").ClickAsync();
             await Expect(error).ToHaveTextAsync("Please select a service.");
+            await Expect(service).ToBeInViewportAsync();
             await Expect(prompt).ToBeHiddenAsync();
             await Expect(service).ToHaveCSSAsync("outline-style", "none");
 
@@ -547,6 +552,44 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(prompt).ToBeEmptyAsync();
             await Expect(service).ToHaveCSSAsync("outline-style", "none");
             await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task ATimeThatWasJustBookedShouldAskForAnother(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var message = page.Locator("#bookingTimeTaken");
+            var times = page.Locator("#time-slot-container .cell");
+            var id = await page.Locator(".bookNowBtn[data-service-name='Manicure']").GetAttributeAsync("data-service-id");
+            await session.BookAsync(int.Parse(id!), new DateTimeOffset(2041, 1, 2, 14, 30, 0, TimeSpan.Zero));
+
+            await page.GotoAsync($"{Site}/Services?openBooking=true&serviceId={id}&date=2041-01-02&time=14:30&nailArt=true");
+
+            await Expect(message).ToHaveTextAsync("Sorry, that time was just booked. Please pick another.");
+            await Expect(message).ToBeInViewportAsync(new() { Ratio = 1 });
+            await Expect(message).ToHaveCSSAsync("color", "rgb(220, 53, 69)");
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(page.GetByText("2:30 PM", new() { Exact = true })).ToHaveCountAsync(0);
+            await WaitForSlideAsync(page);
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
+            await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(id!);
+
+            var label = await page.GetByText("3. Pick a time").BoundingBoxAsync();
+            var box = await message.BoundingBoxAsync();
+            var first = await times.First.BoundingBoxAsync();
+            Assert.True(label!.Y + label.Height <= box!.Y + 0.5);
+            Assert.True(box.Y + box.Height <= first!.Y);
+            Assert.True(box.X + box.Width <= width);
+
+            await times.First.ClickAsync();
+            await Expect(message).ToBeHiddenAsync();
+            await Expect(page.Locator("#Time")).ToHaveValueAsync("10:00 AM");
         }
 
         [Theory]
@@ -568,6 +611,15 @@ namespace CharleysNails.Web.Tests.Integration
             await ExpectAboveAsync("1. Choose a service", ".ts-control");
             await ExpectAboveAsync("2. Pick a day", ".flatpickr-calendar");
             await ExpectAboveAsync("3. Pick a time", "#time-slot-picker");
+
+            // The steps are in order: the service above the calendar, and the times beside it or below it.
+            var service = await page.Locator(".ts-control").BoundingBoxAsync();
+            var calendar = await page.Locator(".flatpickr-calendar").BoundingBoxAsync();
+            var times = await page.Locator("#time-slot-picker").BoundingBoxAsync();
+            Assert.Equal(service!.X, calendar!.X, 1.0);
+            Assert.True(width < 1100 || Math.Abs(service.Width - calendar.Width) < 1);
+            Assert.True(service.Y + service.Height < calendar.Y);
+            Assert.True(width >= 620 ? calendar.X + calendar.Width < times!.X : calendar.Y + calendar.Height < times!.Y);
             await Expect(page.GetByText("Pick a service to see times.")).ToHaveCountAsync(0);
 
             async Task ExpectAboveAsync(string text, string part)
@@ -656,11 +708,11 @@ namespace CharleysNails.Web.Tests.Integration
             var gap = await page.EvaluateAsync<double>($$"""
                 () => {
                     const calendar = document.querySelector('.flatpickr-calendar').getBoundingClientRect();
-                    const form = document.querySelector('.ts-control').getBoundingClientRect();
+                    const form = document.querySelector('#DateText').getBoundingClientRect();
                     return {{(isInOneRow ? "form.left - calendar.right" : "form.top - calendar.bottom")}};
                 }
                 """);
-            Assert.InRange(gap, isInOneRow ? 10 : 30, isInOneRow ? 30 : 60); // stacked, the label is between them
+            Assert.InRange(gap, 10, 30);
 
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
             await page.Locator("#time-slot-container .cell").First.ClickAsync();
@@ -668,27 +720,28 @@ namespace CharleysNails.Web.Tests.Integration
 
             // Left, top, right and bottom of each.
             var boxes = await page.EvaluateAsync<double[][]>("""
-                () => ['.flatpickr-calendar', '#time-slot-picker', '.ts-control', '.bookingActions'].map(s => {
+                () => ['.flatpickr-calendar', '#time-slot-picker', '#DateText', '.bookingActions'].map(s => {
                     const box = document.querySelector(s).getBoundingClientRect();
                     return [box.left, box.top, box.right, box.bottom];
                 })
                 """);
-            var (calendar, times, service, buttons) = (boxes[0], boxes[1], boxes[2], boxes[3]);
+            var (calendar, times, form, buttons) = (boxes[0], boxes[1], boxes[2], boxes[3]);
             if (isInOneRow)
             {
                 Assert.InRange(times[0] - calendar[2], 0, 20);
-                Assert.True(times[2] < service[0]);
+                Assert.True(times[2] < form[0]);
                 Assert.Equal(calendar[1], times[1], 0.1);
-                Assert.Equal(calendar[1], service[1], 0.1);
-                Assert.Equal(service[0], buttons[0], 0.1);
+                Assert.Equal(calendar[1], form[1], 0.1);
+                Assert.InRange(buttons[3] - calendar[3], -2, 5);
+                Assert.Equal(form[0], buttons[0], 0.1);
             }
             else
             {
                 Assert.InRange(times[1] - calendar[3], 20, 40);
-                Assert.True(times[3] < service[1]);
+                Assert.True(times[3] < form[1]);
             }
 
-            Assert.True(service[3] < buttons[1]);
+            Assert.True(form[3] < buttons[1]);
         }
 
         [Theory]
@@ -728,7 +781,7 @@ namespace CharleysNails.Web.Tests.Integration
                         slide.play();
                         window.slides.push(`${from} to ${to}, ${timing.duration}ms ${timing.easing}, ${isCovered ? 'covered' : 'not covered'}`);
                     });
-                    const form = document.querySelector('.ts-control');
+                    const form = document.querySelector('#DateText');
                     const isStacked = innerWidth < 620;
                     const note = () => {
                         const box = calendar.getBoundingClientRect();
@@ -919,7 +972,7 @@ namespace CharleysNails.Web.Tests.Integration
         private sealed class Session : IAsyncDisposable
         {
             private readonly TestWebApplicationFactory root = new("Development");
-            private IDisposable? factory;
+            private WebApplicationFactory<global::Program>? factory; // Playwright has a Program too
             private HttpClient? client;
             private IPlaywright? playwright;
             private IBrowser? browser;
@@ -947,6 +1000,13 @@ namespace CharleysNails.Web.Tests.Integration
                 await this.Page.GotoAsync(Site + "/Services");
                 await this.Page.Locator(".bookNowBtn[data-service-name='Manicure']").ClickAsync();
                 await this.Page.Locator(".flatpickr-calendar").WaitForAsync();
+            }
+
+            public async Task BookAsync(int serviceId, DateTimeOffset start)
+            {
+                using var scope = this.factory!.Services.CreateScope();
+                var user = await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByEmailAsync(Email);
+                await scope.ServiceProvider.GetRequiredService<IAppointmentsService>().AddAsync(user!.Id, serviceId, start, false);
             }
 
             public async ValueTask DisposeAsync()

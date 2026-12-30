@@ -44,83 +44,19 @@ namespace CharleysNails.Services.Data.Availability
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<DateTimeOffset>> GetAvailableSlotsAsync(
+        public Task<IEnumerable<DateTimeOffset>> GetAvailableSlotsAsync(
             DateOnly date,
             int serviceId,
             bool hasNailArt = false)
+            => this.GetSlotsAsync(date, serviceId, hasNailArt, includeTaken: false);
+
+        /// <inheritdoc/>
+        public async Task<bool> IsTimeTakenAsync(DateTimeOffset start, int serviceId, bool hasNailArt)
         {
-            // Reject dates in the past outright; nothing is bookable before today.
-            var todayLocal =
-                DateOnly.FromDateTime(this.clock.NowFakeUtc().DateTime);
+            var date = DateOnly.FromDateTime(start.DateTime);
 
-            if (date < todayLocal)
-            {
-                return Enumerable.Empty<DateTimeOffset>();
-            }
-
-            // The service determines how long each slot must be; unknown service means no availability.
-            var service = await this.servicesRepository
-                .AllAsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == serviceId);
-
-            if (service == null || !service.IsAvailable)
-            {
-                return Enumerable.Empty<DateTimeOffset>();
-            }
-
-            // Total time the slot must hold: the service duration plus optional nail-art time.
-            var requestedDuration =
-                AppointmentDuration.GetTotalMinutes(service.DurationMinutes, hasNailArt);
-
-            // Generate every candidate start time that fits within the day's opening hours.
-            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date.DayOfWeek) is not { } hours)
-            {
-                return Enumerable.Empty<DateTimeOffset>();
-            }
-
-            var candidates = GenerateCandidateSlots(
-                new TimeOnly(hours.Open, 0),
-                new TimeOnly(hours.Close, 0),
-                requestedDuration);
-
-            if (candidates.Count == 0)
-            {
-                return Enumerable.Empty<DateTimeOffset>();
-            }
-
-            var bookings = await this.GetActiveBookingsAsync(date);
-
-            // Keep only candidate slots that are clear of every existing booking.
-            var results = new List<DateTimeOffset>(candidates.Count);
-
-            foreach (var slot in candidates)
-            {
-                var slotStart = new DateTimeOffset(
-                    date.Year,
-                    date.Month,
-                    date.Day,
-                    slot.Hour,
-                    slot.Minute,
-                    GlobalConstants.AppointmentSettings.DefaultSecond,
-                    TimeSpan.Zero);
-
-                if (IsClear(slotStart, requestedDuration, bookings))
-                {
-                    results.Add(slotStart);
-                }
-            }
-
-            // For today, also drop any slot that has already passed.
-            if (date == todayLocal)
-            {
-                var nowFakeUtc = this.clock.NowFakeUtc();
-
-                return results
-                    .Where(s => s > nowFakeUtc)
-                    .ToList();
-            }
-
-            return results;
+            return (await this.GetSlotsAsync(date, serviceId, hasNailArt, includeTaken: true)).Contains(start) &&
+                !(await this.GetSlotsAsync(date, serviceId, hasNailArt, includeTaken: false)).Contains(start);
         }
 
         /// <inheritdoc/>
@@ -252,6 +188,89 @@ namespace CharleysNails.Services.Data.Availability
         }
 
         /// <summary>
+        /// Gets the start times for a service on a day, with or without those that a booking is in the way of.
+        /// </summary>
+        private async Task<IEnumerable<DateTimeOffset>> GetSlotsAsync(
+            DateOnly date,
+            int serviceId,
+            bool hasNailArt,
+            bool includeTaken)
+        {
+            // Reject dates in the past outright; nothing is bookable before today.
+            var todayLocal =
+                DateOnly.FromDateTime(this.clock.NowFakeUtc().DateTime);
+
+            if (date < todayLocal)
+            {
+                return Enumerable.Empty<DateTimeOffset>();
+            }
+
+            // The service determines how long each slot must be; unknown service means no availability.
+            var service = await this.servicesRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == serviceId);
+
+            if (service == null || !service.IsAvailable)
+            {
+                return Enumerable.Empty<DateTimeOffset>();
+            }
+
+            // Total time the slot must hold: the service duration plus optional nail-art time.
+            var requestedDuration =
+                AppointmentDuration.GetTotalMinutes(service.DurationMinutes, hasNailArt);
+
+            // Generate every candidate start time that fits within the day's opening hours.
+            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date.DayOfWeek) is not { } hours)
+            {
+                return Enumerable.Empty<DateTimeOffset>();
+            }
+
+            var candidates = GenerateCandidateSlots(
+                new TimeOnly(hours.Open, 0),
+                new TimeOnly(hours.Close, 0),
+                requestedDuration);
+
+            if (candidates.Count == 0)
+            {
+                return Enumerable.Empty<DateTimeOffset>();
+            }
+
+            var bookings = includeTaken ? [] : await this.GetActiveBookingsAsync(date);
+
+            // Keep only candidate slots that are clear of every existing booking.
+            var results = new List<DateTimeOffset>(candidates.Count);
+
+            foreach (var slot in candidates)
+            {
+                var slotStart = new DateTimeOffset(
+                    date.Year,
+                    date.Month,
+                    date.Day,
+                    slot.Hour,
+                    slot.Minute,
+                    GlobalConstants.AppointmentSettings.DefaultSecond,
+                    TimeSpan.Zero);
+
+                if (IsClear(slotStart, requestedDuration, bookings))
+                {
+                    results.Add(slotStart);
+                }
+            }
+
+            // For today, also drop any slot that has already passed.
+            if (date == todayLocal)
+            {
+                var nowFakeUtc = this.clock.NowFakeUtc();
+
+                return results
+                    .Where(s => s > nowFakeUtc)
+                    .ToList();
+            }
+
+            return results;
+        }
+
+        /// <summary>
         /// Gets the start and end of each booking on a day. Declined and cancelled bookings no
         /// longer hold their time, so they are left out.
         /// </summary>
@@ -260,7 +279,7 @@ namespace CharleysNails.Services.Data.Availability
             int? ignoredAppointmentId = null)
         {
             var dayStart = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-            var dayEnd = dayStart.AddDays(1);
+            var dayEnd = date == DateOnly.MaxValue ? DateTimeOffset.MaxValue : dayStart.AddDays(1);
 
             var appointments = await this.appointmentsRepository
                 .AllAsNoTracking()

@@ -45,6 +45,9 @@ namespace CharleysNails.Services.Data.Tests.Fakes
         public Task<bool> IsTimeFreeAsync(DateTimeOffset start, int totalMinutes, int ignoredAppointmentId)
             => throw new NotSupportedException();
 
+        public Task<bool> IsTimeTakenAsync(DateTimeOffset start, int serviceId, bool hasNailArt)
+            => throw new NotSupportedException();
+
         public sealed record Search(
             int ServiceId,
             DateOnly Date,

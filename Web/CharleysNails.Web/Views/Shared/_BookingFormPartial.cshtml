@@ -15,6 +15,20 @@
     <div class="container-fluid bookingLayout">
         @await Html.PartialAsync("_BookingAssistantPartial")
         <div class="bookingContent">
+            <div class="bookingService">
+                <div class="bookingStep"><span class="bookingStepNumber">1.</span> Choose a service</div>
+                <div class="form-group">
+                    <select id="bookingServiceSelect" name="ServiceId" form="bookingAppointmentForm" class="form-control" aria-label="Service">
+                        <option value="" selected>-- Select a service --</option>
+                        @foreach (var service in Model)
+                        {
+                            <option value="@service.ServiceId">@service.Name</option>
+                        }
+                    </select>
+                    <span id="bookingServiceError" class="bookingFieldError" data-server-message="@TempData["BookingServiceError"]">@TempData["BookingServiceError"]</span>
+                    <span id="bookingServicePrompt" class="bookingServicePrompt" role="status"></span>
+                </div>
+            </div>
             <div class="bookingCalendarRow">
                 <div class="bookingCalendar">
                     <div class="bookingStep"><span class="bookingStepNumber">2.</span> Pick a day</div>
@@ -23,24 +37,13 @@
                 <div class="bookingSlots">
                     <div id="time-slot-container" class="bookingBox">
                         <div class="bookingStep"><span class="bookingStepNumber">3.</span> Pick a time</div>
+                        <div id="bookingTimeTaken" class="bookingTimeTaken" role="alert"></div>
                         <div id="time-slot-list"></div>
                     </div>
                 </div>
             </div>
             <div class="bookingDetails">
-                <div class="bookingStep"><span class="bookingStepNumber">1.</span> Choose a service</div>
                 <form id="bookingAppointmentForm" class="bookingBox" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
-                    <div class="form-group">
-                        <select id="bookingServiceSelect" name="ServiceId" class="form-control" aria-label="Service">
-                            <option value="" selected>-- Select a service --</option>
-                            @foreach (var service in Model)
-                            {
-                                <option value="@service.ServiceId">@service.Name</option>
-                            }
-                        </select>
-                        <span id="bookingServiceError" class="bookingFieldError" data-server-message="@TempData["BookingServiceError"]">@TempData["BookingServiceError"]</span>
-                        <span id="bookingServicePrompt" class="bookingServicePrompt" role="status"></span>
-                    </div>
                     <div class="form-group">
                         <input type="hidden" id="Date" name="Date" value="" />
                         <input type="text" id="DateText" class="form-control" placeholder="Date" aria-label="Date" required readonly />

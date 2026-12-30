@@ -256,7 +256,7 @@
                 var slide = ++slotsSlide;
                 var container = $('#time-slot-container')[0];
                 var removeTimes = function() {
-                    if (slide === slotsSlide) $('#time-slot-list').empty();
+                    if (slide === slotsSlide) $('#time-slot-list, #bookingTimeTaken').empty();
                 };
                 $('.bookingContent').removeClass('isOpen');
                 Promise.all(container.getAnimations().map(function(animation) { return animation.finished; }))
@@ -291,6 +291,7 @@
                                 $(this).addClass('select');
                                 setBookingDate(dateValue);
                                 $('#Time').val(display);
+                                $('#bookingTimeTaken').empty();
                                 clearBookingFieldError('Date');
                                 clearBookingFieldError('Time');
                             })
@@ -307,6 +308,7 @@
             // the day has no times.
             function loadTimeSlots(dateValue, clearDateIfFull) {
                 var request = ++slotsRequest;
+                $('#bookingTimeTaken').empty();
                 $('#time-slot-container').addClass('isLoading');
                 return fetchAvailableSlots(currentServiceId, currentHasNailArt, toDateKey(dateValue))
                     .then(function(slots) {
@@ -534,7 +536,9 @@
                 initCalendar([dateKey]);
                 fp.setDate(dateKey, false);
                 loadShownMonths(fp);
-                return loadTimeSlots(prefill.date);
+                var loading = loadTimeSlots(prefill.date);
+                if (!prefill.time) $('#bookingTimeTaken').text('Sorry, that time was just booked. Please pick another.');
+                return loading;
             }
 
             @if (this.SignInManager.IsSignedIn(this.User))
@@ -598,6 +602,7 @@
 
                 if (!validateBookingForm()) {
                     event.preventDefault();
+                    if (!tsSelect.getValue()) focusServiceBox(); // on a phone it is far above the button
                 }
             });
 
@@ -639,7 +644,13 @@
                         });
                 }
             } else if ($('#bookingFormPanel').data('prefill')) {
-                openWithPrefill($('#bookingFormPanel').data('prefill'));
+                openWithPrefill($('#bookingFormPanel').data('prefill')).then(waitForSlide).then(function() {
+                    // On a phone the times are far down the page.
+                    var message = $('#bookingTimeTaken:not(:empty)')[0];
+                    if (message && message.getBoundingClientRect().bottom > window.innerHeight) {
+                        message.scrollIntoView({ block: 'center' });
+                    }
+                });
             } else if (new URLSearchParams(window.location.search).get('openBooking') === 'true') {
                 openWithoutService();
                 // Links from other pages can choose the service.
