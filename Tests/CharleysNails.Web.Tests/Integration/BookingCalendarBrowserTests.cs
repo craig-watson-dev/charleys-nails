@@ -281,6 +281,61 @@ namespace CharleysNails.Web.Tests.Integration
             }
         }
 
+        // The assistant's heading, the service box and the calendar's month bar.
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task TheThreeDarkBarsShouldMatch(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+            await ExpectMatchingBarsAsync();
+
+            // Without a service the box shows its placeholder, which is a different element.
+            await page.GotoAsync(Site + "/Services?openBooking=true");
+            await page.Locator(".flatpickr-calendar").WaitForAsync();
+            await ExpectMatchingBarsAsync();
+
+            async Task ExpectMatchingBarsAsync()
+            {
+                // A bar is from its top border to its bottom edge. Each text must be in the middle of it.
+                var bars = await page.EvaluateAsync<string[]>("""
+                    () => {
+                        const box = s => document.querySelector(s).getBoundingClientRect();
+                        const bar = (outer, inner, texts) => {
+                            const top = box(outer).top, bottom = box(inner).bottom;
+                            const fonts = texts.map(s => {
+                                const text = document.querySelector(s), style = getComputedStyle(text), range = document.createRange();
+                                range.selectNodeContents(text);
+                                // The month and year boxes have no text to measure, so their own boxes are used.
+                                const at = text.matches('h2, .item') ? range.getBoundingClientRect() : text.getBoundingClientRect();
+                                const offset = Math.abs((at.top + at.bottom) / 2 - (top + bottom) / 2);
+                                return `${style.fontSize} ${style.fontWeight} ${offset <= 0.5 ? 'centred' : 'off by ' + offset + ' in ' + s}`;
+                            });
+                            return `${Math.round((bottom - top) * 10) / 10}px: ${[...new Set(fonts)].join(', ')}`;
+                        };
+                        const service = document.querySelector('.ts-control .item') ? '.ts-control .item' : '.ts-control input';
+                        return [
+                            bar('.bookingAssistant', '.bookingAssistantHeading', ['.bookingAssistantHeading']),
+                            bar('.ts-control', '.ts-control', [service]),
+                            bar('.flatpickr-calendar', '.flatpickr-month', ['.flatpickr-monthDropdown-months', '.cur-year']),
+                        ];
+                    }
+                    """);
+                Assert.All(bars, bar => Assert.Equal("36px: 18.9px 300 centred", bar));
+
+                if (width >= 1255)
+                {
+                    // Read together, because the page can still be moving.
+                    var tops = await page.EvaluateAsync<double[]>(
+                        "() => ['.flatpickr-calendar', '.bookingAssistant', '.ts-control'].map(s => document.querySelector(s).getBoundingClientRect().top)");
+                    Assert.All(tops, top => Assert.Equal(tops[0], top, 0.1));
+                }
+            }
+        }
+
         // With nail art, a manicure must start by 6:00 PM.
         [Theory]
         [InlineData(1920, 1080)]

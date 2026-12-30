@@ -1,4 +1,8 @@
+/* The assistant's heading, the service box and the calendar's month bar look the same. */
 .bookingPanel {
+    --bookingBarHeight: 36px; /* with the border */
+    --bookingBarFontSize: 18.9px;
+    --bookingBarFontWeight: 300;
     background-color: var(--color-surface, #fff);
     padding-top: 1.5rem;
 }
@@ -36,7 +40,7 @@
     order: 1;
     flex: 0 0 100%;
     max-width: 100%;
-    padding-top: 0.2rem;
+    padding-top: 2px; /* level with the calendar, which flatpickr moves down 2px */
     scroll-margin-top: 80px; /* below the sticky menu, when a chosen slot scrolls here */
 }
 
@@ -146,6 +150,22 @@
     min-height: calc(1.5em + 0.75rem + 2 * var(--brandBorderWidth));
 }
 
+.bookingDetails .ts-control {
+    align-items: center;
+    flex-wrap: nowrap;
+    height: var(--bookingBarHeight);
+    min-height: 0;
+    padding-bottom: 0 !important;
+    padding-top: 0 !important;
+}
+
+.bookingDetails .ts-control,
+.bookingDetails .ts-control input {
+    font-size: var(--bookingBarFontSize);
+    font-weight: var(--bookingBarFontWeight);
+    line-height: calc(var(--bookingBarHeight) - 2 * var(--brandBorderWidth));
+}
+
 .ts-wrapper.focus .ts-control,
 .ts-wrapper.dropdown-active .ts-control {
     border-color: var(--brandInputFocus) !important;
@@ -252,11 +272,24 @@
     padding-top: 6px !important;
 }
 
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month {
+    height: calc(var(--bookingBarHeight) - var(--brandBorderWidth));
+}
+
 .flatpickr-current-month {
     display: flex;
     align-items: center;
+    font-size: var(--bookingBarFontSize);
     justify-content: center;
     gap: 24px;
+    padding: 0 0 var(--brandBorderWidth); /* the same as the border above, so the text is in the middle */
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+    font-weight: var(--bookingBarFontWeight);
+    margin-top: 0;
 }
 
 .flatpickr-current-month .numInputWrapper {
@@ -479,7 +512,7 @@ span.flatpickr-weekday {
     }
     .bookingDetails .form-group:last-of-type {
         margin-top: 1rem;
-        margin-bottom: 1rem;
+        margin-bottom: calc(1rem + 5px); /* the buttons end level with the calendar */
     }
     .bookingCalendarRow {
         grid-column: 2;
@@ -540,13 +573,15 @@ span.flatpickr-weekday {
     padding: 1rem;
 }
 
-/* Like the calendar's month bar. The margins cancel the panel's padding. */
+/* The margins cancel the panel's padding. The panel's border is part of the bar. */
 .bookingAssistantHeading {
     background: #330033;
     color: #fff;
-    font-size: 1.25rem;
+    font-size: var(--bookingBarFontSize);
+    font-weight: var(--bookingBarFontWeight);
+    line-height: calc(var(--bookingBarHeight) - 2 * var(--brandBorderWidth));
     margin: -1rem -1rem 1rem;
-    padding: 0.5rem 1rem;
+    padding-bottom: var(--brandBorderWidth); /* the same as the border above, so the text is in the middle */
     text-align: center;
 }
 
@@ -619,7 +654,7 @@ span.flatpickr-weekday {
 
     .bookingAssistant {
         flex: 0 0 auto;
-        margin: 0.2rem 0 0; /* level with the top of the form's first box */
+        margin: 2px 0 0; /* level with the top of the form's first box */
         width: clamp(320px, 22cqw, 360px);
     }
 
