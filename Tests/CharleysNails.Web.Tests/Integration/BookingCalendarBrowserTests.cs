@@ -442,6 +442,43 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(assistant).ToBeVisibleAsync();
         }
 
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task TheMonthArrowsShouldBeWhiteAndLightPurpleOnHover(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var previous = page.Locator(".flatpickr-prev-month");
+
+            // There is no earlier month to go back to at first.
+            await Expect(previous).ToBeHiddenAsync();
+            await page.Locator(".flatpickr-next-month").ClickAsync();
+            await Expect(previous).ToBeVisibleAsync();
+
+            foreach (var name in new[] { ".flatpickr-prev-month", ".flatpickr-next-month" })
+            {
+                var arrow = page.Locator(name);
+                var shape = arrow.Locator("svg path").First;
+                await page.Locator(".flatpickr-weekdays").HoverAsync();
+                await Expect(shape).ToHaveCSSAsync("fill", "rgb(255, 255, 255)");
+                await arrow.HoverAsync();
+                await Expect(shape).ToHaveCSSAsync("fill", "rgb(220, 170, 233)");
+
+                // Level with the month's name.
+                var offset = await page.EvaluateAsync<double>(
+                    """
+                    name => {
+                        const middle = s => { const box = document.querySelector(s).getBoundingClientRect(); return (box.top + box.bottom) / 2; };
+                        return middle(name + ' svg') - middle('.flatpickr-monthDropdown-months');
+                    }
+                    """,
+                    name);
+                Assert.InRange(offset, -0.5, 0.5);
+            }
+        }
+
         // The calendar, the times and then the form: from left to right with level tops, or from top to bottom.
         [Theory]
         [InlineData(1920, 1080, true)]

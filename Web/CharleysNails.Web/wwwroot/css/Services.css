@@ -433,9 +433,19 @@ span.flatpickr-weekday {
     width: calc(100% + 14px);
 }
 
+/* In the middle of the bar, the same as the month and year. */
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+    align-items: center;
+    display: flex;
+    fill: #fff;
+    height: calc(var(--bookingBarHeight) - var(--brandBorderWidth));
+    padding: 0 10px var(--brandBorderWidth);
+}
+
 .flatpickr-months .flatpickr-prev-month:hover svg,
 .flatpickr-months .flatpickr-next-month:hover svg {
-    fill: #fff !important;
+    fill: #DCAAE9; /* a light tint of the brand purple */
 }
 
 .flatpickr-current-month .flatpickr-monthDropdown-months,
