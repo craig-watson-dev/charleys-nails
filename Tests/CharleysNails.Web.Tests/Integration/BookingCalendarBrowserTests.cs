@@ -506,6 +506,52 @@ namespace CharleysNails.Web.Tests.Integration
             }
         }
 
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task ADayWithoutAServiceShouldAskForTheServiceNext(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var prompt = page.Locator("#bookingServicePrompt");
+            var error = page.Locator("#bookingServiceError");
+            var service = page.Locator(".ts-control");
+            var times = page.Locator("#time-slot-container .cell");
+            await page.GotoAsync(Site + "/Services?openBooking=true");
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+            await Expect(prompt).ToBeEmptyAsync();
+            await Expect(service).ToHaveCSSAsync("outline-style", "none");
+            var dateBox = await PositionAsync(page.Locator("#DateText"));
+
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+
+            await Expect(prompt).ToHaveTextAsync("Now pick a service to see times for Wednesday, 2 January.");
+            await Expect(service).ToHaveCSSAsync("outline", "3px solid rgb(186, 85, 211)");
+            await Expect(times).ToHaveCountAsync(0);
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            Assert.True(await page.EvaluateAsync<bool>(
+                "() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#bookingServicePrompt').getBoundingClientRect().right <= innerWidth"));
+            if (width >= 620)
+            {
+                Assert.Equal(dateBox, await PositionAsync(page.Locator("#DateText")));
+            }
+
+            // Submitting too early shows the error in the same place.
+            await page.Locator(".bookingActions button[type='submit']").ClickAsync();
+            await Expect(error).ToHaveTextAsync("Please select a service.");
+            await Expect(prompt).ToBeHiddenAsync();
+            await Expect(service).ToHaveCSSAsync("outline-style", "none");
+
+            await ChooseServiceAsync(page, "Pedicure");
+
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await times.Last.ClickAsync();
+            await Expect(prompt).ToBeEmptyAsync();
+            await Expect(service).ToHaveCSSAsync("outline-style", "none");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+        }
+
         // The calendar, the times and then the form: from left to right with level tops, or from top to bottom.
         [Theory]
         [InlineData(1920, 1080, true)]

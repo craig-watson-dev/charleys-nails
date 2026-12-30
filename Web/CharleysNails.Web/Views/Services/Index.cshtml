@@ -100,6 +100,15 @@
             function setCurrentService(id) {
                 currentServiceId = id ? String(id) : null;
                 $('#bookingServiceHint').toggle(!currentServiceId);
+                updateServicePrompt();
+            }
+
+            // When a day is picked first, the service is the next thing to choose.
+            function updateServicePrompt() {
+                var isNext = !currentServiceId && !!$('#Date').val();
+                var day = $('#DateText').val().replace(/ \d{4}$/, '');
+                $('#bookingServicePrompt').text(isNext ? 'Now pick a service to see times for ' + day + '.' : '');
+                $(tsSelect.wrapper).toggleClass('isNext', isNext);
             }
 
             // The service whose free days the calendar shows.
@@ -138,6 +147,7 @@
                 }
                 $('#Date').val(parts ? value : '');
                 $('#DateText').val(text);
+                updateServicePrompt();
             }
 
             function clearBookingFieldError(fieldName) {

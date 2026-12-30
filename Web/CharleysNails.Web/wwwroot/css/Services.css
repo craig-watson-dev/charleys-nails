@@ -122,6 +122,34 @@
     visibility: hidden;
 }
 
+/* Shown in the space for the error when a day is picked before a service. */
+.bookingServicePrompt {
+    color: #330033;
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.1rem;
+}
+
+.bookingServicePrompt:not(:empty) {
+    margin-top: -1.35rem; /* the height of the error */
+    min-height: 1.35rem;
+    padding-top: 0.25rem; /* clear of the outline */
+}
+
+.bookingFieldError:not(:empty) + .bookingServicePrompt {
+    display: none;
+}
+
+.ts-wrapper.isNext:not(.bookingFieldInvalid) .ts-control {
+    outline: 3px solid #BA55D3;
+}
+
+@media (min-width: 620px) {
+    .bookingServicePrompt {
+        white-space: nowrap; /* there are no times yet, so there is room beside the form */
+    }
+}
+
 .bookingFieldInvalid {
     border-color: #dc3545 !important;
 }
@@ -536,7 +564,7 @@ span.flatpickr-weekday {
         --bookingSlotsGap: 15px;
         --bookingSlotsWidth: 274px;
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: auto minmax(0, 1fr); /* a long message must not widen the form */
         /* A long time list only stretches the second row, so the buttons stay where they are. */
         grid-template-rows: auto 1fr;
         column-gap: 1.5rem;

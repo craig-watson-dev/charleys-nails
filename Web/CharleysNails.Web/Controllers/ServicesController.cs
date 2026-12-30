@@ -13,7 +13,6 @@ namespace CharleysNails.Web.Controllers
     using CharleysNails.Services.Messaging;
     using CharleysNails.Web.Helpers;
     using CharleysNails.Web.ViewModels.Appointments;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.Extensions.Logging;
@@ -150,7 +149,7 @@ namespace CharleysNails.Web.Controllers
         /// <param name="input">The submitted booking details.</param>
         /// <returns>A redirect to the customer's appointments, or back to the Services page on error.</returns>
         [HttpPost]
-        [Authorize]
+        [BookingLogin]
         [EnableRateLimiting(RateLimitPolicies.Booking)]
         public async Task<IActionResult> BookAppointment(AppointmentInputModel input)
         {
