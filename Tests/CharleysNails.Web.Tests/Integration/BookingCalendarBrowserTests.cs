@@ -1,6 +1,7 @@
 namespace CharleysNails.Web.Tests.Integration
 {
     using System;
+    using System.Collections.Concurrent;
     using System.Net.Http;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
@@ -33,24 +34,8 @@ namespace CharleysNails.Web.Tests.Integration
         [InlineData(390, 844)]
         public async Task ADayFromTheNextOrPreviousMonthShouldBeSelected(int width, int height)
         {
-            using var root = new TestWebApplicationFactory("Development");
-            using var factory = root.WithServices(clock: new FakeClock(new DateTimeOffset(Now, TimeSpan.Zero)));
-            await factory.CreateUserAsync(Email, GlobalConstants.CustomerRoleName);
-            using var client = await factory.SignInAsync(Email);
-
-            using var playwright = await Playwright.CreateAsync();
-            await using var browser = await playwright.Chromium.LaunchAsync(new() { Channel = "chrome" });
-            var page = await browser.NewPageAsync(new()
-            {
-                ViewportSize = new() { Width = width, Height = height },
-                TimezoneId = "America/Vancouver",
-            });
-            page.SetDefaultTimeout(15_000);
-            await page.Clock.InstallAsync(new() { TimeDate = new DateTime(2040, 12, 15, 17, 0, 0, DateTimeKind.Utc) });
-            await page.RouteAsync("**/*", route => AnswerAsync(route, client));
-
-            await page.GotoAsync(Site + "/Services");
-            await page.Locator(".bookNowBtn").First.ClickAsync();
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
 
             await PickDayAsync(page, "January 1, 2041", "nextMonthDay");
             await ExpectSelectedAsync(page, "January 1, 2041", "Tuesday, 1 January 2041", "01-01-2041");
@@ -72,6 +57,236 @@ namespace CharleysNails.Web.Tests.Integration
             await ExpectSelectedAsync(page, "January 31, 2041", "Thursday, 31 January 2041", "31-01-2041");
         }
 
+        // With the extra 30 minutes the last start on a weekday moves from 6:30 PM to 6:00 PM.
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(390, 844)]
+        public async Task NailArtShouldKeepTheDateAndOnlyClearATimeNoLongerOffered(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var nailArt = page.Locator("#HasNailArt");
+            var times = page.Locator("#time-slot-container .cell");
+
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await page.GetByText("6:00 PM", new() { Exact = true }).ClickAsync();
+
+            await nailArt.CheckAsync();
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync("6:00 PM");
+            await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveTextAsync("6:00 PM");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+
+            await nailArt.UncheckAsync();
+            await Expect(times.Last).ToHaveTextAsync("6:30 PM");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync("6:00 PM");
+            await times.Last.ClickAsync();
+
+            await nailArt.CheckAsync();
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveCountAsync(0);
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+        }
+
+        [Fact]
+        public async Task NailArtShouldKeepADateThatHasNoTimesLeft()
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            await page.RouteAsync("**/Services/Available*hasNailArt=true*", route => route.FulfillAsync(new()
+            {
+                ContentType = "application/json",
+                Body = "[]",
+            }));
+
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await page.Locator("#time-slot-container .cell").First.ClickAsync();
+            await page.Locator("#HasNailArt").CheckAsync();
+
+            await Expect(page.Locator("#time-slot-container")).ToContainTextAsync("No times available.");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task WithoutAServiceTheCalendarShouldShowTheShortestServicesDays(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var hint = page.GetByText("Pick a service to see times.");
+            var calendar = page.Locator(".flatpickr-calendar");
+            var times = page.Locator("#time-slot-container .cell");
+            await Expect(hint).ToBeHiddenAsync();
+            var shortest = await page.Locator(".bookNowBtn[data-service-name='Manicure']").GetAttributeAsync("data-service-id");
+            var lookups = new ConcurrentQueue<string>();
+            page.Request += (_, request) =>
+            {
+                if (request.Url.Contains("/Services/Available"))
+                {
+                    lookups.Enqueue(request.Url);
+                }
+            };
+
+            await page.GotoAsync(Site + "/Services?openBooking=true");
+            await Expect(hint).ToBeVisibleAsync();
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+            var hintBox = await hint.BoundingBoxAsync();
+            var calendarBox = await calendar.BoundingBoxAsync();
+            Assert.True(hintBox!.Y + hintBox.Height <= calendarBox!.Y + 1);
+            Assert.Equal(calendarBox.X, hintBox.X, 1.0);
+            var panelBox = await page.Locator("#bookingFormPanel").BoundingBoxAsync();
+            Assert.True(hintBox.Y - panelBox!.Y >= 12, "The hint is too close to the banner.");
+            var top = await TopAsync(calendar);
+
+            // Sundays stay grey. A free day can be chosen, but has no times to show yet.
+            await Expect(page.Locator("[aria-label='December 16, 2040']")).ToHaveClassAsync(new Regex("flatpickr-disabled"));
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            await Expect(times).ToHaveCountAsync(0);
+            Assert.NotEmpty(lookups);
+            Assert.All(lookups, url => Assert.Contains($"/AvailableDays?serviceId={shortest}&", url));
+
+            // An hour-long service must start by 6:00 PM.
+            await ChooseServiceAsync(page, "Pedicure");
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(hint).ToBeHiddenAsync();
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            Assert.Contains(lookups, url => url.Contains("/AvailableDays?") && !url.Contains($"serviceId={shortest}&"));
+            Assert.Equal(top, await TopAsync(calendar));
+        }
+
+        // On a weekday the last start is 6:30 PM for a manicure and 6:00 PM for a pedicure.
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(390, 844)]
+        public async Task SwitchingServiceShouldKeepTheDateAndOnlyClearATimeNoLongerOffered(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var times = page.Locator("#time-slot-container .cell");
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await page.GetByText("6:00 PM", new() { Exact = true }).ClickAsync();
+
+            await ChooseServiceAsync(page, "Pedicure");
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync("6:00 PM");
+            await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveTextAsync("6:00 PM");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+
+            await ChooseServiceAsync(page, "Manicure");
+            await Expect(times.Last).ToHaveTextAsync("6:30 PM");
+            await times.Last.ClickAsync();
+            await ChooseServiceAsync(page, "Pedicure");
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+
+            // Nail art stays ticked, and still counts.
+            await page.Locator("#HasNailArt").CheckAsync();
+            await Expect(times.Last).ToHaveTextAsync("5:30 PM");
+            await ChooseServiceAsync(page, "Manicure");
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
+        }
+
+        [Fact]
+        public async Task SwitchingServiceShouldClearADateThatIsNotFreeForIt()
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            var id = await page.Locator(".bookNowBtn[data-service-name='Pedicure']").GetAttributeAsync("data-service-id");
+            await page.RouteAsync($"**/Services/Available*serviceId={id}&*", route => route.FulfillAsync(new()
+            {
+                ContentType = "application/json",
+                Body = "[]",
+            }));
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await page.Locator("#time-slot-container .cell").First.ClickAsync();
+
+            await ChooseServiceAsync(page, "Pedicure");
+
+            await Expect(page.Locator("#DateText")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#Date")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(0);
+            await Expect(page.Locator(".flatpickr-day.selected")).ToHaveCountAsync(0);
+            await Expect(page.Locator("[aria-label='January 2, 2041']")).ToHaveClassAsync(new Regex("flatpickr-disabled"));
+        }
+
+        [Fact]
+        public async Task CancellingShouldForgetTheChosenDay()
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await page.Locator("#closeBookingForm").ClickAsync();
+            await Expect(page.Locator("#bookingFormPanel")).ToBeHiddenAsync();
+
+            await page.Locator(".bookNowBtn[data-service-name='Pedicure']").ClickAsync();
+
+            await Expect(page.Locator("#bookingFormPanel")).ToBeVisibleAsync();
+            await Expect(page.Locator("#Date")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator(".flatpickr-day.selected")).ToHaveCountAsync(0);
+            await Expect(page.Locator(".flatpickr-monthDropdown-months")).ToHaveValueAsync("11");
+        }
+
+        // A free weekday has 18 times, which make a list taller than the calendar.
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task ALongTimeListShouldNotMoveTheCalendar(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var calendar = page.Locator(".flatpickr-calendar");
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+            var before = await TopAsync(calendar);
+            var buttonsBefore = await TopAsync(page.Locator(".bookingActions"));
+
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(18);
+
+            Assert.Equal(before, await TopAsync(calendar));
+            if (width >= 1100)
+            {
+                var list = await page.Locator("#time-slot-container").BoundingBoxAsync();
+                Assert.True(list!.Height > (await calendar.BoundingBoxAsync())!.Height);
+                Assert.Equal(buttonsBefore, await TopAsync(page.Locator(".bookingActions")));
+            }
+
+            await Expect(calendar).ToHaveCSSAsync("border-top-color", "rgb(51, 0, 51)");
+        }
+
+        private static async Task<Session> OpenBookingFormAsync(int width, int height)
+        {
+            var session = new Session();
+            try
+            {
+                await session.OpenAsync(width, height);
+                return session;
+            }
+            catch
+            {
+                await session.DisposeAsync();
+                throw;
+            }
+        }
+
+        // From the top of the page, because a click can scroll it.
+        private static Task<double> TopAsync(ILocator locator)
+            => locator.EvaluateAsync<double>("e => Math.round(e.getBoundingClientRect().top + window.scrollY)");
+
+        private static async Task ChooseServiceAsync(IPage page, string name)
+        {
+            await page.Locator(".ts-control").ClickAsync();
+            await page.Locator(".ts-dropdown .option", new() { HasTextRegex = new Regex($"^{name}$") }).ClickAsync();
+        }
+
         private static async Task PickDayAsync(IPage page, string label, string rowClass)
             => await page.Locator($".flatpickr-day.{rowClass}:not(.flatpickr-disabled)[aria-label='{label}']").ClickAsync();
 
@@ -81,6 +296,11 @@ namespace CharleysNails.Web.Tests.Integration
             await page.Locator("#time-slot-container .cell").First.ClickAsync();
             await Expect(page.Locator("#Time")).Not.ToHaveValueAsync(string.Empty);
 
+            await ExpectDateAsync(page, label, text, submitted);
+        }
+
+        private static async Task ExpectDateAsync(IPage page, string label, string text, string submitted)
+        {
             // The calendar is redrawn when the new month's free days arrive. The day must stay selected.
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             await Expect(page.Locator("#DateText")).ToHaveValueAsync(text);
@@ -105,6 +325,56 @@ namespace CharleysNails.Web.Tests.Integration
                 ContentType = response.Content.Headers.ContentType?.ToString(),
                 BodyBytes = await response.Content.ReadAsByteArrayAsync(),
             });
+        }
+
+        /// <summary>
+        /// A signed-in customer with the booking form open for the 30-minute service.
+        /// </summary>
+        private sealed class Session : IAsyncDisposable
+        {
+            private readonly TestWebApplicationFactory root = new("Development");
+            private IDisposable? factory;
+            private HttpClient? client;
+            private IPlaywright? playwright;
+            private IBrowser? browser;
+
+            public IPage Page { get; private set; } = null!;
+
+            public async Task OpenAsync(int width, int height)
+            {
+                var app = this.root.WithServices(clock: new FakeClock(new DateTimeOffset(Now, TimeSpan.Zero)));
+                this.factory = app;
+                await app.CreateUserAsync(Email, GlobalConstants.CustomerRoleName);
+                this.client = await app.SignInAsync(Email);
+
+                this.playwright = await Playwright.CreateAsync();
+                this.browser = await this.playwright.Chromium.LaunchAsync(new() { Channel = "chrome" });
+                this.Page = await this.browser.NewPageAsync(new()
+                {
+                    ViewportSize = new() { Width = width, Height = height },
+                    TimezoneId = "America/Vancouver",
+                });
+                this.Page.SetDefaultTimeout(15_000);
+                await this.Page.Clock.InstallAsync(new() { TimeDate = new DateTime(2040, 12, 15, 17, 0, 0, DateTimeKind.Utc) });
+                await this.Page.RouteAsync("**/*", route => AnswerAsync(route, this.client));
+
+                await this.Page.GotoAsync(Site + "/Services");
+                await this.Page.Locator(".bookNowBtn[data-service-name='Manicure']").ClickAsync();
+                await this.Page.Locator(".flatpickr-calendar").WaitForAsync();
+            }
+
+            public async ValueTask DisposeAsync()
+            {
+                if (this.browser != null)
+                {
+                    await this.browser.DisposeAsync();
+                }
+
+                this.playwright?.Dispose();
+                this.client?.Dispose();
+                this.factory?.Dispose();
+                this.root.Dispose();
+            }
         }
     }
 }

@@ -32,5 +32,13 @@ namespace CharleysNails.Data.Common
         /// <returns>The formatted text.</returns>
         public static string ToDateDisplayString(this DateTime value)
             => value.ToString(GlobalConstants.DateTimeFormats.DateDisplayFormat, CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// Formats a time without its date, such as "9:39 PM". The offset is not applied.
+        /// </summary>
+        /// <param name="value">The date and time to show the time of.</param>
+        /// <returns>The formatted text.</returns>
+        public static string ToTimeDisplayString(this DateTimeOffset value)
+            => value.ToString(GlobalConstants.DateTimeFormats.TimeFormat, CultureInfo.InvariantCulture);
     }
 }

@@ -56,9 +56,12 @@
         $(document).ready(function () {
             var fp = null;
             var currentServiceId = null;
+            // Any day that is free for a longer service is also free for this one.
+            var shortestServiceId = '@Model.OrderBy(x => x.DurationMinutes).FirstOrDefault()?.ServiceId';
             var currentHasNailArt = false;
             var daysCache = {};
             var slotsCache = {};
+            var slotsRequest = 0;
             var tsSelect = null;
             var minCalendarDate = new Date();
             minCalendarDate = new Date(minCalendarDate.getFullYear(), minCalendarDate.getMonth(), 1);
@@ -91,6 +94,16 @@
                 $(tsSelect.dropdown_content).removeClass('service-pointer-active');
             });
             tsSelect.on('change', markCurrentServiceOption);
+
+            function setCurrentService(id) {
+                currentServiceId = id ? String(id) : null;
+                $('#bookingServiceHint').toggle(!currentServiceId);
+            }
+
+            // The service whose free days the calendar shows.
+            function calendarServiceId() {
+                return currentServiceId || shortestServiceId;
+            }
 
             function setServiceSelect(id) {
                 if (id) {
@@ -189,7 +202,9 @@
             }
 
             function showTimeSlots(slots, dateValue) {
-                $('#time-slot-picker').remove();
+                var chosenTime = $('#Time').val();
+                var isStillOffered = false;
+                $('#time-slot-container').empty();
                 var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>');
                 if (slots.length === 0) {
                     $picker.html('<p class="text-muted py-2 mb-0">No times available.</p>');
@@ -203,8 +218,11 @@
                         var h12 = h % 12 || 12;
                         var mStr = String(m).padStart(2, '0');
                         var display = h12 + ':' + mStr + ' ' + ampm;
+                        var isChosen = display === chosenTime;
+                        isStillOffered = isStillOffered || isChosen;
                         $('<div class="cell"></div>')
                             .text(display)
+                            .toggleClass('select', isChosen)
                             .on('click', function() {
                                 $('.cell').removeClass('select');
                                 $(this).addClass('select');
@@ -216,10 +234,39 @@
                             .appendTo($picker);
                     });
                 }
+                if (!isStillOffered) $('#Time').val('');
                 $('#time-slot-container').append($picker);
             }
 
+            // Loads the times for the date in the form (dd-MM-yyyy). A time that is already chosen
+            // is kept if it is still offered. The date is kept too, unless clearDateIfFull is set and
+            // the day has no times.
+            function loadTimeSlots(dateValue, clearDateIfFull) {
+                var request = ++slotsRequest;
+                fetchAvailableSlots(currentServiceId, currentHasNailArt, toDateKey(dateValue))
+                    .then(function(slots) {
+                        if (request !== slotsRequest) return;
+                        if (clearDateIfFull && slots.length === 0) {
+                            clearBookingSelection();
+                            loadShownMonths(fp); // turns the day grey
+                            return;
+                        }
+                        showTimeSlots(slots, dateValue);
+                    })
+                    .catch(function() {
+                        if (request !== slotsRequest) return;
+                        $('#Time').val('');
+                        $('#time-slot-container').html(
+                            '<p class="text-danger py-2 mb-0">Couldn\'t load available times.</p>');
+                    });
+            }
+
+            function toDateKey(dateValue) {
+                return dateValue.split('-').reverse().join('-');
+            }
+
             function clearSelectedDateAndTime(clearCalendarSelection) {
+                slotsRequest++; // ignore times that are still loading
                 setBookingDate('');
                 $('#Time').val('');
                 $('#time-slot-container').empty();
@@ -277,20 +324,33 @@
                 if (!isSelectedDayInShownMonth(instance)) {
                     clearSelectedDateAndTime(true);
                 }
-                if (!currentServiceId) return;
+                loadShownMonths(instance);
+            }
+
+            function loadShownMonths(instance) {
+                var serviceId = calendarServiceId();
+                if (!serviceId) return Promise.resolve();
+                var hasNailArt = currentHasNailArt;
                 var year = instance.currentYear;
                 var month = instance.currentMonth + 1;
                 var prevMonth = month === 1 ? 12 : month - 1;
                 var prevYear = month === 1 ? year - 1 : year;
                 var nextMonth = month === 12 ? 1 : month + 1;
                 var nextYear = month === 12 ? year + 1 : year;
-                Promise.all([
-                    fetchAvailableDays(currentServiceId, currentHasNailArt, prevYear, prevMonth),
-                    fetchAvailableDays(currentServiceId, currentHasNailArt, year, month),
-                    fetchAvailableDays(currentServiceId, currentHasNailArt, nextYear, nextMonth)
+                return Promise.all([
+                    fetchAvailableDays(serviceId, hasNailArt, prevYear, prevMonth),
+                    fetchAvailableDays(serviceId, hasNailArt, year, month),
+                    fetchAvailableDays(serviceId, hasNailArt, nextYear, nextMonth)
                 ])
                 .then(function(results) {
-                    fp.set('enable', results[0].concat(results[1]).concat(results[2]));
+                    // Ignore an answer to a question that has since changed.
+                    if (serviceId !== calendarServiceId() || hasNailArt !== currentHasNailArt ||
+                        year !== instance.currentYear || month !== instance.currentMonth + 1) return;
+                    var days = results[0].concat(results[1]).concat(results[2]);
+                    // The chosen day stays selected even if nail art leaves no times on it.
+                    var chosenDate = $('#Date').val();
+                    if (chosenDate) days.push(toDateKey(chosenDate));
+                    fp.set('enable', days);
                     updateMonthDropdownBounds(fp);
                 })
                 .catch(function() { });
@@ -314,13 +374,6 @@
                     onReady: function(selectedDates, dateStr, instance) {
                         updateMonthDropdownBounds(instance);
                     },
-                    onDayCreate: function(selectedDates, dateStr, instance, dayElem) {
-                        dayElem.addEventListener('click', function() {
-                            if (!currentServiceId && dayElem.classList.contains('flatpickr-disabled')) {
-                                setBookingFieldError('Service', 'Please select a service.');
-                            }
-                        });
-                    },
                     onMonthChange: function(selectedDates, dateStr, instance) {
                         refreshCalendarMonthAvailability(instance);
                     },
@@ -330,21 +383,14 @@
                     onChange: function(selectedDates) {
                         if (selectedDates.length === 0) return;
                         var d = selectedDates[0];
-                        var dateKey = d.getFullYear() + '-' +
-                            String(d.getMonth() + 1).padStart(2, '0') + '-' +
-                            String(d.getDate()).padStart(2, '0');
                         var dateValue = String(d.getDate()).padStart(2, '0') + '-' +
                             String(d.getMonth() + 1).padStart(2, '0') + '-' +
                             d.getFullYear();
                         setBookingDate(dateValue);
                         $('#Time').val('');
                         clearBookingFieldError('Date');
-                        $('#time-slot-picker').remove();
-                        fetchAvailableSlots(currentServiceId, currentHasNailArt, dateKey)
-                            .then(function(slots) {
-                                showTimeSlots(slots, dateValue);
-                            })
-                            .catch(function() { });
+                        $('#time-slot-container').empty();
+                        if (currentServiceId) loadTimeSlots(dateValue);
                     }
                 });
             }
@@ -365,22 +411,32 @@
                 });
             }
 
+            // Shows the days that are free for the shortest service, until a service is chosen.
+            function showDaysWithoutService() {
+                setCurrentService(null);
+                initCalendar([]);
+                loadShownMonths(fp);
+            }
+
             function openForService(serviceId) {
-                currentServiceId = String(serviceId);
-                currentHasNailArt = false;
+                var isSwitching = !!currentServiceId;
+                setCurrentService(serviceId);
                 $('#ServiceId').val(serviceId);
                 setServiceSelect(serviceId);
                 clearBookingErrors();
-                clearBookingSelection();
-                $('#HasNailArt').prop('checked', false);
                 $('.tileCard').removeClass('tileCardSelected');
                 $('.tileCard[data-service-id="' + serviceId + '"]').addClass('tileCardSelected');
+                if (fp) {
+                    // Keep the month, day, time and nail art that are already chosen.
+                    var chosenDate = $('#Date').val();
+                    if (chosenDate) loadTimeSlots(chosenDate, isSwitching);
+                    return loadShownMonths(fp);
+                }
                 var now = new Date();
-                return loadMonthAndInit(currentServiceId, false, now.getFullYear(), now.getMonth() + 1);
+                return loadMonthAndInit(currentServiceId, currentHasNailArt, now.getFullYear(), now.getMonth() + 1);
             }
 
             function openWithoutService() {
-                currentServiceId = null;
                 currentHasNailArt = false;
                 $('#ServiceId').val('');
                 setServiceSelect('');
@@ -388,7 +444,7 @@
                 clearBookingSelection();
                 $('#HasNailArt').prop('checked', false);
                 $('.tileCard').removeClass('tileCardSelected');
-                initCalendar([]);
+                showDaysWithoutService();
                 $('#bookingFormPanel').stop(true, true).slideDown(300);
             }
 
@@ -403,10 +459,9 @@
                 var serviceId = $(this).val();
                 clearBookingFieldError('Service');
                 if (!serviceId) {
-                    currentServiceId = null;
                     clearBookingSelection();
                     $('.tileCard').removeClass('tileCardSelected');
-                    initCalendar([]);
+                    showDaysWithoutService();
                     return;
                 }
                 if (serviceId === currentServiceId) return;
@@ -420,11 +475,16 @@
 
             $('#HasNailArt').on('change', function () {
                 currentHasNailArt = this.checked;
-                if (!currentServiceId) return;
-                clearBookingSelection();
-                var year = fp ? fp.currentYear : new Date().getFullYear();
-                var month = fp ? fp.currentMonth + 1 : new Date().getMonth() + 1;
-                loadMonthAndInit(currentServiceId, currentHasNailArt, year, month);
+                if (!fp) {
+                    if (!currentServiceId) return;
+                    var now = new Date();
+                    loadMonthAndInit(currentServiceId, currentHasNailArt, now.getFullYear(), now.getMonth() + 1);
+                    return;
+                }
+                // Keep the chosen day. Only its times and the free days depend on the length.
+                loadShownMonths(fp);
+                var chosenDate = $('#Date').val();
+                if (chosenDate && currentServiceId) loadTimeSlots(chosenDate);
             });
 
             $('#bookingAppointmentForm').on('submit', function (event) {
@@ -440,8 +500,11 @@
                 $('.tileCard').removeClass('tileCardSelected');
                 setServiceSelect('');
                 clearBookingErrors();
-                currentServiceId = null;
+                clearBookingSelection();
+                $('#HasNailArt').prop('checked', false);
                 currentHasNailArt = false;
+                setCurrentService(null);
+                if (fp) fp.clear(false); // back to the current month
             });
 
             // Re-open form if returning from a booking error
@@ -458,7 +521,7 @@
                     $btn.closest('.tileCard').addClass('tileCardSelected');
                     $('#HasNailArt').prop('checked', errorHasNailArt);
                     $('#bookingFormPanel').show();
-                    currentServiceId = String(errorServiceId);
+                    setCurrentService(errorServiceId);
                     currentHasNailArt = errorHasNailArt;
                     var now = new Date();
                     loadMonthAndInit(errorServiceId, errorHasNailArt, now.getFullYear(), now.getMonth() + 1)
@@ -472,6 +535,7 @@
             } else if (new URLSearchParams(window.location.search).get('openBooking') === 'true') {
                 openWithoutService();
             } else if ($('.bookingFieldError').filter(function() { return $(this).text().length > 0; }).length) {
+                showDaysWithoutService();
                 $('#bookingFormPanel').show();
             }
         });
