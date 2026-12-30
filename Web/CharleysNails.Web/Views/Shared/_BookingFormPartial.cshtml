@@ -12,7 +12,8 @@
     <div class="alert alert-danger mx-3 mt-4 mb-0" role="alert">@TempData["BookingError"]</div>
 }
 <div id="bookingFormPanel" class="bookingPanel" data-prefill="@prefill" style="display:none;">
-    <div class="container-fluid">
+    <div class="container-fluid bookingLayout">
+        @await Html.PartialAsync("_BookingAssistantPartial")
         <div class="bookingContent">
             <div class="bookingDetails">
                 <form id="bookingAppointmentForm" class="bookingBox" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>

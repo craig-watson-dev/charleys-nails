@@ -1,4 +1,4 @@
-// The "Ask our booking assistant" box on the Services page. The reply and the labels are always added
+// The "Ask our booking assistant" panel beside the booking form. The reply and the labels are always added
 // as text, never as HTML, because an AI wrote the reply.
 (function () {
     var form = document.getElementById('bookingAssistantForm');
@@ -25,6 +25,7 @@
             link.className = 'btn btn-brand-info';
             link.href = item.url;
             link.textContent = item.label;
+            $(link).data('booking', item.booking); // for the Services page's script
             slots.appendChild(link);
         });
         slots.hidden = items.length === 0;

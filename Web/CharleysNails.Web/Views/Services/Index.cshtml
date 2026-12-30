@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="~/lib/flatpickr/dist/flatpickr.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Services.css" asp-append-version="true" />
 }
-@await Html.PartialAsync("_BookingAssistantPartial")
 @await Html.PartialAsync("_BookingFormPartial", Model)
 <div class="tileCardRow" id="serviceTileGrid">
     @foreach (var service in Model)
@@ -207,7 +206,8 @@
                 var chosenTime = $('#Time').val();
                 var isStillOffered = false;
                 $('#time-slot-container').empty();
-                var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>');
+                var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>')
+                    .toggleClass('slotGridThree', slots.length > 14);
                 if (slots.length === 0) {
                     $picker.html('<p class="text-muted py-2 mb-0">No times available.</p>');
                 } else {
@@ -450,25 +450,42 @@
                 $('#bookingFormPanel').stop(true, true).slideDown(300);
             }
 
-            // Opens the form with a time from the address bar, which the server found to be free.
+            // Fills in the form with a time from the address bar, which the server found to be free,
+            // or with one that the assistant found.
             function openWithPrefill(prefill) {
                 var dateKey = toDateKey(prefill.date);
-                var parts = dateKey.split('-');
+                clearBookingErrors();
                 currentHasNailArt = prefill.hasNailArt;
                 $('#HasNailArt').prop('checked', prefill.hasNailArt);
                 setCurrentService(prefill.serviceId);
                 setServiceSelect(prefill.serviceId);
+                $('.tileCard').removeClass('tileCardSelected');
                 $('.tileCard[data-service-id="' + prefill.serviceId + '"]').addClass('tileCardSelected');
                 setBookingDate(prefill.date);
                 $('#Time').val(prefill.time);
                 $('#bookingFormPanel').show();
-                loadMonthAndInit(currentServiceId, currentHasNailArt, +parts[0], +parts[1])
-                    .then(function() {
-                        if (!fp) return; // the days could not be loaded
-                        fp.setDate(dateKey, false);
-                        loadShownMonths(fp);
-                        loadTimeSlots(prefill.date);
-                    });
+                initCalendar([dateKey]);
+                fp.setDate(dateKey, false);
+                loadShownMonths(fp);
+                loadTimeSlots(prefill.date);
+            }
+
+            @if (this.SignInManager.IsSignedIn(this.User))
+            {
+                <text>
+            // Signed-out visitors follow the link instead: they log in and come back to the filled-in form.
+            $('#bookingAssistantSlots').on('click', 'a', function (event) {
+                event.preventDefault();
+                openWithPrefill($(this).data('booking'));
+
+                // On a narrow screen the form is below the assistant, and may be out of sight.
+                var details = $('.bookingDetails')[0];
+                var assistant = $('.bookingAssistant')[0];
+                if (details.getBoundingClientRect().top >= assistant.getBoundingClientRect().bottom) {
+                    details.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+                </text>
             }
 
             $('.bookNowBtn').on('click', function () {

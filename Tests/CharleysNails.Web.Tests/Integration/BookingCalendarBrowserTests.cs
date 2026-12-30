@@ -234,82 +234,176 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(page.Locator(".flatpickr-monthDropdown-months")).ToHaveValueAsync("11");
         }
 
-        // A free weekday has 18 times, which make a list taller than the calendar.
+        // Three columns for more than 14 times, otherwise two.
         [Theory]
         [InlineData(1920, 1080)]
         [InlineData(1255, 900)]
+        [InlineData(1150, 900)]
+        [InlineData(700, 900)]
         [InlineData(390, 844)]
-        public async Task ALongTimeListShouldNotMoveTheCalendar(int width, int height)
+        public async Task TheNumberOfTimesShouldSetTheColumnsAndNotMoveTheCalendar(int width, int height)
         {
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
             var calendar = page.Locator(".flatpickr-calendar");
+            var times = page.Locator("#time-slot-container .cell");
+            await AnswerTimesAsync(page, "2041-01-03", 14);
+            await AnswerTimesAsync(page, "2041-01-04", 15);
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
-            var before = await TopAsync(calendar);
-            var buttonsBefore = await TopAsync(page.Locator(".bookingActions"));
+            var before = await PositionAsync(calendar);
+            var buttonsBefore = await PositionAsync(page.Locator(".bookingActions"));
 
+            // A free weekday has 18 times.
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
-            await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(18);
-
-            Assert.Equal(before, await TopAsync(calendar));
-            if (width >= 1100)
-            {
-                var list = await page.Locator("#time-slot-container").BoundingBoxAsync();
-                Assert.True(list!.Height > (await calendar.BoundingBoxAsync())!.Height);
-                Assert.Equal(buttonsBefore, await TopAsync(page.Locator(".bookingActions")));
-            }
+            await ExpectTimesAsync(18, 3);
+            await page.Locator("[aria-label='January 3, 2041']").ClickAsync();
+            await ExpectTimesAsync(14, 2);
+            await page.Locator("[aria-label='January 4, 2041']").ClickAsync();
+            await ExpectTimesAsync(15, 3);
 
             await Expect(calendar).ToHaveCSSAsync("border-top-color", "rgb(51, 0, 51)");
+
+            async Task ExpectTimesAsync(int count, int columns)
+            {
+                await Expect(times).ToHaveCountAsync(count);
+                var shown = await page.EvaluateAsync<int>(
+                    "() => new Set([...document.querySelectorAll('.slotGrid .cell')].map(e => e.offsetLeft)).size");
+                Assert.Equal(columns, shown);
+                Assert.Equal(before, await PositionAsync(calendar));
+                if (width >= 1100)
+                {
+                    Assert.Equal(buttonsBefore, await PositionAsync(page.Locator(".bookingActions")));
+                }
+
+                // The times fit in their boxes, and nothing is wider than the screen.
+                Assert.True(await page.EvaluateAsync<bool>(
+                    "() => [document.documentElement, ...document.querySelectorAll('.slotGrid .cell')].every(e => e.scrollWidth <= e.clientWidth)"));
+            }
         }
 
         // With nail art, a manicure must start by 6:00 PM.
         [Theory]
         [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
         [InlineData(390, 844)]
-        public async Task AnAssistantSlotShouldOpenTheFormFilledIn(int width, int height)
+        public async Task AnAssistantSlotShouldFillInTheFormWithoutReloading(int width, int height)
         {
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
             var id = await page.Locator(".bookNowBtn[data-service-name='Manicure']").GetAttributeAsync("data-service-id");
-            var answer = $$"""
+            var answer = $$$"""
                 {"failed":false,"reply":"Try <b id='injected'>this</b>.","slots":[
-                {"label":"<i>2:30 PM</i>","url":"/Services?openBooking=true&serviceId={{id}}&date=2041-01-02&time=14:30&nailArt=true"}]}
+                {"label":"<i>2:30 PM</i>","url":"/not-used","booking":{"serviceId":{{{id}}},"date":"02-01-2041","time":"2:30 PM","hasNailArt":true}},
+                {"label":"11:00 AM","url":"/not-used","booking":{"serviceId":{{{id}}},"date":"20-12-2040","time":"11:00 AM","hasNailArt":false}}]}
                 """;
             await AnswerAssistantAsync(page, answer);
+            await page.EvaluateAsync("() => { window.isSamePage = true; }");
 
-            await page.GotoAsync(Site + "/Services");
+            // Other choices, which the slot must replace.
+            await ChooseServiceAsync(page, "Pedicure");
+            await PickDayAsync(page, "January 1, 2041", "nextMonthDay");
+            await page.Locator("#time-slot-container .cell").First.ClickAsync();
+
             await AskAssistantAsync(page);
             await Expect(page.Locator("#bookingAssistantReply")).ToHaveTextAsync("Try <b id='injected'>this</b>.");
             await Expect(page.Locator("#bookingAssistantError")).ToBeHiddenAsync();
             await page.GetByText("<i>2:30 PM</i>").ClickAsync();
 
-            await Expect(page.Locator("#bookingFormPanel")).ToBeVisibleAsync();
             await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveTextAsync("2:30 PM");
             await Expect(page.Locator("#time-slot-container .cell").Last).ToHaveTextAsync("6:00 PM");
             await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
             await Expect(page.Locator("#Time")).ToHaveValueAsync("2:30 PM");
             await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
             await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(id!);
+
+            // The whole form is in sight, and the sticky menu does not cover its first box.
+            var isServiceInSight = """
+                () => {
+                    const service = document.querySelector('.ts-control');
+                    const box = service.getBoundingClientRect();
+                    return service.contains(document.elementFromPoint(box.x + 20, box.y + 2));
+                }
+                """;
+            await page.WaitForFunctionAsync(isServiceInSight);
+
+            // The buttons stay, so another one can be chosen. This one goes back a month and a year.
+            await page.GetByText("11:00 AM", new() { Exact = true }).First.ClickAsync();
+            await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveTextAsync("11:00 AM");
+            await ExpectDateAsync(page, "December 20, 2040", "Thursday, 20 December 2040", "20-12-2040");
+            await Expect(page.Locator("#HasNailArt")).Not.ToBeCheckedAsync();
+
+            Assert.True(await page.EvaluateAsync<bool>("() => window.isSamePage === true"));
+        }
+
+        [Fact]
+        public async Task ATimeInTheAddressShouldBeFilledIn()
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            var id = await page.Locator(".bookNowBtn[data-service-name='Manicure']").GetAttributeAsync("data-service-id");
+
+            await page.GotoAsync($"{Site}/Services?openBooking=true&serviceId={id}&date=2041-01-02&time=14:30&nailArt=true");
+
+            await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveTextAsync("2:30 PM");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
+            await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(id!);
+        }
+
+        [Theory]
+        [InlineData(1920, 1080, true)]
+        [InlineData(1255, 900, true)]
+        [InlineData(1150, 900, false)]
+        [InlineData(390, 844, false)]
+        public async Task TheAssistantShouldOnlyShowWithTheFormAndBesideItIfThereIsRoom(int width, int height, bool isBeside)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var assistant = page.Locator(".bookingAssistant");
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+
+            var box = await assistant.BoundingBoxAsync();
+            var service = await page.Locator(".ts-control").BoundingBoxAsync();
+            if (isBeside)
+            {
+                Assert.InRange(box!.Width, 320, 360);
+                Assert.True(box.X + box.Width < service!.X);
+                Assert.Equal(service.Y, box.Y, 1.0);
+            }
+            else
+            {
+                Assert.True(box!.Y + box.Height < service!.Y);
+            }
+
+            // Nothing is wider than the screen, and the buttons' text fits.
+            Assert.True(await page.EvaluateAsync<bool>(
+                "() => [document.documentElement, ...document.querySelectorAll('.bookingActions .btn')].every(e => e.scrollWidth <= e.clientWidth + 1)"));
+
+            await page.Locator("#closeBookingForm").ClickAsync();
+            await Expect(assistant).ToBeHiddenAsync();
+            await page.GotoAsync(Site + "/Services");
+            await Expect(assistant).ToBeHiddenAsync();
+            await page.GotoAsync(Site + "/Services?openBooking=true");
+            await Expect(assistant).ToBeVisibleAsync();
         }
 
         [Theory]
         [InlineData(200, """{"failed":true}""")]
         [InlineData(500, "")]
-        public async Task WhenTheAssistantFailsThePageShouldLinkToTheBookingForm(int status, string body)
+        public async Task WhenTheAssistantFailsTheFormShouldKeepItsChoices(int status, string body)
         {
             await using var session = await OpenBookingFormAsync(1920, 1080);
             var page = session.Page;
             await AnswerAssistantAsync(page, body, status);
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
 
-            await page.GotoAsync(Site + "/Services");
             await AskAssistantAsync(page);
-            await Expect(page.Locator("#bookingAssistantError")).ToContainTextAsync("The assistant isn't available right now.");
-            await Expect(page.Locator("#bookingAssistantReply")).ToBeHiddenAsync();
-            await Expect(page.Locator("#serviceTileGrid")).ToBeVisibleAsync();
-            await Expect(page.Locator("#bookingAssistantForm button")).ToBeEnabledAsync();
 
-            await page.Locator("#bookingAssistantError a").ClickAsync();
-            await Expect(page.Locator("#bookingFormPanel")).ToBeVisibleAsync();
+            await Expect(page.Locator("#bookingAssistantError"))
+                .ToHaveTextAsync("The assistant isn't available right now. Please use the booking form.");
+            await Expect(page.Locator("#bookingAssistantReply")).ToBeHiddenAsync();
+            await Expect(page.Locator("#bookingAssistantForm button")).ToBeEnabledAsync();
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
         }
 
         [Fact]
@@ -319,7 +413,6 @@ namespace CharleysNails.Web.Tests.Integration
             var page = session.Page;
             await AnswerAssistantAsync(page, string.Empty, 429);
 
-            await page.GotoAsync(Site + "/Services");
             await AskAssistantAsync(page);
 
             await Expect(page.Locator("#bookingAssistantReply"))
@@ -356,6 +449,25 @@ namespace CharleysNails.Web.Tests.Integration
                 throw;
             }
         }
+
+        private static Task AnswerTimesAsync(IPage page, string date, int count)
+        {
+            var times = new string[count];
+            for (var i = 0; i < count; i++)
+            {
+                times[i] = $"\"{date}T{10 + (i / 2)}:{(i % 2) * 30:00}:00\"";
+            }
+
+            return page.RouteAsync($"**/Services/AvailableSlots*date={date}", route => route.FulfillAsync(new()
+            {
+                ContentType = "application/json",
+                Body = $"[{string.Join(',', times)}]",
+            }));
+        }
+
+        private static Task<string> PositionAsync(ILocator locator)
+            => locator.EvaluateAsync<string>(
+                "e => { const box = e.getBoundingClientRect(); return Math.round(box.left) + ',' + Math.round(box.top + window.scrollY); }");
 
         // From the top of the page, because a click can scroll it.
         private static Task<double> TopAsync(ILocator locator)

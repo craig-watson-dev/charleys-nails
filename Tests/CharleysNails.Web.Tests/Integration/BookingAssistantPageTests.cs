@@ -78,6 +78,11 @@ namespace CharleysNails.Web.Tests.Integration
 
             var slot = Assert.Single(json.GetProperty("slots").EnumerateArray());
             Assert.Equal("Gel Manicure · Monday, 17 December 2:30 PM with nail art", slot.GetProperty("label").GetString());
+            var booking = slot.GetProperty("booking");
+            Assert.Equal(2, booking.GetProperty("serviceId").GetInt32());
+            Assert.Equal("17-12-2040", booking.GetProperty("date").GetString());
+            Assert.Equal("2:30 PM", booking.GetProperty("time").GetString());
+            Assert.True(booking.GetProperty("hasNailArt").GetBoolean());
             Assert.Equal(
                 "/Services?openBooking=true&serviceId=2&date=2040-12-17&time=14%3A30&nailArt=true",
                 slot.GetProperty("url").GetString());
@@ -162,12 +167,15 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         [Fact]
-        public async Task TheServicesPageShouldHaveTheBoxAboveTheBookingForm()
+        public async Task TheAssistantShouldBeInsideTheBookingPanel()
         {
             var page = WebUtility.HtmlDecode(await this.app.CreateClient().GetStringAsync("/Services"));
 
             var box = page.IndexOf("id=\"bookingAssistantForm\"", StringComparison.Ordinal);
-            Assert.InRange(box, 0, page.IndexOf("id=\"bookingFormPanel\"", StringComparison.Ordinal));
+            Assert.InRange(
+                box,
+                page.IndexOf("id=\"bookingFormPanel\"", StringComparison.Ordinal),
+                page.IndexOf("id=\"bookingAppointmentForm\"", StringComparison.Ordinal));
             Assert.Contains("maxlength=\"300\"", page[box..], StringComparison.Ordinal);
             Assert.Contains("The assistant isn't available right now.", page, StringComparison.Ordinal);
         }

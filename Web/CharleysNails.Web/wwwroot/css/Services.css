@@ -9,7 +9,7 @@
     row-gap: 0.5rem;
     column-gap: 1.5rem;
     justify-content: flex-start;
-    max-width: 526px;
+    max-width: 560px;
     margin-left: auto;
     margin-right: auto;
 }
@@ -37,6 +37,7 @@
     flex: 0 0 100%;
     max-width: 100%;
     padding-top: 0.2rem;
+    scroll-margin-top: 80px; /* below the sticky menu, when a chosen slot scrolls here */
 }
 
 .bookingCalendarRow {
@@ -51,9 +52,10 @@
     padding-top: 1.5rem; /* room for the hint */
 }
 
+/* Always wide enough for three columns of times, so the calendar never moves to make room. */
 .bookingSlots {
-    flex: 0 0 180px;
-    max-width: 180px;
+    flex: 0 0 220px;
+    max-width: 220px;
 }
 
 .bookingBox {
@@ -432,6 +434,18 @@ span.flatpickr-weekday {
     border-radius: var(--brandRadius);
 }
 
+/* More than 14 times. */
+.slotGridThree {
+    gap: 8px 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+}
+
+.slotGridThree .cell {
+    font-size: 13px;
+    padding: 4px 2px;
+}
+
 .slotGrid .cell:hover {
     border-color: #BA55D3;
 }
@@ -455,7 +469,7 @@ span.flatpickr-weekday {
         grid-template-rows: auto 1fr;
         column-gap: 1.5rem;
         row-gap: 0;
-        max-width: 1000px;
+        max-width: 1094px;
     }
     .bookingDetails {
         grid-column: 1;
@@ -474,6 +488,17 @@ span.flatpickr-weekday {
         gap: 15px;
         padding-top: 0; /* the panel has the room for the hint */
     }
+    .bookingSlots {
+        flex-basis: 274px;
+        max-width: 274px;
+    }
+    .slotGridThree {
+        gap: 8px;
+    }
+    .slotGridThree .cell {
+        font-size: inherit;
+        padding: 4px 8px;
+    }
     .bookingActions {
         grid-column: 1;
         grid-row: 2;
@@ -484,7 +509,7 @@ span.flatpickr-weekday {
 }
 
 /* Phones: the time slots go below the calendar, because they do not fit beside it. */
-@media (max-width: 575.98px) {
+@media (max-width: 619.98px) {
     .bookingCalendarRow {
         flex-wrap: wrap;
     }
@@ -496,38 +521,54 @@ span.flatpickr-weekday {
     }
 
     .slotGrid {
-        grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
         /* The calendar can stretch the row past a very narrow screen. */
         max-width: calc(100vw - 30px);
         width: 100%;
     }
 }
 
-/* Booking assistant */
+/* Booking assistant: above the form, or on its left where there is room for both. */
+.bookingPanel {
+    container-type: inline-size;
+}
+
 .bookingAssistant {
     border: var(--brandBorderWidth) solid #330033;
     border-radius: var(--brandRadius);
-    margin: 20px 15px 0;
+    margin: 0 auto 1rem;
+    max-width: 560px; /* the same as the form */
     padding: 1rem;
 }
 
+/* Like the calendar's month bar. The margins cancel the panel's padding. */
 .bookingAssistantHeading {
-    color: #330033;
+    background: #330033;
+    color: #fff;
     font-size: 1.25rem;
-    margin-bottom: 0.75rem;
+    margin: -1rem -1rem 1rem;
+    padding: 0.5rem 1rem;
+    text-align: center;
 }
 
+/* The button goes below the input when they do not fit side by side. */
 .bookingAssistantForm {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
+.bookingAssistantForm .form-control {
+    flex: 999 1 230px;
+    width: auto;
+}
+
 .bookingAssistantForm .btn {
-    flex: 0 0 auto;
+    flex: 1 0 auto;
 }
 
 .bookingAssistantReply {
     color: #404040 !important; /* site.css sets every paragraph's colour with !important */
+    line-height: 1.6 !important; /* and its line height */
     margin: 0.75rem 0 0;
     overflow-wrap: anywhere;
 }
@@ -544,20 +585,92 @@ span.flatpickr-weekday {
     margin-top: 0.75rem;
 }
 
-/* Clear the staff sidebar, the same as the service cards below. */
-@media (min-width: 1255.02px) {
-    body:has(.admin-sidebar) .bookingAssistant {
-        margin-left: 70px;
+.bookingAssistantSlots .btn {
+    flex: 1 1 100%;
+    white-space: normal;
+}
+
+/* The attribute must win over display: flex. */
+.bookingAssistantSlots[hidden] {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    .bookingAssistant {
+        margin-bottom: 3rem; /* room for the hint above the calendar */
+        max-width: 1094px;
     }
 }
 
-@media (max-width: 575.98px) {
-    .bookingAssistantForm {
-        flex-direction: column;
+/* Clear the staff sidebar, the same as the service cards below. */
+@media (min-width: 1255.02px) {
+    body:has(.admin-sidebar) .bookingPanel {
+        padding-left: 55px;
+    }
+}
+
+@container (min-width: 1230px) {
+    .bookingLayout {
+        align-items: flex-start;
+        column-gap: 1.5rem;
+        display: flex;
+        justify-content: center;
     }
 
-    .bookingAssistantSlots .btn {
-        flex: 1 1 100%;
-        white-space: normal;
+    .bookingAssistant {
+        flex: 0 0 auto;
+        margin: 0.2rem 0 0; /* level with the top of the form's first box */
+        width: clamp(320px, 22cqw, 360px);
+    }
+
+    .bookingContent {
+        flex: 1 1 0;
+        margin: 0;
+    }
+
+    /* The form is narrower beside the assistant, so the buttons share the space by their text. */
+    .bookingActions {
+        gap: 10px;
+    }
+
+    .bookingActions .btn-brand-info,
+    .bookingActions .btn-brand-decline {
+        flex: 1 1 auto;
+        font-size: 1.1rem;
+        min-width: 0;
+    }
+}
+
+/* Just enough room for both, so everything beside the assistant is closer together. */
+@container (min-width: 1230px) and (max-width: 1339.98px) {
+    .bookingLayout {
+        column-gap: 1rem;
+    }
+
+    .bookingContent {
+        column-gap: 1.25rem;
+    }
+
+    .bookingCalendarRow {
+        gap: 12px;
+    }
+
+    .bookingSlots {
+        flex-basis: 220px;
+        max-width: 220px;
+    }
+
+    .slotGridThree {
+        gap: 8px 6px;
+    }
+
+    .slotGridThree .cell {
+        font-size: 13px;
+        padding: 4px 2px;
+    }
+
+    .bookingActions .btn-brand-info,
+    .bookingActions .btn-brand-decline {
+        font-size: 1rem;
     }
 }
