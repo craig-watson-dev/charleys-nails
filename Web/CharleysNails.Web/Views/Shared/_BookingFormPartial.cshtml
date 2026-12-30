@@ -17,14 +17,18 @@
         <div class="bookingContent">
             <div class="bookingCalendarRow">
                 <div class="bookingCalendar">
-                    <p id="bookingServiceHint" class="bookingServiceHint">Pick a service to see times.</p>
+                    <div class="bookingStep"><span class="bookingStepNumber">2.</span> Pick a day</div>
                     <div id="flatpickr-container" class="bookingBox"></div>
                 </div>
                 <div class="bookingSlots">
-                    <div id="time-slot-container" class="bookingBox"></div>
+                    <div id="time-slot-container" class="bookingBox">
+                        <div class="bookingStep"><span class="bookingStepNumber">3.</span> Pick a time</div>
+                        <div id="time-slot-list"></div>
+                    </div>
                 </div>
             </div>
             <div class="bookingDetails">
+                <div class="bookingStep"><span class="bookingStepNumber">1.</span> Choose a service</div>
                 <form id="bookingAppointmentForm" class="bookingBox" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
                     <div class="form-group">
                         <select id="bookingServiceSelect" name="ServiceId" class="form-control" aria-label="Service">

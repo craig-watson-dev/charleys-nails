@@ -29,19 +29,14 @@
                         <span class="tileCardPrice">$@service.Price.ToString("0.00")</span>
                         <span class="tileCardDuration">@service.DurationMinutes min</span>
 
-                        @if (this.SignInManager.IsSignedIn(this.User) &&
-                            !this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
+                        @* Signed-out visitors log in when they submit the form, which keeps their choices. *@
+                        @if (!this.User.IsInRole(GlobalConstants.AdministratorRoleName) &&
                             !this.User.IsInRole(GlobalConstants.SalonManagerRoleName))
                         {
                             <button type="button"
                                     class="btn btn-brand-confirm btn-sm ml-auto bookNowBtn"
                                     data-service-id="@service.ServiceId"
                                     data-service-name="@service.Name">Book Now</button>
-                        }
-                        else if (!this.SignInManager.IsSignedIn(this.User))
-                        {
-                            <a class="btn btn-brand-confirm btn-sm ml-auto"
-                               asp-area="Identity" asp-page="/Account/Login">Book Now</a>
                         }
                     </div>
                 </div>
@@ -74,6 +69,9 @@
                 placeholder: '-- Select a service --'
             });
 
+            // There are only a few services, so a phone does not need its keyboard to choose one.
+            tsSelect.control_input.setAttribute('inputmode', 'none');
+
             function markCurrentServiceOption() {
                 var selectedValue = tsSelect.getValue();
                 var $options = $(tsSelect.dropdown_content).find('.option');
@@ -99,7 +97,7 @@
 
             function setCurrentService(id) {
                 currentServiceId = id ? String(id) : null;
-                $('#bookingServiceHint').toggle(!currentServiceId);
+                $(tsSelect.wrapper).toggleClass('isUnchosen', !currentServiceId);
                 updateServicePrompt();
             }
 
@@ -107,8 +105,24 @@
             function updateServicePrompt() {
                 var isNext = !currentServiceId && !!$('#Date').val();
                 var day = $('#DateText').val().replace(/ \d{4}$/, '');
-                $('#bookingServicePrompt').text(isNext ? 'Now pick a service to see times for ' + day + '.' : '');
-                $(tsSelect.wrapper).toggleClass('isNext', isNext);
+                $('#bookingServicePrompt').text(isNext ? 'Now choose a service to see times for ' + day + '.' : '');
+            }
+
+            // The list stays closed, because it would cover the message. A click or an arrow key opens it.
+            function focusServiceBox() {
+                tsSelect.settings.openOnFocus = false;
+                tsSelect.focus();
+                setTimeout(function() { tsSelect.settings.openOnFocus = true; }, 0); // after its own timer
+            }
+
+            // On a narrow screen the service cards are far below the form.
+            function showBookingPanel() {
+                $('#bookingFormPanel').stop(true, true).slideDown(300, function() {
+                    var top = this.getBoundingClientRect().top;
+                    if (top >= 0 && top < window.innerHeight / 2) return;
+                    var isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    this.scrollIntoView({ behavior: isMotionReduced ? 'auto' : 'smooth' });
+                });
             }
 
             // The service whose free days the calendar shows.
@@ -231,6 +245,7 @@
 
             function waitForSlide() {
                 return Promise.all($('.bookingContent')[0].getAnimations({ subtree: true })
+                    .filter(function(animation) { return animation instanceof CSSTransition; })
                     .map(function(animation) { return animation.finished; }))
                     .catch(function() { });
             }
@@ -241,7 +256,7 @@
                 var slide = ++slotsSlide;
                 var container = $('#time-slot-container')[0];
                 var removeTimes = function() {
-                    if (slide === slotsSlide) $(container).empty();
+                    if (slide === slotsSlide) $('#time-slot-list').empty();
                 };
                 $('.bookingContent').removeClass('isOpen');
                 Promise.all(container.getAnimations().map(function(animation) { return animation.finished; }))
@@ -251,7 +266,7 @@
             function showTimeSlots(slots, dateValue) {
                 var chosenTime = $('#Time').val();
                 var isStillOffered = false;
-                $('#time-slot-container').empty();
+                $('#time-slot-list').empty();
                 var $picker = $('<div id="time-slot-picker" class="slotGrid mt-2"></div>')
                     .toggleClass('slotGridThree', slots.length > 14);
                 if (slots.length === 0) {
@@ -283,7 +298,7 @@
                     });
                 }
                 if (!isStillOffered) $('#Time').val('');
-                $('#time-slot-container').append($picker);
+                $('#time-slot-list').append($picker);
                 slideTimeSlotsOut();
             }
 
@@ -306,7 +321,7 @@
                     .catch(function() {
                         if (request !== slotsRequest) return;
                         $('#Time').val('');
-                        $('#time-slot-container').html(
+                        $('#time-slot-list').html(
                             '<p class="text-danger py-2 mb-0">Couldn\'t load available times.</p>');
                         slideTimeSlotsOut();
                     });
@@ -440,7 +455,11 @@
                         $('#Time').val('');
                         clearBookingFieldError('Date');
                         $('.cell').removeClass('select');
-                        if (currentServiceId) loadTimeSlots(dateValue);
+                        if (currentServiceId) {
+                            loadTimeSlots(dateValue);
+                        } else {
+                            setTimeout(focusServiceBox, 0); // after the calendar has moved the focus to the day
+                        }
                     }
                 });
             }
@@ -539,9 +558,7 @@
 
             $('.bookNowBtn').on('click', function () {
                 openForService($(this).data('service-id'))
-                    .then(function() {
-                        $('#bookingFormPanel').stop(true, true).slideDown(300);
-                    });
+                    .then(showBookingPanel);
             });
 
             $('#bookingServiceSelect').on('change', function () {

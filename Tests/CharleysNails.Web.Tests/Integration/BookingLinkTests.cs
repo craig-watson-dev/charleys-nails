@@ -36,6 +36,20 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Equal(offered.Order(), linked.Order());
         }
 
+        // They log in when they submit the form.
+        [Fact]
+        public async Task SignedOutVisitorsShouldHaveABookNowButtonOnEachCard()
+        {
+            using var factory = new TestWebApplicationFactory("Development");
+
+            var page = await factory.CreateClient().GetStringAsync("/Services");
+
+            var cards = Regex.Matches(page, "class=\"tileCard\"\\s+data-service-id=\"(\\d+)\"").Select(x => x.Groups[1].Value).ToList();
+            var buttons = Regex.Matches(page, "bookNowBtn\"\\s+data-service-id=\"(\\d+)\"").Select(x => x.Groups[1].Value);
+            Assert.NotEmpty(cards);
+            Assert.Equal(cards, buttons);
+        }
+
         // Also covers pages and parts that no test opens.
         [Fact]
         public void NoPageShouldLinkToTheOldBookingPage()

@@ -6,6 +6,7 @@
     --bookingSlideTime: 300ms;
     background-color: var(--color-surface, #fff);
     padding-top: 1.5rem;
+    scroll-margin-top: 60px; /* below the sticky menu */
 }
 
 .bookingContent {
@@ -30,14 +31,28 @@
     z-index: 1; /* the times slide out from behind it */
 }
 
-/* Sits in the space above the calendar, so the calendar does not move when it is hidden. */
-.bookingServiceHint {
+/* The numbered label above each part of the form. */
+.bookingStep {
+    color: #330033;
+    font-weight: 600;
+    line-height: 1.5rem;
+    white-space: nowrap;
+}
+
+.bookingStepNumber {
+    color: #BA55D3;
+}
+
+/* These sit in the space above, so the calendar and the times stay level. */
+.bookingCalendar .bookingStep,
+#time-slot-container .bookingStep {
     bottom: 100%;
     left: 0;
-    line-height: 1.5rem;
-    margin: 0;
     position: absolute;
-    white-space: nowrap;
+}
+
+#time-slot-container .bookingStep {
+    bottom: calc(100% + 2px); /* the times start 2px lower */
 }
 
 .bookingDetails {
@@ -61,6 +76,7 @@
 /* Always wide enough for three columns of times, so another day's times do not move the form. */
 .bookingSlots {
     flex: 0 0 var(--bookingSlotsWidth);
+    clip-path: inset(-2rem -20px -100vh -20px); /* the times' label must not slide over the calendar's */
     max-width: var(--bookingSlotsWidth);
     padding-top: 2px; /* level with the calendar */
 }
@@ -140,8 +156,28 @@
     display: none;
 }
 
-.ts-wrapper.isNext:not(.bookingFieldInvalid) .ts-control {
+/* Until a service is chosen, the box asks for attention. */
+.ts-wrapper.isUnchosen .ts-control .item,
+.ts-wrapper.isUnchosen .ts-control input::placeholder {
+    color: #bbb !important;
+    font-style: italic;
+}
+
+.ts-wrapper.isUnchosen:not(.bookingFieldInvalid) .ts-control {
+    animation: bookingServicePulse 1.2s ease-in-out infinite alternate;
     outline: 3px solid #BA55D3;
+}
+
+@keyframes bookingServicePulse {
+    to {
+        outline-color: rgba(186, 85, 211, 0.25);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ts-wrapper.isUnchosen:not(.bookingFieldInvalid) .ts-control {
+        animation: none;
+    }
 }
 
 @media (min-width: 620px) {
@@ -582,6 +618,11 @@ span.flatpickr-weekday {
     .bookingContent.isOpen .bookingActions {
         transform: none;
     }
+    .bookingDetails .bookingStep {
+        bottom: 100%;
+        left: 0;
+        position: absolute;
+    }
     .bookingDetails {
         z-index: 2; /* the service list opens over the buttons */
         grid-column: 2;
@@ -644,6 +685,10 @@ span.flatpickr-weekday {
     #time-slot-container {
         padding-top: 0.5rem;
         transform: translateY(-100%);
+    }
+
+    #time-slot-container .bookingStep {
+        position: static;
     }
 
     .slotGrid {
