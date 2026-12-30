@@ -33,8 +33,9 @@
                                     <div class="serviceCardContent">
                                         <div class="serviceCardTitle">@service.Name</div>
                                         <div class="serviceCardLink">
-                                            <a asp-area="" asp-controller="Appointments"
-                                               asp-action="MakeAnAppointment"
+                                            <a asp-area="" asp-controller="Services"
+                                               asp-action="Index"
+                                               asp-route-openBooking="true"
                                                asp-route-serviceId="@service.ServiceId">
                                                 @service.Description
                                             </a>

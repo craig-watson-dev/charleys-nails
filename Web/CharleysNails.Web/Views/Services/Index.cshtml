@@ -203,10 +203,26 @@
                     .then(function(slots) { slotsCache[key] = slots; return slots; });
             }
 
-            // The times slide out from behind the calendar. Another day's times replace them in place.
+            // On a phone the times push the form down, and the slide needs to know how far.
+            function measureTimeSlots() {
+                $('.bookingSlots')[0].style.setProperty(
+                    '--bookingSlotsHeight', $('#time-slot-container').outerHeight() + 'px');
+            }
+            new ResizeObserver(measureTimeSlots).observe($('#time-slot-container')[0]);
+
+            // The times slide out from behind the calendar and push the form away. Another day's
+            // times replace them in place.
             function slideTimeSlotsOut() {
                 slotsSlide++;
-                $('.bookingSlots').addClass('isOpen');
+                $('#time-slot-container').removeClass('isLoading');
+                measureTimeSlots();
+                $('.bookingContent').addClass('isOpen');
+            }
+
+            function waitForSlide() {
+                return Promise.all($('.bookingContent')[0].getAnimations({ subtree: true })
+                    .map(function(animation) { return animation.finished; }))
+                    .catch(function() { });
             }
 
             // The times stay until they are back behind the calendar. Without an animation, for
@@ -217,7 +233,7 @@
                 var removeTimes = function() {
                     if (slide === slotsSlide) $(container).empty();
                 };
-                $('.bookingSlots').removeClass('isOpen');
+                $('.bookingContent').removeClass('isOpen');
                 Promise.all(container.getAnimations().map(function(animation) { return animation.finished; }))
                     .then(removeTimes, removeTimes);
             }
@@ -266,6 +282,7 @@
             // the day has no times.
             function loadTimeSlots(dateValue, clearDateIfFull) {
                 var request = ++slotsRequest;
+                $('#time-slot-container').addClass('isLoading');
                 return fetchAvailableSlots(currentServiceId, currentHasNailArt, toDateKey(dateValue))
                     .then(function(slots) {
                         if (request !== slotsRequest) return;
@@ -412,7 +429,7 @@
                         setBookingDate(dateValue);
                         $('#Time').val('');
                         clearBookingFieldError('Date');
-                        $('#time-slot-container').empty();
+                        $('.cell').removeClass('select');
                         if (currentServiceId) loadTimeSlots(dateValue);
                     }
                 });
@@ -497,7 +514,7 @@
             // Signed-out visitors follow the link instead: they log in and come back to the filled-in form.
             $('#bookingAssistantSlots').on('click', 'a', function (event) {
                 event.preventDefault();
-                openWithPrefill($(this).data('booking')).then(function() {
+                openWithPrefill($(this).data('booking')).then(waitForSlide).then(function() {
                     // On a narrow screen the form is below the assistant, and may be out of sight.
                     // The times are above it there, so it is only in its place once they are shown.
                     var details = $('.bookingDetails')[0];
@@ -598,6 +615,11 @@
                 openWithPrefill($('#bookingFormPanel').data('prefill'));
             } else if (new URLSearchParams(window.location.search).get('openBooking') === 'true') {
                 openWithoutService();
+                // Links from other pages can choose the service.
+                var linkedServiceId = new URLSearchParams(window.location.search).get('serviceId');
+                if (linkedServiceId && Object.hasOwn(tsSelect.options, linkedServiceId)) {
+                    openForService(linkedServiceId);
+                }
             } else if ($('.bookingFieldError').filter(function() { return $(this).text().length > 0; }).length) {
                 showDaysWithoutService();
                 $('#bookingFormPanel').show();

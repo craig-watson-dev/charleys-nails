@@ -29,7 +29,7 @@
                         </a>
                     </td>
                     <td>
-                        <a class="btn btn-brand-info btn-sm" asp-area="" asp-controller="Appointments" asp-action="MakeAnAppointment" asp-route-serviceId="@appointment.ServiceId">book again</a>
+                        <a class="btn btn-brand-info btn-sm" asp-area="" asp-controller="Services" asp-action="Index" asp-route-openBooking="true" asp-route-serviceId="@appointment.ServiceId">book again</a>
                     </td>
                 </tr>
             }

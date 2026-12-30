@@ -2,6 +2,7 @@ namespace CharleysNails.Web.Tests.Integration
 {
     using System;
     using System.Collections.Concurrent;
+    using System.Linq;
     using System.Net.Http;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
@@ -251,7 +252,7 @@ namespace CharleysNails.Web.Tests.Integration
             await AnswerTimesAsync(page, "2041-01-04", 15);
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
             var before = await PositionAsync(calendar);
-            var buttonsBefore = await PositionAsync(page.Locator(".bookingActions"));
+            string? buttonsBefore = null;
 
             // A free weekday has 18 times.
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
@@ -266,12 +267,15 @@ namespace CharleysNails.Web.Tests.Integration
             async Task ExpectTimesAsync(int count, int columns)
             {
                 await Expect(times).ToHaveCountAsync(count);
+                await WaitForSlideAsync(page);
                 var shown = await page.EvaluateAsync<int>(
                     "() => new Set([...document.querySelectorAll('.slotGrid .cell')].map(e => e.offsetLeft)).size");
                 Assert.Equal(columns, shown);
                 Assert.Equal(before, await PositionAsync(calendar));
                 if (width >= 1100)
                 {
+                    // Only the first times move the form.
+                    buttonsBefore ??= await PositionAsync(page.Locator(".bookingActions"));
                     Assert.Equal(buttonsBefore, await PositionAsync(page.Locator(".bookingActions")));
                 }
 
@@ -390,6 +394,29 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.True(await page.EvaluateAsync<bool>("() => window.isSamePage === true"));
         }
 
+        [Theory]
+        [InlineData("Pedicure", true)]
+        [InlineData(null, false)]
+        public async Task AServiceInTheAddressShouldBeChosen(string? name, bool isChosen)
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            var id = name == null
+                ? "999999"
+                : await page.Locator($".bookNowBtn[data-service-name='{name}']").GetAttributeAsync("data-service-id");
+
+            await page.GotoAsync($"{Site}/Services?openBooking=true&serviceId={id}");
+
+            await Expect(page.Locator("#bookingFormPanel")).ToBeVisibleAsync();
+            await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(isChosen ? id! : string.Empty);
+            await Expect(page.GetByText("Pick a service to see times.")).ToBeVisibleAsync(new() { Visible = !isChosen });
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            if (isChosen)
+            {
+                await Expect(page.Locator("#time-slot-container .cell").Last).ToHaveTextAsync("6:00 PM");
+            }
+        }
+
         [Fact]
         public async Task ATimeInTheAddressShouldBeFilledIn()
         {
@@ -489,8 +516,21 @@ namespace CharleysNails.Web.Tests.Integration
         {
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+
+            // Without times there is no gap for them.
+            var gap = await page.EvaluateAsync<double>($$"""
+                () => {
+                    const calendar = document.querySelector('.flatpickr-calendar').getBoundingClientRect();
+                    const form = document.querySelector('.ts-control').getBoundingClientRect();
+                    return {{(isInOneRow ? "form.left - calendar.right" : "form.top - calendar.bottom")}};
+                }
+                """);
+            Assert.InRange(gap, 10, 30);
+
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
-            await page.Locator("#time-slot-container .cell").First.ClickAsync(); // waits for the slide to end
+            await page.Locator("#time-slot-container .cell").First.ClickAsync();
+            await WaitForSlideAsync(page);
 
             // Left, top, right and bottom of each.
             var boxes = await page.EvaluateAsync<double[][]>("""
@@ -531,11 +571,14 @@ namespace CharleysNails.Web.Tests.Integration
             await page.EmulateMediaAsync(new() { ReducedMotion = isMotionReduced ? ReducedMotion.Reduce : ReducedMotion.NoPreference });
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
 
-            // Each slide is noted when it starts, with where the times are then. The calendar's place is noted in every frame.
+            // Each slide is noted when it starts, with where the times are then. In every frame the calendar's place
+            // is noted, and the space between the times and the form, which only stays the same if they move together.
             await page.EvaluateAsync("""
                 () => {
                     window.slides = [];
                     window.calendarPlaces = new Set();
+                    window.formPlaces = [];
+                    window.spaces = [];
                     const container = document.querySelector('#time-slot-container');
                     const calendar = document.querySelector('.flatpickr-calendar');
                     container.addEventListener('transitionrun', event => {
@@ -551,8 +594,15 @@ namespace CharleysNails.Web.Tests.Integration
                         slide.play();
                         window.slides.push(`${from} to ${to}, ${timing.duration}ms ${timing.easing}, ${isCovered ? 'covered' : 'not covered'}`);
                     });
+                    const form = document.querySelector('.ts-control');
+                    const isStacked = innerWidth < 620;
                     const note = () => {
                         const box = calendar.getBoundingClientRect();
+                        const formBox = form.getBoundingClientRect(), timesBox = container.getBoundingClientRect();
+                        window.formPlaces.push(isStacked ? formBox.top + scrollY : formBox.left);
+                        if (getComputedStyle(container).visibility === 'visible') {
+                            window.spaces.push(isStacked ? formBox.top - timesBox.bottom : formBox.left - timesBox.right);
+                        }
                         window.calendarPlaces.add(`${Math.round(box.left)},${Math.round(box.top + scrollY)}`);
                         requestAnimationFrame(note);
                     };
@@ -578,6 +628,20 @@ namespace CharleysNails.Web.Tests.Integration
                 isMotionReduced ? [] : ["behind to shown, 300ms ease-out, covered", "shown to behind, 300ms ease-out, covered"],
                 slides);
             Assert.Single(await page.EvaluateAsync<string[]>("() => [...window.calendarPlaces]"));
+
+            var spaces = await page.EvaluateAsync<double[]>("() => window.spaces");
+            Assert.NotEmpty(spaces);
+            Assert.All(spaces, space => Assert.Equal(spaces[0], space, 1.0));
+
+            // The form went away and came back to its place.
+            var places = await page.EvaluateAsync<double[]>("() => window.formPlaces");
+            Assert.True(places.Max() - places[0] > 150);
+            Assert.True(places.Min() >= places[0] - 0.5);
+            Assert.Equal(places[0], places[^1], 0.1);
+            if (isMotionReduced)
+            {
+                Assert.Equal(2, places.Select(x => Math.Round(x)).Distinct().Count());
+            }
         }
 
         [Theory]
@@ -657,6 +721,9 @@ namespace CharleysNails.Web.Tests.Integration
                 Body = $"[{string.Join(',', times)}]",
             }));
         }
+
+        private static Task WaitForSlideAsync(IPage page)
+            => page.WaitForFunctionAsync("() => document.querySelector('.bookingContent').getAnimations({ subtree: true }).length === 0");
 
         private static Task<string> PositionAsync(ILocator locator)
             => locator.EvaluateAsync<string>(
