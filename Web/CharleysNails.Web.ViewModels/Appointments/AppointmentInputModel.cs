@@ -14,7 +14,7 @@ namespace CharleysNails.Web.ViewModels.Appointments
         /// <summary>
         /// Gets or sets the appointment date string.
         /// </summary>
-        [Required(ErrorMessage = "Please choose a date.")]
+        [Required(ErrorMessage = "Please pick a day.")]
         [ValidateDateString(ErrorMessage = GlobalConstants.ErrorMessages.DateTime)]
         public string Date { get; set; } = string.Empty;
 
@@ -26,13 +26,13 @@ namespace CharleysNails.Web.ViewModels.Appointments
         /// <summary>
         /// Gets or sets the id of the selected service.
         /// </summary>
-        [Range(1, int.MaxValue, ErrorMessage = "Please select a service.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please choose a service.")]
         public int ServiceId { get; set; }
 
         /// <summary>
         /// Gets or sets the appointment time string.
         /// </summary>
-        [Required(ErrorMessage = "Please choose an available time.")]
+        [Required(ErrorMessage = "Please pick a time.")]
         [ValidateTimeString(ErrorMessage = GlobalConstants.ErrorMessages.DateTime)]
         public string Time { get; set; } = string.Empty;
     }

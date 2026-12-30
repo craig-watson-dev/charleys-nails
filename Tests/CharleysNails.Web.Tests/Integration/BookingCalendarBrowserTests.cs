@@ -31,6 +31,7 @@ namespace CharleysNails.Web.Tests.Integration
     {
         private const string Email = "calendar-test@example.com";
         private const string Site = "http://localhost";
+        private const string NothingChosen = "Pick a day and a time";
 
         // Saturday 15 December 2040, so the first clicks also change the year.
         private static readonly DateTime Now = new(2040, 12, 15, 9, 0, 0);
@@ -52,7 +53,7 @@ namespace CharleysNails.Web.Tests.Integration
             // The arrows only change the month, so they still clear the chosen day.
             await page.Locator(".flatpickr-next-month").ClickAsync();
             await Expect(page.Locator("#Date")).ToHaveValueAsync(string.Empty);
-            await Expect(page.Locator("#DateText")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
             await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(0);
 
             // The same within one year.
@@ -213,7 +214,7 @@ namespace CharleysNails.Web.Tests.Integration
 
             await ChooseServiceAsync(page, "Pedicure");
 
-            await Expect(page.Locator("#DateText")).ToHaveValueAsync(string.Empty);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
             await Expect(page.Locator("#Date")).ToHaveValueAsync(string.Empty);
             await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
             await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(0);
@@ -238,47 +239,44 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(page.Locator(".flatpickr-monthDropdown-months")).ToHaveValueAsync("11");
         }
 
-        // Three columns for more than 14 times, otherwise two.
+        // Always three columns, and only the space for the times changes on a phone.
         [Theory]
         [InlineData(1920, 1080)]
         [InlineData(1255, 900)]
         [InlineData(1150, 900)]
         [InlineData(700, 900)]
         [InlineData(390, 844)]
-        public async Task TheNumberOfTimesShouldSetTheColumnsAndNotMoveTheCalendar(int width, int height)
+        public async Task TheNumberOfTimesShouldNotMoveTheCalendarOrTheForm(int width, int height)
         {
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
             var calendar = page.Locator(".flatpickr-calendar");
             var times = page.Locator("#time-slot-container .cell");
-            await AnswerTimesAsync(page, "2041-01-03", 14);
+            await AnswerTimesAsync(page, "2041-01-03", 4);
             await AnswerTimesAsync(page, "2041-01-04", 15);
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
             var before = await PositionAsync(calendar);
-            string? buttonsBefore = null;
+            var buttonsBefore = await PositionAsync(page.Locator(".bookingActions"));
 
             // A free weekday has 18 times.
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
-            await ExpectTimesAsync(18, 3);
+            await ExpectTimesAsync(18);
             await page.Locator("[aria-label='January 3, 2041']").ClickAsync();
-            await ExpectTimesAsync(14, 2);
+            await ExpectTimesAsync(4);
             await page.Locator("[aria-label='January 4, 2041']").ClickAsync();
-            await ExpectTimesAsync(15, 3);
+            await ExpectTimesAsync(15);
 
             await Expect(calendar).ToHaveCSSAsync("border-top-color", "rgb(51, 0, 51)");
 
-            async Task ExpectTimesAsync(int count, int columns)
+            async Task ExpectTimesAsync(int count)
             {
                 await Expect(times).ToHaveCountAsync(count);
-                await WaitForSlideAsync(page);
                 var shown = await page.EvaluateAsync<int>(
                     "() => new Set([...document.querySelectorAll('.slotGrid .cell')].map(e => e.offsetLeft)).size");
-                Assert.Equal(columns, shown);
+                Assert.Equal(3, shown);
                 Assert.Equal(before, await PositionAsync(calendar));
-                if (width >= 1100)
+                if (width >= 660)
                 {
-                    // Only the first times move the form.
-                    buttonsBefore ??= await PositionAsync(page.Locator(".bookingActions"));
                     Assert.Equal(buttonsBefore, await PositionAsync(page.Locator(".bookingActions")));
                 }
 
@@ -337,9 +335,9 @@ namespace CharleysNails.Web.Tests.Integration
                 {
                     // Read together, because the page can still be moving.
                     var tops = await page.EvaluateAsync<double[]>(
-                        "() => ['.bookingAssistant', '.ts-control', '.flatpickr-calendar', '#DateText'].map(s => document.querySelector(s).getBoundingClientRect().top)");
+                        "() => ['.bookingAssistant', '.ts-control', '.bookingSlotsMessage'].map(s => document.querySelector(s).getBoundingClientRect().top)");
                     Assert.Equal(tops[0], tops[1], 0.1);
-                    Assert.Equal(tops[2], tops[3], 0.1);
+                    Assert.Equal(tops[1], tops[2], 0.1);
                 }
             }
         }
@@ -379,9 +377,9 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
             await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(id!);
 
-            // The date, the time and the buttons are in sight, and the sticky menu does not cover the date.
+            // The summary and the buttons are in sight, and the sticky menu does not cover them.
             var isFormInSight = """
-                () => ['#DateText', '.bookingActions .btn'].every(s => {
+                () => ['#bookingSummary', '.bookingActions .btn'].every(s => {
                     const part = document.querySelector(s);
                     const box = part.getBoundingClientRect();
                     return part.contains(document.elementFromPoint(box.x + 20, box.y + 2));
@@ -525,7 +523,8 @@ namespace CharleysNails.Web.Tests.Integration
             await page.GotoAsync(Site + "/Services?openBooking=true");
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
             await Expect(prompt).ToBeEmptyAsync();
-            var dateBox = await PositionAsync(page.Locator("#DateText"));
+            var dateBox = await PositionAsync(page.Locator("#bookingSummary"));
+            var calendarBox = await PositionAsync(page.Locator(".flatpickr-calendar"));
 
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
 
@@ -533,17 +532,24 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(service.Locator("input")).ToBeFocusedAsync();
             await Expect(page.Locator(".ts-dropdown")).ToBeHiddenAsync();
             await Expect(times).ToHaveCountAsync(0);
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync("Choose a service to see times.");
             await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
             Assert.True(await page.EvaluateAsync<bool>(
                 "() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#bookingServicePrompt').getBoundingClientRect().right <= innerWidth"));
-            Assert.Equal(dateBox, await PositionAsync(page.Locator("#DateText")));
 
-            // Submitting too early shows the error in the same place.
+            // The message is under the calendar, so only a phone's times below it can move.
+            Assert.Equal(calendarBox, await PositionAsync(page.Locator(".flatpickr-calendar")));
+            if (width >= 660)
+            {
+                Assert.Equal(dateBox, await PositionAsync(page.Locator("#bookingSummary")));
+            }
+
+            // Submitting too early shows the error instead.
             await page.Locator(".bookingActions button[type='submit']").ClickAsync();
-            await Expect(error).ToHaveTextAsync("Please select a service.");
+            await Expect(error).ToHaveTextAsync("Please choose a service.");
             await Expect(service).ToBeInViewportAsync();
-            await Expect(prompt).ToBeHiddenAsync();
-            await Expect(service).ToHaveCSSAsync("outline-style", "none");
+            await Expect(prompt).ToBeEmptyAsync();
+            await Expect(service).ToHaveCSSAsync("outline", "3px solid rgb(186, 85, 211)");
 
             await ChooseServiceAsync(page, "Pedicure");
 
@@ -574,7 +580,6 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(message).ToHaveCSSAsync("color", "rgb(220, 53, 69)");
             await Expect(times.Last).ToHaveTextAsync("6:00 PM");
             await Expect(page.GetByText("2:30 PM", new() { Exact = true })).ToHaveCountAsync(0);
-            await WaitForSlideAsync(page);
             await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
             await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
             await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
@@ -601,12 +606,10 @@ namespace CharleysNails.Web.Tests.Integration
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
-            var time = page.GetByText("3. Pick a time");
-            await Expect(time).ToBeHiddenAsync();
+            await ExpectAboveAsync("3. Pick a time", ".bookingSlotsMessage");
 
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
             await page.Locator("#time-slot-container .cell").First.ClickAsync();
-            await WaitForSlideAsync(page);
 
             await ExpectAboveAsync("1. Choose a service", ".ts-control");
             await ExpectAboveAsync("2. Pick a day", ".flatpickr-calendar");
@@ -620,7 +623,7 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.True(width < 1100 || Math.Abs(service.Width - calendar.Width) < 1);
             Assert.True(service.Y + service.Height < calendar.Y);
             Assert.True(width >= 620 ? calendar.X + calendar.Width < times!.X : calendar.Y + calendar.Height < times!.Y);
-            await Expect(page.GetByText("Pick a service to see times.")).ToHaveCountAsync(0);
+            await Expect(page.Locator(".bookingSlotsMessage")).ToHaveCountAsync(0);
 
             async Task ExpectAboveAsync(string text, string part)
             {
@@ -692,143 +695,274 @@ namespace CharleysNails.Web.Tests.Integration
             }
         }
 
-        // The calendar, the times and then the form: from left to right with level tops, or from top to bottom.
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task AClickAnywhereOnACardShouldChooseItsService(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var card = page.Locator(".tileCard[data-service-name='Pedicure']");
+
+            foreach (var part in new[] { ".tileCardImage", ".tileCardName", ".tileCardDescription", ".tileCardPrice" })
+            {
+                await page.GotoAsync(Site + "/Services");
+                await Expect(page.Locator("#bookingFormPanel")).ToBeHiddenAsync();
+
+                // With the mouse, because the card's button covers these parts.
+                await card.Locator(part).ScrollIntoViewIfNeededAsync();
+                var box = (await card.Locator(part).BoundingBoxAsync())!;
+                double x = box.X + (box.Width / 2);
+                double y = box.Y + (box.Height / 2);
+                Assert.Equal("pointer", await page.EvaluateAsync<string>("([x, y]) => getComputedStyle(document.elementFromPoint(x, y)).cursor", new[] { x, y }));
+                await page.Mouse.ClickAsync((float)x, (float)y);
+
+                await Expect(page.Locator(".ts-control .item")).ToHaveTextAsync("Pedicure");
+                await Expect(card).ToHaveClassAsync(new Regex("tileCardSelected"));
+                await Expect(page.Locator(".flatpickr-calendar")).ToBeInViewportAsync(new() { Ratio = 0.9f });
+            }
+        }
+
+        // On a weekday the last start is 6:30 PM for a manicure and 6:00 PM for a pedicure.
+        [Theory]
+        [InlineData("Enter")]
+        [InlineData(" ")]
+        public async Task TheKeyboardShouldChooseACardAndLoadItsTimes(string key)
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            var card = page.Locator(".tileCard[data-service-name='Pedicure']");
+            var times = page.Locator("#time-slot-container .cell");
+
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await Expect(times.Last).ToHaveTextAsync("6:30 PM");
+
+            // The card is the stop before its Book Now button.
+            await card.Locator(".bookNowBtn").FocusAsync();
+            await page.Keyboard.PressAsync("Shift+Tab");
+            await Expect(card.Locator(".tileCardSelectBtn")).ToBeFocusedAsync();
+            await Expect(card).ToHaveCSSAsync("outline-style", "solid");
+            await page.Keyboard.PressAsync(key);
+
+            await Expect(page.Locator(".ts-control .item")).ToHaveTextAsync("Pedicure");
+            await Expect(times.Last).ToHaveTextAsync("6:00 PM");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task TheWeekdayBarAndTheCardBorderShouldReachTheEdges(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var gaps = await session.Page.EvaluateAsync<double[]>("""
+                () => {
+                    const calendar = document.querySelector('.flatpickr-calendar'), bar = document.querySelector('.flatpickr-weekdays');
+                    const outer = calendar.getBoundingClientRect(), inner = bar.getBoundingClientRect(), left = outer.left + calendar.clientLeft;
+                    const card = document.querySelector('.tileCardSelected');
+                    return [inner.left - left, left + calendar.clientWidth - inner.right, card.clientLeft, card.clientTop];
+                }
+                """);
+            Assert.All(gaps, gap => Assert.Equal(0, gap, 0.01));
+        }
+
+        // The times and the form are to the right of the calendar, or everything is from top to bottom.
         [Theory]
         [InlineData(1920, 1080, true)]
         [InlineData(1255, 900, true)]
         [InlineData(1150, 900, true)]
+        [InlineData(700, 900, true)]
         [InlineData(390, 844, false)]
-        public async Task TheTimesShouldBeBetweenTheCalendarAndTheForm(int width, int height, bool isInOneRow)
+        public async Task TheTimesShouldBeAboveTheFormAndBesideTheCalendarIfThereIsRoom(int width, int height, bool isBeside)
         {
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
-
-            // Without times there is no gap for them.
-            var gap = await page.EvaluateAsync<double>($$"""
-                () => {
-                    const calendar = document.querySelector('.flatpickr-calendar').getBoundingClientRect();
-                    const form = document.querySelector('#DateText').getBoundingClientRect();
-                    return {{(isInOneRow ? "form.left - calendar.right" : "form.top - calendar.bottom")}};
-                }
-                """);
-            Assert.InRange(gap, 10, 30);
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync("Pick a day to see times.");
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
+            await ExpectLayoutAsync(".bookingSlotsMessage");
 
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync("Wednesday, 2 January 2041. Pick a time.");
             await page.Locator("#time-slot-container .cell").First.ClickAsync();
-            await WaitForSlideAsync(page);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync("Wednesday, 2 January 2041 at 10:00 AM");
+            await ExpectLayoutAsync("#time-slot-picker");
 
-            // Left, top, right and bottom of each.
-            var boxes = await page.EvaluateAsync<double[][]>("""
-                () => ['.flatpickr-calendar', '#time-slot-picker', '#DateText', '.bookingActions'].map(s => {
-                    const box = document.querySelector(s).getBoundingClientRect();
-                    return [box.left, box.top, box.right, box.bottom];
-                })
-                """);
-            var (calendar, times, form, buttons) = (boxes[0], boxes[1], boxes[2], boxes[3]);
-            if (isInOneRow)
-            {
-                Assert.InRange(times[0] - calendar[2], 0, 20);
-                Assert.True(times[2] < form[0]);
-                Assert.Equal(calendar[1], times[1], 0.1);
-                Assert.Equal(calendar[1], form[1], 0.1);
-                Assert.InRange(buttons[3] - calendar[3], -2, 5);
-                Assert.Equal(form[0], buttons[0], 0.1);
-            }
-            else
-            {
-                Assert.InRange(times[1] - calendar[3], 20, 40);
-                Assert.True(times[3] < form[1]);
-            }
+            // The arrow clears the day.
+            await page.Locator(".flatpickr-next-month").ClickAsync();
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync("Pick a day to see times.");
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
 
-            Assert.True(form[3] < buttons[1]);
+            async Task ExpectLayoutAsync(string timesPart)
+            {
+                // Left, top, right and bottom of each.
+                var boxes = await page.EvaluateAsync<double[][]>(
+                    """
+                    timesPart => ['.flatpickr-calendar', '.ts-control', timesPart, '#bookingSummary', '#HasNailArt', '.bookingActions .btn-brand-info', '.bookingActions .btn-brand-decline'].map(s => {
+                        const box = document.querySelector(s).getBoundingClientRect();
+                        return [box.left, box.top, box.right, box.bottom];
+                    })
+                    """,
+                    timesPart);
+                var (calendar, service, times, summary, nailArt, book, cancel) = (boxes[0], boxes[1], boxes[2], boxes[3], boxes[4], boxes[5], boxes[6]);
+                if (isBeside)
+                {
+                    Assert.InRange(times[0] - calendar[2], 10, 30);
+                    Assert.Equal(service[1], times[1], 0.1);
+                    Assert.Equal(calendar[3], book[3], 0.1);
+                    Assert.InRange(calendar[1] - service[3], 40, 50); // the label and one line for a message
+                }
+                else
+                {
+                    Assert.InRange(times[1] - calendar[3], 20, 40);
+                }
+
+                Assert.Equal(times[0], summary[0], 0.1);
+                Assert.True(times[3] < summary[1]);
+                Assert.True(summary[3] < nailArt[1]);
+                Assert.True(nailArt[3] < book[1]);
+                Assert.Equal(book[1], cancel[1], 0.1);
+                Assert.True(book[2] < cancel[0]);
+            }
         }
 
         [Theory]
-        [InlineData(1920, 1080, false)]
-        [InlineData(1255, 900, false)]
-        [InlineData(390, 844, false)]
-        [InlineData(1920, 1080, true)]
-        [InlineData(390, 844, true)]
-        public async Task TheTimesShouldSlideFromBehindTheCalendarAndBack(int width, int height, bool isMotionReduced)
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task TheOpenServiceListShouldCoverTheCalendar(int width, int height)
         {
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
-            var times = page.Locator("#time-slot-container .cell");
-            await page.EmulateMediaAsync(new() { ReducedMotion = isMotionReduced ? ReducedMotion.Reduce : ReducedMotion.NoPreference });
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+            await page.Locator(".flatpickr-next-month").ClickAsync(); // so both arrows are shown
 
-            // Each slide is noted when it starts, with where the times are then. In every frame the calendar's place
-            // is noted, and the space between the times and the form, which only stays the same if they move together.
-            await page.EvaluateAsync("""
+            await page.Locator(".ts-control").ClickAsync();
+            await Expect(page.Locator(".ts-dropdown")).ToBeVisibleAsync();
+
+            // Every point of the list, including those over the arrows, belongs to the list.
+            var result = await page.EvaluateAsync<bool[]>("""
                 () => {
-                    window.slides = [];
-                    window.calendarPlaces = new Set();
-                    window.formPlaces = [];
-                    window.spaces = [];
-                    const container = document.querySelector('#time-slot-container');
-                    const calendar = document.querySelector('.flatpickr-calendar');
-                    container.addEventListener('transitionrun', event => {
-                        if (event.target !== container || event.propertyName !== 'transform') return;
-                        const slide = container.getAnimations().find(a => a.transitionProperty === 'transform');
-                        const timing = slide.effect.getTiming();
-                        const [from, to] = slide.effect.getKeyframes().map(frame => frame.transform === 'none' ? 'shown' : 'behind');
-                        slide.pause();
-                        slide.currentTime = from === 'behind' ? 0 : timing.duration - 0.01;
-                        const box = container.getBoundingClientRect(), cover = calendar.getBoundingClientRect();
-                        const isCovered = box.left >= cover.left - 1 && box.top >= cover.top - 3 && (box.right <= cover.right || box.bottom <= cover.bottom);
-                        slide.currentTime = 0;
-                        slide.play();
-                        window.slides.push(`${from} to ${to}, ${timing.duration}ms ${timing.easing}, ${isCovered ? 'covered' : 'not covered'}`);
-                    });
-                    const form = document.querySelector('#DateText');
-                    const isStacked = innerWidth < 620;
-                    const note = () => {
-                        const box = calendar.getBoundingClientRect();
-                        const formBox = form.getBoundingClientRect(), timesBox = container.getBoundingClientRect();
-                        window.formPlaces.push(isStacked ? formBox.top + scrollY : formBox.left);
-                        if (getComputedStyle(container).visibility === 'visible') {
-                            window.spaces.push(isStacked ? formBox.top - timesBox.bottom : formBox.left - timesBox.right);
+                    const list = document.querySelector('.ts-dropdown'), box = list.getBoundingClientRect();
+                    const next = document.querySelector('.flatpickr-next-month').getBoundingClientRect();
+                    let isCovering = true;
+                    for (let x = box.left + 3; x < box.right - 3; x += 5) {
+                        for (let y = box.top + 3; y < box.bottom - 3; y += 5) {
+                            isCovering = isCovering && list.contains(document.elementFromPoint(x, y));
                         }
-                        window.calendarPlaces.add(`${Math.round(box.left)},${Math.round(box.top + scrollY)}`);
-                        requestAnimationFrame(note);
-                    };
-                    note();
+                    }
+                    return [next.top < box.bottom && next.bottom > box.top, isCovering];
                 }
                 """);
+            Assert.Equal([true, true], result);
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task EachMissingFieldShouldBeMarkedUntilItIsFilledIn(int width, int height)
+        {
+            const string Purple = "3px solid rgb(186, 85, 211)";
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var submit = page.Locator(".bookingActions button[type='submit']");
+            var service = page.Locator("#bookingServiceError");
+            var day = page.Locator("#bookingDateError");
+            var time = page.Locator("#bookingTimeError");
+            var calendar = page.Locator(".flatpickr-calendar");
+            await page.GotoAsync(Site + "/Services?openBooking=true");
+            await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
+            var calendarBefore = await PositionAsync(calendar);
+            await page.Locator(".flatpickr-day:not(.flatpickr-disabled)").First.WaitForAsync();
+
+            await submit.ClickAsync();
+            await Expect(service).ToHaveTextAsync("Please choose a service.");
+            await Expect(day).ToHaveTextAsync("Please pick a day.");
+            await Expect(time).ToHaveTextAsync("Please pick a time.");
+            await Expect(page.Locator(".ts-control")).ToHaveCSSAsync("outline", Purple);
+            await Expect(calendar).ToHaveCSSAsync("outline", Purple);
+            await Expect(page.Locator("#time-slot-list")).ToHaveCSSAsync("outline", Purple);
+            await Expect(page.Locator(".ts-control input")).ToBeFocusedAsync();
+            Assert.Equal(calendarBefore, await PositionAsync(calendar));
+            await ExpectSameStyleAsync();
+
+            // Each message goes when its own field is filled in, and not before.
+            await ChooseServiceAsync(page, "Manicure");
+            await Expect(service).ToBeEmptyAsync();
+            await Expect(day).ToHaveTextAsync("Please pick a day.");
+            await submit.ClickAsync();
+            Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement.matches('.flatpickr-day:not(.flatpickr-disabled)')"));
+            await Expect(calendar).ToBeInViewportAsync(new() { Ratio = 0.9f });
 
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
-            await times.First.ClickAsync();
+            await Expect(day).ToBeEmptyAsync();
+            await Expect(calendar).ToHaveCSSAsync("outline-style", "none");
 
-            // Another day's times replace them in place.
-            await page.Locator("[aria-label='January 3, 2041']").ClickAsync();
-            await times.First.ClickAsync();
+            // The summary asks for the time now, so there is no second message.
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync("Wednesday, 2 January 2041. Pick a time.");
+            await Expect(time).ToBeEmptyAsync();
+            await Expect(page.Locator("#time-slot-list")).ToHaveCSSAsync("outline-style", "none");
+            await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(18);
+            await submit.ClickAsync();
+            await Expect(time).ToBeEmptyAsync();
+            await Expect(page.Locator("#time-slot-list")).ToHaveCSSAsync("outline", Purple);
+            await Expect(page.Locator("#time-slot-container .cell").First).ToBeFocusedAsync();
+            await page.Keyboard.PressAsync("Enter");
+            await Expect(page.Locator("#time-slot-list")).ToHaveCSSAsync("outline-style", "none");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync("10:00 AM");
 
-            // The arrow clears the date.
-            await page.Locator(".flatpickr-next-month").ClickAsync();
-            await Expect(page.Locator("#DateText")).ToHaveValueAsync(string.Empty);
-            await Expect(times).ToHaveCountAsync(0);
-            await Expect(page.Locator("#time-slot-container")).ToBeHiddenAsync();
+            // The assistant has its own form.
+            var ask = page.Locator("#bookingAssistantForm button");
+            var input = page.Locator("#bookingAssistantForm input[name='message']");
+            await input.FillAsync("  ");
+            await ask.ClickAsync();
+            await Expect(page.Locator("#bookingAssistantMissing")).ToHaveTextAsync("Type what you're looking for.");
+            await Expect(page.Locator("#bookingAssistantReply")).ToBeHiddenAsync();
+            await Expect(input).ToHaveCSSAsync("outline", Purple);
+            await Expect(input).ToBeFocusedAsync();
+            await input.FillAsync("gel");
+            await Expect(page.Locator("#bookingAssistantMissing")).ToBeEmptyAsync();
+            await Expect(input).Not.ToHaveCSSAsync("outline", Purple);
+            Assert.True(await page.EvaluateAsync<bool>("() => [...document.querySelectorAll('#bookingFormPanel form')].every(f => f.noValidate)"));
 
-            var slides = await page.EvaluateAsync<string[]>("() => window.slides");
-            Assert.Equal(
-                isMotionReduced ? [] : ["behind to shown, 300ms ease-out, covered", "shown to behind, 300ms ease-out, covered"],
-                slides);
-            Assert.Single(await page.EvaluateAsync<string[]>("() => [...window.calendarPlaces]"));
-
-            var spaces = await page.EvaluateAsync<double[]>("() => window.spaces");
-            Assert.NotEmpty(spaces);
-            Assert.All(spaces, space => Assert.Equal(spaces[0], space, 1.0));
-
-            // The form went away and came back to its place.
-            var places = await page.EvaluateAsync<double[]>("() => window.formPlaces");
-            Assert.True(places.Max() - places[0] > 150);
-            Assert.True(places.Min() >= places[0] - 0.5);
-            Assert.Equal(places[0], places[^1], 0.1);
-            if (isMotionReduced)
+            async Task ExpectSameStyleAsync()
             {
-                Assert.Equal(2, places.Select(x => Math.Round(x)).Distinct().Count());
+                var styles = await page.EvaluateAsync<string[]>("""
+                    () => [...document.querySelectorAll('#bookingFormPanel .bookingFieldError')].map(e => {
+                        const s = getComputedStyle(e);
+                        return [s.color, s.fontSize, s.fontWeight, s.lineHeight, s.paddingTop].join();
+                    })
+                    """);
+                Assert.Equal(4, styles.Length);
+                Assert.Single(styles.Distinct());
             }
+        }
+
+        // The server sends the visitor back with their choices when the booking fails.
+        [Theory]
+        [InlineData("2:30 PM", true)]
+        [InlineData("9:00 PM", false)]
+        public async Task AFailedBookingShouldShowTheDaysTimesAgain(string time, bool isOffered)
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            var id = await page.Locator(".bookNowBtn[data-service-name='Manicure']").GetAttributeAsync("data-service-id");
+            var html = (await page.EvaluateAsync<string>("async () => (await fetch('/Services')).text()"))
+                .Replace("var errorServiceId = ''", $"var errorServiceId = '{id}'", StringComparison.Ordinal)
+                .Replace("var errorDate = ''", "var errorDate = '06-02-2041'", StringComparison.Ordinal)
+                .Replace("var errorTime = ''", $"var errorTime = '{time}'", StringComparison.Ordinal)
+                .Replace("id=\"bookingTimeError\" class=\"bookingFieldError\" role=\"alert\" data-server-message=\"\"", "id=\"bookingTimeError\" class=\"bookingFieldError\" role=\"alert\" data-server-message=\"Not free.\"", StringComparison.Ordinal);
+            await page.RouteAsync("**/Services", route => route.FulfillAsync(new() { ContentType = "text/html", Body = html }));
+
+            await page.GotoAsync(Site + "/Services");
+
+            await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(18);
+            await Expect(page.Locator("#Time")).ToHaveValueAsync(isOffered ? time : string.Empty);
+            await ExpectDateAsync(page, "February 6, 2041", "Wednesday, 6 February 2041", "06-02-2041");
+            await Expect(page.Locator("#bookingTimeError")).ToHaveTextAsync("Not free.");
         }
 
         [Theory]
@@ -909,9 +1043,6 @@ namespace CharleysNails.Web.Tests.Integration
             }));
         }
 
-        private static Task WaitForSlideAsync(IPage page)
-            => page.WaitForFunctionAsync("() => document.querySelector('.bookingContent').getAnimations({ subtree: true }).every(a => !(a instanceof CSSTransition))");
-
         private static Task<string> PositionAsync(ILocator locator)
             => locator.EvaluateAsync<string>(
                 "e => { const box = e.getBoundingClientRect(); return Math.round(box.left) + ',' + Math.round(box.top + window.scrollY); }");
@@ -942,8 +1073,9 @@ namespace CharleysNails.Web.Tests.Integration
         {
             // The calendar is redrawn when the new month's free days arrive. The day must stay selected.
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-            await Expect(page.Locator("#DateText")).ToHaveValueAsync(text);
             await Expect(page.Locator("#Date")).ToHaveValueAsync(submitted);
+            var time = await page.Locator("#Time").InputValueAsync();
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(time.Length > 0 ? $"{text} at {time}" : $"{text}. Pick a time.");
             await Expect(page.Locator(".flatpickr-day.selected")).ToHaveAttributeAsync("aria-label", label);
             await Expect(page.Locator(".flatpickr-day.selected")).Not.ToHaveClassAsync(new Regex("MonthDay"));
         }

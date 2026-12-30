@@ -31,7 +31,7 @@ namespace CharleysNails.Web.Tests.Integration
                 StringComparison.Ordinal);
         }
 
-        // The visible box shows the date in words, which the server does not accept.
+        // The summary shows the date in words, which the server does not accept.
         [Fact]
         public async Task TheBookingFormShouldSubmitTheHiddenDateAndNotTheDateInWords()
         {
@@ -40,9 +40,8 @@ namespace CharleysNails.Web.Tests.Integration
             var html = await factory.CreateClient().GetStringAsync("/Services");
 
             Assert.Contains("type=\"hidden\" id=\"Date\" name=\"Date\"", html, StringComparison.Ordinal);
-            var visible = Regex.Match(html, "<input[^>]*id=\"DateText\"[^>]*>").Value;
-            Assert.NotEmpty(visible);
-            Assert.DoesNotContain("name=", visible, StringComparison.Ordinal);
+            Assert.Contains("type=\"hidden\" id=\"Time\" name=\"Time\"", html, StringComparison.Ordinal);
+            Assert.Contains("<div id=\"bookingSummary\"", html, StringComparison.Ordinal);
         }
 
         // The calendar only lets customers pick the days in this list.

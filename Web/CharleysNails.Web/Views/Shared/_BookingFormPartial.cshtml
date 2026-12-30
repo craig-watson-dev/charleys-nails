@@ -25,45 +25,39 @@
                             <option value="@service.ServiceId">@service.Name</option>
                         }
                     </select>
-                    <span id="bookingServiceError" class="bookingFieldError" data-server-message="@TempData["BookingServiceError"]">@TempData["BookingServiceError"]</span>
+                    <span id="bookingServiceError" class="bookingFieldError" role="alert" data-server-message="@TempData["BookingServiceError"]">@TempData["BookingServiceError"]</span>
+                </div>
+            </div>
+            <div class="bookingCalendar">
+                <div class="bookingStep"><span class="bookingStepNumber">2.</span> Pick a day</div>
+                <div id="flatpickr-container" class="bookingBox"></div>
+                <div class="bookingDayMessages">
+                    <span id="bookingDateError" class="bookingFieldError" role="alert" data-server-message="@TempData["BookingDateError"]">@TempData["BookingDateError"]</span>
                     <span id="bookingServicePrompt" class="bookingServicePrompt" role="status"></span>
                 </div>
             </div>
-            <div class="bookingCalendarRow">
-                <div class="bookingCalendar">
-                    <div class="bookingStep"><span class="bookingStepNumber">2.</span> Pick a day</div>
-                    <div id="flatpickr-container" class="bookingBox"></div>
+            <div class="bookingChoices">
+                <div id="time-slot-container">
+                    <div class="bookingStep"><span class="bookingStepNumber">3.</span> Pick a time</div>
+                    <div id="bookingTimeTaken" class="bookingTimeTaken" role="alert"></div>
+                    <div id="time-slot-list" tabindex="-1">
+                        <div class="bookingSlotsMessage">Pick a day to see times.</div>
+                    </div>
+                    <span id="bookingTimeError" class="bookingFieldError" role="alert" data-server-message="@TempData["BookingTimeError"]">@TempData["BookingTimeError"]</span>
                 </div>
-                <div class="bookingSlots">
-                    <div id="time-slot-container" class="bookingBox">
-                        <div class="bookingStep"><span class="bookingStepNumber">3.</span> Pick a time</div>
-                        <div id="bookingTimeTaken" class="bookingTimeTaken" role="alert"></div>
-                        <div id="time-slot-list"></div>
+                <form id="bookingAppointmentForm" class="bookingDetails" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
+                    <input type="hidden" id="Date" name="Date" value="" />
+                    <input type="hidden" id="Time" name="Time" value="" />
+                    <div id="bookingSummary" class="bookingSummary" role="status">Pick a day and a time</div>
+                    <div class="d-flex align-items-center">
+                        <input type="checkbox" id="HasNailArt" name="HasNailArt" value="true" class="mr-2" style="width:auto;" />
+                        <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
                     </div>
-                </div>
-            </div>
-            <div class="bookingDetails">
-                <form id="bookingAppointmentForm" class="bookingBox" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
-                    <div class="form-group">
-                        <input type="hidden" id="Date" name="Date" value="" />
-                        <input type="text" id="DateText" class="form-control" placeholder="Date" aria-label="Date" required readonly />
-                        <span id="bookingDateError" class="bookingFieldError" data-server-message="@TempData["BookingDateError"]">@TempData["BookingDateError"]</span>
-                    </div>
-                    <div class="form-group">
-                        <input type="text" id="Time" name="Time" value="" class="form-control" placeholder="Time" aria-label="Time" required readonly />
-                        <span id="bookingTimeError" class="bookingFieldError" data-server-message="@TempData["BookingTimeError"]">@TempData["BookingTimeError"]</span>
-                    </div>
-                    <div class="form-group">
-                        <div class="d-flex align-items-center">
-                            <input type="checkbox" id="HasNailArt" name="HasNailArt" value="true" class="mr-2" style="width:auto;" />
-                            <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
-                        </div>
+                    <div class="bookingActions">
+                        <button type="submit" class="btn btn-brand-info btn-lg">Book Appointment</button>
+                        <button type="button" class="btn btn-brand-decline btn-lg" id="closeBookingForm">Cancel</button>
                     </div>
                 </form>
-            </div>
-            <div class="form-group mt-2 bookingActions">
-                <button type="submit" form="bookingAppointmentForm" class="btn btn-brand-info btn-lg">Book Appointment</button>
-                <button type="button" form="bookingAppointmentForm" class="btn btn-brand-decline btn-lg" id="closeBookingForm">Cancel</button>
             </div>
         </div>
     </div>

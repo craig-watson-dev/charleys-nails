@@ -178,8 +178,8 @@ namespace CharleysNails.Web.Controllers
             catch
             {
                 this.PreserveBookingInput(input);
-                this.TempData["BookingDateError"] = "Please choose a valid date.";
-                this.TempData["BookingTimeError"] = "Please choose an available time.";
+                this.TempData["BookingDateError"] = "Please pick a day.";
+                this.TempData["BookingTimeError"] = "Please pick a time.";
                 return this.RedirectToAction("Index");
             }
 

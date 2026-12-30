@@ -2,9 +2,13 @@
 
 <section class="bookingAssistant" aria-labelledby="bookingAssistantHeading">
     <h2 id="bookingAssistantHeading" class="bookingAssistantHeading">Ask our booking assistant</h2>
-    <form id="bookingAssistantForm" class="bookingAssistantForm" method="post" asp-area="" asp-controller="BookingAssistant" asp-action="Ask">
-        <input type="text" name="message" class="form-control" maxlength="@BookingAssistant.MaxMessageLength" required
-               autocomplete="off" placeholder="gel nails Saturday afternoon" aria-label="What would you like, and when?" />
+    <form id="bookingAssistantForm" class="bookingAssistantForm" method="post" asp-area="" asp-controller="BookingAssistant" asp-action="Ask" novalidate>
+        <div class="bookingAssistantField">
+            <input type="text" name="message" class="form-control" maxlength="@BookingAssistant.MaxMessageLength" required
+                   autocomplete="off" placeholder="gel nails Saturday afternoon" aria-label="What would you like, and when?"
+                   aria-describedby="bookingAssistantMissing" />
+            <div id="bookingAssistantMissing" class="bookingFieldError" role="alert"></div>
+        </div>
         <button type="submit" class="btn btn-brand-confirm">Find Times</button>
     </form>
     <div aria-live="polite">
