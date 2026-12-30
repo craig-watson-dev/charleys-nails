@@ -138,7 +138,7 @@
                         if (document.getElementById('statusConfirm')) { showStatusConfirm(status); }
                     });
                 } else if (!data.message) {
-                    if (msg) { msg.textContent = 'That change is no longer allowed — refreshing.'; }
+                    if (msg) { msg.textContent = 'That change is no longer allowed. Refreshing the page.'; }
                     location.reload();
                 }
             });

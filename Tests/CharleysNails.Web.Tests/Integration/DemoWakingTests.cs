@@ -30,7 +30,7 @@ namespace CharleysNails.Web.Tests.Integration
     /// </summary>
     public class DemoWakingTests
     {
-        private const string Message = "The demo is waking up — this takes about a minute";
+        private const string Message = "The demo is waking up.<br />This takes about a minute.";
         private const string LoginUrl = "/Identity/Account/Login";
 
         [Fact]
