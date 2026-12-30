@@ -5,6 +5,7 @@ namespace CharleysNails.Web.Controllers
     using System.Linq;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Services.Data.Assistant;
     using CharleysNails.Services.Data.Availability;
     using CharleysNails.Web.Helpers;
@@ -12,7 +13,7 @@ namespace CharleysNails.Web.Controllers
     using Microsoft.AspNetCore.RateLimiting;
 
     /// <summary>
-    /// Answers the "Ask our booking assistant" box on the Services page. It only finds times: the
+    /// Answers the "Ask our booking assistant" panel beside the booking form. It only finds times: the
     /// customer books with the booking form.
     /// </summary>
     public class BookingAssistantController : BaseController
@@ -33,7 +34,8 @@ namespace CharleysNails.Web.Controllers
         /// </summary>
         /// <param name="message">The visitor's message.</param>
         /// <returns>
-        /// JSON with the reply as plain text, and a label and booking form address for each open time.
+        /// JSON with the reply as plain text, and a label, booking form values and booking form
+        /// address for each open time.
         /// If the assistant failed there is only the failed flag.
         /// </returns>
         [HttpPost]
@@ -59,6 +61,13 @@ namespace CharleysNails.Web.Controllers
                 slots = result.Slots.Select(slot => new
                 {
                     label = GetLabel(slot),
+                    booking = new
+                    {
+                        serviceId = slot.ServiceId,
+                        date = slot.Start.ToString(GlobalConstants.DateTimeFormats.DateFormat, CultureInfo.InvariantCulture),
+                        time = slot.Start.ToString(GlobalConstants.DateTimeFormats.TimeFormat, CultureInfo.InvariantCulture),
+                        hasNailArt = slot.HasNailArt,
+                    },
                     url = this.GetBookingUrl(slot),
                 }),
             });
