@@ -20,7 +20,7 @@ namespace CharleysNails.Services.Data.Tests.Fakes
             search => OpenSlotsResult.Found([CreateSlot(search, 14)]);
 
         public static OpenSlot CreateSlot(Search search, int hour)
-            => new(search.ServiceId, search.Date.ToDateTime(new TimeOnly(hour, 0)), $"{search.Date:yyyy-MM-dd} at {hour}", search.HasNailArt);
+            => new(search.ServiceId, "Test Service", search.Date.ToDateTime(new TimeOnly(hour, 0)), $"{search.Date:yyyy-MM-dd} at {hour}", search.HasNailArt);
 
         public Task<OpenSlotsResult> FindOpenSlotsAsync(
             int serviceId,

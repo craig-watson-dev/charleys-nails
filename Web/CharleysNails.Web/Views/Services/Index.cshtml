@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="~/lib/flatpickr/dist/flatpickr.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Services.css" asp-append-version="true" />
 }
+@await Html.PartialAsync("_BookingAssistantPartial")
 @await Html.PartialAsync("_BookingFormPartial", Model)
 <div class="tileCardRow" id="serviceTileGrid">
     @foreach (var service in Model)
@@ -52,6 +53,7 @@
 @section Scripts {
     <script src="~/lib/flatpickr/dist/flatpickr.min.js" asp-append-version="true"></script>
     <script src="~/lib/tom-select/js/tom-select.complete.min.js" asp-append-version="true"></script>
+    <script src="~/js/booking-assistant.js" asp-append-version="true"></script>
     <script>
         $(document).ready(function () {
             var fp = null;
@@ -448,6 +450,27 @@
                 $('#bookingFormPanel').stop(true, true).slideDown(300);
             }
 
+            // Opens the form with a time from the address bar, which the server found to be free.
+            function openWithPrefill(prefill) {
+                var dateKey = toDateKey(prefill.date);
+                var parts = dateKey.split('-');
+                currentHasNailArt = prefill.hasNailArt;
+                $('#HasNailArt').prop('checked', prefill.hasNailArt);
+                setCurrentService(prefill.serviceId);
+                setServiceSelect(prefill.serviceId);
+                $('.tileCard[data-service-id="' + prefill.serviceId + '"]').addClass('tileCardSelected');
+                setBookingDate(prefill.date);
+                $('#Time').val(prefill.time);
+                $('#bookingFormPanel').show();
+                loadMonthAndInit(currentServiceId, currentHasNailArt, +parts[0], +parts[1])
+                    .then(function() {
+                        if (!fp) return; // the days could not be loaded
+                        fp.setDate(dateKey, false);
+                        loadShownMonths(fp);
+                        loadTimeSlots(prefill.date);
+                    });
+            }
+
             $('.bookNowBtn').on('click', function () {
                 openForService($(this).data('service-id'))
                     .then(function() {
@@ -532,6 +555,8 @@
                             }
                         });
                 }
+            } else if ($('#bookingFormPanel').data('prefill')) {
+                openWithPrefill($('#bookingFormPanel').data('prefill'));
             } else if (new URLSearchParams(window.location.search).get('openBooking') === 'true') {
                 openWithoutService();
             } else if ($('.bookingFieldError').filter(function() { return $(this).text().length > 0; }).length) {

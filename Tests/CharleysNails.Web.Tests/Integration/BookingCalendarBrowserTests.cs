@@ -262,6 +262,86 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(calendar).ToHaveCSSAsync("border-top-color", "rgb(51, 0, 51)");
         }
 
+        // With nail art, a manicure must start by 6:00 PM.
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(390, 844)]
+        public async Task AnAssistantSlotShouldOpenTheFormFilledIn(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var id = await page.Locator(".bookNowBtn[data-service-name='Manicure']").GetAttributeAsync("data-service-id");
+            var answer = $$"""
+                {"failed":false,"reply":"Try <b id='injected'>this</b>.","slots":[
+                {"label":"<i>2:30 PM</i>","url":"/Services?openBooking=true&serviceId={{id}}&date=2041-01-02&time=14:30&nailArt=true"}]}
+                """;
+            await AnswerAssistantAsync(page, answer);
+
+            await page.GotoAsync(Site + "/Services");
+            await AskAssistantAsync(page);
+            await Expect(page.Locator("#bookingAssistantReply")).ToHaveTextAsync("Try <b id='injected'>this</b>.");
+            await Expect(page.Locator("#bookingAssistantError")).ToBeHiddenAsync();
+            await page.GetByText("<i>2:30 PM</i>").ClickAsync();
+
+            await Expect(page.Locator("#bookingFormPanel")).ToBeVisibleAsync();
+            await Expect(page.Locator("#time-slot-container .cell.select")).ToHaveTextAsync("2:30 PM");
+            await Expect(page.Locator("#time-slot-container .cell").Last).ToHaveTextAsync("6:00 PM");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            await Expect(page.Locator("#Time")).ToHaveValueAsync("2:30 PM");
+            await Expect(page.Locator("#HasNailArt")).ToBeCheckedAsync();
+            await Expect(page.Locator("#bookingServiceSelect")).ToHaveValueAsync(id!);
+        }
+
+        [Theory]
+        [InlineData(200, """{"failed":true}""")]
+        [InlineData(500, "")]
+        public async Task WhenTheAssistantFailsThePageShouldLinkToTheBookingForm(int status, string body)
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            await AnswerAssistantAsync(page, body, status);
+
+            await page.GotoAsync(Site + "/Services");
+            await AskAssistantAsync(page);
+            await Expect(page.Locator("#bookingAssistantError")).ToContainTextAsync("The assistant isn't available right now.");
+            await Expect(page.Locator("#bookingAssistantReply")).ToBeHiddenAsync();
+            await Expect(page.Locator("#serviceTileGrid")).ToBeVisibleAsync();
+            await Expect(page.Locator("#bookingAssistantForm button")).ToBeEnabledAsync();
+
+            await page.Locator("#bookingAssistantError a").ClickAsync();
+            await Expect(page.Locator("#bookingFormPanel")).ToBeVisibleAsync();
+        }
+
+        [Fact]
+        public async Task WhenTheAssistantLimitIsReachedThePageShouldAskTheVisitorToWait()
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            await AnswerAssistantAsync(page, string.Empty, 429);
+
+            await page.GotoAsync(Site + "/Services");
+            await AskAssistantAsync(page);
+
+            await Expect(page.Locator("#bookingAssistantReply"))
+                .ToHaveTextAsync("You've asked a lot of questions. Please wait a minute and try again.");
+            await Expect(page.Locator("#bookingAssistantError")).ToBeHiddenAsync();
+            await Expect(page.Locator("#bookingAssistantForm button")).ToBeEnabledAsync();
+        }
+
+        private static Task AnswerAssistantAsync(IPage page, string body, int status = 200)
+            => page.RouteAsync("**/BookingAssistant/Ask", route => route.FulfillAsync(new()
+            {
+                Status = status,
+                ContentType = "application/json",
+                Body = body,
+            }));
+
+        private static async Task AskAssistantAsync(IPage page)
+        {
+            await page.Locator("#bookingAssistantForm input[name='message']").FillAsync("manicure");
+            await page.Locator("#bookingAssistantForm button").ClickAsync();
+        }
+
         private static async Task<Session> OpenBookingFormAsync(int width, int height)
         {
             var session = new Session();

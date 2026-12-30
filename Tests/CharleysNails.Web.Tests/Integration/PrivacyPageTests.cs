@@ -39,6 +39,18 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.DoesNotContain("demo", body, StringComparison.OrdinalIgnoreCase);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task BothPoliciesShouldSayWhereAssistantMessagesGo(bool isDemo)
+        {
+            using var factory = isDemo ? new DemoWebApplicationFactory() : new TestWebApplicationFactory("Production");
+            var body = await GetPolicyAsync(factory.CreateClient());
+
+            Assert.Contains("sent to an AI company called Anthropic", body, StringComparison.Ordinal);
+            Assert.Contains("We don't store your message.", body, StringComparison.Ordinal);
+        }
+
         // Only the policy itself, without the banner, menus and footer around it.
         private static async Task<string> GetPolicyAsync(System.Net.Http.HttpClient client)
         {

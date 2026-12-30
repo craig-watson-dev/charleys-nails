@@ -502,3 +502,62 @@ span.flatpickr-weekday {
         width: 100%;
     }
 }
+
+/* Booking assistant */
+.bookingAssistant {
+    border: var(--brandBorderWidth) solid #330033;
+    border-radius: var(--brandRadius);
+    margin: 20px 15px 0;
+    padding: 1rem;
+}
+
+.bookingAssistantHeading {
+    color: #330033;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.bookingAssistantForm {
+    display: flex;
+    gap: 10px;
+}
+
+.bookingAssistantForm .btn {
+    flex: 0 0 auto;
+}
+
+.bookingAssistantReply {
+    color: #404040 !important; /* site.css sets every paragraph's colour with !important */
+    margin: 0.75rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+/* Keep the line breaks in the assistant's reply. */
+#bookingAssistantReply {
+    white-space: pre-line;
+}
+
+.bookingAssistantSlots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 0.75rem;
+}
+
+/* Clear the staff sidebar, the same as the service cards below. */
+@media (min-width: 1255.02px) {
+    body:has(.admin-sidebar) .bookingAssistant {
+        margin-left: 70px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .bookingAssistantForm {
+        flex-direction: column;
+    }
+
+    .bookingAssistantSlots .btn {
+        flex: 1 1 100%;
+        white-space: normal;
+    }
+}

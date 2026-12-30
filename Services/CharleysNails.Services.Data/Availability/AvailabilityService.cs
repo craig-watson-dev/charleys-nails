@@ -180,7 +180,13 @@ namespace CharleysNails.Services.Data.Availability
             }
 
             // GetAvailableSlotsAsync returns no slots for an unknown service, the same as for a full day.
-            if (!await this.servicesRepository.AllAsNoTracking().AnyAsync(s => s.Id == serviceId && s.IsAvailable))
+            var serviceName = await this.servicesRepository
+                .AllAsNoTracking()
+                .Where(s => s.Id == serviceId && s.IsAvailable)
+                .Select(s => s.Name)
+                .FirstOrDefaultAsync();
+
+            if (serviceName == null)
             {
                 return OpenSlotsResult.Invalid(OpenSlotsError.UnknownService);
             }
@@ -190,7 +196,7 @@ namespace CharleysNails.Services.Data.Availability
             return OpenSlotsResult.Found(slots
                 .Where(s => s.Hour >= fromHour && s.Hour < toHour)
                 .Take(maxResults)
-                .Select(s => new OpenSlot(serviceId, s.DateTime, s.ToDisplayString(), hasNailArt))
+                .Select(s => new OpenSlot(serviceId, serviceName, s.DateTime, s.ToDisplayString(), hasNailArt))
                 .ToList());
         }
 
