@@ -124,6 +124,77 @@ namespace CharleysNails.Services.Data.Availability
         }
 
         /// <inheritdoc/>
+        public async Task<IReadOnlyList<DateOnly>> GetAvailableDaysAsync(
+            int serviceId,
+            bool hasNailArt,
+            DateOnly from,
+            DateOnly to)
+        {
+            var days = new List<DateOnly>();
+
+            // Counting day numbers, because adding a day to the last date there is would throw.
+            for (var dayNumber = from.DayNumber; dayNumber <= to.DayNumber; dayNumber++)
+            {
+                var date = DateOnly.FromDayNumber(dayNumber);
+                var slots = await this.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
+                if (slots.Any())
+                {
+                    days.Add(date);
+                }
+            }
+
+            return days;
+        }
+
+        /// <inheritdoc/>
+        public async Task<OpenSlotsResult> FindOpenSlotsAsync(
+            int serviceId,
+            DateOnly date,
+            int fromHour,
+            int toHour,
+            int maxResults = 5,
+            bool hasNailArt = false)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(maxResults, 1);
+
+            if (fromHour < 0 || toHour > 23 || fromHour >= toHour)
+            {
+                return OpenSlotsResult.Invalid(OpenSlotsError.InvalidHours);
+            }
+
+            var today = DateOnly.FromDateTime(this.clock.NowFakeUtc().DateTime);
+
+            if (date < today)
+            {
+                return OpenSlotsResult.Invalid(OpenSlotsError.DateInPast);
+            }
+
+            if (date > today.AddDays(GlobalConstants.AppointmentSettings.MaxSearchDaysAhead))
+            {
+                return OpenSlotsResult.Invalid(OpenSlotsError.DateTooFarAhead);
+            }
+
+            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date.DayOfWeek) == null)
+            {
+                return OpenSlotsResult.Invalid(OpenSlotsError.Closed);
+            }
+
+            // GetAvailableSlotsAsync returns no slots for an unknown service, the same as for a full day.
+            if (!await this.servicesRepository.AllAsNoTracking().AnyAsync(s => s.Id == serviceId && s.IsAvailable))
+            {
+                return OpenSlotsResult.Invalid(OpenSlotsError.UnknownService);
+            }
+
+            var slots = await this.GetAvailableSlotsAsync(date, serviceId, hasNailArt);
+
+            return OpenSlotsResult.Found(slots
+                .Where(s => s.Hour >= fromHour && s.Hour < toHour)
+                .Take(maxResults)
+                .Select(s => new OpenSlot(serviceId, s.DateTime, s.ToDisplayString()))
+                .ToList());
+        }
+
+        /// <inheritdoc/>
         public async Task<bool> IsTimeFreeAsync(DateTimeOffset start, int totalMinutes, int ignoredAppointmentId)
             => IsClear(
                 start,

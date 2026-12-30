@@ -9,6 +9,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
     using CharleysNails.Data.Common;
     using CharleysNails.Data.Models;
     using CharleysNails.Services.Data.Availability;
+    using CharleysNails.Services.Data.Tests.Fakes;
     using CharleysNails.Services.Data.Time;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
     {
         private static readonly DateOnly Monday = new(2026, 5, 25);
         private static readonly DateOnly Saturday = new(2026, 5, 23);
+        private static readonly DateOnly Today = new(2026, 5, 22);
 
         private IAvailabilityService Service =>
             this.ServiceProvider.GetRequiredService<IAvailabilityService>();
@@ -403,6 +405,222 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         }
 
         /*
+         * These tests verify the days that have free slots. The test clock is Friday 22 May 2026, 00:00.
+         */
+
+        [Fact]
+        public async Task AvailableDays_IncludeBothEndsAndSkipSundaysAndFullDays()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            var fullDayServiceId = await this.SeedServiceAsync(durationMinutes: 540);
+            await this.SeedAppointmentAsync(CreateDateTime(Monday, 10), fullDayServiceId);
+
+            var days = await this.Service.GetAvailableDaysAsync(serviceId, false, Saturday, Monday.AddDays(2));
+
+            // Not Sunday, when the salon is closed, or Monday, which is full.
+            Assert.Equal([Saturday, Monday.AddDays(1), Monday.AddDays(2)], days);
+        }
+
+        [Fact]
+        public async Task AvailableDays_LeaveOutPastDays()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var days = await this.Service.GetAvailableDaysAsync(serviceId, false, new DateOnly(2026, 5, 18), Saturday);
+
+            Assert.Equal([Today, Saturday], days);
+        }
+
+        // A 540-minute service only just fits a weekday, so nail art leaves no room for it.
+        [Theory]
+        [InlineData(false, 1)]
+        [InlineData(true, 0)]
+        public async Task AvailableDays_CountNailArtTime(bool hasNailArt, int expectedDays)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 540);
+
+            var days = await this.Service.GetAvailableDaysAsync(serviceId, hasNailArt, Monday, Monday);
+
+            Assert.Equal(expectedDays, days.Count);
+        }
+
+        [Fact]
+        public async Task AvailableDays_AreEmptyForAnUnknownServiceOrAReversedRange()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            Assert.Empty(await this.Service.GetAvailableDaysAsync(9999, false, Monday, Monday.AddDays(5)));
+            Assert.Empty(await this.Service.GetAvailableDaysAsync(serviceId, false, Monday, Saturday));
+        }
+
+        [Fact]
+        public async Task AvailableDays_CanReachTheLastDateThereIs()
+            => Assert.Empty(await this.Service.GetAvailableDaysAsync(9999, false, DateOnly.MaxValue, DateOnly.MaxValue));
+
+        /*
+         * These tests verify the search for open slots.
+         */
+
+        [Fact]
+        public async Task OpenSlots_CarryTheServiceThePacificTimeAndALabel()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, Saturday, 14, 15);
+
+            Assert.Null(result.Error);
+            Assert.Equal(
+                [
+                    new OpenSlot(serviceId, new DateTime(2026, 5, 23, 14, 0, 0), "Saturday, 23 May 2026 2:00 PM"),
+                    new OpenSlot(serviceId, new DateTime(2026, 5, 23, 14, 30, 0), "Saturday, 23 May 2026 2:30 PM"),
+                ],
+                result.Slots);
+            Assert.All(result.Slots, x => Assert.Equal(DateTimeKind.Unspecified, x.Start.Kind));
+        }
+
+        // A slot may start on the first hour but not on the last. The day's slots run from 10:00 to 18:30.
+        [Theory]
+        [InlineData(13, 15, "13:00 13:30 14:00 14:30")]
+        [InlineData(0, 11, "10:00 10:30")]
+        [InlineData(18, 23, "18:00 18:30")]
+        [InlineData(0, 10, "")]
+        [InlineData(19, 23, "")]
+        public async Task OpenSlots_StartInsideTheHourWindow(int fromHour, int toHour, string expected)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, Monday, fromHour, toHour);
+
+            Assert.Null(result.Error);
+            Assert.Equal(expected, string.Join(' ', result.Slots.Select(x => x.Start.ToString("HH:mm"))));
+        }
+
+        [Fact]
+        public async Task OpenSlots_StopAtTheMaximumWhichIsFiveByDefault()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var byDefault = await this.Service.FindOpenSlotsAsync(serviceId, Monday, 0, 23);
+            var two = await this.Service.FindOpenSlotsAsync(serviceId, Monday, 0, 23, maxResults: 2);
+
+            Assert.Equal(5, byDefault.Slots.Count);
+            Assert.Equal(byDefault.Slots.Take(2), two.Slots);
+            Assert.Equal(10, two.Slots[0].Start.Hour);
+        }
+
+        [Fact]
+        public async Task OpenSlots_LeaveOutBookedTimes()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            await this.SeedAppointmentAsync(CreateDateTime(Monday, 10), serviceId);
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, Monday, 10, 12);
+
+            Assert.Equal([11, 11], result.Slots.Select(x => x.Start.Hour));
+        }
+
+        // With the 30 extra minutes, a 30-minute service must start by 18:00 to finish by closing
+        // at 19:00, and by 16:00 to leave the buffer before a 17:30 booking.
+        [Theory]
+        [InlineData(null, "16:00 16:30 18:30")]
+        [InlineData(false, "16:00 16:30 18:30")]
+        [InlineData(true, "16:00")]
+        public async Task OpenSlots_LeaveRoomForNailArtOnlyWhenAsked(bool? hasNailArt, string expected)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            await this.SeedAppointmentAsync(CreateDateTime(Monday, 17, 30), serviceId);
+
+            var result = hasNailArt == null
+                ? await this.Service.FindOpenSlotsAsync(serviceId, Monday, 16, 23)
+                : await this.Service.FindOpenSlotsAsync(serviceId, Monday, 16, 23, hasNailArt: hasNailArt.Value);
+
+            Assert.Null(result.Error);
+            Assert.Equal(expected, string.Join(' ', result.Slots.Select(x => x.Start.ToString("HH:mm"))));
+        }
+
+        [Fact]
+        public async Task OpenSlots_OnAFullDayAreEmptyWithoutAnError()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 540);
+            await this.SeedAppointmentAsync(CreateDateTime(Monday, 10), serviceId);
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, Monday, 0, 23);
+
+            Assert.Null(result.Error);
+            Assert.Empty(result.Slots);
+        }
+
+        // At 5:15 PM Pacific it is already tomorrow in UTC, but today can still be searched.
+        [Fact]
+        public async Task OpenSlots_UseThePacificClockForToday()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            var service = ActivatorUtilities.CreateInstance<AvailabilityService>(
+                this.ServiceProvider,
+                new FakeClock(CreateDateTime(Today, 17, 15)));
+
+            var today = await service.FindOpenSlotsAsync(serviceId, Today, 0, 23);
+            var yesterday = await service.FindOpenSlotsAsync(serviceId, Today.AddDays(-1), 0, 23);
+
+            Assert.Equal(new DateTime(2026, 5, 22, 17, 30, 0), today.Slots[0].Start);
+            Assert.Equal(OpenSlotsError.DateInPast, yesterday.Error);
+        }
+
+        [Theory]
+        [InlineData(-1, 12)]
+        [InlineData(10, 24)]
+        [InlineData(12, 12)]
+        [InlineData(15, 12)]
+        public async Task OpenSlots_RejectBadHours(int fromHour, int toHour)
+            => await this.AssertErrorAsync(OpenSlotsError.InvalidHours, Monday, fromHour, toHour);
+
+        [Fact]
+        public async Task OpenSlots_RejectAPastDate()
+            => await this.AssertErrorAsync(OpenSlotsError.DateInPast, Today.AddDays(-1));
+
+        [Fact]
+        public async Task OpenSlots_RejectADateMoreThanSixtyDaysAhead()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var lastDay = await this.Service.FindOpenSlotsAsync(serviceId, Today.AddDays(60), 0, 23);
+
+            Assert.Null(lastDay.Error);
+            Assert.NotEmpty(lastDay.Slots);
+            await this.AssertErrorAsync(OpenSlotsError.DateTooFarAhead, Today.AddDays(61));
+        }
+
+        [Fact]
+        public async Task OpenSlots_RejectASunday()
+            => await this.AssertErrorAsync(OpenSlotsError.Closed, Saturday.AddDays(1));
+
+        [Fact]
+        public async Task OpenSlots_RejectAnUnknownService()
+        {
+            var result = await this.Service.FindOpenSlotsAsync(9999, Monday, 0, 23);
+
+            Assert.Equal(OpenSlotsError.UnknownService, result.Error);
+            Assert.Empty(result.Slots);
+        }
+
+        [Fact]
+        public async Task OpenSlots_RejectAServiceThatIsSwitchedOff()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+            (await this.DbContext.Services.SingleAsync(x => x.Id == serviceId)).IsAvailable = false;
+            await this.DbContext.SaveChangesAsync();
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, Monday, 0, 23);
+
+            Assert.Equal(OpenSlotsError.UnknownService, result.Error);
+        }
+
+        [Fact]
+        public async Task OpenSlots_NeedAMaximumOfAtLeastOne()
+            => await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+                () => this.Service.FindOpenSlotsAsync(1, Monday, 0, 23, maxResults: 0));
+
+        /*
          * Test helpers.
          */
 
@@ -418,6 +636,16 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 minute,
                 GlobalConstants.AppointmentSettings.DefaultSecond,
                 TimeSpan.Zero);
+
+        private async Task AssertErrorAsync(OpenSlotsError expected, DateOnly date, int fromHour = 0, int toHour = 23)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, date, fromHour, toHour);
+
+            Assert.Equal(expected, result.Error);
+            Assert.Empty(result.Slots);
+        }
 
         private async Task<int> SeedServiceAsync(int durationMinutes)
         {
