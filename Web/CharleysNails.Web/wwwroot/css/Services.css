@@ -24,6 +24,7 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    z-index: 1; /* the times slide out from behind it */
 }
 
 /* Sits in the space above the calendar, so the calendar does not move when it is hidden. */
@@ -37,7 +38,6 @@
 }
 
 .bookingDetails {
-    order: 1;
     flex: 0 0 100%;
     max-width: 100%;
     padding-top: 2px; /* level with the calendar, which flatpickr moves down 2px */
@@ -45,7 +45,6 @@
 }
 
 .bookingCalendarRow {
-    order: 2;
     flex: 0 0 100%;
     display: flex;
     flex-wrap: nowrap;
@@ -60,6 +59,29 @@
 .bookingSlots {
     flex: 0 0 220px;
     max-width: 220px;
+    padding-top: 2px; /* level with the calendar */
+}
+
+/* Closed, the times are behind the calendar. The script adds isOpen when a day has been picked. */
+#time-slot-container {
+    pointer-events: none;
+    transform: translateX(calc(-100% - 20px)); /* 20px covers the gap */
+    transition: transform 300ms ease-out, visibility 0s 300ms;
+    visibility: hidden;
+}
+
+.bookingSlots.isOpen #time-slot-container {
+    pointer-events: auto;
+    transform: none;
+    transition: transform 300ms ease-out;
+    visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #time-slot-container,
+    .bookingSlots.isOpen #time-slot-container {
+        transition: none;
+    }
 }
 
 .bookingBox {
@@ -113,7 +135,6 @@
 }
 
 .bookingActions {
-    order: 3;
     flex: 0 0 100%;
     display: flex;
     align-items: center;
@@ -412,9 +433,19 @@ span.flatpickr-weekday {
     width: calc(100% + 14px);
 }
 
+/* In the middle of the bar, the same as the month and year. */
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+    align-items: center;
+    display: flex;
+    fill: #fff;
+    height: calc(var(--bookingBarHeight) - var(--brandBorderWidth));
+    padding: 0 10px var(--brandBorderWidth);
+}
+
 .flatpickr-months .flatpickr-prev-month:hover svg,
 .flatpickr-months .flatpickr-next-month:hover svg {
-    fill: #fff !important;
+    fill: #DCAAE9; /* a light tint of the brand purple */
 }
 
 .flatpickr-current-month .flatpickr-monthDropdown-months,
@@ -497,7 +528,7 @@ span.flatpickr-weekday {
 
     .bookingContent {
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: auto 1fr;
         /* A long time list only stretches the second row, so the buttons stay where they are. */
         grid-template-rows: auto 1fr;
         column-gap: 1.5rem;
@@ -505,7 +536,7 @@ span.flatpickr-weekday {
         max-width: 1094px;
     }
     .bookingDetails {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 1;
         align-self: start;
         max-width: 550px;
@@ -515,7 +546,7 @@ span.flatpickr-weekday {
         margin-bottom: calc(1rem + 5px); /* the buttons end level with the calendar */
     }
     .bookingCalendarRow {
-        grid-column: 2;
+        grid-column: 1;
         grid-row: 1 / 3;
         justify-content: flex-start;
         gap: 15px;
@@ -533,7 +564,7 @@ span.flatpickr-weekday {
         padding: 4px 8px;
     }
     .bookingActions {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 2;
         align-self: start;
         padding-top: 0;
@@ -549,8 +580,18 @@ span.flatpickr-weekday {
 
     .bookingSlots {
         flex: 0 0 100%;
+        clip-path: inset(0); /* the times are wider than the calendar, so it cannot hide them all */
         max-width: 100%;
         padding-top: 0.5rem;
+    }
+
+    .bookingDetails {
+        padding-top: 0.75rem;
+    }
+
+    /* Down from behind the calendar, because the times go below it. */
+    #time-slot-container {
+        transform: translateY(calc(-100% - 0.5rem));
     }
 
     .slotGrid {

@@ -15,6 +15,15 @@
     <div class="container-fluid bookingLayout">
         @await Html.PartialAsync("_BookingAssistantPartial")
         <div class="bookingContent">
+            <div class="bookingCalendarRow">
+                <div class="bookingCalendar">
+                    <p id="bookingServiceHint" class="bookingServiceHint">Pick a service to see times.</p>
+                    <div id="flatpickr-container" class="bookingBox"></div>
+                </div>
+                <div class="bookingSlots">
+                    <div id="time-slot-container" class="bookingBox"></div>
+                </div>
+            </div>
             <div class="bookingDetails">
                 <form id="bookingAppointmentForm" class="bookingBox" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
                     <div class="form-group">
@@ -43,15 +52,6 @@
                         </div>
                     </div>
                 </form>
-            </div>
-            <div class="bookingCalendarRow">
-                <div class="bookingCalendar">
-                    <p id="bookingServiceHint" class="bookingServiceHint">Pick a service to see times.</p>
-                    <div id="flatpickr-container" class="bookingBox"></div>
-                </div>
-                <div class="bookingSlots">
-                    <div id="time-slot-container" class="bookingBox"></div>
-                </div>
             </div>
             <div class="form-group mt-2 bookingActions">
                 <button type="submit" form="bookingAppointmentForm" class="btn btn-brand-info btn-lg">Book Appointment</button>

@@ -63,6 +63,7 @@
             var daysCache = {};
             var slotsCache = {};
             var slotsRequest = 0;
+            var slotsSlide = 0;
             var tsSelect = null;
             var minCalendarDate = new Date();
             minCalendarDate = new Date(minCalendarDate.getFullYear(), minCalendarDate.getMonth(), 1);
@@ -202,6 +203,25 @@
                     .then(function(slots) { slotsCache[key] = slots; return slots; });
             }
 
+            // The times slide out from behind the calendar. Another day's times replace them in place.
+            function slideTimeSlotsOut() {
+                slotsSlide++;
+                $('.bookingSlots').addClass('isOpen');
+            }
+
+            // The times stay until they are back behind the calendar. Without an animation, for
+            // example with reduced motion, they are removed at once.
+            function slideTimeSlotsBack() {
+                var slide = ++slotsSlide;
+                var container = $('#time-slot-container')[0];
+                var removeTimes = function() {
+                    if (slide === slotsSlide) $(container).empty();
+                };
+                $('.bookingSlots').removeClass('isOpen');
+                Promise.all(container.getAnimations().map(function(animation) { return animation.finished; }))
+                    .then(removeTimes, removeTimes);
+            }
+
             function showTimeSlots(slots, dateValue) {
                 var chosenTime = $('#Time').val();
                 var isStillOffered = false;
@@ -238,6 +258,7 @@
                 }
                 if (!isStillOffered) $('#Time').val('');
                 $('#time-slot-container').append($picker);
+                slideTimeSlotsOut();
             }
 
             // Loads the times for the date in the form (dd-MM-yyyy). A time that is already chosen
@@ -245,7 +266,7 @@
             // the day has no times.
             function loadTimeSlots(dateValue, clearDateIfFull) {
                 var request = ++slotsRequest;
-                fetchAvailableSlots(currentServiceId, currentHasNailArt, toDateKey(dateValue))
+                return fetchAvailableSlots(currentServiceId, currentHasNailArt, toDateKey(dateValue))
                     .then(function(slots) {
                         if (request !== slotsRequest) return;
                         if (clearDateIfFull && slots.length === 0) {
@@ -260,6 +281,7 @@
                         $('#Time').val('');
                         $('#time-slot-container').html(
                             '<p class="text-danger py-2 mb-0">Couldn\'t load available times.</p>');
+                        slideTimeSlotsOut();
                     });
             }
 
@@ -271,8 +293,7 @@
                 slotsRequest++; // ignore times that are still loading
                 setBookingDate('');
                 $('#Time').val('');
-                $('#time-slot-container').empty();
-                $('.cell').removeClass('select');
+                slideTimeSlotsBack();
                 clearBookingFieldError('Date');
                 clearBookingFieldError('Time');
                 if (clearCalendarSelection && fp) {
@@ -467,7 +488,7 @@
                 initCalendar([dateKey]);
                 fp.setDate(dateKey, false);
                 loadShownMonths(fp);
-                loadTimeSlots(prefill.date);
+                return loadTimeSlots(prefill.date);
             }
 
             @if (this.SignInManager.IsSignedIn(this.User))
@@ -476,14 +497,15 @@
             // Signed-out visitors follow the link instead: they log in and come back to the filled-in form.
             $('#bookingAssistantSlots').on('click', 'a', function (event) {
                 event.preventDefault();
-                openWithPrefill($(this).data('booking'));
-
-                // On a narrow screen the form is below the assistant, and may be out of sight.
-                var details = $('.bookingDetails')[0];
-                var assistant = $('.bookingAssistant')[0];
-                if (details.getBoundingClientRect().top >= assistant.getBoundingClientRect().bottom) {
-                    details.scrollIntoView({ behavior: 'smooth' });
-                }
+                openWithPrefill($(this).data('booking')).then(function() {
+                    // On a narrow screen the form is below the assistant, and may be out of sight.
+                    // The times are above it there, so it is only in its place once they are shown.
+                    var details = $('.bookingDetails')[0];
+                    var assistant = $('.bookingAssistant')[0];
+                    if (details.getBoundingClientRect().top >= assistant.getBoundingClientRect().bottom) {
+                        details.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
             });
                 </text>
             }
