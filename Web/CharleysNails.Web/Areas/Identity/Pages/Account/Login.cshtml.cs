@@ -77,6 +77,7 @@
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
             returnUrl = returnUrl ?? Url.Content("~/");
+            ReturnUrl = returnUrl; // for the link to the registration page, if the login fails
 
             if (ModelState.IsValid)
             {

@@ -22,8 +22,14 @@
         [TempData]
         public string StatusMessage { get; set; } = string.Empty;
 
-        public async Task<IActionResult> OnGetAsync(string userId, string code)
+        public bool IsConfirmed { get; private set; }
+
+        public string? ReturnUrl { get; private set; }
+
+        public async Task<IActionResult> OnGetAsync(string userId, string code, string? returnUrl = null)
         {
+            ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+
             if (userId == null || code == null)
             {
                 return RedirectToPage("/Index");
@@ -38,6 +44,7 @@
             }
 
             var result = await _userManager.ConfirmEmailAsync(user, token);
+            IsConfirmed = result.Succeeded;
             StatusMessage = result.Succeeded ? "Thank you for confirming your email." : EmailLinkCode.InvalidLinkMessage;
             return Page();
         }

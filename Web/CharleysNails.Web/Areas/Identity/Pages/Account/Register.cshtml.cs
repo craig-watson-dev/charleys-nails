@@ -86,6 +86,10 @@
 
         public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
+            ReturnUrl = returnUrl; // for the form, if it is shown again
+
+            // Goes with the visitor through the confirmation email, to the login page after it.
+            var pageAfterLogin = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
             returnUrl = returnUrl ?? Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
@@ -103,7 +107,7 @@
                     var callbackUrl = Url.Page(
                         "/Account/ConfirmEmail",
                         pageHandler: null,
-                        values: new { area = "Identity", userId = user.Id, code = code },
+                        values: new { area = "Identity", userId = user.Id, code = code, returnUrl = pageAfterLogin },
                         protocol: Request.Scheme)
                         ?? throw new InvalidOperationException("Could not generate the email confirmation link.");
 
@@ -111,7 +115,7 @@
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)
                     {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email });
+                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = pageAfterLogin });
                     }
                     else
                     {

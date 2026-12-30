@@ -6,3 +6,10 @@
 }
 
 <partial name="_StatusMessage" model="Model.StatusMessage" />
+
+@if (Model.IsConfirmed)
+{
+    <p>
+        <a id="login-link" class="btn btn-brand-confirm" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in to continue</a>
+    </p>
+}

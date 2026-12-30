@@ -6,12 +6,14 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Text;
     using System.Text.Json;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
     using CharleysNails.Data.Common;
+    using CharleysNails.Data.Models;
     using CharleysNails.Services.Data.Appointments;
     using CharleysNails.Services.Data.Assistant;
     using CharleysNails.Services.Data.Availability;
@@ -19,8 +21,10 @@ namespace CharleysNails.Web.Tests.Integration
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc.Testing;
     using Microsoft.AspNetCore.TestHost;
+    using Microsoft.AspNetCore.WebUtilities;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -40,6 +44,7 @@ namespace CharleysNails.Web.Tests.Integration
             new(2, "Gel Manicure", new DateTime(2040, 12, 17, 14, 30, 0), "Monday, 17 December 2040 2:30 PM", true);
 
         private readonly TestWebApplicationFactory root = new("Production");
+        private readonly CapturingEmailService emails = new();
         private readonly FakeBookingAssistant assistant;
         private readonly WebApplicationFactory<Program> app;
         private BookingAssistantResult answer = new("Try <b>Monday</b>.", [Slot], false);
@@ -48,7 +53,7 @@ namespace CharleysNails.Web.Tests.Integration
         {
             this.assistant = new FakeBookingAssistant(() => this.answer);
             this.app = this.root
-                .WithServices(clock: new FakeClock(new DateTimeOffset(2040, 12, 15, 9, 0, 0, TimeSpan.Zero)))
+                .WithServices(emailService: this.emails, clock: new FakeClock(new DateTimeOffset(2040, 12, 15, 9, 0, 0, TimeSpan.Zero)))
                 .WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
                 {
                     services.RemoveAll<IBookingAssistant>();
@@ -259,6 +264,109 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.NotNull(GetPrefill(await response.Content.ReadAsStringAsync()));
         }
 
+        [Fact]
+        public async Task ASignedOutBookingShouldReturnToTheFilledInFormAfterLoggingIn()
+        {
+            await this.app.CreateUserAsync(Email, GlobalConstants.CustomerRoleName);
+
+            var login = await this.BookSignedOutAsync(await this.GetServiceIdAsync());
+            var response = await this.app.CreateClient().PostFormAsync(login, LoginFields());
+
+            await this.AssertFilledInAsync(response);
+            Assert.Equal(0, await this.CountAppointmentsAsync());
+        }
+
+        // Registering needs a confirmed email address, so the choices also go through the email.
+        [Fact]
+        public async Task ASignedOutBookingShouldReturnToTheFilledInFormAfterRegistering()
+        {
+            var client = this.app.CreateClient();
+            var login = await this.BookSignedOutAsync(await this.GetServiceIdAsync());
+
+            // A mistake on either page must not lose the choices.
+            var failedLogin = await client.PostFormAsync(login, LoginFields());
+            var register = GetLink(await failedLogin.Content.ReadAsStringAsync(), "/Identity/Account/Register\\?returnUrl");
+            var fields = new Dictionary<string, string>
+            {
+                ["Input.FirstName"] = "Casey",
+                ["Input.LastName"] = "Customer",
+                ["Input.PhoneNumber"] = "555-0123",
+                ["Input.Email"] = Email,
+                ["Input.Password"] = AccountTestExtensions.Password,
+                ["Input.ConfirmPassword"] = "different",
+            };
+            var failedRegister = await client.PostFormAsync(register, fields);
+            var action = WebUtility.HtmlDecode(Regex.Match(
+                await failedRegister.Content.ReadAsStringAsync(), "<form[^>]* action=\"(/Identity/Account/Register[^\"]*)\"").Groups[1].Value);
+            Assert.Equal(register, action, ignoreCase: true);
+
+            fields["Input.ConfirmPassword"] = AccountTestExtensions.Password;
+            await client.PostFormAsync(action, fields);
+            var confirmed = await client.GetStringAsync(Assert.Single(this.emails.ConfirmationLinks));
+            var response = await client.PostFormAsync(GetLink(confirmed, "/Identity/Account/Login\\?returnUrl"), LoginFields());
+
+            await this.AssertFilledInAsync(response);
+        }
+
+        [Fact]
+        public async Task AConfirmationLinkShouldNotLeadToAnotherSite()
+        {
+            var userId = await this.app.CreateUserAsync(Email, GlobalConstants.CustomerRoleName, emailConfirmed: false);
+            using var scope = this.app.Services.CreateScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var token = await users.GenerateEmailConfirmationTokenAsync((await users.FindByIdAsync(userId))!);
+            var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+            var page = await this.app.CreateClient().GetStringAsync(
+                $"/Identity/Account/ConfirmEmail?userId={userId}&code={code}&returnUrl=https%3A%2F%2Fevil.example");
+
+            Assert.Contains("Thank you for confirming your email.", page, StringComparison.Ordinal);
+            Assert.Contains("id=\"login-link\"", page, StringComparison.Ordinal);
+            Assert.DoesNotContain("evil.example", page, StringComparison.Ordinal);
+        }
+
+        // Also without an antiforgery token, for example when the login ended while the form was open.
+        [Theory]
+        [InlineData("1", "17-12-2040", "2:30 PM", "true", "&serviceId=1&date=2040-12-17&time=14%3A30&nailArt=true")]
+        [InlineData("1", "17-12-2040", "", "", "&serviceId=1&date=2040-12-17&nailArt=false")]
+        [InlineData("abc", "<b>", "&x=1", "<b>", "&nailArt=false")]
+        [InlineData("", "", "", "", "&nailArt=false")]
+        public async Task ASignedOutBookingShouldOnlyKeepChoicesInTheRightFormat(
+            string serviceId, string date, string time, string nailArt, string expected)
+        {
+            var response = await this.CreateClientWithoutRedirects().PostAsync(
+                "/Services/BookAppointment",
+                new FormUrlEncodedContent(BookingFields(serviceId, date, time, nailArt)));
+
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal(
+                "/Identity/Account/Login?ReturnUrl=" + Uri.EscapeDataString("/Services?openBooking=true" + expected),
+                response.Headers.Location!.PathAndQuery,
+                ignoreCase: true);
+        }
+
+        private static Dictionary<string, string> BookingFields(string serviceId, string date, string time, string nailArt) => new()
+        {
+            ["ServiceId"] = serviceId,
+            ["Date"] = date,
+            ["Time"] = time,
+            ["HasNailArt"] = nailArt,
+        };
+
+        private static Dictionary<string, string> LoginFields() => new()
+        {
+            ["Input.Email"] = Email,
+            ["Input.Password"] = AccountTestExtensions.Password,
+            ["Input.RememberMe"] = "false",
+        };
+
+        private static string GetLink(string page, string path)
+        {
+            var match = Regex.Match(page, $"href=\"({path}[^\"]*)\"", RegexOptions.IgnoreCase);
+            Assert.True(match.Success, "No link to " + path);
+            return WebUtility.HtmlDecode(match.Groups[1].Value);
+        }
+
         private static Dictionary<string, string> Message(string text) => new() { ["message"] = text };
 
         private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response)
@@ -298,6 +406,36 @@ namespace CharleysNails.Web.Tests.Integration
         }
 
         // A 30-minute service.
+        /// <summary>
+        /// Submits the booking form signed out, and returns the login page's address.
+        /// </summary>
+        private async Task<string> BookSignedOutAsync(int serviceId)
+        {
+            var response = await this.CreateClientWithoutRedirects().PostWithTokenAsync(
+                "/Services/BookAppointment",
+                BookingFields(serviceId.ToString(), "17-12-2040", "2:30 PM", "true"));
+
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            return response.Headers.Location!.PathAndQuery;
+        }
+
+        private async Task AssertFilledInAsync(HttpResponseMessage response)
+        {
+            Assert.Equal("/Services", response.RequestMessage!.RequestUri!.AbsolutePath);
+            var prefill = GetPrefill(await response.Content.ReadAsStringAsync());
+            Assert.NotNull(prefill);
+            Assert.Equal(await this.GetServiceIdAsync(), prefill.Value.GetProperty("serviceId").GetInt32());
+            Assert.Equal("17-12-2040", prefill.Value.GetProperty("date").GetString());
+            Assert.Equal("2:30 PM", prefill.Value.GetProperty("time").GetString());
+            Assert.True(prefill.Value.GetProperty("hasNailArt").GetBoolean());
+        }
+
+        private async Task<int> CountAppointmentsAsync()
+        {
+            using var scope = this.app.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Appointments.CountAsync();
+        }
+
         private async Task<int> GetServiceIdAsync()
         {
             using var scope = this.app.Services.CreateScope();

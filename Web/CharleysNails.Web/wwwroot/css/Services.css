@@ -3,11 +3,14 @@
     --bookingBarHeight: 36px; /* with the border */
     --bookingBarFontSize: 18.9px;
     --bookingBarFontWeight: 300;
+    --bookingSlideTime: 300ms;
     background-color: var(--color-surface, #fff);
     padding-top: 1.5rem;
 }
 
 .bookingContent {
+    --bookingSlotsGap: 5px;
+    --bookingSlotsWidth: 220px;
     display: flex;
     flex-wrap: wrap;
     row-gap: 0.5rem;
@@ -48,39 +51,43 @@
     flex: 0 0 100%;
     display: flex;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: var(--bookingSlotsGap);
     /* The time list grows and shrinks, so the calendar must not be placed by its height. */
     align-items: flex-start;
     justify-content: flex-start;
     padding-top: 1.5rem; /* room for the hint */
 }
 
-/* Always wide enough for three columns of times, so the calendar never moves to make room. */
+/* Always wide enough for three columns of times, so another day's times do not move the form. */
 .bookingSlots {
-    flex: 0 0 220px;
-    max-width: 220px;
+    flex: 0 0 var(--bookingSlotsWidth);
+    max-width: var(--bookingSlotsWidth);
     padding-top: 2px; /* level with the calendar */
 }
 
 /* Closed, the times are behind the calendar. The script adds isOpen when a day has been picked. */
 #time-slot-container {
     pointer-events: none;
-    transform: translateX(calc(-100% - 20px)); /* 20px covers the gap */
-    transition: transform 300ms ease-out, visibility 0s 300ms;
+    transform: translateX(calc(-1 * (var(--bookingSlotsWidth) + var(--bookingSlotsGap))));
+    transition: transform var(--bookingSlideTime) ease-out, visibility 0s var(--bookingSlideTime);
     visibility: hidden;
 }
 
-.bookingSlots.isOpen #time-slot-container {
+.bookingContent.isOpen #time-slot-container {
     pointer-events: auto;
     transform: none;
-    transition: transform 300ms ease-out;
+    transition: transform var(--bookingSlideTime) ease-out;
     visibility: visible;
 }
 
+/* The last day's times stay in sight until the new ones arrive, but cannot be chosen. */
+.bookingContent.isOpen #time-slot-container.isLoading {
+    pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    #time-slot-container,
-    .bookingSlots.isOpen #time-slot-container {
-        transition: none;
+    .bookingPanel {
+        --bookingSlideTime: 0s;
     }
 }
 
@@ -113,6 +120,34 @@
 
 .bookingFieldError:empty {
     visibility: hidden;
+}
+
+/* Shown in the space for the error when a day is picked before a service. */
+.bookingServicePrompt {
+    color: #330033;
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.1rem;
+}
+
+.bookingServicePrompt:not(:empty) {
+    margin-top: -1.35rem; /* the height of the error */
+    min-height: 1.35rem;
+    padding-top: 0.25rem; /* clear of the outline */
+}
+
+.bookingFieldError:not(:empty) + .bookingServicePrompt {
+    display: none;
+}
+
+.ts-wrapper.isNext:not(.bookingFieldInvalid) .ts-control {
+    outline: 3px solid #BA55D3;
+}
+
+@media (min-width: 620px) {
+    .bookingServicePrompt {
+        white-space: nowrap; /* there are no times yet, so there is room beside the form */
+    }
 }
 
 .bookingFieldInvalid {
@@ -485,7 +520,7 @@ span.flatpickr-weekday {
     gap: 8px;
     margin-top: 0 !important;
     padding: 0;
-    width: 180px;
+    width: 100%;
 }
 
 .slotGrid .cell {
@@ -502,7 +537,6 @@ span.flatpickr-weekday {
 .slotGridThree {
     gap: 8px 6px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
 }
 
 .slotGridThree .cell {
@@ -527,15 +561,29 @@ span.flatpickr-weekday {
     }
 
     .bookingContent {
+        --bookingSlotsGap: 15px;
+        --bookingSlotsWidth: 274px;
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: auto minmax(0, 1fr); /* a long message must not widen the form */
         /* A long time list only stretches the second row, so the buttons stay where they are. */
         grid-template-rows: auto 1fr;
         column-gap: 1.5rem;
         row-gap: 0;
         max-width: 1094px;
     }
+    /* Without times the form is beside the calendar. It is only moved, by as much as the times,
+       so its width stays the same and nothing else on the page changes. */
+    .bookingDetails,
+    .bookingActions {
+        transform: translateX(calc(-1 * (var(--bookingSlotsWidth) + var(--bookingSlotsGap))));
+        transition: transform var(--bookingSlideTime) ease-out;
+    }
+    .bookingContent.isOpen .bookingDetails,
+    .bookingContent.isOpen .bookingActions {
+        transform: none;
+    }
     .bookingDetails {
+        z-index: 2; /* the service list opens over the buttons */
         grid-column: 2;
         grid-row: 1;
         align-self: start;
@@ -549,12 +597,8 @@ span.flatpickr-weekday {
         grid-column: 1;
         grid-row: 1 / 3;
         justify-content: flex-start;
-        gap: 15px;
+        gap: var(--bookingSlotsGap);
         padding-top: 0; /* the panel has the room for the hint */
-    }
-    .bookingSlots {
-        flex-basis: 274px;
-        max-width: 274px;
     }
     .slotGridThree {
         gap: 8px;
@@ -578,11 +622,18 @@ span.flatpickr-weekday {
         flex-wrap: wrap;
     }
 
+    /* The form is below the times here, so they push it down. The script measures their height. */
     .bookingSlots {
         flex: 0 0 100%;
         clip-path: inset(0); /* the times are wider than the calendar, so it cannot hide them all */
+        height: 0;
         max-width: 100%;
-        padding-top: 0.5rem;
+        padding-top: 0;
+        transition: height var(--bookingSlideTime) ease-out;
+    }
+
+    .bookingContent.isOpen .bookingSlots {
+        height: var(--bookingSlotsHeight);
     }
 
     .bookingDetails {
@@ -591,13 +642,13 @@ span.flatpickr-weekday {
 
     /* Down from behind the calendar, because the times go below it. */
     #time-slot-container {
-        transform: translateY(calc(-100% - 0.5rem));
+        padding-top: 0.5rem;
+        transform: translateY(-100%);
     }
 
     .slotGrid {
         /* The calendar can stretch the row past a very narrow screen. */
         max-width: calc(100vw - 30px);
-        width: 100%;
     }
 }
 
@@ -724,16 +775,9 @@ span.flatpickr-weekday {
     }
 
     .bookingContent {
+        --bookingSlotsGap: 12px;
+        --bookingSlotsWidth: 220px;
         column-gap: 1.25rem;
-    }
-
-    .bookingCalendarRow {
-        gap: 12px;
-    }
-
-    .bookingSlots {
-        flex-basis: 220px;
-        max-width: 220px;
     }
 
     .slotGridThree {

@@ -37,7 +37,7 @@
 
         public string EmailConfirmationUrl { get; set; } = string.Empty;
 
-        public async Task<IActionResult> OnGetAsync(string email)
+        public async Task<IActionResult> OnGetAsync(string email, string? returnUrl = null)
         {
             if (email == null)
             {
@@ -60,7 +60,7 @@
                 EmailConfirmationUrl = Url.Page(
                     "/Account/ConfirmEmail",
                     pageHandler: null,
-                    values: new { area = "Identity", userId = userId, code = code },
+                    values: new { area = "Identity", userId = userId, code = code, returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null },
                     protocol: Request.Scheme)
                     ?? throw new InvalidOperationException("Could not generate the email confirmation link.");
             }
