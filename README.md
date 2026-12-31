@@ -8,6 +8,8 @@ Demo data resets daily, and the first load can take a minute.
 
 A booking site for a single nail salon, built with ASP.NET Core MVC on .NET 10, Entity Framework Core, SQL Server and ASP.NET Core Identity.
 
+An AI booking assistant, built on the Claude API (Anthropic), finds open times from plain-English requests.
+
 Customers browse services, pick a free time slot and book. Staff manage appointments, services, the salon profile and the blog. Administrators also manage roles.
 
 ## What this demonstrates
@@ -17,27 +19,38 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 - Booking rules kept in the service layer: opening hours, slot availability and status changes are tested without a web host
 - Compile-time mapping with Mapperly, soft deletes and audit timestamps applied in the `DbContext`, and a single top-level `Program.cs`
 
+**AI integration**
+- Claude Haiku through `Microsoft.Extensions.AI`, with one search-only tool whose strict schema limits the service to an enum of real service names
+- Slot buttons are built in C# from the search results, never from the AI's text
+- Cost and rate limits: capped message length, output tokens, tool rounds and time, plus limits per visitor and across the site
+- Live AI tests call the real API and are kept out of CI
+
 **Security**
 - ASP.NET Core Identity with confirmed email, account lockout and role-based areas for staff and administrators
-- Anti-forgery validation on every POST, rate limits on the availability and booking endpoints, and baseline security response headers
+- Anti-forgery validation on every POST, rate limits on the availability, booking and assistant endpoints, and baseline security response headers
 - Uploads checked by extension and file signature; deletes are restricted to the uploads folder
 - Built-in roles cannot be renamed or deleted, and JavaScript libraries are served from the site; the icon stylesheet comes from a CDN, pinned with an `integrity` hash
 - Findings and their fixes are tracked in [`docs/review-2026-12.md`](docs/review-2026-12.md)
 
 **Testing**
-- Over 150 xUnit tests across the service layer, the email sender and the web layer
+- 646 xUnit tests: 236 for the service layer, 20 for the email sender and 390 for the web layer
+- 79 of the web tests check the booking page and footer map in a real browser with Playwright
 - In-process integration tests run the real request pipeline with `WebApplicationFactory`, covering lockout, rate limits, security headers, error pages and seeding
-- GitHub Actions builds and tests every pull request
+- GitHub Actions builds every pull request and runs 626 of the tests; the other 20 call the real AI and are run by hand
 
 ## Screenshots
 
-| Home | Booking calendar |
+| Home | Booking page |
 |---|---|
-| ![Home page](docs/screenshots/home.png) | ![Booking calendar showing free days and time slots](docs/screenshots/booking-calendar.png) |
+| ![Home page](docs/screenshots/home.webp) | ![Booking page with a service and day chosen, showing the free times](docs/screenshots/booking.webp) |
+
+| Booking assistant | Footer map |
+|---|---|
+| ![Booking assistant reply with a button for each open time](docs/screenshots/assistant.webp) | ![Map of North Vancouver opened from the footer](docs/screenshots/footer-map.webp) |
 
 | Staff dashboard | Roles |
 |---|---|
-| ![Staff dashboard with appointment and revenue charts](docs/screenshots/staff-dashboard.png) | ![Role management page](docs/screenshots/roles.png) |
+| ![Staff dashboard with appointment and revenue charts](docs/screenshots/staff-dashboard.webp) | ![Role management page](docs/screenshots/roles.webp) |
 
 ## Credits
 
@@ -65,10 +78,10 @@ These photos are not covered by this repository's code licence and may not be re
 - Dashboard with appointment and revenue charts, and this month's no-shows
 - View all appointments and change their status
 - Turn services on or off for booking; edit salon contact details
-- Write and manage blog posts
+- Show or hide blog posts
 
 **Administrators**
-- Add and edit services, with image upload
+- Add and edit services and blog posts, with image upload
 - Edit all salon details
 - Create roles and assign them to users; the built-in roles cannot be renamed or deleted
 
@@ -101,10 +114,11 @@ A panel on the Services page finds open times from plain-English requests, such 
 - ASP.NET Core MVC and Razor Pages (.NET 10), C#
 - Entity Framework Core 10 with SQL Server
 - ASP.NET Core Identity
+- Claude API (Anthropic), Microsoft.Extensions.AI
 - [Mapperly](https://mapperly.riok.app/) for entity-to-view-model mapping
 - [Brevo](https://www.brevo.com) for transactional email
-- Bootstrap, JavaScript, flatpickr, Chart.js
-- xUnit and Moq for tests
+- Bootstrap, JavaScript, flatpickr, Tom Select, Chart.js
+- xUnit, Moq and Playwright for tests
 - StyleCop analyzers
 
 ## Solution structure
@@ -166,7 +180,7 @@ Notes:
 - The connection string is in `Web/CharleysNails.Web/appsettings.json` and `Data/CharleysNails.Data/appsettings.json`. Change both if your SQL Server instance is not `.\SQLEXPRESS`.
 - Step 1 is required. In Development the app seeds demo accounts on startup and stops with an error if `SeedAccounts:Password` is missing.
 - The seeded demo accounts are fictitious and all use the password from step 1: `admin@example.com` (Administrator), `manager@example.com` (Manager) and five customers such as `casey.customer@example.com`.
-- In Development the sign-in page shows a panel that fills in the seeded accounts. Demo accounts, appointments, ratings and blog posts are seeded only in Development; roles, appointment statuses, services and the salon are seeded in every environment.
+- In Development the sign-in page shows a panel that fills in the seeded accounts. Demo accounts, appointments, ratings and blog posts are seeded only in Development and demo mode; roles, appointment statuses, services and the salon are seeded in every environment.
 - Email is optional locally. Without a `Brevo:ApiKey` the app starts with email disabled and prints a warning. See [`EMAIL_SETUP.md`](EMAIL_SETUP.md) to enable it.
 - The booking assistant is optional. Without an `Anthropic:ApiKey` it answers that it is not available. To enable it: `dotnet user-secrets set "Anthropic:ApiKey" "<your-key>" --project Web/CharleysNails.Web`.
 
@@ -214,10 +228,10 @@ dotnet test
 
 The suite covers the service layer, the email sender and the web layer (controller tests and in-process integration tests). Tests run against the EF Core in-memory provider, so they need no database.
 
-The booking calendar is also tested in a real browser, which needs Google Chrome. GitHub Actions runs these tests on every pull request. The Azure deploy pipeline skips them, and so can you:
+The booking calendar is also tested in a real browser, which needs Google Chrome. GitHub Actions runs these tests on every pull request. The Azure deploy pipeline skips them and the `LiveAi` tests below, and so can you:
 
 ```bash
-dotnet test --filter "Category!=Browser"
+dotnet test --filter "Category!=Browser&Category!=LiveAi"
 ```
 
 The `LiveAi` tests send 20 messages to the real Anthropic API, which costs a little. They are skipped without an `Anthropic:ApiKey` in user-secrets, and never run in CI. To run only these, or everything else:
@@ -229,12 +243,12 @@ dotnet test --filter "Category!=LiveAi"
 
 ## Documentation
 
-- [`docs/application-design.md`](docs/application-design.md) — application design
-- [`docs/style-guide.md`](docs/style-guide.md) — button styles and which class to use
-- [`docs/schema-decisions.md`](docs/schema-decisions.md) — database schema decisions
-- [`docs/review-2026-12.md`](docs/review-2026-12.md) — December 2026 code review and open findings
-- [`docs/security-audit-todo.md`](docs/security-audit-todo.md) — earlier security audit and its status
-- [`EMAIL_SETUP.md`](EMAIL_SETUP.md) — email configuration
+- [`docs/application-design.md`](docs/application-design.md): application design
+- [`docs/style-guide.md`](docs/style-guide.md): button styles and which class to use
+- [`docs/schema-decisions.md`](docs/schema-decisions.md): database schema decisions
+- [`docs/review-2026-12.md`](docs/review-2026-12.md): December 2026 code review and open findings
+- [`docs/security-audit-todo.md`](docs/security-audit-todo.md): earlier security audit and its status
+- [`EMAIL_SETUP.md`](EMAIL_SETUP.md): email configuration
 
 ## Licence
 
