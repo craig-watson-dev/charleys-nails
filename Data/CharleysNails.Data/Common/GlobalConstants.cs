@@ -86,12 +86,36 @@ namespace CharleysNails.Data.Common
             public const int WeekdayClosingHour = 19;
 
             /// <summary>
-            /// Gets the opening and closing hours for a day. Slots, the calendar and the footer all
-            /// use this, so they cannot disagree.
+            /// Gets the opening and closing hours on a date. Slots and the calendar use this.
+            /// </summary>
+            /// <param name="date">The date.</param>
+            /// <returns>The hours, or null if the salon is closed that day, such as on a statutory holiday.</returns>
+            public static (int Open, int Close)? GetOpeningHours(DateOnly date)
+                => BcHolidays.GetName(date) == null ? GetWeeklyOpeningHours(date.DayOfWeek) : null;
+
+            /// <summary>
+            /// Gets the first day after a date that the salon is open.
+            /// </summary>
+            /// <param name="date">The date.</param>
+            /// <returns>The next open day.</returns>
+            public static DateOnly GetNextOpenDay(DateOnly date)
+            {
+                do
+                {
+                    date = date.AddDays(1);
+                }
+                while (GetOpeningHours(date) == null);
+
+                return date;
+            }
+
+            /// <summary>
+            /// Gets the usual opening and closing hours for a day of the week, which the footer shows.
+            /// To find out whether the salon is open on a date, use <see cref="GetOpeningHours"/>.
             /// </summary>
             /// <param name="day">The day of the week.</param>
-            /// <returns>The hours, or null if the salon is closed that day.</returns>
-            public static (int Open, int Close)? GetOpeningHours(DayOfWeek day)
+            /// <returns>The hours, or null if the salon is always closed that day.</returns>
+            public static (int Open, int Close)? GetWeeklyOpeningHours(DayOfWeek day)
                 => day switch
                 {
                     DayOfWeek.Sunday => null,

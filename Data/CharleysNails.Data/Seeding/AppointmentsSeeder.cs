@@ -115,7 +115,7 @@ namespace CharleysNails.Data.Seeding
             }
 
             var now = (serviceProvider.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow();
-            var firstOpenDay = IsOpen(now) ? now : now.AddDays(1);
+            var firstOpenDay = GetOpenDay(now);
             var appointments = new List<Appointment>();
             var pastIndex = 0;
             var futureIndex = 0;
@@ -139,7 +139,7 @@ namespace CharleysNails.Data.Seeding
                         HasNailArt = pastIndex % NailArtModulo == NailArtRemainder,
                         PriceAtBooking = service.Price,
                         ScheduledFor = BuildAppointmentTime(
-                            firstOpenDay.AddDays(-pastWeeksBack * DaysPerWeek)),
+                            GetOpenDay(firstOpenDay.AddDays(-pastWeeksBack * DaysPerWeek))),
                         ServiceId = service.Id,
                         UserId = userId,
                     });
@@ -157,7 +157,7 @@ namespace CharleysNails.Data.Seeding
                         HasNailArt = futureIndex % NailArtModulo != NailArtRemainder,
                         PriceAtBooking = service.Price,
                         ScheduledFor = BuildAppointmentTime(
-                            firstOpenDay.AddDays(futureWeeksAhead * DaysPerWeek)),
+                            GetOpenDay(firstOpenDay.AddDays(futureWeeksAhead * DaysPerWeek))),
                         ServiceId = service.Id,
                         UserId = userId,
                     });
@@ -214,7 +214,21 @@ namespace CharleysNails.Data.Seeding
         }
 
         private static bool IsOpen(DateTimeOffset day)
-            => GlobalConstants.AppointmentSettings.GetOpeningHours(day.DayOfWeek) != null;
+            => GlobalConstants.AppointmentSettings.GetOpeningHours(DateOnly.FromDateTime(day.DateTime)) != null;
+
+        /// <summary>
+        /// Gets the day itself, or the next open day if the salon is closed. That is at most a few days
+        /// later, so appointments a week apart stay on separate days.
+        /// </summary>
+        private static DateTimeOffset GetOpenDay(DateTimeOffset day)
+        {
+            while (!IsOpen(day))
+            {
+                day = day.AddDays(1);
+            }
+
+            return day;
+        }
 
         /// <summary>
         /// Places an appointment at opening time on the given day. Every service, with or without
@@ -224,7 +238,7 @@ namespace CharleysNails.Data.Seeding
         /// <returns>The opening time on that day.</returns>
         private static DateTimeOffset BuildAppointmentTime(DateTimeOffset day)
         {
-            var openingHour = GlobalConstants.AppointmentSettings.GetOpeningHours(day.DayOfWeek)!.Value.Open;
+            var openingHour = GlobalConstants.AppointmentSettings.GetOpeningHours(DateOnly.FromDateTime(day.DateTime))!.Value.Open;
 
             return new DateTimeOffset(day.Year, day.Month, day.Day, openingHour, 0, 0, TimeSpan.Zero);
         }

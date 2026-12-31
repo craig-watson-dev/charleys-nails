@@ -458,6 +458,39 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
             => Assert.Empty(await this.Service.GetAvailableDaysAsync(9999, false, DateOnly.MaxValue, DateOnly.MaxValue));
 
         /*
+         * These tests verify statutory holidays.
+         */
+
+        [Fact]
+        public async Task Holidays_HaveNoSlotsAndAreNotAvailableDays()
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            foreach (var (date, name) in BcHolidays.GetForYear(2027))
+            {
+                Assert.True(!(await this.Service.GetAvailableSlotsAsync(date, serviceId)).Any(), name);
+            }
+
+            var days = await this.Service.GetAvailableDaysAsync(serviceId, false, new DateOnly(2027, 6, 30), new DateOnly(2027, 7, 2));
+            Assert.Equal([new DateOnly(2027, 6, 30), new DateOnly(2027, 7, 2)], days);
+        }
+
+        // Canada Day is within the 60 days that can be searched, and Christmas Day is not.
+        [Theory]
+        [InlineData("2026-07-01", "Canada Day", "2026-07-02")]
+        [InlineData("2026-12-25", "Christmas Day", "2026-12-26")]
+        public async Task OpenSlots_OnAHolidayNameItAndTheNextOpenDay(string date, string name, string nextOpenDay)
+        {
+            var serviceId = await this.SeedServiceAsync(durationMinutes: 30);
+
+            var result = await this.Service.FindOpenSlotsAsync(serviceId, DateOnly.Parse(date), 0, 23);
+
+            Assert.Equal(OpenSlotsError.Closed, result.Error);
+            Assert.Empty(result.Slots);
+            Assert.Equal((name, DateOnly.Parse(nextOpenDay)), result.Holiday);
+        }
+
+        /*
          * These tests verify the search for open slots.
          */
 

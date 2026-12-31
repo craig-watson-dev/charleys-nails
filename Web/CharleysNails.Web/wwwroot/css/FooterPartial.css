@@ -316,6 +316,12 @@ Footer social / book now / contact
         text-align: center;
     }
 
+/* About as wide as the hours, so the text stays clear of the face in the photo. */
+.footer-closures {
+    margin-top: 8px;
+    max-width: 217px;
+}
+
 /* Side by side, or stacked on phones. */
 .footer-columns {
     display: flex;

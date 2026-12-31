@@ -45,8 +45,8 @@ namespace CharleysNails.Web.Tests.Integration
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
 
-            await PickDayAsync(page, "January 1, 2041", "nextMonthDay");
-            await ExpectSelectedAsync(page, "January 1, 2041", "Tuesday, 1 January 2041", "01-01-2041");
+            await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
+            await ExpectSelectedAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
 
             await PickDayAsync(page, "December 31, 2040", "prevMonthDay");
             await ExpectSelectedAsync(page, "December 31, 2040", "Monday, 31 December 2040", "31-12-2040");
@@ -63,6 +63,38 @@ namespace CharleysNails.Web.Tests.Integration
 
             await PickDayAsync(page, "January 31, 2041", "prevMonthDay");
             await ExpectSelectedAsync(page, "January 31, 2041", "Thursday, 31 January 2041", "31-01-2041");
+        }
+
+        // With and without a service, which load the calendar differently.
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task AHolidayShouldBeGreyWithATooltipNamingIt(bool hasService)
+        {
+            await using var session = await OpenBookingFormAsync(1920, 1080);
+            var page = session.Page;
+            if (!hasService)
+            {
+                await page.GotoAsync(Site + "/Services?openBooking=true");
+            }
+
+            await ExpectHolidayAsync("December 25, 2040", "Closed: Christmas Day");
+            await ExpectHolidayAsync("January 1, 2041", "Closed: New Year's Day");
+            await Expect(page.Locator("[aria-label='December 24, 2040']")).Not.ToHaveAttributeAsync("title", new Regex(".*"));
+
+            // Months later, in a year that was not loaded at first.
+            await page.Locator(".cur-year").FillAsync("2042");
+            await page.Locator(".cur-year").PressAsync("Enter");
+            await page.Locator(".flatpickr-monthDropdown-months").SelectOptionAsync("6");
+            await ExpectHolidayAsync("July 1, 2042", "Closed: Canada Day");
+
+            async Task ExpectHolidayAsync(string label, string title)
+            {
+                var day = page.Locator($"[aria-label='{label}']");
+                await Expect(day).ToHaveAttributeAsync("title", title);
+                await Expect(day).ToHaveClassAsync(new Regex("flatpickr-disabled"));
+                await Expect(day).ToHaveCSSAsync("color", "rgb(187, 187, 187)");
+            }
         }
 
         // With the extra 30 minutes the last start on a weekday moves from 6:30 PM to 6:00 PM.
@@ -363,7 +395,7 @@ namespace CharleysNails.Web.Tests.Integration
 
             // Other choices, which the slot must replace.
             await ChooseServiceAsync(page, "Pedicure");
-            await PickDayAsync(page, "January 1, 2041", "nextMonthDay");
+            await PickDayAsync(page, "January 3, 2041", "nextMonthDay");
             await page.Locator("#time-slot-container .cell").First.ClickAsync();
 
             await AskAssistantAsync(page);

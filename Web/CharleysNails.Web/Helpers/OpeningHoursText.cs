@@ -39,7 +39,7 @@ namespace CharleysNails.Web.Helpers
         }
 
         private static string Describe(DayOfWeek day)
-            => GlobalConstants.AppointmentSettings.GetOpeningHours(day) is { } hours
+            => GlobalConstants.AppointmentSettings.GetWeeklyOpeningHours(day) is { } hours
                 ? $"{FormatHour(hours.Open)}–{FormatHour(hours.Close)}"
                 : "Closed";
 

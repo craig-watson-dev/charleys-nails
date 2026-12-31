@@ -129,7 +129,7 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.NotEmpty(appointments);
             Assert.All(appointments, x =>
             {
-                var hours = AppointmentSettings.GetOpeningHours(x.Start.DayOfWeek);
+                var hours = AppointmentSettings.GetOpeningHours(DateOnly.FromDateTime(x.Start.DateTime));
                 Assert.True(hours != null, $"{x.Start:ddd yyyy-MM-dd} is a closed day");
                 var day = new DateTimeOffset(x.Start.Date, TimeSpan.Zero);
                 var open = day.AddHours(hours!.Value.Open);

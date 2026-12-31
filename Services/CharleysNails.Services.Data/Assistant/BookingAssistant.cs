@@ -8,6 +8,7 @@ namespace CharleysNails.Services.Data.Assistant
     using System.Threading;
     using System.Threading.Tasks;
 
+    using CharleysNails.Data.Common;
     using CharleysNails.Services.Data.Availability;
     using CharleysNails.Services.Data.Services;
     using CharleysNails.Services.Data.Time;
@@ -120,7 +121,10 @@ namespace CharleysNails.Services.Data.Assistant
         {
             var days = Enumerable.Range(0, ListedDays)
                 .Select(today.AddDays)
-                .Select(d => d.ToString("dddd yyyy-MM-dd", CultureInfo.InvariantCulture));
+                .Select(FormatDay);
+
+            var holidays = BcHolidays.GetUpcoming(today)
+                .Select(x => $"- {x.Name}: {FormatDay(x.Date)}. Next open day: {FormatDay(GlobalConstants.AppointmentSettings.GetNextOpenDay(x.Date))}.");
 
             return $"""
                 You help customers of Charley's Nails, a nail salon, find open appointment times. That is all you do.
@@ -128,12 +132,16 @@ namespace CharleysNails.Services.Data.Assistant
                 Today is {today.ToString("dddd, d MMMM yyyy", CultureInfo.InvariantCulture)} in Pacific time, which all times use.
                 The next {ListedDays} days, starting today: {string.Join(", ", days)}.
 
+                The salon is closed on these BC statutory holidays:
+                {string.Join("\n", holidays)}
+
                 Services:
                 {string.Join("\n", services.Select(s => $"- {s.Name} ({s.DurationMinutes} minutes)"))}
 
                 Rules:
                 - Use {OpenSlotsTool.Name} to look for times. Only mention times it returned in this conversation.
                 - You need a service from the list and a day. If either is missing or unclear, ask for it instead of guessing or searching. If only the time of day is missing, search the whole day.
+                - If the customer asks for one of the holidays above, by name or by date, say that the salon is closed for that holiday, using its name, and offer the next open day. If they named a service, search the holiday's date: that also finds times on the next open day. If not, ask which service they would like on the next open day.
                 - You cannot book, change or cancel appointments, or see customer details. Never say or suggest that anything is booked, held, changed or cancelled.
                 - If a search found open times, end the reply with exactly this sentence: "Tap a time below to book." The times are shown as buttons under your reply. Do not mention the booking form then, and never use that sentence when no times were found.
                 - The booking form only makes new appointments, and customers cannot change or cancel one on the website. For that, tell them to phone or email the salon, using the contact details at the bottom of the page.
@@ -147,6 +155,8 @@ namespace CharleysNails.Services.Data.Assistant
                 - Talk directly to the customer as "you", never about them as "the customer".
                 - Never describe your own thinking or plans, such as what is unclear or what you will ask or search for. If something is unclear, just ask the question.
                 """;
+
+            static string FormatDay(DateOnly day) => day.ToString("dddd yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         // With thinking off, Claude Haiku 5.5 sometimes writes its reasoning before the reply, whatever the

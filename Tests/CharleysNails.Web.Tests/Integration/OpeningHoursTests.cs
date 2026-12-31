@@ -2,6 +2,7 @@
 namespace CharleysNails.Web.Tests.Integration
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Net;
     using System.Net.Http.Json;
@@ -9,6 +10,7 @@ namespace CharleysNails.Web.Tests.Integration
     using System.Threading.Tasks;
 
     using CharleysNails.Data;
+    using CharleysNails.Web.Tests.Fakes;
     using CharleysNails.Web.Tests.Infrastructure;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +31,35 @@ namespace CharleysNails.Web.Tests.Integration
                 "Opening Hours Monday–Friday · 10 am–7 pm Saturday · 10 am–6 pm Sunday · Closed",
                 text,
                 StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData(2027, 1, 2, "Family Day, Monday 15 February")]
+        [InlineData(2027, 2, 15, "Family Day, Monday 15 February")] // today
+        [InlineData(2027, 12, 26, "New Year's Day, Saturday 1 January")]
+        public async Task TheFooterShouldShowTheNextHoliday(int year, int month, int day, string expected)
+        {
+            using var root = new TestWebApplicationFactory("Staging");
+            using var factory = root.WithServices(clock: new FakeClock(new DateTimeOffset(year, month, day, 12, 0, 0, TimeSpan.Zero)));
+
+            var html = WebUtility.HtmlDecode(await factory.CreateClient().GetStringAsync("/Home/Privacy"));
+
+            Assert.Contains("Closed on BC statutory holidays.", html, StringComparison.Ordinal);
+            Assert.Contains($"Next closure: {expected}<", html, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task TheCalendarShouldGetTheHolidaysOfAYear()
+        {
+            using var factory = new TestWebApplicationFactory("Staging");
+            var client = factory.CreateClient();
+
+            var holidays = await client.GetFromJsonAsync<Dictionary<string, string>>("/Services/Holidays?year=2027");
+
+            Assert.Equal(11, holidays!.Count);
+            Assert.Equal("Canada Day", holidays["2027-07-01"]);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/Services/Holidays?year=0")).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/Services/Holidays?year=10000")).StatusCode);
         }
 
         // The summary shows the date in words, which the server does not accept.
