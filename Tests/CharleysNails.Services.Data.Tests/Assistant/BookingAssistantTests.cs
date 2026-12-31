@@ -156,6 +156,7 @@ namespace CharleysNails.Services.Data.Tests.Assistant
             Assert.Contains("Today is Friday, 22 May 2026", options.Instructions);
             Assert.Contains("- Gel Pedicure (90 minutes)", options.Instructions);
             Assert.Contains("phone or email the salon, using the contact details at the bottom of the page", options.Instructions);
+            Assert.Contains("end the reply with exactly this sentence: \"Tap a time below to book.\"", options.Instructions);
         }
 
         [Fact]
