@@ -300,10 +300,6 @@
     border: 0;
 }
 
-.tileCardSelected {
-    box-shadow: 0 0 0 3px rgba(186, 85, 211, 0.25);
-}
-
 .tileCardSelected::after {
     opacity: 1;
     visibility: visible;

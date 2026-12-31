@@ -113,6 +113,8 @@
                 currentServiceId = id ? String(id) : null;
                 $(tsSelect.wrapper).toggleClass('isUnchosen', !currentServiceId);
                 updateServicePrompt();
+                updateSummary();
+                showMissingChoice();
             }
 
             // When a day is picked first, the service is the next thing to choose.
@@ -187,11 +189,21 @@
                 updateSummary();
             }
 
+            // What to choose before there are times to show. Empty once there is a service and a day.
+            function missingChoiceText() {
+                if (!currentServiceId) return bookingDateText ? 'Now choose a service' : 'Choose a service and a day';
+                return bookingDateText ? '' : 'Now choose a day';
+            }
+
             function updateSummary() {
                 var time = $('#Time').val();
-                var text = 'Pick a day and a time';
-                if (bookingDateText) text = bookingDateText + (time ? ' at ' + time : '. Pick a time.');
-                $('#bookingSummary').text(text);
+                $('#bookingSummary').text(missingChoiceText() || bookingDateText + (time ? ' at ' + time : '. Pick a time.'));
+            }
+
+            // Asks for the same in the place of the times.
+            function showMissingChoice() {
+                var text = missingChoiceText();
+                if (text) showSlotsMessage(text);
             }
 
             function clearBookingFieldError(fieldName) {
@@ -316,6 +328,8 @@
             function loadTimeSlots(dateValue, clearDateIfFull) {
                 var request = ++slotsRequest;
                 $('#bookingTimeTaken').empty();
+                // The last day's times stay until the new ones arrive, but a message would be out of date.
+                if ($('.bookingSlotsMessage').length) showSlotsMessage('Loading times…');
                 $('#time-slot-container').addClass('isLoading');
                 return fetchAvailableSlots(currentServiceId, currentHasNailArt, toDateKey(dateValue))
                     .then(function(slots) {
@@ -343,7 +357,7 @@
                 setBookingDate('');
                 setBookingTime('');
                 $('#bookingTimeTaken').empty();
-                showSlotsMessage('Pick a day to see times.');
+                showMissingChoice();
                 if (clearCalendarSelection && fp) {
                     fp.selectedDates = [];
                     fp.latestSelectedDateObj = undefined;
@@ -465,7 +479,7 @@
                         if (currentServiceId) {
                             loadTimeSlots(dateValue);
                         } else {
-                            showSlotsMessage('Choose a service to see times.');
+                            showMissingChoice();
                             setTimeout(focusServiceBox, 0); // after the calendar has moved the focus to the day
                         }
                     }

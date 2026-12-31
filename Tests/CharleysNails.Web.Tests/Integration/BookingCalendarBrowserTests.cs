@@ -31,7 +31,9 @@ namespace CharleysNails.Web.Tests.Integration
     {
         private const string Email = "calendar-test@example.com";
         private const string Site = "http://localhost";
-        private const string NothingChosen = "Pick a day and a time";
+        private const string NothingChosen = "Choose a service and a day";
+        private const string DayMissing = "Now choose a day";
+        private const string ServiceMissing = "Now choose a service";
 
         // Saturday 15 December 2040, so the first clicks also change the year.
         private static readonly DateTime Now = new(2040, 12, 15, 9, 0, 0);
@@ -53,7 +55,7 @@ namespace CharleysNails.Web.Tests.Integration
             // The arrows only change the month, so they still clear the chosen day.
             await page.Locator(".flatpickr-next-month").ClickAsync();
             await Expect(page.Locator("#Date")).ToHaveValueAsync(string.Empty);
-            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(DayMissing);
             await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(0);
 
             // The same within one year.
@@ -151,7 +153,7 @@ namespace CharleysNails.Web.Tests.Integration
             // Sundays stay grey. A free day can be chosen, but has no times to show yet.
             await Expect(page.Locator("[aria-label='December 16, 2040']")).ToHaveClassAsync(new Regex("flatpickr-disabled"));
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
-            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041", hasService: false);
             await Expect(times).ToHaveCountAsync(0);
             Assert.NotEmpty(lookups);
             Assert.All(lookups, url => Assert.Contains($"/AvailableDays?serviceId={shortest}&", url));
@@ -214,7 +216,7 @@ namespace CharleysNails.Web.Tests.Integration
 
             await ChooseServiceAsync(page, "Pedicure");
 
-            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(DayMissing);
             await Expect(page.Locator("#Date")).ToHaveValueAsync(string.Empty);
             await Expect(page.Locator("#Time")).ToHaveValueAsync(string.Empty);
             await Expect(page.Locator("#time-slot-container .cell")).ToHaveCountAsync(0);
@@ -523,6 +525,8 @@ namespace CharleysNails.Web.Tests.Integration
             await page.GotoAsync(Site + "/Services?openBooking=true");
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
             await Expect(prompt).ToBeEmptyAsync();
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync(NothingChosen);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
             var dateBox = await PositionAsync(page.Locator("#bookingSummary"));
             var calendarBox = await PositionAsync(page.Locator(".flatpickr-calendar"));
 
@@ -532,8 +536,8 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(service.Locator("input")).ToBeFocusedAsync();
             await Expect(page.Locator(".ts-dropdown")).ToBeHiddenAsync();
             await Expect(times).ToHaveCountAsync(0);
-            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync("Choose a service to see times.");
-            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041");
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync(ServiceMissing);
+            await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041", hasService: false);
             Assert.True(await page.EvaluateAsync<bool>(
                 "() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#bookingServicePrompt').getBoundingClientRect().right <= innerWidth"));
 
@@ -754,6 +758,67 @@ namespace CharleysNails.Web.Tests.Integration
         [InlineData(1920, 1080)]
         [InlineData(1255, 900)]
         [InlineData(390, 844)]
+        public async Task TheSelectedCardShouldHaveOneBorderAndNoRing(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            await session.Page.Mouse.MoveAsync(0, 0); // hovering adds a shadow
+            var card = session.Page.Locator(".tileCardSelected");
+
+            await Expect(card).ToHaveCSSAsync("box-shadow", "none");
+            await Expect(card).ToHaveCSSAsync("outline-style", "none");
+            await Expect(card).ToHaveCSSAsync("border-top-width", "0px");
+            Assert.Equal("4px solid rgb(186, 85, 211)", await card.EvaluateAsync<string>("e => getComputedStyle(e, '::after').border"));
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
+        public async Task TheMapShouldOnlyLoadWhenOpenedAndCloseThreeWays(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var page = session.Page;
+            var google = new ConcurrentQueue<string>();
+            page.Request += (_, request) =>
+            {
+                if (request.Url.Contains("google.com/maps"))
+                {
+                    google.Enqueue(request.Url);
+                }
+            };
+            var modal = page.Locator("#mapModal");
+            await page.GotoAsync(Site + "/Home/Privacy", new() { WaitUntil = WaitUntilState.NetworkIdle });
+            await Expect(modal).ToBeHiddenAsync();
+            Assert.Empty(google);
+
+            await OpenAsync(".footer-map-button"); // the pin itself has no size here, without its icon font
+            Assert.Equal("https://www.google.com/maps?q=North+Vancouver,+BC&output=embed", Assert.Single(google));
+            await Expect(modal.GetByText("Open in Google Maps")).ToHaveAttributeAsync("href", new Regex("^https://www.google.com/maps/search/"));
+            Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+            await page.Keyboard.PressAsync("Escape");
+            await Expect(modal).ToBeHiddenAsync();
+
+            await OpenAsync(".footer-map-address");
+            await modal.GetByLabel("Close").ClickAsync();
+            await Expect(modal).ToBeHiddenAsync();
+
+            await OpenAsync(".footer-map-address");
+            await page.Mouse.ClickAsync(5, 5);
+            await Expect(modal).ToBeHiddenAsync();
+
+            async Task OpenAsync(string target)
+            {
+                await page.Locator(target).ClickAsync();
+                await Expect(modal).ToBeVisibleAsync();
+                await Expect(modal).ToHaveCSSAsync("opacity", "1"); // it cannot be closed while it fades in
+                await page.WaitForFunctionAsync("() => !$('#mapModal').data('bs.modal')._isTransitioning");
+            }
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
         public async Task TheWeekdayBarAndTheCardBorderShouldReachTheEdges(int width, int height)
         {
             await using var session = await OpenBookingFormAsync(width, height);
@@ -780,8 +845,8 @@ namespace CharleysNails.Web.Tests.Integration
             await using var session = await OpenBookingFormAsync(width, height);
             var page = session.Page;
             await page.WaitForFunctionAsync("() => !$('#bookingFormPanel').is(':animated')");
-            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync("Pick a day to see times.");
-            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync(DayMissing);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(DayMissing);
             await ExpectLayoutAsync(".bookingSlotsMessage");
 
             await PickDayAsync(page, "January 2, 2041", "nextMonthDay");
@@ -792,8 +857,8 @@ namespace CharleysNails.Web.Tests.Integration
 
             // The arrow clears the day.
             await page.Locator(".flatpickr-next-month").ClickAsync();
-            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync("Pick a day to see times.");
-            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(NothingChosen);
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync(DayMissing);
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(DayMissing);
 
             async Task ExpectLayoutAsync(string timesPart)
             {
@@ -1069,13 +1134,14 @@ namespace CharleysNails.Web.Tests.Integration
             await ExpectDateAsync(page, label, text, submitted);
         }
 
-        private static async Task ExpectDateAsync(IPage page, string label, string text, string submitted)
+        private static async Task ExpectDateAsync(IPage page, string label, string text, string submitted, bool hasService = true)
         {
             // The calendar is redrawn when the new month's free days arrive. The day must stay selected.
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             await Expect(page.Locator("#Date")).ToHaveValueAsync(submitted);
             var time = await page.Locator("#Time").InputValueAsync();
-            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(time.Length > 0 ? $"{text} at {time}" : $"{text}. Pick a time.");
+            await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(
+                !hasService ? ServiceMissing : time.Length > 0 ? $"{text} at {time}" : $"{text}. Pick a time.");
             await Expect(page.Locator(".flatpickr-day.selected")).ToHaveAttributeAsync("aria-label", label);
             await Expect(page.Locator(".flatpickr-day.selected")).Not.ToHaveClassAsync(new Regex("MonthDay"));
         }

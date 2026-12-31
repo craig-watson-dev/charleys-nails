@@ -41,14 +41,14 @@
                     <div class="bookingStep"><span class="bookingStepNumber">3.</span> Pick a time</div>
                     <div id="bookingTimeTaken" class="bookingTimeTaken" role="alert"></div>
                     <div id="time-slot-list" tabindex="-1">
-                        <div class="bookingSlotsMessage">Pick a day to see times.</div>
+                        <div class="bookingSlotsMessage">Choose a service and a day</div>
                     </div>
                     <span id="bookingTimeError" class="bookingFieldError" role="alert" data-server-message="@TempData["BookingTimeError"]">@TempData["BookingTimeError"]</span>
                 </div>
                 <form id="bookingAppointmentForm" class="bookingDetails" method="post" asp-area="" asp-controller="Services" asp-action="BookAppointment" novalidate>
                     <input type="hidden" id="Date" name="Date" value="" />
                     <input type="hidden" id="Time" name="Time" value="" />
-                    <div id="bookingSummary" class="bookingSummary" role="status">Pick a day and a time</div>
+                    <div id="bookingSummary" class="bookingSummary" role="status">Choose a service and a day</div>
                     <div class="d-flex align-items-center">
                         <input type="checkbox" id="HasNailArt" name="HasNailArt" value="true" class="mr-2" style="width:auto;" />
                         <label for="HasNailArt" class="mb-0">+ Add nail art (+30 min)</label>
