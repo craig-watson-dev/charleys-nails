@@ -33,10 +33,10 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 - Findings and their fixes are tracked in [`docs/review-2026-12.md`](docs/review-2026-12.md)
 
 **Testing**
-- 649 xUnit tests: 239 for the service layer, 20 for the email sender and 390 for the web layer
-- 79 of the web tests check the booking page and footer map in a real browser with Playwright
+- 681 xUnit tests: 265 for the service layer, 20 for the email sender and 396 for the web layer
+- 84 of the web tests check the booking page and footer map in a real browser with Playwright
 - In-process integration tests run the real request pipeline with `WebApplicationFactory`, covering lockout, rate limits, security headers, error pages and seeding
-- GitHub Actions builds every pull request and runs 628 of the tests; the other 21 call the real AI and are run by hand
+- GitHub Actions builds every pull request and runs 657 of the tests; the other 24 call the real AI and are run by hand
 
 ## Screenshots
 
@@ -87,6 +87,7 @@ These photos are not covered by this repository's code licence and may not be re
 
 **Booking rules**
 - Opening hours: Monday to Friday 10 am to 7 pm, Saturday 10 am to 6 pm, closed Sunday (Pacific time); set once in `AppointmentSettings`, which the footer also reads
+- Closed on BC statutory holidays, on the day itself only; `BcHolidays` works out the dates for any year
 - Slots start every 30 minutes, with a 10-minute buffer before and after each appointment
 - Declined and cancelled appointments free their slot; they can only be confirmed again while it is still free
 - Confirmed appointments become completed once they have ended
@@ -234,7 +235,7 @@ The booking calendar is also tested in a real browser, which needs Google Chrome
 dotnet test --filter "Category!=Browser&Category!=LiveAi"
 ```
 
-The `LiveAi` tests send 21 messages to the real Anthropic API, which costs a little. They are skipped without an `Anthropic:ApiKey` in user-secrets, and never run in CI. To run only these, or everything else:
+The `LiveAi` tests send 24 messages to the real Anthropic API, which costs a little. They are skipped without an `Anthropic:ApiKey` in user-secrets, and never run in CI. To run only these, or everything else:
 
 ```bash
 dotnet test --filter "Category=LiveAi"

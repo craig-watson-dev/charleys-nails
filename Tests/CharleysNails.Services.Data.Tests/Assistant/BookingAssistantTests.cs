@@ -129,6 +129,36 @@ namespace CharleysNails.Services.Data.Tests.Assistant
         }
 
         [Fact]
+        public async Task ASearchOnAHolidayShouldNameItAndFindTimesOnTheNextOpenDay()
+        {
+            var canadaDay = new DateOnly(2026, 7, 1);
+            this.availability.Answer = search => search.Date == canadaDay
+                ? OpenSlotsResult.ClosedForHoliday("Canada Day", canadaDay.AddDays(1))
+                : OpenSlotsResult.Found([FakeAvailabilityService.CreateSlot(search, 14)]);
+            var ai = new FakeChatClient(Searches("Manicure", "2026-07-01", 12, 17, true), Says("Closed."));
+
+            var result = await this.AskAsync(ai);
+
+            Assert.Contains("closed on Wednesday, 1 July for Canada Day", ToolText(ai));
+            Assert.Contains("next open day is Thursday, 2 July", ToolText(ai));
+            Assert.Contains("2026-07-02 at 14", ToolText(ai));
+            Assert.Equal(this.availability.Searches[0] with { Date = canadaDay.AddDays(1) }, this.availability.Searches[1]);
+            Assert.Equal("2026-07-02 at 14", Assert.Single(result.Slots).Label);
+        }
+
+        [Fact]
+        public async Task TheAiShouldKnowTheComingHolidaysAndTheNextOpenDays()
+        {
+            var ai = new FakeChatClient(Says("Hello."));
+
+            await this.AskAsync(ai);
+
+            var instructions = ai.Requests[0].Options!.Instructions;
+            Assert.Contains("- Canada Day: Wednesday 2026-07-01. Next open day: Thursday 2026-07-02.", instructions);
+            Assert.Contains("- Victoria Day: Monday 2027-05-24. Next open day: Tuesday 2027-05-25.", instructions);
+        }
+
+        [Fact]
         public async Task TheAiShouldSeeSlotLabelsAndNoRawTimes()
         {
             var ai = new FakeChatClient(Searches("Manicure", Monday), Says("Two o'clock."));

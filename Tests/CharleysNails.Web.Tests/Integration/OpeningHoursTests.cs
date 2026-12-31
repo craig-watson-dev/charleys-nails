@@ -2,6 +2,7 @@
 namespace CharleysNails.Web.Tests.Integration
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Net;
     using System.Net.Http.Json;
@@ -26,9 +27,23 @@ namespace CharleysNails.Web.Tests.Integration
 
             Assert.Contains(
                 "Contact North Vancouver, BC hello@example.com 604-555-0100 " +
-                "Opening Hours Monday–Friday · 10 am–7 pm Saturday · 10 am–6 pm Sunday · Closed",
+                "Opening Hours Monday–Friday · 10 am–7 pm Saturday · 10 am–6 pm Sunday · Closed Closed on BC statutory holidays. Copyright",
                 text,
                 StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task TheCalendarShouldGetTheHolidaysOfAYear()
+        {
+            using var factory = new TestWebApplicationFactory("Staging");
+            var client = factory.CreateClient();
+
+            var holidays = await client.GetFromJsonAsync<Dictionary<string, string>>("/Services/Holidays?year=2027");
+
+            Assert.Equal(11, holidays!.Count);
+            Assert.Equal("Canada Day", holidays["2027-07-01"]);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/Services/Holidays?year=0")).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/Services/Holidays?year=10000")).StatusCode);
         }
 
         // The summary shows the date in words, which the server does not accept.

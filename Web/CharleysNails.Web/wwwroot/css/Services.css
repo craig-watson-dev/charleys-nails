@@ -150,8 +150,8 @@
 /* Until a service is chosen, the box asks for attention. */
 .ts-wrapper.isUnchosen .ts-control .item,
 .ts-wrapper.isUnchosen .ts-control input::placeholder {
-    color: #bbb !important;
-    font-style: italic;
+    color: #fff !important;
+    font-style: normal;
 }
 
 .ts-wrapper.isUnchosen:not(.bookingFieldInvalid) .ts-control {

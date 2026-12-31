@@ -90,6 +90,9 @@ namespace CharleysNails.Services.Data.Assistant
                 _ => "Not searched.",
             };
 
+        private static string FormatDay(DateOnly day)
+            => day.ToString("dddd, d MMMM", CultureInfo.InvariantCulture);
+
         private async Task<string> FindOpenSlotsAsync(
             [Description("The service the customer wants.")] string service,
             [Description("The date in Pacific time, as yyyy-MM-dd.")] string date,
@@ -111,14 +114,36 @@ namespace CharleysNails.Services.Data.Assistant
                 return "Not searched: the date must be a real date written as yyyy-MM-dd.";
             }
 
-            var result = await this.availabilityService.FindOpenSlotsAsync(
-                match.ServiceId,
-                day,
-                fromHour,
-                toHour,
-                MaxSlots,
-                hasNailArt);
+            var result = await SearchAsync(day);
 
+            if (result.Holiday is not { } holiday)
+            {
+                return this.Report(match.Name, result);
+            }
+
+            // The customer cannot answer "yes" to an offer, because each message starts afresh, so the
+            // next open day is searched straight away.
+            var nextResult = await SearchAsync(holiday.NextOpenDay);
+
+            return $"The salon is closed on {FormatDay(day)} for {holiday.Name}. " +
+                $"The next open day is {FormatDay(holiday.NextOpenDay)}, which was searched instead. " +
+                this.Report(match.Name, nextResult);
+
+            Task<OpenSlotsResult> SearchAsync(DateOnly searchDay)
+                => this.availabilityService.FindOpenSlotsAsync(
+                    match.ServiceId,
+                    searchDay,
+                    fromHour,
+                    toHour,
+                    MaxSlots,
+                    hasNailArt);
+        }
+
+        /// <summary>
+        /// Keeps the slots a search found, and puts its result in words for the AI.
+        /// </summary>
+        private string Report(string serviceName, OpenSlotsResult result)
+        {
             if (result.Error is { } error)
             {
                 return Describe(error);
@@ -126,13 +151,13 @@ namespace CharleysNails.Services.Data.Assistant
 
             if (result.Slots.Count == 0)
             {
-                return $"No open times for {match.Name} on that day between those hours.";
+                return $"No open times for {serviceName} on that day between those hours.";
             }
 
             // The AI may repeat a search, so the same slot can be found twice.
             this.slots.AddRange(result.Slots.Except(this.slots).Take(MaxSlots - this.slots.Count).ToList());
 
-            return $"Open start times for {match.Name}, Pacific time, earliest first (at most {MaxSlots} are listed): " +
+            return $"Open start times for {serviceName}, Pacific time, earliest first (at most {MaxSlots} are listed): " +
                 string.Join("; ", result.Slots.Select(s => s.Label)) + ".";
         }
 

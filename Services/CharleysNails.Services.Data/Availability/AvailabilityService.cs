@@ -105,12 +105,20 @@ namespace CharleysNails.Services.Data.Availability
                 return OpenSlotsResult.Invalid(OpenSlotsError.DateInPast);
             }
 
+            // Before the limit on how far ahead, because the salon is closed on a holiday however far off it is.
+            if (BcHolidays.GetName(date) is { } holiday)
+            {
+                return OpenSlotsResult.ClosedForHoliday(
+                    holiday,
+                    GlobalConstants.AppointmentSettings.GetNextOpenDay(date));
+            }
+
             if (date > today.AddDays(GlobalConstants.AppointmentSettings.MaxSearchDaysAhead))
             {
                 return OpenSlotsResult.Invalid(OpenSlotsError.DateTooFarAhead);
             }
 
-            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date.DayOfWeek) == null)
+            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date) == null)
             {
                 return OpenSlotsResult.Invalid(OpenSlotsError.Closed);
             }
@@ -220,7 +228,7 @@ namespace CharleysNails.Services.Data.Availability
                 AppointmentDuration.GetTotalMinutes(service.DurationMinutes, hasNailArt);
 
             // Generate every candidate start time that fits within the day's opening hours.
-            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date.DayOfWeek) is not { } hours)
+            if (GlobalConstants.AppointmentSettings.GetOpeningHours(date) is not { } hours)
             {
                 return Enumerable.Empty<DateTimeOffset>();
             }

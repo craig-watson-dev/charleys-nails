@@ -1,5 +1,6 @@
 namespace CharleysNails.Services.Data.Availability
 {
+    using System;
     using System.Collections.Generic;
 
     /// <summary>
@@ -24,6 +25,12 @@ namespace CharleysNails.Services.Data.Availability
         public OpenSlotsError? Error { get; }
 
         /// <summary>
+        /// Gets the statutory holiday that the salon is closed for and the next day it is open, or null if
+        /// the date is not a holiday.
+        /// </summary>
+        public (string Name, DateOnly NextOpenDay)? Holiday { get; private init; }
+
+        /// <summary>
         /// Creates the result of a search that was run.
         /// </summary>
         /// <param name="slots">The slots found.</param>
@@ -36,5 +43,14 @@ namespace CharleysNails.Services.Data.Availability
         /// <param name="error">The reason.</param>
         /// <returns>The result.</returns>
         public static OpenSlotsResult Invalid(OpenSlotsError error) => new([], error);
+
+        /// <summary>
+        /// Creates the result of a search on a statutory holiday.
+        /// </summary>
+        /// <param name="name">The holiday's name.</param>
+        /// <param name="nextOpenDay">The next day the salon is open.</param>
+        /// <returns>The result.</returns>
+        public static OpenSlotsResult ClosedForHoliday(string name, DateOnly nextOpenDay)
+            => new([], OpenSlotsError.Closed) { Holiday = (name, nextOpenDay) };
     }
 }

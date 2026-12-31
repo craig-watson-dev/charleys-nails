@@ -28,9 +28,14 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
         [InlineData(6)]
         [InlineData(7)]
         [InlineData(28)]
-        public async Task SampleAppointmentsShouldBeOnSeparateOpenDays(int dayOfMonth)
+        [InlineData(1, 1)]
+        [InlineData(18, 12)]
+        [InlineData(24, 12)]
+        [InlineData(25, 12)]
+        [InlineData(26, 12)]
+        public async Task SampleAppointmentsShouldBeOnSeparateOpenDays(int dayOfMonth, int month = 6)
         {
-            var now = new DateTimeOffset(2026, 6, dayOfMonth, 20, 0, 0, TimeSpan.Zero);
+            var now = new DateTimeOffset(2026, month, dayOfMonth, 20, 0, 0, TimeSpan.Zero);
             await new ServicesSeeder().SeedAsync(this.DbContext, this.ServiceProvider);
             this.DbContext.AppointmentStatuses.AddRange(
                 new[]
@@ -57,6 +62,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
                 .ToListAsync();
             Assert.True(appointments.Count > 60);
             Assert.DoesNotContain(appointments, x => x.ScheduledFor.DayOfWeek == DayOfWeek.Sunday);
+            Assert.All(appointments, x => Assert.Null(BcHolidays.GetName(DateOnly.FromDateTime(x.ScheduledFor.DateTime))));
             Assert.Equal(appointments.Count, appointments.Select(x => x.ScheduledFor.Date).Distinct().Count());
             Assert.DoesNotContain(
                 appointments,

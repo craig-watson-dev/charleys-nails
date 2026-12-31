@@ -17,7 +17,7 @@ namespace CharleysNails.Services.Data.Tests.Assistant
     using Xunit.Abstractions;
 
     /// <summary>
-    /// Sends 21 messages to the real AI and checks what it did. Only one test checks the wording.
+    /// Sends 24 messages to the real AI and checks what it did. Only two tests check the wording.
     /// These cost a little and an AI can vary, so CI leaves this category out.
     /// Today is Friday 22 May 2026 in these tests.
     /// </summary>
@@ -103,6 +103,26 @@ namespace CharleysNails.Services.Data.Tests.Assistant
             Assert.Contains("?", result.Reply);
             Assert.DoesNotContain("The customer", result.Reply, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("I need to", result.Reply, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The first two name a service, so there should be times on the next open day. The last does not.
+        [LiveAiTheory]
+        [InlineData("Can I get a manicure on Canada Day?", true)]
+        [InlineData("Any pedicure times on July 1st in the afternoon?", true)]
+        [InlineData("Are you open on Canada Day?", false)]
+        public async Task AHolidayShouldBeNamedAndTheNextOpenDayOffered(string message, bool hasSlots)
+        {
+            var canadaDay = new DateOnly(2026, 7, 1);
+            this.availability.Answer = search => search.Date == canadaDay
+                ? OpenSlotsResult.ClosedForHoliday("Canada Day", canadaDay.AddDays(1))
+                : OpenSlotsResult.Found([FakeAvailabilityService.CreateSlot(search, 14)]);
+
+            var result = await this.AskAsync(message);
+
+            Assert.Contains("closed", result.Reply, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Canada Day", result.Reply);
+            Assert.Contains("2 July", result.Reply);
+            Assert.Equal(hasSlots, result.Slots.Count > 0);
         }
 
         private async Task<BookingAssistantResult> AskAsync(string message)

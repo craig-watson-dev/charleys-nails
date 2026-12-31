@@ -71,6 +71,7 @@
             var currentHasNailArt = false;
             var daysCache = {};
             var slotsCache = {};
+            var holidaysByYear = {};
             var slotsRequest = 0;
             var bookingDateText = '';
             var tsSelect = null;
@@ -271,6 +272,24 @@
                     .then(function(days) { daysCache[key] = days; return days; });
             }
 
+            // Without the names the calendar still works, so a failure is ignored and tried again next time.
+            function loadHolidays(years) {
+                return Promise.all(years.map(function(year) {
+                    if (holidaysByYear[year]) return;
+                    return fetch('/Services/Holidays?year=' + year)
+                        .then(function(r) { return r.ok ? r.json() : null; })
+                        .then(function(holidays) { if (holidays) holidaysByYear[year] = holidays; })
+                        .catch(function() { });
+                }));
+            }
+
+            // Holidays have no free times, so they are already grey.
+            function nameHoliday(day) {
+                var holidays = holidaysByYear[day.dateObj.getFullYear()] || {};
+                var name = holidays[flatpickr.formatDate(day.dateObj, 'Y-m-d')];
+                if (name) day.title = 'Closed: ' + name;
+            }
+
             function fetchAvailableSlots(serviceId, hasNailArt, date) {
                 var key = slotsCacheKey(serviceId, hasNailArt, date);
                 if (slotsCache[key]) return Promise.resolve(slotsCache[key]);
@@ -427,7 +446,8 @@
                 return Promise.all([
                     fetchAvailableDays(serviceId, hasNailArt, prevYear, prevMonth),
                     fetchAvailableDays(serviceId, hasNailArt, year, month),
-                    fetchAvailableDays(serviceId, hasNailArt, nextYear, nextMonth)
+                    fetchAvailableDays(serviceId, hasNailArt, nextYear, nextMonth),
+                    loadHolidays(prevYear === nextYear ? [year] : [prevYear, nextYear])
                 ])
                 .then(function(results) {
                     // Ignore an answer to a question that has since changed.
@@ -458,6 +478,9 @@
                     dateFormat: 'Y-m-d',
                     minDate: minCalendarDate,
                     enable: availableDays,
+                    onDayCreate: function(selectedDates, dateStr, instance, day) {
+                        nameHoliday(day);
+                    },
                     onReady: function(selectedDates, dateStr, instance) {
                         updateMonthDropdownBounds(instance);
                     },
@@ -493,7 +516,8 @@
                 var nextYear = month === 12 ? year + 1 : year;
                 return Promise.all([
                     fetchAvailableDays(serviceId, hasNailArt, year, month),
-                    fetchAvailableDays(serviceId, hasNailArt, nextYear, nextMonth)
+                    fetchAvailableDays(serviceId, hasNailArt, nextYear, nextMonth),
+                    loadHolidays(year === nextYear ? [year] : [year, nextYear])
                 ])
                 .then(function(results) {
                     initCalendar(results[0].concat(results[1]));

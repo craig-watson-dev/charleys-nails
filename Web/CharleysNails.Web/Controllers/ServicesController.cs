@@ -150,6 +150,25 @@ namespace CharleysNails.Web.Controllers
         }
 
         /// <summary>
+        /// Returns the statutory holidays in a year, which the calendar names on its closed days.
+        /// </summary>
+        /// <param name="year">The year.</param>
+        /// <returns>JSON object with each holiday's name by its "yyyy-MM-dd" date.</returns>
+        [HttpGet]
+        [EnableRateLimiting(RateLimitPolicies.Availability)]
+        public IActionResult Holidays(int year)
+        {
+            if (year < DateOnly.MinValue.Year || year > DateOnly.MaxValue.Year)
+            {
+                return this.BadRequest("Year is out of range.");
+            }
+
+            return this.Json(BcHolidays.GetForYear(year).ToDictionary(
+                x => x.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                x => x.Name));
+        }
+
+        /// <summary>
         /// Processes the appointment booking form submission from the Services page.
         /// </summary>
         /// <param name="input">The submitted booking details.</param>

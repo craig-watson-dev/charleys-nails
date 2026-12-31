@@ -56,10 +56,10 @@
     }
 }
 
-/* The face is about three quarters as wide as the photo is high; 232px is the width of the hours. */
+/* The face is about three quarters as wide as the photo is high; 262px leaves room for the line about holidays. */
 @media (max-width: 767.98px) {
     .footer .backgroundImage {
-        height: min(420px, (100vw - 232px) / 0.752);
+        height: min(420px, (100vw - 262px) / 0.752);
     }
 }
 
@@ -315,6 +315,11 @@ Footer social / book now / contact
         line-height: 1;
         text-align: center;
     }
+
+.footer-closures {
+    margin-top: 8px;
+    white-space: nowrap;
+}
 
 /* Side by side, or stacked on phones. */
 .footer-columns {
