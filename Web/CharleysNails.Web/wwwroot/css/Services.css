@@ -90,6 +90,7 @@
     color: #330033;
     font-weight: 600;
     line-height: 1.5rem;
+    min-height: 1.5rem; /* empty when only a day is chosen */
 }
 
 .bookingTimeTaken {
@@ -298,10 +299,6 @@
    show as a white gap around it. */
 #serviceTileGrid .tileCard {
     border: 0;
-}
-
-.tileCardSelected {
-    box-shadow: 0 0 0 3px rgba(186, 85, 211, 0.25);
 }
 
 .tileCardSelected::after {

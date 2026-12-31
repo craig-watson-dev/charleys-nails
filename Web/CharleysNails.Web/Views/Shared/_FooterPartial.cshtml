@@ -73,7 +73,12 @@
                             <!-- Contact Info -->
                             <div class="footer-contact-details mt-4">
                                 <h2 class="footer-column-title">Contact</h2>
-                                <div><a href="#" class="footer-social-icon" aria-label="Location"><i class="fas fa-map-marker-alt"></i></a> North Vancouver, BC</div>
+                                <div>
+                                    <button type="button" class="footer-map-button" data-toggle="modal" data-target="#mapModal" aria-haspopup="dialog">
+                                        <span class="footer-social-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></span>
+                                        <span class="footer-map-address">North Vancouver, BC</span>
+                                    </button>
+                                </div>
                                 <div><a href="mailto:hello@example.com" class="footer-social-icon" aria-label="Email"><i class="fas fa-envelope"></i></a> hello@example.com</div>
                                 @await Component.InvokeAsync("FooterPhone")
                             </div>
@@ -100,5 +105,6 @@
     </div>
 
     <partial name="_FooterNavigationPartial" />
+    <partial name="_MapModalPartial" />
 
 </footer>

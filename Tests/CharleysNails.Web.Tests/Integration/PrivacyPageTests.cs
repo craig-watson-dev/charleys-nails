@@ -51,6 +51,17 @@ namespace CharleysNails.Web.Tests.Integration
             Assert.Contains("We don't store your message.", body, StringComparison.Ordinal);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task BothPoliciesShouldSayThatTheMapLoadsOnlyWhenOpened(bool isDemo)
+        {
+            using var factory = isDemo ? new DemoWebApplicationFactory() : new TestWebApplicationFactory("Production");
+            var body = await GetPolicyAsync(factory.CreateClient());
+
+            Assert.Contains("The map loads from Google only when you open it", body, StringComparison.Ordinal);
+        }
+
         // Only the policy itself, without the banner, menus and footer around it.
         private static async Task<string> GetPolicyAsync(System.Net.Http.HttpClient client)
         {
