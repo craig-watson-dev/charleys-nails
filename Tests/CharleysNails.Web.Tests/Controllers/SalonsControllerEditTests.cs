@@ -128,7 +128,7 @@ namespace CharleysNails.Web.Tests.Controllers
                 Address = "Original Address",
                 Phone = "555-0100",
                 ContactEmail = "old@example.com",
-                ImageUrl = "/Images/Brand/HeaderBrand.png",
+                ImageUrl = "/Images/Brand/HeaderBrand.jpg",
             };
 
             await db.Salons.AddAsync(salon);

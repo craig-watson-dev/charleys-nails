@@ -47,8 +47,8 @@ It has since been reworked into a single-salon application: the multi-salon, cit
 
 ## Photo credits
 
-- Header and error page photos by Sofia Zhuravetc, licensed from Shutterstock (364262915, 370898489), Standard License.
-- Footer photo by Sofia Zhuravets, licensed from iStock (689383824), Standard License.
+- Header and error page photos by Sofia Zhuravetc (spelled Zhuravets on iStock), licensed from Shutterstock (364262915, 370898489), Standard License.
+- Footer photo by Sofia Zhuravetc (spelled Zhuravets on iStock), licensed from iStock (689383824), Standard License.
 
 These photos are not covered by this repository's code licence and may not be reused.
 
