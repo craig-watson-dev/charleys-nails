@@ -151,7 +151,7 @@
 .ts-wrapper.isUnchosen .ts-control .item,
 .ts-wrapper.isUnchosen .ts-control input::placeholder {
     color: #fff !important;
-    font-style: italic;
+    font-style: normal;
 }
 
 .ts-wrapper.isUnchosen:not(.bookingFieldInvalid) .ts-control {
