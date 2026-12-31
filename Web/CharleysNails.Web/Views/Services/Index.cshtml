@@ -189,21 +189,23 @@
                 updateSummary();
             }
 
-            // What to choose before there are times to show. Empty once there is a service and a day.
+            // What to choose before there are times to show. With only a day it is empty, because the
+            // message under the calendar asks for the service.
             function missingChoiceText() {
-                if (!currentServiceId) return bookingDateText ? 'Now choose a service' : 'Choose a service and a day';
-                return bookingDateText ? '' : 'Now choose a day';
+                if (bookingDateText) return '';
+                return currentServiceId ? 'Now choose a day' : 'Choose a service and a day';
             }
 
             function updateSummary() {
                 var time = $('#Time').val();
-                $('#bookingSummary').text(missingChoiceText() || bookingDateText + (time ? ' at ' + time : '. Pick a time.'));
+                var text = missingChoiceText();
+                if (currentServiceId && bookingDateText) text = bookingDateText + (time ? ' at ' + time : '. Pick a time.');
+                $('#bookingSummary').text(text);
             }
 
             // Asks for the same in the place of the times.
             function showMissingChoice() {
-                var text = missingChoiceText();
-                if (text) showSlotsMessage(text);
+                if (!currentServiceId || !bookingDateText) showSlotsMessage(missingChoiceText());
             }
 
             function clearBookingFieldError(fieldName) {

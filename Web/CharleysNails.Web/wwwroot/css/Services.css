@@ -90,6 +90,7 @@
     color: #330033;
     font-weight: 600;
     line-height: 1.5rem;
+    min-height: 1.5rem; /* empty when only a day is chosen */
 }
 
 .bookingTimeTaken {

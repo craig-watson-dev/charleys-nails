@@ -33,7 +33,6 @@ namespace CharleysNails.Web.Tests.Integration
         private const string Site = "http://localhost";
         private const string NothingChosen = "Choose a service and a day";
         private const string DayMissing = "Now choose a day";
-        private const string ServiceMissing = "Now choose a service";
 
         // Saturday 15 December 2040, so the first clicks also change the year.
         private static readonly DateTime Now = new(2040, 12, 15, 9, 0, 0);
@@ -536,7 +535,7 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(service.Locator("input")).ToBeFocusedAsync();
             await Expect(page.Locator(".ts-dropdown")).ToBeHiddenAsync();
             await Expect(times).ToHaveCountAsync(0);
-            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync(ServiceMissing);
+            await Expect(page.Locator("#time-slot-list")).ToHaveTextAsync(string.Empty); // the prompt is the only message
             await ExpectDateAsync(page, "January 2, 2041", "Wednesday, 2 January 2041", "02-01-2041", hasService: false);
             Assert.True(await page.EvaluateAsync<bool>(
                 "() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#bookingServicePrompt').getBoundingClientRect().right <= innerWidth"));
@@ -1141,7 +1140,7 @@ namespace CharleysNails.Web.Tests.Integration
             await Expect(page.Locator("#Date")).ToHaveValueAsync(submitted);
             var time = await page.Locator("#Time").InputValueAsync();
             await Expect(page.Locator("#bookingSummary")).ToHaveTextAsync(
-                !hasService ? ServiceMissing : time.Length > 0 ? $"{text} at {time}" : $"{text}. Pick a time.");
+                !hasService ? string.Empty : time.Length > 0 ? $"{text} at {time}" : $"{text}. Pick a time.");
             await Expect(page.Locator(".flatpickr-day.selected")).ToHaveAttributeAsync("aria-label", label);
             await Expect(page.Locator(".flatpickr-day.selected")).Not.ToHaveClassAsync(new Regex("MonthDay"));
         }
