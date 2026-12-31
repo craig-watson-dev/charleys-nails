@@ -30,7 +30,7 @@ namespace CharleysNails.Services.Data.Tests.UseInMemoryDatabase
 
             var dates = await this.DbContext.BlogPosts.Select(x => x.PublishedOn).ToListAsync();
             Assert.Equal(new DateTime(2026, 6, 29, 20, 30, 0), dates.Max());
-            Assert.Equal(new DateTime(2026, 5, 17, 20, 30, 0), dates.Min());
+            Assert.Equal(new DateTime(2026, 6, 24, 20, 30, 0), dates.Min());
         }
 
         private sealed class FixedTime(DateTimeOffset now) : TimeProvider

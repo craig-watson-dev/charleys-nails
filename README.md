@@ -54,9 +54,7 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 
 ## Credits
 
-This project started as a fork of [BeautyBooking](https://github.com/marinakolova/BeautyBooking) by Marina Kolova (MIT licence), a multi-salon booking application.
-
-It has since been reworked into a single-salon application: the multi-salon, city and category features were removed, the booking flow was rebuilt around real opening hours and slot availability, AutoMapper was replaced with Mapperly, and the staff area, email, tests and security hardening were added. The original copyright notice is kept in [`LICENSE`](LICENSE).
+Started as a fork of [BeautyBooking](https://github.com/marinakolova/BeautyBooking) by Marina Kolova (MIT licence). Since rebuilt as a single-salon app: booking and availability engine, AI booking assistant, staff area, tests and security. The data layer and Identity pages still share code with the original. The original copyright notice is kept in [`LICENSE`](LICENSE).
 
 ## Photo credits
 
