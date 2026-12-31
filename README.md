@@ -34,7 +34,7 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 
 **Testing**
 - 681 xUnit tests: 265 for the service layer, 20 for the email sender and 396 for the web layer
-- 81 of the web tests check the booking page and footer map in a real browser with Playwright
+- 84 of the web tests check the booking page and footer map in a real browser with Playwright
 - In-process integration tests run the real request pipeline with `WebApplicationFactory`, covering lockout, rate limits, security headers, error pages and seeding
 - GitHub Actions builds every pull request and runs 657 of the tests; the other 24 call the real AI and are run by hand
 

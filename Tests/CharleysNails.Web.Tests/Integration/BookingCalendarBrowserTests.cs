@@ -850,6 +850,26 @@ namespace CharleysNails.Web.Tests.Integration
         [InlineData(1920, 1080)]
         [InlineData(1255, 900)]
         [InlineData(390, 844)]
+        public async Task TheFootersHolidayNoteShouldBeOnOneLine(int width, int height)
+        {
+            await using var session = await OpenBookingFormAsync(width, height);
+            var note = session.Page.Locator(".footer-closures");
+
+            await Expect(note).ToHaveTextAsync("Closed on BC statutory holidays.");
+            Assert.True(await note.EvaluateAsync<bool>("""
+                e => {
+                    const range = document.createRange();
+                    range.selectNodeContents(e);
+                    const box = range.getBoundingClientRect();
+                    return box.height < 1.5 * parseFloat(getComputedStyle(e).lineHeight) && box.right <= innerWidth;
+                }
+                """));
+        }
+
+        [Theory]
+        [InlineData(1920, 1080)]
+        [InlineData(1255, 900)]
+        [InlineData(390, 844)]
         public async Task TheWeekdayBarAndTheCardBorderShouldReachTheEdges(int width, int height)
         {
             await using var session = await OpenBookingFormAsync(width, height);

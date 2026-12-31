@@ -2,12 +2,7 @@
 @using Microsoft.AspNetCore.Identity
 @using CharleysNails.Data.Models
 @using CharleysNails.Web.Helpers
-@using CharleysNails.Services.Data.Time
 @inject SignInManager<ApplicationUser> SignInManager
-@inject ISystemClock Clock
-@{
-    var nextHoliday = BcHolidays.GetUpcoming(DateOnly.FromDateTime(Clock.NowFakeUtc().DateTime))[0];
-}
 
 <!--**********************************************************************************************************************************************
     *
@@ -95,10 +90,7 @@
                                 {
                                     <div>@days · @hours</div>
                                 }
-                                <div class="footer-closures">
-                                    <div>Closed on BC statutory holidays.</div>
-                                    <div>Next closure: @nextHoliday.Name, @nextHoliday.Date.ToString("dddd d MMMM", System.Globalization.CultureInfo.InvariantCulture)</div>
-                                </div>
+                                <div class="footer-closures">Closed on BC statutory holidays.</div>
                             </div>
                         </div>
 
