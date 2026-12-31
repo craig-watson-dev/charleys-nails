@@ -322,14 +322,29 @@ namespace CharleysNails.Data.Common
             public const string ErrorBrand404 = "/Images/Brand/ErrorBrand404.jpg";
 
             /// <summary>
+            /// Gets the WebP copy of <see cref="ErrorBrand404"/>.
+            /// </summary>
+            public const string ErrorBrand404Webp = "/Images/Brand/ErrorBrand404.webp";
+
+            /// <summary>
             /// Gets the background image used in the footer.
             /// </summary>
             public const string FooterBrand = "/Images/Brand/FooterBrand.jpg";
 
             /// <summary>
+            /// Gets the WebP copy of <see cref="FooterBrand"/>.
+            /// </summary>
+            public const string FooterBrandWebp = "/Images/Brand/FooterBrand.webp";
+
+            /// <summary>
             /// Gets the background image used on the home page hero.
             /// </summary>
-            public const string HeaderBrand = "/Images/Brand/HeaderBrand.png";
+            public const string HeaderBrand = "/Images/Brand/HeaderBrand.jpg";
+
+            /// <summary>
+            /// Gets the WebP copy of <see cref="HeaderBrand"/>.
+            /// </summary>
+            public const string HeaderBrandWebp = "/Images/Brand/HeaderBrand.webp";
 
             /// <summary>
             /// Gets the favivon icon used in the browser tab.

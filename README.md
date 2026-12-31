@@ -45,6 +45,13 @@ This project started as a fork of [BeautyBooking](https://github.com/marinakolov
 
 It has since been reworked into a single-salon application: the multi-salon, city and category features were removed, the booking flow was rebuilt around real opening hours and slot availability, AutoMapper was replaced with Mapperly, and the staff area, email, tests and security hardening were added. The original copyright notice is kept in [`LICENSE`](LICENSE).
 
+## Photo credits
+
+- Header and error page photos by Sofia Zhuravetc (spelled Zhuravets on iStock), licensed from Shutterstock (364262915, 370898489), Standard License.
+- Footer photo by Sofia Zhuravetc (spelled Zhuravets on iStock), licensed from iStock (689383824), Standard License.
+
+These photos are not covered by this repository's code licence and may not be reused.
+
 ## Features
 
 **Customers**
