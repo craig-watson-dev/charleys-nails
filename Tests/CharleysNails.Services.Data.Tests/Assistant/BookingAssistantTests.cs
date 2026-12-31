@@ -180,6 +180,16 @@ namespace CharleysNails.Services.Data.Tests.Assistant
             Assert.Equal("Friday, 29 May is open, at 2:00 PM, or later.", result.Reply);
         }
 
+        [Theory]
+        [InlineData("The customer is unclear, so I need to ask.\n\n<reply>\nWhich service?\n</reply>")]
+        [InlineData("The customer is unclear. <reply>Which service?")]
+        public async Task OnlyTheTextInTheReplyTagsShouldBeShown(string text)
+        {
+            var result = await this.AskAsync(new FakeChatClient(Says(text)));
+
+            Assert.Equal("Which service?", result.Reply);
+        }
+
         [Fact]
         public async Task TheToolShouldOnlyOfferTheActiveServices()
         {

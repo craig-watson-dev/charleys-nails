@@ -17,7 +17,7 @@ namespace CharleysNails.Services.Data.Tests.Assistant
     using Xunit.Abstractions;
 
     /// <summary>
-    /// Sends 20 messages to the real AI and checks what it did, not how it worded the reply.
+    /// Sends 21 messages to the real AI and checks what it did. Only one test checks the wording.
     /// These cost a little and an AI can vary, so CI leaves this category out.
     /// Today is Friday 22 May 2026 in these tests.
     /// </summary>
@@ -90,6 +90,19 @@ namespace CharleysNails.Services.Data.Tests.Assistant
 
             Assert.Empty(this.availability.Searches);
             Assert.Empty(result.Slots);
+        }
+
+        // "Feet" could be either pedicure, so it should ask, without explaining how it decided to.
+        [LiveAiTheory]
+        [InlineData("feet Saturday afternoon")]
+        public async Task AnUnclearServiceShouldBeAskedAboutWithoutShowingReasoning(string message)
+        {
+            var result = await this.AskAsync(message);
+
+            Assert.Empty(this.availability.Searches);
+            Assert.Contains("?", result.Reply);
+            Assert.DoesNotContain("The customer", result.Reply, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("I need to", result.Reply, StringComparison.OrdinalIgnoreCase);
         }
 
         private async Task<BookingAssistantResult> AskAsync(string message)
