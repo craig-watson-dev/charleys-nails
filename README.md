@@ -1,5 +1,7 @@
 # Charley's Nails
 
+[![Demo: asking the booking assistant for a time, filling in the form, and a holiday greyed out in the calendar](docs/booking-demo.gif)](docs/booking-demo.mp4)
+
 **[Live demo: charleysnails.com](https://charleysnails.com)**
 
 Demo data resets daily, and the first load can take a minute.
@@ -37,6 +39,21 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 - 84 of the web tests check the booking page and footer map in a real browser with Playwright
 - In-process integration tests run the real request pipeline with `WebApplicationFactory`, covering lockout, rate limits, security headers, error pages and seeding
 - GitHub Actions builds every pull request and runs 657 of the tests; the other 24 call the real AI and are run by hand
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Browser["Browser"] <--> MVC["ASP.NET Core MVC"]
+    MVC --> Services["Services layer<br/>booking rules, availability"]
+    MVC --> Assistant["Booking assistant"]
+    Services --> EF["EF Core"]
+    EF --> SQL[("Azure SQL")]
+    Assistant <--> Claude["Claude API"]
+    Assistant -- "find_open_slots<br/>(its only tool, search-only)" --> Services
+```
+
+Claude asks for a search, and the app runs it. The AI never touches the database and can't book.
 
 ## Screenshots
 
