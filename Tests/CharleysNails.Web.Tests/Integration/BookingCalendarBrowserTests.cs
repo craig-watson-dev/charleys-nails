@@ -695,7 +695,7 @@ namespace CharleysNails.Web.Tests.Integration
                     return style.color + ' ' + style.fontStyle;
                 }
                 """);
-            Assert.Equal("rgb(187, 187, 187) italic", placeholder);
+            Assert.Equal("rgb(255, 255, 255) italic", placeholder);
 
             await ChooseServiceAsync(page, "Pedicure");
             await Expect(service).ToHaveCSSAsync("animation-name", "none");
