@@ -8,6 +8,8 @@ Demo data resets daily, and the first load can take a minute.
 
 A booking site for a single nail salon, built with ASP.NET Core MVC on .NET 10, Entity Framework Core, SQL Server and ASP.NET Core Identity.
 
+An AI booking assistant, built on the Claude API (Anthropic), finds open times from plain-English requests.
+
 Customers browse services, pick a free time slot and book. Staff manage appointments, services, the salon profile and the blog. Administrators also manage roles.
 
 ## What this demonstrates
@@ -16,6 +18,12 @@ Customers browse services, pick a free time slot and book. Staff manage appointm
 - A layered solution: data (entities, EF Core, repositories), services (business logic, mapping, email) and web (MVC, Razor Pages, view models), each in its own project
 - Booking rules kept in the service layer: opening hours, slot availability and status changes are tested without a web host
 - Compile-time mapping with Mapperly, soft deletes and audit timestamps applied in the `DbContext`, and a single top-level `Program.cs`
+
+**AI integration**
+- Claude Haiku through `Microsoft.Extensions.AI`, with one search-only tool whose strict schema limits the service to an enum of real service names
+- Slot buttons are built in C# from the search results, never from the AI's text
+- Cost and rate limits: capped message length, output tokens, tool rounds and time, plus limits per visitor and across the site
+- Live AI tests call the real API and are kept out of CI
 
 **Security**
 - ASP.NET Core Identity with confirmed email, account lockout and role-based areas for staff and administrators
@@ -106,6 +114,7 @@ A panel on the Services page finds open times from plain-English requests, such 
 - ASP.NET Core MVC and Razor Pages (.NET 10), C#
 - Entity Framework Core 10 with SQL Server
 - ASP.NET Core Identity
+- Claude API (Anthropic), Microsoft.Extensions.AI
 - [Mapperly](https://mapperly.riok.app/) for entity-to-view-model mapping
 - [Brevo](https://www.brevo.com) for transactional email
 - Bootstrap, JavaScript, flatpickr, Tom Select, Chart.js
