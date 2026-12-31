@@ -155,6 +155,28 @@ namespace CharleysNails.Services.Data.Tests.Assistant
             Assert.Equal(ReasoningEffort.None, options.Reasoning!.Effort);
             Assert.Contains("Today is Friday, 22 May 2026", options.Instructions);
             Assert.Contains("- Gel Pedicure (90 minutes)", options.Instructions);
+            Assert.Contains("phone or email the salon, using the contact details at the bottom of the page", options.Instructions);
+        }
+
+        [Fact]
+        public async Task TheToolShouldSayThatToHourIsExclusiveAndWhenTheEveningEnds()
+        {
+            var ai = new FakeChatClient(Says("Hello."));
+
+            await this.AskAsync(ai);
+
+            var description = Assert.Single(ai.Requests[0].Options!.Tools!).Description;
+            Assert.Contains("toHour is exclusive", description);
+            Assert.Contains("\"Between 12 and 4\" means fromHour 12, toHour 16.", description);
+            Assert.Contains("toHour 19 from Monday to Friday, 18 on Saturday", description);
+        }
+
+        [Fact]
+        public async Task EmDashesShouldBeReplacedInTheReply()
+        {
+            var result = await this.AskAsync(new FakeChatClient(Says("Friday, 29 May is open \u2014 at 2:00 PM\u2014or later.")));
+
+            Assert.Equal("Friday, 29 May is open, at 2:00 PM, or later.", result.Reply);
         }
 
         [Fact]

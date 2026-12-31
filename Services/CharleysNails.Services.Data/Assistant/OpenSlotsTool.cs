@@ -63,12 +63,19 @@ namespace CharleysNails.Services.Data.Assistant
                     new AIFunctionFactoryOptions
                     {
                         Name = Name,
-                        Description = "Finds open appointment start times for one service on one day. It only searches; it does not book.",
+                        Description = BuildDescription(),
 
                         // Makes the API enforce the schema. Without it, the service names are only a hint.
                         AdditionalProperties = new Dictionary<string, object?> { ["Strict"] = true },
                     }),
                 this.services.Select(s => s.Name));
+
+        private static string BuildDescription()
+            => $"""
+                Finds open appointment start times for one service on one day. It only searches; it does not book.
+                Hours use the 24-hour clock. toHour is exclusive: start times are at or after fromHour and before toHour, never at toHour. "Between 12 and 4" means fromHour 12, toHour 16.
+                Morning is fromHour 10, toHour 12. Afternoon is fromHour 12, toHour 17. Evening is fromHour 17 to closing: toHour {GlobalConstants.AppointmentSettings.WeekdayClosingHour} from Monday to Friday, {GlobalConstants.AppointmentSettings.SaturdayClosingHour} on Saturday.
+                """;
 
         private static string Describe(OpenSlotsError error)
             => error switch
@@ -87,7 +94,7 @@ namespace CharleysNails.Services.Data.Assistant
             [Description("The service the customer wants.")] string service,
             [Description("The date in Pacific time, as yyyy-MM-dd.")] string date,
             [Description("The earliest start hour, 0 to 23. Use 0 if the customer gave no time.")] int fromHour,
-            [Description("Start times are before this hour, 0 to 23. Use 23 if the customer gave no time.")] int toHour,
+            [Description("The exclusive end hour, 0 to 23. Start times are before it, never at it, so for \"until 4\" use 16, not 17. Use 23 if the customer gave no time.")] int toHour,
             [Description("Whether the customer wants nail art, which takes longer.")] bool hasNailArt = false)
         {
             var match = this.services.FirstOrDefault(
