@@ -158,6 +158,27 @@ namespace CharleysNails.Services.Data.Tests.Assistant
         }
 
         [Fact]
+        public async Task TheToolShouldSayThatToHourIsExclusiveAndWhenTheEveningEnds()
+        {
+            var ai = new FakeChatClient(Says("Hello."));
+
+            await this.AskAsync(ai);
+
+            var description = Assert.Single(ai.Requests[0].Options!.Tools!).Description;
+            Assert.Contains("toHour is exclusive", description);
+            Assert.Contains("\"Between 12 and 4\" means fromHour 12, toHour 16.", description);
+            Assert.Contains("toHour 19 from Monday to Friday, 18 on Saturday", description);
+        }
+
+        [Fact]
+        public async Task EmDashesShouldBeReplacedInTheReply()
+        {
+            var result = await this.AskAsync(new FakeChatClient(Says("Friday, 29 May is open \u2014 at 2:00 PM\u2014or later.")));
+
+            Assert.Equal("Friday, 29 May is open, at 2:00 PM, or later.", result.Reply);
+        }
+
+        [Fact]
         public async Task TheToolShouldOnlyOfferTheActiveServices()
         {
             await this.SeedServicesAsync();
