@@ -18,13 +18,13 @@ namespace CharleysNails.Web.Tests.Integration
     public class ImageWeightTests
     {
         // The home page shows the butterfly, the four services and four blog posts. A blog post is
-        // shown large, and again in the list of all nine.
+        // shown large, and again in the list of all five.
         [Theory]
         [InlineData("/", null, 9)]
         [InlineData("/Services", null, 4)]
-        [InlineData("/BlogPosts", null, 10)]
+        [InlineData("/BlogPosts", null, 6)]
         [InlineData("/Staff/SalonServices", GlobalConstants.AdministratorRoleName, 4)]
-        [InlineData("/Staff/Blogs", GlobalConstants.AdministratorRoleName, 9)]
+        [InlineData("/Staff/Blogs", GlobalConstants.AdministratorRoleName, 5)]
         [InlineData("/Staff/Salons/Edit", GlobalConstants.AdministratorRoleName, 1)]
         public async Task ImagesShouldBeTheSmallerCopies(string page, string? role, int count)
         {
