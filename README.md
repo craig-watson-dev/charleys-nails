@@ -87,6 +87,15 @@ These photos are not covered by this repository's code licence and may not be re
 - Anti-forgery validation on every POST
 - Uploaded images are checked by extension and file signature
 
+## AI booking assistant
+
+A panel on the Services page finds open times from plain-English requests, such as "gel nails Saturday afternoon". It can't book, change or cancel appointments.
+
+- **How it's built:** `Microsoft.Extensions.AI` with the `Anthropic` package and the `claude-haiku-5-5` model. The AI has one search-only tool, `find_open_slots`. The slot buttons are built in C# from the search results, never from the AI's text.
+- **Safety and cost limits:** 300-character messages, 500 output tokens per response, 5 tool rounds and a 20-second timeout. Rate limits allow 5 messages a minute per visitor and 20 across the site. A monthly spend cap is set on the Anthropic account, not in the code.
+- **Key setup:** use user-secrets locally (`Anthropic:ApiKey`) and an App Service setting in Azure (`Anthropic__ApiKey`). Never commit a key. Without one, the assistant says it is not available.
+- **Tests:** the `LiveAi` tests call the real API, so they are excluded from CI and run by hand. See [Tests](#tests).
+
 ## Tech stack
 
 - ASP.NET Core MVC and Razor Pages (.NET 10), C#
